@@ -26,10 +26,11 @@ dentro de un comercio, y la evolución de su precio.
   descripción, sin distinguir mayúsculas, acentos ni espacios de más.
 - **R1.4** **Cada ítem se une con su producto solo,** al guardar la compra, sin preguntar nada; si no
   hay ninguno, se crea uno nuevo.
-- **R1.5** **Corregir el código o la descripción de un ítem** lo vuelve a unir según R1.1 a R1.3
-  (04 · R4.3).
+- **R1.5** **Corregir el código o la descripción de un ítem,** o el comercio de su compra, lo vuelve a
+  unir según R1.1 a R1.3 (04 · R4.3).
 - **R1.6** **Dos productos que son el mismo dentro de un comercio** se unen a mano (R3).
-- **R1.7** **Un producto sin compras deja de existir.**
+- **R1.7** **Un producto sin compras deja de existir,** con el nombre que se le haya puesto y lo que
+  se le haya unido; si se vuelve a comprar, nace de nuevo (R1.4).
 
 ## 2. El nombre y la unidad
 
@@ -46,8 +47,9 @@ dentro de un comercio, y la evolución de su precio.
   se corrige en el ítem (R1.5).
 - **R3.3** **No se unen productos de comercios distintos** (ver «Lo que no está acá»).
 - **R3.4** **Al unir,** las compras de los dos quedan en el producto desde el que se unió, con su
-  nombre. Desde entonces, ese producto reconoce los códigos y las descripciones de los dos. Pide
-  confirmación, porque no se puede separar después (00 · R3.6).
+  nombre. Desde entonces, ese producto reconoce los códigos y las descripciones de los dos. La
+  evolución del precio y la inflación personal se recalculan con las compras de los dos, también en
+  los meses pasados. Pide confirmación, porque no se puede separar después (00 · R3.6).
 
 ## 4. La lista de productos
 
@@ -55,7 +57,7 @@ dentro de un comercio, y la evolución de su precio.
   acentos ni mayúsculas, y con palabras empezadas («lech ser» encuentra «Leche La Serenísima…»).
 - **R4.2** **Sin nada escrito,** los productos van del comprado más recientemente al más viejo.
 - **R4.3** **Cada producto muestra** su nombre, su comercio (o «varios comercios» si tiene código de
-  barras y se compró en más de uno), el último precio unitario pagado antes de descuentos, por unidad
+  barras y se compró en más de uno), el último precio unitario, antes de descuentos, por unidad
   o por kilo, y cuántas veces se compró.
 
 ## 5. La evolución del precio
@@ -118,3 +120,16 @@ dentro de un comercio, y la evolución de su precio.
   su precio, **entonces** es $ 13.158,75, antes del descuento.
 - **E17** **Dado** que no hay ninguna compra, **cuando** se abre Productos, **entonces** dice «Los
   productos aparecen solos cuando cargás un ticket».
+
+### Lo que cruza capítulos
+
+- **E18** **Dado** el pan de E09, comprado con el código 120 en noviembre a $ 2.000,00 el kilo y con
+  el 210 en diciembre a $ 2.200,00, **cuando** Carlos los une, **entonces** la evolución del producto
+  muestra los dos meses y «+10,0 % contra noviembre», y el pan entra en la inflación personal de
+  diciembre (07 · R2.1).
+- **E19** **Dado** la leche renombrada por Carlos y comprada una sola vez, **cuando** se borra esa
+  compra y más adelante se guarda otra con el mismo código, **entonces** el producto nace de nuevo con
+  el nombre limpio que proponga el lector, no con el que le había puesto Carlos.
+- **E20** **Dado** un producto que nació de un código mal leído, con una sola compra, **cuando**
+  Carlos corrige el código del ítem (04 · R4.3), **entonces** el ítem pasa al producto correcto y el
+  que nació del error deja de aparecer.

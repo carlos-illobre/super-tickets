@@ -30,6 +30,9 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 - Descartar un ticket en revisión pide confirmación; dejarlo para después lo conserva con su foto
   (R4.5, R4.6).
 - Las fotos se mandan achicadas y sin los datos que les agrega el celular (R1.5).
+- «Sacar otra» reemplaza las fotos del ticket que no se pudo leer; «Descartar» uno que no se pudo
+  leer pide confirmación, como en la revisión (R2.7, R2.8).
+- Al guardar desde la revisión se vuelve a controlar si el ticket es repetido (R5.7).
 
 ## Lo que falta decidir
 

@@ -46,7 +46,11 @@ sale (constitución, V).
 - **R2.7** **El mes en curso** se calcula con lo que va del mes y está marcado «en curso».
 - **R2.8** **Cada número se abre** en los productos que entraron en la cuenta, ordenados por cuánto
   aportaron (lo que pesan por cuánto cambiaron), cada uno con su precio en los dos meses y su
-  variación; tocar uno abre su evolución (06 · pantalla 2).
+  variación; tocar uno abre su evolución (06 · pantalla 2). La acumulada (R2.6) se abre en los meses
+  que la forman, cada uno con su inflación y su cobertura; tocar un mes abre sus productos.
+- **R2.9** **Todo se calcula con las compras como están hoy:** corregir, borrar o reemplazar una
+  compra (04 · R4.6, R5.2; 03 · R5.4) o unir dos productos (06 · R3.4) cambia el gasto y la inflación
+  personal de los meses que toca, también los pasados.
 
 ## Escenarios
 
@@ -89,3 +93,19 @@ sale (constitución, V).
   acumulada, **entonces** dice «+5,1 % en 12 meses (con 2 de 12 meses)».
 - **E15** **Dado** la inflación de diciembre, **cuando** Carlos la toca, **entonces** ve los productos
   que entraron, primero el que más aportó, con sus precios de noviembre y diciembre.
+
+### Lo que cruza capítulos
+
+- **E16** **Dado** una compra guardada con fecha 08/12 que era del 06/11, **cuando** Carlos corrige la
+  fecha, **entonces** su total pasa del gasto de diciembre al de noviembre y la inflación personal de
+  noviembre y de diciembre se vuelve a calcular.
+- **E17** **Dado** la leche comprada una sola vez en noviembre y una en diciembre, y ningún otro
+  producto en común, **cuando** Carlos borra la compra de noviembre, **entonces** diciembre pasa a
+  decir «No hay productos comprados en noviembre y en diciembre para comparar».
+- **E18** **Dado** una compra guardada sin cerrar, con total impreso $ 10.000,00 e ítems menos
+  descuentos por $ 9.700,00, **cuando** se suma al mes, **entonces** suma $ 10.000,00, su total.
+- **E19** **Dado** la acumulada «+5,1 % en 12 meses (con 2 de 12 meses)», **cuando** Carlos la toca,
+  **entonces** ve los dos meses con su inflación y su cobertura, y tocar uno abre sus productos.
+- **E20** **Dado** un producto por kilo comprado en noviembre y en diciembre con códigos internos
+  distintos, que no entraba en la cuenta, **cuando** Carlos une los dos productos (06 · R3),
+  **entonces** entra en la inflación personal de diciembre y sube la cobertura.

@@ -40,3 +40,5 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
   está apagado y dice «Todavía no hay compras para exportar».
 - **E05** **Dado** el 8 de diciembre de 2026, **cuando** Carlos baja la planilla, **entonces** el
   archivo se llama «supermercado-2026-12-08.xlsx».
+- **E06** **Dado** una compra guardada que no cierra por $ 300,00, **cuando** Carlos baja la planilla,
+  **entonces** su renglón en «Compras» dice 300 en «no cierra por»; en las que cierran, está vacío.

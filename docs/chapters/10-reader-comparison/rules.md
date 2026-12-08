@@ -46,7 +46,8 @@ lo del capítulo 02, igual que la IA.
   las hubo). Si se guardó sola, sin revisar, lo leído por el lector elegido cuenta como verdad, así que
   esta comparación favorece al elegido: por eso vale más la del juego de prueba.
 - **R4.3** **El resultado** se suma en Comparar lectores, aparte del juego de prueba, con los mismos
-  números de R2. Si la compra se corrige después, la comparación de ese ticket se vuelve a calcular.
+  números de R2. Si la compra se corrige después, la comparación de ese ticket se vuelve a calcular;
+  si se borra, ese ticket sale de la comparación, porque ya no hay contra qué comparar.
 
 ## Escenarios
 
@@ -64,3 +65,6 @@ lo del capítulo 02, igual que la IA.
   corregida.
 - **E06** **Dado** la versión 1, **cuando** Carlos abre la cámara, **entonces** no aparece «Leer con
   los dos».
+- **E07** **Dado** un ticket leído con los dos y guardado, **cuando** Carlos borra la compra,
+  **entonces** ese ticket ya no cuenta en la comparación del uso diario; el costo de sus lecturas
+  sigue en el gasto de lecturas (08 · R3).

@@ -16,7 +16,8 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 **Se puede:**
 
 - Tocar un mes para ver sus compras (R1.4; 04 · pantalla 1).
-- Tocar una inflación para ver de dónde sale (pantalla 2).
+- Tocar una inflación para ver de dónde sale (pantalla 2); la acumulada muestra primero los meses
+  que la forman (R2.8).
 
 **Vacía:** sin compras, «Cuando cargues tus tickets vas a ver acá cuánto gastás por mes», con
 «Cargar ticket». Con compras de un solo mes, la inflación dice «Hace falta un mes más para comparar».

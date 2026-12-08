@@ -19,9 +19,10 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
   «Autoservicio Mayorista Diarco S.A.».
 - **R1.3** **Se le puede cambiar el nombre** (por ejemplo, a «Diarco»), con «Deshacer». Ningún ticket
   nuevo se lo vuelve a cambiar.
-- **R1.4** **Un ticket sin CUIT** (un comprobante que no es fiscal) pasa por revisión (02 · R3.5) y
+- **R1.4** **Un ticket sin CUIT** (un comprobante que no es fiscal) pasa por revisión (03 · R4.1) y
   ahí se elige su comercio de la lista o se crea uno nuevo, sin CUIT, con el nombre que se escriba.
-  Un ticket posterior sin CUIT con el mismo nombre leído va al mismo comercio.
+  Un ticket posterior sin CUIT con el mismo nombre leído (sin distinguir mayúsculas, acentos ni
+  espacios de más) va al mismo comercio sin pasar por revisión por eso.
 - **R1.5** **Un comercio sin compras deja de existir** (por ejemplo, el que se creó con un CUIT mal
   leído, después de corregir la compra).
 
@@ -36,7 +37,9 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
 - **R2.4** **Se le puede cambiar el nombre** a una sucursal, con «Deshacer».
 - **R2.5** **Dos sucursales del mismo comercio que son el mismo local** (la dirección se leyó distinto)
   se unen: sus compras pasan a una sola. Pide confirmación, porque no se puede separar después
-  (00 · R3.6).
+  (00 · R3.6). Queda la sucursal desde la que se unió, con su nombre, y desde entonces reconoce los
+  números y las direcciones de las dos, igual que al unir productos (06 · R3.4).
+- **R2.6** **Una sucursal sin compras deja de existir,** igual que un comercio (R1.5).
 
 ## Escenarios
 
@@ -59,3 +62,13 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
   otra y confirma, **entonces** queda una sola con las compras de las dos.
 - **E09** **Dado** un comercio creado por un CUIT mal leído, **cuando** Carlos corrige el comercio de
   su única compra, **entonces** ese comercio deja de aparecer.
+- **E10** **Dado** el comercio renombrado a «Diarco» con una sola compra, **cuando** Carlos borra esa
+  compra (04 · R5), **entonces** el comercio y su sucursal dejan de aparecer; si después se guarda
+  otro ticket de Diarco Barrio, el comercio se crea de nuevo como «Diarco Barrio».
+- **E11** **Dado** el comercio sin CUIT «Almacén Don José» creado en una revisión, **cuando** llega
+  otro comprobante sin CUIT que dice «ALMACEN DON JOSE» y cierra, **entonces** se guarda solo en ese
+  comercio.
+- **E12** **Dado** las sucursales unidas de E08, **cuando** se guarda un ticket con cualquiera de las
+  dos direcciones, **entonces** va a la sucursal que quedó.
+- **E13** **Dado** dos sucursales de Diarco, **cuando** Carlos corrige la sucursal de la única compra
+  de una de ellas, **entonces** esa sucursal deja de aparecer.

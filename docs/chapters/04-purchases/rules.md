@@ -43,7 +43,7 @@ son de Carlos y todas cuentan en los gastos (07).
   entera; el total, el ahorro y la marca «no cierra», si la tiene.
 - **R3.2** **«Ver ticket»** abre las copias chicas a pantalla completa, una debajo de la otra, con
   zoom (03 · R6.2).
-- **R3.3** **Tocar un ítem** lleva a su producto, con la evolución de su precio (06 · R5).
+- **R3.3** **Tocar el nombre del producto de un ítem** lleva a su producto, con la evolución de su precio (06 · R5).
 
 ## 4. Corregir
 
@@ -54,9 +54,18 @@ son de Carlos y todas cuentan en los gastos (07).
 - **R4.2** **Al corregir se vuelven a hacer los controles** del renglón y del cierre (02 · R3.1,
   R3.3): la marca «no cierra» y las de los renglones se ponen o se sacan solas.
 - **R4.3** **Cambiar el código o la descripción de un ítem** lo vuelve a unir con su producto según
-  06 · R1: con uno que ya existe o con uno nuevo.
-- **R4.4** **Cambiar la fecha** pasa la compra a su mes, y los gastos se recalculan.
+  06 · R1: con uno que ya existe o con uno nuevo. **Cambiar el comercio de la compra** vuelve a unir
+  todos sus ítems sin código de barras, que son productos de un comercio (06 · R1.2, R1.3), y pasa la
+  compra a la sucursal de ese comercio que coincida, o la crea (05 · R2.2).
+- **R4.4** **Cambiar la fecha** pasa la compra a su mes, y los gastos, la evolución del precio y la
+  inflación personal de los meses que toca se recalculan.
 - **R4.5** **Sin conexión** no se corrige (00 · R3.2).
+- **R4.6** **Todo lo que sale de la compra se recalcula al corregirla:** lo pagado y el ahorro, el
+  gasto del mes (07 · R1.1), el precio del mes de sus productos (06 · R5.2) y la inflación personal
+  (07 · R2). Un producto o un comercio que se queda sin compras por la corrección deja de existir
+  (06 · R1.7; 05 · R1.5). «Deshacer» deja todo como estaba.
+- **R4.7** **El comercio, la fecha y el total no se pueden dejar vacíos** (03 · R4.4): se dice qué
+  falta y el dato vuelve a ser el de antes.
 
 ## 5. Borrar
 
@@ -104,3 +113,16 @@ son de Carlos y todas cuentan en los gastos (07).
 - **E14** **Dado** el aviso para borrar, **cuando** Carlos cancela, **entonces** no cambia nada.
 - **E15** **Dado** un producto comprado una sola vez, **cuando** se borra esa compra, **entonces** el
   producto ya no aparece en Productos.
+
+### Lo que cruza capítulos
+
+- **E16** **Dado** la leche de la compra de Diarco, mal leída a $ 2.597,87 cuando costaba $ 2.497,87,
+  **cuando** Carlos corrige el precio unitario y el importe, **entonces** cambian el precio de
+  diciembre de la leche en su evolución (06 · R5) y la inflación personal de diciembre (07 · R2).
+- **E17** **Dado** una compra guardada, **cuando** Carlos borra la fecha y no escribe otra,
+  **entonces** dice «Falta la fecha» y la compra sigue con la fecha que tenía.
+- **E18** **Dado** la compra de Diarco guardada por error en otro comercio, **cuando** Carlos le
+  corrige el comercio a Diarco, **entonces** el bife (código interno 17637) pasa al producto de Diarco
+  con ese código, o crea uno, y la leche y los demás ítems con código de barras siguen en su producto.
+- **E19** **Dado** una compra con un ítem que es la única compra de su producto, **cuando** Carlos
+  quita ese ítem, **entonces** el producto ya no aparece en Productos; con «Deshacer», vuelve.

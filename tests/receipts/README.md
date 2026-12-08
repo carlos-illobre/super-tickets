@@ -8,6 +8,8 @@ esperado lo fija el diseño técnico.
 ## diarco-barrio-2026-12-06
 
 Diarco Barrio, sucursal 383 (San Martín 546), 06/12/2026 18:54:54, Factura B 02809-00202637.
+CUIT 30-60737179-9 (Autoservicio Mayorista Diarco S.A.); el local está en Av. San Martín 546 y la
+dirección fiscal, que no se guarda, es Maipú 510.
 `full.jpg` es el ticket entero; `top.jpg` y `bottom.jpg`, sus dos mitades (se pisan en la leche).
 
 | Descripción | Código | Cantidad | Precio unitario | IVA | Importe | Descuento |

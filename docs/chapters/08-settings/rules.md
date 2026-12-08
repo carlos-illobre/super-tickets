@@ -27,7 +27,9 @@ tickets por mail.
   para que el ticket cierre (02 · R3.3). Es un monto entero en pesos, de $ 0 a $ 100.000, y arranca en
   $ 100. Se guarda al cambiarlo, con «Deshacer».
 - **R2.2** **Cambiarla vale para todo:** para los tickets que se lean y para la marca «no cierra» de
-  las compras ya guardadas, que se vuelve a calcular (04 · R1.4).
+  las compras ya guardadas, que se vuelve a calcular (04 · R1.4). Un ticket que ya espera revisión
+  no se guarda solo por el cambio: la revisión muestra si ahora cierra, y lo guarda Carlos
+  (03 · R4.4).
 
 ## 3. Lo que cuesta leer tickets
 
@@ -35,7 +37,9 @@ tickets por mail.
   (00 · R4.5).
 - **R3.2** **Las lecturas del mes,** la más nueva arriba: la fecha y la hora, el lector, cuántas
   imágenes, cuánto tardó, cuánto costó y cómo terminó (la compra que se guardó, «para revisar», «no se
-  pudo leer» o «descartado») (02 · R1.5). Las fallidas que el lector cobró, también (02 · R5.4).
+  pudo leer» o «descartado») (02 · R1.5). Las fallidas que el lector cobró, también (02 · R5.4). Si la
+  compra se borró o se reemplazó después, la lectura sigue en la lista con su costo y dice «compra
+  borrada».
 - **R3.3** **Una lectura con compra** se abre en esa compra (04 · pantalla 2).
 
 ## 4. Los celulares con la huella
@@ -66,3 +70,11 @@ tickets por mail.
   **entonces** se abre esa compra.
 - **E08** **Dado** la dirección para los tickets por mail, **cuando** Carlos toca «Copiar», **entonces**
   queda copiada para pegarla en el mail.
+- **E09** **Dado** la tolerancia en $ 100 y una compra guardada sin marca, con $ 80 de diferencia,
+  **cuando** Carlos baja la tolerancia a $ 50, **entonces** la compra pasa a decir «no cierra por
+  $ 80,00».
+- **E10** **Dado** un ticket «Para revisar: no cierra por $ 150,00» y nada más marcado, **cuando**
+  Carlos sube la tolerancia a $ 200, **entonces** el ticket sigue en los tickets en curso; al abrirlo,
+  la revisión dice «Cierra» y Carlos lo guarda.
+- **E11** **Dado** una lectura que terminó en una compra, **cuando** Carlos borra esa compra,
+  **entonces** la lectura sigue en la lista con su costo, dice «compra borrada» y no se abre.

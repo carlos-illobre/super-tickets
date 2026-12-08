@@ -15,9 +15,9 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Foto del ticket | La imagen del ticket sacada con el celular | `receiptPhoto` |
 | Lector de tickets | La pieza que recibe las fotos del ticket (o el que llegó por mail) y devuelve la compra leída; hoy una IA, después un OCR | `receiptReader` |
 | Compra | Lo que se cargó de un ticket: dónde, cuándo, los ítems, los descuentos y el total | `purchase` |
-| Ítem | Un renglón de la compra: un producto, su cantidad, su precio y su importe | `item` |
+| Ítem | Un producto dentro de una compra, con su cantidad, su precio y su importe; sale de uno o más renglones del ticket | `item` |
 | Comercio | La empresa donde se hizo la compra, reconocida por su CUIT, con todas sus sucursales y formatos (Diarco y Diarco Barrio son uno) | `store` |
-| Sucursal | El local de un comercio donde se hizo la compra (383 · San Martín 546) | `branch` |
+| Sucursal | El local de un comercio donde se hizo la compra (383 · Av. San Martín 546) | `branch` |
 | Lectura | Cada vez que un lector lee la foto de un ticket; tiene su resultado, su tiempo y su costo | `reading` |
 | Producto | Lo que se compra; el mismo producto aparece en ítems de muchas compras. Es el mismo por su código de barras, en cualquier comercio; sin él, por su código interno o su descripción, dentro del comercio | `product` |
 | Código de barras | El número que identifica a un producto envasado (EAN), impreso en el ticket debajo de la descripción | `barcode` |
@@ -31,7 +31,7 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Número de comprobante | El número fiscal del ticket (02809-00202637); sirve para reconocer un ticket repetido | `receiptNumber` |
 | Ticket repetido | Un ticket que ya se había cargado antes | `duplicateReceipt` |
 | Copia del ticket | La imagen muy chica, en blanco y negro, que queda de cada foto como respaldo; la foto original se borra | `receiptCopy` |
-| Gasto del mes | Lo pagado en las compras de un mes calendario: los importes menos los descuentos | `monthlySpending` |
+| Gasto del mes | La suma de los totales de las compras de un mes calendario: lo que salió del bolsillo, con los descuentos ya restados | `monthlySpending` |
 | Inflación personal | Cuánto subieron los precios de lo que compra Carlos de un mes al otro, calculada solo con sus compras | `personalInflation` |
 | CUIT | El número fiscal de la empresa que vende; reconoce al comercio | `taxId` |
 | Unidad | Cómo se vende un producto: por unidad («un.») o por peso («kg») | `unit` |
@@ -46,3 +46,12 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Evolución del precio | El precio de un producto mes a mes | `priceHistory` |
 | Cobertura | Qué parte de lo comprado en un mes entró en el cálculo de la inflación personal | `coverage` |
 | Juego de tickets de prueba | Tickets de verdad con lo que debería leerse de cada uno, para probar y comparar lectores | `receiptTestSet` |
+| Renglón | Una línea del ticket tal como está impresa; los renglones iguales del mismo producto se juntan en un ítem | `receiptLine` |
+| Subtotal | La suma que imprime el ticket antes de los descuentos; se lee pero no se usa para el cierre | `subtotal` |
+| Marcado | Un dato que el lector no pudo leer o que no pasó un control, señalado para que Carlos lo mire | `flagged` |
+| QR fiscal | El código QR del ticket, que trae el CUIT, la fecha, el número de comprobante y el total | `fiscalQr` |
+| Precio del mes | El precio de un producto en un mes: la suma de sus importes dividida la suma de sus cantidades | `monthlyPrice` |
+| Costo de la lectura | Lo que cobró el lector por una lectura, en dólares; sumado por mes, es el gasto en lecturas | `readingCost` |
+| Lector elegido | El lector que lee los tickets que se cargan; se elige en Configuración | `selectedReader` |
+| Dirección de tickets | La dirección de mail de Supermercado a la que Carlos reenvía los tickets que le llegan por mail | `receiptsAddress` |
+| Celular con la huella | Un celular que Carlos habilitó para entrar con la huella | `trustedDevice` |

@@ -34,7 +34,9 @@ En Inicio, debajo del gasto del mes (00 · R2.3).
 - «No se pudo leer: <motivo>» o «No se pudo mandar el ticket», con sus opciones: «Reintentar»,
   «Sacar otra», «Completar a mano», «Descartar» (02 · R5; R1.4).
 
-**Se puede:** tocar uno para revisarlo (pantalla 3) o decidir sobre el repetido (pantalla 4).
+**Se puede:** tocar uno para revisarlo (pantalla 3) o decidir sobre el repetido (pantalla 4); en uno
+que no se pudo leer o mandar, usar sus opciones: «Sacar otra» abre la cámara (R2.7) y «Descartar»
+pide confirmación (R2.8).
 
 ## 3. Revisar un ticket
 
@@ -53,7 +55,8 @@ En Inicio, debajo del gasto del mes (00 · R2.3).
 
 - Corregir cualquier dato tocándolo (R4.3); el comercio se elige de una lista.
 - Agregar y quitar renglones y descuentos.
-- «Guardar» (R4.4): vuelve a donde estaba, con el aviso de guardado (R2.3).
+- «Guardar» (R4.4): vuelve a donde estaba, con el aviso de guardado (R2.3); si con lo corregido
+  resulta repetido, pasa a la pantalla 4 (R5.7).
 - «Descartar», con confirmación (R4.6).
 - Salir sin decidir: el ticket queda para revisar (R4.5).
 

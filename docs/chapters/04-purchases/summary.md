@@ -23,6 +23,8 @@ corregir y borrar. [Reglas](rules.md) · [pantallas](screens.md).
 - El gasto de una compra es su total impreso (R1.3).
 - También se corrigen el comercio y el código de un ítem; cambiar el código lo pasa a otro producto
   (R4.1, R4.3).
+- Corregir una compra recalcula todo lo que sale de ella: gastos, precios e inflación personal; el
+  comercio, la fecha y el total no se pueden dejar vacíos (R4.6, R4.7).
 
 ## Lo que falta decidir
 

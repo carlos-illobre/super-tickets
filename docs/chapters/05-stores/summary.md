@@ -19,7 +19,10 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
   «sin sucursal» (R2.2, R2.3).
 - Un ticket sin CUIT pasa por revisión, y ahí se elige el comercio o se crea uno por su nombre
   (R1.4).
-- Se unen dos sucursales del mismo comercio que son el mismo local, con confirmación (R2.5).
+- Se unen dos sucursales del mismo comercio que son el mismo local, con confirmación; la que queda
+  reconoce las direcciones de las dos (R2.5).
+- Un comercio o una sucursal sin compras dejan de existir, con el nombre que se les haya puesto
+  (R1.5, R2.6).
 - Una pantalla Comercios, en Más, para cambiar nombres y unir sucursales.
 
 ## Lo que falta decidir

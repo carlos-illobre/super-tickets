@@ -92,8 +92,9 @@ lugar y el ticket pasa por revisión (03 · R4.1).
 ## 5. Las lecturas que fallan
 
 - **R5.1** **Una imagen que no se puede leer** (borrosa, cortada, que no es un ticket): «No se pudo
-  leer este ticket: <motivo>», con «Sacar otra» (solo si vino de la cámara) y, si se leyó algo,
-  «Completar a mano», que lleva a la revisión con lo leído (03 · R4). Si no se leyó nada, «Descartar».
+  leer este ticket: <motivo>», con «Sacar otra» (solo si vino de la cámara; 03 · R2.7), «Completar a
+  mano» si se leyó algo, que lleva a la revisión con lo leído (03 · R4), y siempre «Descartar»
+  (03 · R2.8).
 - **R5.2** **Una lectura que no termina** porque el lector no responde, la cuenta de la IA se quedó
   sin saldo o se cortó la conexión: «No se pudo leer: <motivo>», con «Reintentar» y «Descartar». La
   foto se conserva hasta que se lea o se descarte. Sin saldo: «La cuenta de la IA no tiene saldo:
@@ -182,7 +183,7 @@ lugar y el ticket pasa por revisión (03 · R4.1).
 - **E22** **Dado** una foto de una mesa, **cuando** se lee, **entonces** «No se pudo leer este ticket:
   la foto no parece un ticket», con «Sacar otra» y «Descartar».
 - **E23** **Dado** una foto borrosa de la que se leyó el comercio y el total, **cuando** falla,
-  **entonces** ofrece «Sacar otra» y «Completar a mano».
+  **entonces** ofrece «Sacar otra», «Completar a mano» y «Descartar».
 - **E24** **Dado** la cuenta de la IA sin saldo, **cuando** se lee un ticket, **entonces** «No se pudo
   leer: la cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar», y la foto se conserva.
 - **E25** **Dado** una lectura que lleva 2 minutos sin respuesta, **cuando** se cumple el plazo,
