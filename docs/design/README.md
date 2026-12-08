@@ -7,7 +7,9 @@ aprobada, manda en cómo se ve y cómo se usa la aplicación; lo que tiene que p
 
 ## Qué es y cómo abrirla
 
-Hay dos maquetas, para que Carlos elija. [`mockups/index.html`](mockups/index.html) deja elegir cuál
+**Carlos aprobó la maqueta 2:** es la que manda. La 1 queda solo como referencia.
+
+Hay dos maquetas, para comparar. [`mockups/index.html`](mockups/index.html) deja elegir cuál
 abrir:
 
 | Maqueta | Archivo | Qué cambia |

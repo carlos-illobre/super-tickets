@@ -1,7 +1,7 @@
 # 00 · La aplicación: pantallas
 
 Qué muestra cada pantalla y qué se puede hacer en ella, por su funcionalidad. No dice cómo se ve: eso
-lo fija la maqueta aprobada (docs/design), todavía por hacer. Las reglas están en
+lo fija la maqueta aprobada, la [maqueta 2](../../design/mockups/v2/index.html). Las reglas están en
 [rules.md](rules.md); acá se nombran por su número.
 
 Valen para todas las pantallas de la aplicación, salvo que un capítulo diga otra cosa:
