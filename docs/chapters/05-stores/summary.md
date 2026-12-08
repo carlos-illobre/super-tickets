@@ -1,17 +1,27 @@
 # 05 · Comercios: resumen
 
-Los comercios donde se compra y sus sucursales.
+Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
+[pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **Solo supermercados.**
-- **Dos niveles:** el comercio (la cadena) y su sucursal.
-- **El CUIT queda en el comercio:** ayuda a reconocerlo en un ticket nuevo.
+- **Entra cualquier compra con ticket,** no solo de supermercados.
+- **Un comercio es una empresa, por su CUIT,** con todas sus sucursales y formatos: Diarco y Diarco
+  Barrio son uno solo (R1.1).
+- **Se crea solo** con el nombre comercial leído, que se puede cambiar (R1.2, R1.3).
+- **La sucursal** es el local donde se compró (R2.1).
+
+## Propuesto, a confirmar
+
+- La sucursal se reconoce por su número o, sin número, por su dirección; sin local en el ticket,
+  «sin sucursal» (R2.2, R2.3).
+- Un ticket sin CUIT pasa por revisión, y ahí se elige el comercio o se crea uno por su nombre
+  (R1.4).
+- Se unen dos sucursales del mismo comercio que son el mismo local, con confirmación (R2.5).
+- Una pantalla Comercios, en Más, para cambiar nombres y unir sucursales.
 
 ## Lo que falta decidir
 
-- Qué cuenta como supermercado: mayoristas, el autoservicio del barrio, la compra online ([tanda 2](../questions-round-2.md), P1).
-- Si «Diarco Barrio» y «Diarco» son el mismo comercio, cómo se nombra la sucursal, y unir dos
-  comercios que son el mismo ([tanda 2](../questions-round-2.md), P14).
+Nada.

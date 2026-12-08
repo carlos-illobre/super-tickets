@@ -1,0 +1,28 @@
+# 05 · Comercios: pantallas
+
+Qué muestra cada pantalla y qué se puede hacer en ella, por su funcionalidad; el aspecto lo fija la
+maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales de
+[00 · pantallas](../00-app/screens.md). Se llega desde Más (00 · R1.3).
+
+## 1. Comercios
+
+**Muestra:** los comercios en orden alfabético, cada uno con cuántas compras tiene y la fecha de la
+última.
+
+**Se puede:** tocar uno para ver su detalle (pantalla 2).
+
+**Vacía:** «Los comercios aparecen solos cuando cargás un ticket», con «Cargar ticket».
+
+## 2. Un comercio
+
+**Muestra:**
+
+- Su nombre y su CUIT (o «Sin CUIT»).
+- Sus sucursales, cada una con cuántas compras tiene y la fecha de la última; y, si hay, cuántas
+  compras están «sin sucursal».
+
+**Se puede:**
+
+- Cambiar el nombre del comercio o de una sucursal (R1.3, R2.4).
+- En una sucursal, «Unir con otra sucursal»: se elige la otra de la lista de este comercio y se
+  confirma (R2.5).

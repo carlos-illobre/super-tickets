@@ -1,24 +1,32 @@
 # 00 · La aplicación: resumen
 
-El marco de toda la aplicación: qué se ve al abrirla, el menú, instalarla en el celular, los estados
-de cada pantalla (vacía, cargando, sin conexión) y cómo se muestran los errores, los importes y las
-fechas.
+El marco de toda la aplicación: el menú, Inicio, los estados de cada pantalla, los errores, los
+avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](rules.md) ·
+[pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **Un solo usuario, Carlos,** en una sola aplicación web que se instala en el celular (constitución,
-  III y VI).
-- **Primero el celular:** con una mano y sin desplazarse al costado; en la computadora alcanza con
-  que funcione (constitución, III).
-- **Hace falta conexión** para cargar un ticket (03); la aplicación abierta y sin usarse no le pide
-  nada al servidor, y oculta no pide nada nunca (constitución, III).
-- **No hay notificaciones** ni avisos fuera de la aplicación: no hay presupuesto ni alertas.
-- **Los errores** van en el lugar, en castellano, y dicen qué hacer; ventanas de confirmación solo
-  para lo que no se puede recuperar (constitución, II).
+- **Un solo usuario,** en una aplicación web que se instala en el celular; en la computadora, alcanza
+  con que funcione (R1.1, R1.2).
+- **Inicio:** «Cargar ticket» grande y, debajo, el gasto del mes en curso; después, los tickets en
+  curso (R2).
+- **Sin conexión no se carga un ticket;** la aplicación abierta y sin usarse no le pide nada al
+  servidor, y oculta, nada nunca (R2.1, R3.7).
+- **No hay notificaciones,** presupuesto ni alertas.
+- **Errores en el lugar,** en castellano, diciendo qué hacer; confirmación solo para lo que no se
+  recupera (R3.4, R3.6).
+
+## Propuesto, a confirmar
+
+- El menú abajo, con Inicio, Compras, Gastos, Productos y Más (R1.3).
+- La versión nueva se toma sola al abrir la aplicación, sin preguntar (R1.5).
+- Sin conexión, cada pantalla muestra lo último que se vio, con todo lo que cambia datos apagado
+  (R3.2).
+- Todo cambio se guarda al hacerlo, con «Deshacer» durante 5 segundos (R3.5).
+- Cómo se escriben los importes, las fechas, los pesos y los porcentajes (R4).
 
 ## Lo que falta decidir
 
-- Qué se ve al abrirla: la cámara, o «Cargar ticket» con el gasto del mes ([tanda 2](../questions-round-2.md), P2).
-- El menú y el formato de importes y fechas: se escriben con las pantallas de cada capítulo.
+Nada.

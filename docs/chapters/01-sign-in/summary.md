@@ -1,18 +1,24 @@
 # 01 · Entrar: resumen
 
-Entrar y salir siendo el único usuario, y qué pasa si se pierde el celular.
+Quién entra, cómo y cuándo se le vuelve a pedir. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **Un solo usuario:** nadie más entra, aunque tenga el enlace (constitución, VI).
-- **Se entra con la huella del celular o con la cuenta de Google de Carlos,** sin contraseña.
-- **Si se pierde o se cambia el celular,** se entra con Google.
-- **Se pide entrar cada vez** que se abre la aplicación: la sesión no queda abierta.
+- **Solo Carlos:** con la huella del celular o con su cuenta de Google, la única aceptada, fijada en
+  el servidor; nadie más entra aunque tenga el enlace (R1).
+- **En la computadora,** solo con Google (R2.4).
+- **Si pierde o cambia el celular,** entra con Google (R4.3).
+- **Se pide entrar al abrir la aplicación y al volver después de más de 5 minutos oculta** (R3.1,
+  R3.2).
+
+## Propuesto, a confirmar
+
+- Después de entrar con Google en un celular nuevo, se ofrece una vez usar la huella (R2.3).
+- La lista de celulares con la huella, con «Quitar», en Configuración (R4.1, R4.2).
+- «Salir», en Más (R3.4).
 
 ## Lo que falta decidir
 
-- Qué cuenta de Google es la única aceptada (fijada en el servidor) y si en la computadora se entra
-  solo con Google ([tanda 2](../questions-round-2.md), P22).
-- Qué es «cada vez»: también después de un rato en segundo plano ([tanda 2](../questions-round-2.md), P23).
+Nada.

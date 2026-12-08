@@ -1,21 +1,30 @@
 # 07 · Análisis: resumen
 
-Cuánto se gasta por mes y cuánto sube lo que compra Carlos.
+Cuánto se gasta por mes y cuánto sube lo que compra Carlos. [Reglas](rules.md) ·
+[pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **El gasto del mes contra los meses anteriores.**
-- **El mes es el calendario,** por la fecha de la compra.
-- **El gasto es lo pagado:** el importe menos los descuentos, con IVA.
-- **La inflación personal:** cuánto subió lo que compra Carlos, calculada solo con sus compras, sin
-  datos de afuera.
-- **Todo número se abre** hasta las compras y los ítems de donde sale (constitución, V).
-- **No hay presupuesto, topes ni alertas.**
+- **El gasto del mes** es lo pagado (con descuentos restados y con IVA), por mes calendario (R1.1).
+- **Los últimos 12 meses** y «a esta altura del mes pasado» (R1.2, R1.3).
+- **La inflación personal,** con el precio antes de los descuentos, promediada por lo gastado en cada
+  producto, mes contra mes y acumulada en 12 meses, con la parte del gasto que cubre (R2).
+- **Sin INDEC,** sin categorías, presupuesto ni alertas.
+- **Todo número se abre** hasta sus compras o sus productos (R1.4, R2.8).
+
+## Propuesto, a confirmar
+
+- La inflación se pesa por lo gastado en cada producto el mes anterior (R2.3).
+- La acumulada encadena los meses que tienen número y dice con cuántos (R2.6).
+- El mes en curso también tiene inflación, marcada «en curso» (R2.7).
+
+## Lo que no se hace
+
+- Como los productos sin código de barras no se unen entre comercios, la carne o la verdura compradas
+  en otro comercio que el mes anterior no entran en la inflación personal: la cubre menos (R2.1).
 
 ## Lo que falta decidir
 
-- Cuántos meses se ven y cómo se compara el mes en curso ([tanda 2](../questions-round-2.md), P19).
-- Cómo se calcula la inflación personal ([tanda 2](../questions-round-2.md), P20).
-- Si se ve la evolución del precio de un producto ([tanda 2](../questions-round-2.md), P21).
+Nada.

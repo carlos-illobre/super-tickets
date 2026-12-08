@@ -1,27 +1,29 @@
 # 04 · Compras: resumen
 
-Las compras guardadas: la lista, el detalle de cada una con su copia del ticket, corregirlas y
-borrarlas.
+Las compras guardadas: qué tiene cada una, la lista por mes, el detalle con la copia del ticket,
+corregir y borrar. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **Todas las compras son de Carlos** y todas cuentan en el análisis.
-- **Solo compras con ticket:** no hay carga a mano de compras sin ticket.
-- **Solo desde que la aplicación está en uso:** no se traen compras anteriores.
-- **Dos renglones de un ticket se juntan en un ítem** solo si tienen el mismo código, la misma
-  descripción y el mismo precio unitario (o por kilo); la cantidad o el peso, el importe y los
-  descuentos se suman. Si algo difiere, quedan como ítems separados: ante la duda, son distintos.
-- **Las devoluciones y los renglones anulados** restan del producto; bolsas, recargos y otros
-  renglones son ítems comunes.
-- **Cada descuento se guarda con su nombre,** pegado al ítem; el de la compra entera, aparte.
-- **Borrar una compra pide confirmación,** porque no se recupera.
-- **Una compra que no cierra** queda marcada con la diferencia.
-- **El detalle muestra la copia chica del ticket** de respaldo (constitución, V).
+- **Todas las compras son de Carlos** y todas cuentan; no hay carga a mano ni se traen compras
+  anteriores; no se guarda el medio de pago.
+- **La lista, por mes,** la más nueva arriba, con comercio, sucursal, fecha, total y la marca «no
+  cierra», sin buscador (R2).
+- **Se corrige cualquier dato,** al cambiarlo y con «Deshacer», y se vuelve a controlar el cierre
+  (R4.1, R4.2).
+- **Borrar pide confirmación** y borra también la copia del ticket (R5).
+- **«Ver ticket»** muestra la copia chica a pantalla completa, con zoom (R3.2).
+
+## Propuesto, a confirmar
+
+- Lo pagado de cada ítem reparte los descuentos sobre la compra entera en proporción a su importe
+  (R1.2).
+- El gasto de una compra es su total impreso (R1.3).
+- También se corrigen el comercio y el código de un ítem; cambiar el código lo pasa a otro producto
+  (R4.1, R4.3).
 
 ## Lo que falta decidir
 
-- Qué muestra la lista de compras y si tiene buscador ([tanda 2](../questions-round-2.md), P12).
-- Qué se puede corregir de una compra guardada ([tanda 2](../questions-round-2.md), P13).
-- Dónde y cómo se ve la copia chica del ticket ([tanda 2](../questions-round-2.md), P11).
+Nada.

@@ -1,17 +1,24 @@
 # 08 · Configuración: resumen
 
-El lector elegido y cuánto se gastó en leer tickets.
+El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella y la
+dirección para los tickets por mail. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **El lector se elige en la aplicación;** en la versión 1 hay uno solo, así que la elección aparece
-  con la versión 2.
-- **La clave de la IA no se ve ni se cambia desde la aplicación:** se carga en el servidor.
-- **El gasto en la IA solo se muestra:** cuánto costó cada lectura y el total del mes, sin tope.
+- **El lector se elige acá** (aparece en la versión 2); la clave de la IA se carga en el servidor y
+  no se ve (R1).
+- **La tolerancia** para que un ticket cierre es un ajuste que arranca en $ 100 (R2.1).
+- **Lo que cuesta leer** solo se muestra, sin tope, en dólares: cada lectura y el total del mes (R3).
+
+## Propuesto, a confirmar
+
+- La tolerancia va de $ 0 a $ 100.000, y cambiarla recalcula la marca «no cierra» de las compras
+  guardadas (R2).
+- La lista de lecturas del mes muestra también las fallidas y las descartadas (R3.2).
+- Acá están los celulares con la huella y la dirección para reenviar tickets (R4, R5).
 
 ## Lo que falta decidir
 
-- Si la tolerancia de $ 100 para que un ticket cierre (capítulo 02) es un ajuste de acá ([tanda 2](../questions-round-2.md), P4).
-- En qué moneda se muestra el gasto en la IA ([tanda 2](../questions-round-2.md), P24).
+Nada.

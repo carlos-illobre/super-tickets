@@ -1,35 +1,36 @@
 # 03 · Cargar un ticket: resumen
 
-Sacarle la foto al ticket o recibirlo por mail, mandarlo a leer, revisar los que no cierran, los
-repetidos y la copia chica que queda de respaldo.
+Cómo llega un ticket (cámara o mail), cuándo se guarda solo y cuándo pasa por revisión, los
+repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** preguntas en curso.
+**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
 
 ## Lo confirmado
 
-- **El ticket llega de dos formas:** una foto sacada con la cámara de la aplicación (no se elige de
-  la galería), o por mail.
-- **Un ticket largo** se saca en las fotos que hagan falta.
-- **Hace falta conexión** para cargar: sin conexión, no se carga.
-- **Se pueden cargar varios tickets seguidos:** cada uno se lee mientras tanto, sin bloquear la
-  aplicación.
-- **Un ticket que cierra y no tiene nada marcado se guarda solo,** sin revisar: se asume que se leyó
-  bien.
-- **Solo se revisa un ticket que no cierra o tiene algún renglón marcado:** lo dudoso resaltado y la
-  foto al lado; se corrige o se completa y se confirma. Se puede confirmar aunque siga sin cerrar, y
-  queda marcado con la diferencia.
-- **Un ticket repetido** se reconoce por el comercio y el número de comprobante; se avisa, y se elige
-  si reemplaza a la compra anterior o no. Con el QR se avisa antes de pagar la lectura.
-- **La foto original no se guarda:** se lee y se borra. Queda una copia muy chica, en blanco y negro
-  y apenas legible, de respaldo para mirar un dato dudoso (constitución, V).
+- **Con la cámara de la aplicación** (no la galería), en las fotos que hagan falta; o **por mail**
+  (R1, R3).
+- **Hace falta conexión** para cargar (R1.4).
+- **Varios tickets seguidos,** sin esperar a que se lean (R2.1).
+- **El que cierra se guarda solo,** con un aviso corto y «Ver»; solo pasa por revisión el que no
+  cierra o tiene algo marcado (R2.3, R4.1; constitución, II).
+- **En la revisión se puede guardar aunque no cierre,** y queda marcado (R4.4).
+- **Por mail:** se reenvía a una dirección de Supermercado; solo se aceptan los que reenvía Carlos;
+  PDF, imagen o el ticket en el texto; mismas reglas que una foto; la fecha es la del ticket (R3).
+- **Repetido:** se avisa (antes de leer, si se lee el QR) y se elige «Reemplazar» o «No
+  reemplazar»; reemplazar borra la anterior con sus correcciones y su copia (R5).
+- **La foto original se borra;** queda una copia chica, en blanco y negro, por foto, que dura lo que
+  la compra, se ve en su detalle y no se exporta (R6).
+
+## Propuesto, a confirmar
+
+- El aviso de guardado se va solo a los 8 segundos; varios juntos se resumen en uno (R2.3, R2.6).
+- En un mail, cada PDF o imagen adjunta es un ticket; sin adjuntos, el ticket es el texto (R3.3).
+- Un mail de otro remitente se descarta sin avisar (R3.2).
+- Sin número de comprobante, un repetido se reconoce por CUIT, fecha, hora y total (R5.1).
+- Descartar un ticket en revisión pide confirmación; dejarlo para después lo conserva con su foto
+  (R4.5, R4.6).
+- Las fotos se mandan achicadas y sin los datos que les agrega el celular (R1.5).
 
 ## Lo que falta decidir
 
-- Los tickets por mail: cómo llegan, en qué forma, de qué comercios, qué pasa con un mail que no es
-  un ticket o de otro remitente, y si siguen las mismas reglas que una foto ([tanda 2](../questions-round-2.md), P7).
-- Con qué aviso se guarda solo el ticket que cierra; y el cambio en la constitución (II), que hoy
-  pide revisar y confirmar siempre ([tanda 2](../questions-round-2.md), P8).
-- Cómo se cargan varias fotos del mismo ticket ([tanda 2](../questions-round-2.md), P9).
-- Qué borra «reemplazar» un repetido ([tanda 2](../questions-round-2.md), P10).
-- La copia chica: cuánto dura, dónde se ve, si se exporta, qué pasa al reemplazar y si es una por
-  foto ([tanda 2](../questions-round-2.md), P11).
+Nada.
