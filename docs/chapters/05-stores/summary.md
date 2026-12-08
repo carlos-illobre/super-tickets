@@ -7,7 +7,7 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo confirmado
 
-- **Cada comercio se muestra con el logo de su cadena,** asociado por CUIT; sin logo conocido, un
+- **Carrefour, Disco y Diarco se muestran con su logo,** asociado por CUIT; todos los demás, con un
   círculo de color con su inicial, siempre del mismo color (R1.6).
 - **Al unir sucursales** se elige el nombre que queda y se dice la consecuencia antes de confirmar
   (R2.5).

@@ -26,10 +26,10 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
 - **R1.5** **Un comercio sin compras deja de existir** (por ejemplo, el que se creó con un CUIT mal
   leído, después de corregir la compra).
 
-- **R1.6** **Cada comercio se muestra con el logo de su cadena** si es una cadena conocida: la
-  aplicación trae los logos de las cadenas comunes de la Argentina y los asocia por CUIT. Un comercio
-  sin logo conocido (el chino del barrio, la verdulería, uno sin CUIT) se muestra con un círculo de
-  color con su inicial, siempre del mismo color para el mismo comercio. Cambiarle el nombre no le
+- **R1.6** **Carrefour, Disco y Diarco se muestran con su logo:** la aplicación trae solo esos tres
+  y los asocia por CUIT. Todos los demás comercios (Coto, el chino del barrio, la verdulería, uno sin
+  CUIT) se muestran con un círculo de color con su inicial, siempre del mismo color para el mismo
+  comercio. Cambiarle el nombre no le
   cambia el logo. Vale en las listas de Compras y de Comercios, en el detalle de la compra y del
   comercio, en el aviso de guardado (03 · R2.3) y en el repetido (03 · R5.3).
 
@@ -84,8 +84,10 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
 - **E14** **Dado** dos sucursales de Diarco con 4 y 3 compras, **cuando** Carlos elige unirlas,
   **entonces** antes de confirmar elige el nombre que queda y lee «Las 7 compras quedan en una sola
   sucursal. No se pierde ninguna compra».
-- **E15** **Dado** un ticket de Coto, cadena conocida, **cuando** se guarda, **entonces** su comercio se
-  muestra con el logo de Coto en Compras, en Comercios y en el aviso de guardado.
+- **E15** **Dado** un ticket de Carrefour, **cuando** se guarda, **entonces** su comercio se muestra con
+  el logo de Carrefour en Compras, en Comercios y en el aviso de guardado.
+- **E18** **Dado** un ticket de Coto, **cuando** se guarda, **entonces** su comercio se muestra con un
+  círculo de color con la «C», no con un logo.
 - **E16** **Dado** un ticket del «Autoservicio Lin», sin logo conocido, **cuando** se guarda,
   **entonces** el comercio se muestra con un círculo con la «A», y en todas las pantallas y compras
   tiene el mismo color.
