@@ -7,6 +7,7 @@ dirección para los tickets por mail. [Reglas](rules.md) · [pantallas](screens.
 
 ## Lo confirmado
 
+- **El tema** claro u oscuro también se elige acá (R6.1; 00 · R1.6).
 - **El lector se elige acá** (aparece en la versión 2); la clave de la IA se carga en el servidor y
   no se ve (R1).
 - **La tolerancia** para que un ticket cierre es un ajuste que arranca en $ 100 (R2.1).

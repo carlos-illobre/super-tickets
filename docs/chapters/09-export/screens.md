@@ -6,8 +6,8 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 
 ## 1. Exportar
 
-**Muestra:** qué trae la planilla, en una línea («Todas tus compras y sus ítems, en una planilla de
-Excel»), y cuántas compras hay.
+**Muestra:** qué trae cada hoja («Compras: una fila por compra», «Ítems: una fila por ítem») y
+cuánto se va a bajar: «148 compras · 1.206 ítems» (R1.6).
 
 **Se puede:** «Bajar planilla» (R1.1); mientras se arma, muestra que se está armando.
 

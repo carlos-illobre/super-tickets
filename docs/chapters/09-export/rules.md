@@ -26,6 +26,9 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
 - **R1.5** **Sin compras,** «Bajar planilla» está apagado y dice «Todavía no hay compras para
   exportar». Sin conexión, también apagado (00 · R3.2).
 
+- **R1.6** **Antes de bajarla, la pantalla dice qué trae cada hoja** («Compras: una fila por compra»,
+  «Ítems: una fila por ítem») **y cuánto se va a bajar:** «148 compras · 1.206 ítems».
+
 ## Escenarios
 
 - **E01** **Dado** el ticket de Diarco guardado, **cuando** Carlos baja la planilla, **entonces** la
@@ -42,3 +45,5 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
   archivo se llama «supermercado-2026-12-08.xlsx».
 - **E06** **Dado** una compra guardada que no cierra por $ 300,00, **cuando** Carlos baja la planilla,
   **entonces** su renglón en «Compras» dice 300 en «no cierra por»; en las que cierran, está vacío.
+- **E07** **Dado** 148 compras con 1.206 ítems, **cuando** Carlos abre Exportar, **entonces** ve qué trae
+  cada hoja y «148 compras · 1.206 ítems» antes de «Bajar planilla».

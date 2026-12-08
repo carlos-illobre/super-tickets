@@ -13,6 +13,7 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
   qué sirve (R2).
 - **Lo que cuesta leer tickets:** el gasto del mes en curso, con un acceso a la pantalla 2 (R3).
 - **Tickets por mail:** la dirección, con «Copiar» (R5).
+- **Tema:** claro u oscuro (R6.1).
 - **Celulares con la huella:** la lista, con «Quitar», y «Usar la huella en este celular» si
   corresponde (R4).
 

@@ -8,6 +8,7 @@ cuando falla. En la versión 1 lee una IA; en la versión 2, también un OCR (ca
 
 ## Lo confirmado
 
+- **Informa sus pasos mientras lee,** si puede, sin porcentaje (R1.6).
 - **Recibe el ticket** en las fotos que hagan falta, o como llegó por mail, y devuelve la compra
   leída; lo que no pudo leer queda vacío y marcado (R1).
 - **Qué se guarda:** comercio y sucursal, fecha y hora, número de comprobante, total, cantidad de

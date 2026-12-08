@@ -7,6 +7,13 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 
 ## Lo confirmado
 
+- **Varias fotos:** desde la segunda, una lista de partes en orden, con miniatura, «Repetir» y
+  «Borrar»; abajo, «Agregar otra parte» y «Leer ticket · N fotos» (R1.6).
+- **Mientras se lee,** tres pasos que se tildan, sin porcentaje (R2.9).
+- **El aviso de guardado** dice «Las cuentas cierran» (R2.3).
+- **La revisión** muestra arriba la cuenta completa y etiquetas que llevan a cada cosa a mirar (R4.2).
+- **El repetido** muestra lado a lado la compra guardada y el ticket nuevo, con «Reemplazar» o
+  «Descartar el nuevo» (R5.3).
 - **Con la cámara de la aplicación** (no la galería), en las fotos que hagan falta; o **por mail**
   (R1, R3).
 - **Hace falta conexión** para cargar (R1.4).
@@ -16,8 +23,8 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 - **En la revisión se puede guardar aunque no cierre,** y queda marcado (R4.4).
 - **Por mail:** se reenvía a una dirección de Supermercado; solo se aceptan los que reenvía Carlos;
   PDF, imagen o el ticket en el texto; mismas reglas que una foto; la fecha es la del ticket (R3).
-- **Repetido:** se avisa (antes de leer, si se lee el QR) y se elige «Reemplazar» o «No
-  reemplazar»; reemplazar borra la anterior con sus correcciones y su copia (R5).
+- **Repetido:** se avisa (antes de leer, si se lee el QR) y se elige «Reemplazar» o «Descartar
+  el nuevo»; reemplazar borra la anterior con sus correcciones y su copia (R5).
 - **La foto original se borra;** queda una copia chica, en blanco y negro, por foto, que dura lo que
   la compra, se ve en su detalle y no se exporta (R6).
 

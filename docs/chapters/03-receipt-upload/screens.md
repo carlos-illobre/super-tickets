@@ -16,9 +16,11 @@ Se abre desde «Cargar ticket» (R1.1). Ocupa toda la pantalla, sin el menú.
 **Se puede:**
 
 - Sacar la foto, con el botón al alcance del pulgar.
-- Después de cada foto, verla y elegir «Sacar otra parte», «Leer», «Volver a sacar» o «Cancelar»
-  (R1.2).
-- «Leer» vuelve a Inicio (R2.1).
+- Después de la primera foto, verla y elegir «Leer ticket · 1 foto», «Agregar otra parte», «Volver
+  a sacar» o «Cancelar» (R1.2).
+- Desde la segunda foto, la lista de partes (R1.6): cada parte en orden, con su número, su miniatura,
+  «Repetir» y «Borrar»; abajo, «Agregar otra parte» y «Leer ticket · N fotos».
+- «Leer ticket» vuelve a Inicio (R2.1).
 
 **Errores:** sin permiso para usar la cámara, dice cómo darlo en el celular.
 
@@ -28,7 +30,8 @@ En Inicio, debajo del gasto del mes (00 · R2.3).
 
 **Muestra, para cada ticket:** cuándo se cargó, cuántas fotos tiene o si vino por mail, y su estado:
 
-- «Leyendo…», con su avance.
+- «Leyendo…», con los tres pasos que se van tildando: «Comercio y fecha», «Productos y descuentos»
+  y «Comprobar el total», sin porcentaje (R2.9).
 - «Para revisar: <motivo>» (R4.1), con el comercio y el total si se leyeron.
 - «Repetido: Diarco Barrio · 06/12 · $ 77.082,15» (R5).
 - «No se pudo leer: <motivo>» o «No se pudo mandar el ticket», con sus opciones: «Reintentar»,
@@ -42,8 +45,10 @@ pide confirmación (R2.8).
 
 **Muestra:**
 
-- Arriba, por qué está para revisar, en una línea, y si cierra o por cuánto no cierra; se actualiza
-  con cada corrección (R4.2, R4.3).
+- Arriba, la cuenta completa: Productos, Descuentos, Calculado, Total leído y la diferencia; se
+  actualiza con cada corrección (R4.2, R4.3).
+- Debajo, las etiquetas de lo que hay que mirar («1 dato dudoso», «Fecha a verificar», «Falta la
+  sucursal»…); tocar una lleva a ese dato (R4.2).
 - El comercio, la sucursal, la fecha y la hora, el número de comprobante y el total, con lo marcado
   resaltado y lo que corrigió el QR señalado «según el QR».
 - Los renglones: el nombre propuesto, la descripción del ticket, el código, la cantidad o el peso, el
@@ -65,8 +70,8 @@ fecha».
 
 ## 4. Ticket repetido
 
-**Muestra:** «Ya cargaste este ticket» y la compra anterior: comercio, sucursal, fecha, total y
-cuántos productos (R5.3).
+**Muestra:** «Ya cargaste este ticket» y, lado a lado, la compra guardada y el ticket nuevo: comercio,
+sucursal, fecha, número de comprobante y total (R5.3).
 
-**Se puede:** «Ver la anterior» (abre la compra, 04 · pantalla 2), «Reemplazar» (R5.4) o «No
-reemplazar» (R5.5).
+**Se puede:** «Ver la anterior» (abre la compra, 04 · pantalla 2), «Reemplazar» (R5.4) o «Descartar
+el nuevo» (R5.5).

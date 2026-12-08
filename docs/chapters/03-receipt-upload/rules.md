@@ -19,8 +19,9 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 ## 1. Sacar el ticket
 
 - **R1.1** **«Cargar ticket»** (00 · R2.1) abre la cámara de la aplicación.
-- **R1.2** **Después de cada foto:** «Sacar otra parte» (para un ticket largo), «Leer», «Volver a
-  sacar» (descarta la última) y «Cancelar» (descarta todas, sin confirmación: no se leyó nada).
+- **R1.2** **Después de la primera foto:** se ve la foto con «Leer ticket · 1 foto», «Agregar otra
+  parte» (para un ticket largo), «Volver a sacar» y «Cancelar» (descarta todo, sin confirmación: no
+  se leyó nada). Con una sola foto no se pasa por la lista de partes.
 - **R1.3** **Las fotos van en orden** y no tienen límite: las que hagan falta. Cada foto de más cuesta
   un poco más de lectura.
 - **R1.4** **Sin conexión, no se carga:** «Cargar ticket» está apagado (00 · R2.1). Si la conexión se
@@ -28,26 +29,34 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   las fotos se conservan hasta entonces.
 - **R1.5** **Las fotos se mandan achicadas,** lo justo para que se lean bien, y sin los datos que el
   celular les agrega (ubicación, modelo).
+- **R1.6** **La lista de partes:** desde la segunda foto, cada parte aparece en una lista, en orden,
+  con su número y su miniatura, y con «Repetir» (saca de nuevo solo esa parte, que queda en su lugar)
+  y «Borrar» (la quita, sin confirmación, y las siguientes se renumeran). Abajo, «Agregar otra parte»
+  y «Leer ticket · N fotos». Si se borran todas menos una, se sigue como con una sola foto (R1.2).
 
 ## 2. Leer y guardar
 
-- **R2.1** **Al tocar «Leer»** se vuelve a Inicio, con el ticket «Leyendo…» en los tickets en curso.
-  Se puede cargar otro enseguida, sin esperar.
+- **R2.1** **Al tocar «Leer ticket»** se vuelve a Inicio, con el ticket «Leyendo…» en los tickets en
+  curso. Se puede cargar otro enseguida, sin esperar.
 - **R2.2** **Los tickets en curso** son los que se están leyendo, los que esperan revisión, los
   repetidos y los que no se pudieron leer o mandar (R1.4). Cada uno sigue su camino aunque se cargue otro o se oculte
   la aplicación (00 · R3.7).
 - **R2.3** **Un ticket que cierra** (02 · R3.7) se guarda solo: sale de los tickets en curso y
   aparece un aviso corto, en cualquier pantalla: «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5
-  productos», con «Ver», que abre la compra (04 · pantalla 2). El aviso se va solo a los 8 segundos.
+  productos · Las cuentas cierran», con «Ver», que abre la compra (04 · pantalla 2). El aviso se va solo a los 8 segundos.
 - **R2.4** **Un ticket que no cierra, o tiene algo marcado,** queda «Para revisar» (R4).
 - **R2.5** **Un ticket que no se pudo leer** queda «No se pudo leer», con sus opciones (02 · R5).
 - **R2.6** **Varios avisos juntos** (por ejemplo, al abrir la aplicación con tickets de mail ya
   leídos) se resumen en uno: «Se guardaron 2 tickets · 1 para revisar».
 - **R2.7** **«Sacar otra»,** en un ticket de la cámara que no se pudo leer (02 · R5.1), abre la
-  cámara. Al tocar «Leer», las fotos nuevas reemplazan a las del ticket fallido; con «Cancelar», el
+  cámara. Al tocar «Leer ticket», las fotos nuevas reemplazan a las del ticket fallido; con «Cancelar», el
   ticket fallido queda como estaba.
 - **R2.8** **«Descartar»,** en un ticket que no se pudo leer o mandar, pide la misma confirmación que
   en la revisión (R4.6; 00 · R3.6): se pierde la foto.
+- **R2.9** **Mientras se lee,** el ticket muestra tres pasos que se van tildando a medida que el
+  lector los termina: «Comercio y fecha», «Productos y descuentos» y «Comprobar el total». No hay
+  porcentaje: no se puede saber cuánto falta. Si el lector no informa sus pasos (02 · R1.6), se
+  muestran igual y se tildan juntos al terminar.
 
 ## 3. Los tickets por mail
 
@@ -73,8 +82,11 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   (02 · R3.4); tiene un dato que corrigió el QR (02 · R2.2); le falta el comercio, la fecha o el total
   (02 · R3.5); tiene una fecha posterior a hoy o de más de un año atrás (02 · R3.8); no trae CUIT y su nombre no es el de un comercio sin CUIT ya creado (05 · R1.4); o se
   completa a mano después de una lectura fallida (02 · R5.1).
-- **R4.2** **La revisión muestra:** arriba, en una línea, por qué está ahí («No cierra por
-  $ 1.250,00», «La fecha la corrigió el QR»); el comercio, la sucursal, la fecha y la hora, el número
+- **R4.2** **La revisión muestra:** arriba, la cuenta completa: Productos (la suma de los importes),
+  Descuentos, Calculado (la resta), Total leído y la diferencia, que se actualiza con cada corrección;
+  debajo, una etiqueta por cada cosa a mirar («No cierra por $ 1.250,00», «1 dato dudoso», «Fecha a
+  verificar», «La fecha la corrigió el QR», «Falta la sucursal»), que al tocarla lleva a ese dato;
+  después, el comercio, la sucursal, la fecha y la hora, el número
   de comprobante y el total; los renglones con lo marcado resaltado; y la foto original, para
   compararla, con zoom.
 - **R4.3** **Se puede corregir todo:** el comercio (de la lista de comercios, o uno nuevo con su
@@ -97,14 +109,16 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   CUIT, vale el mismo comercio en su lugar.
 - **R5.2** **Si el QR se lee, el repetido se reconoce antes de leer el ticket,** y la lectura no se
   paga. Si no, se reconoce después de leerlo.
-- **R5.3** **El aviso:** «Ya cargaste este ticket: Diarco Barrio · 06/12 · $ 77.082,15», con «Ver la
-  anterior», «Reemplazar» y «No reemplazar». La elección es la confirmación (00 · R3.6).
+- **R5.3** **El aviso:** «Ya cargaste este ticket», con la compra guardada y el ticket nuevo lado a
+  lado (comercio, sucursal, fecha, número de comprobante y total), para compararlos antes de elegir
+  «Reemplazar» o «Descartar el nuevo»; también «Ver la anterior». La elección es la confirmación
+  (00 · R3.6).
 - **R5.4** **«Reemplazar»** sigue con la nueva: se lee si todavía no se leyó, y se guarda sola si
   cierra o queda para revisar. La compra anterior, con sus correcciones y su copia, se borra recién
   cuando la nueva queda guardada; los productos, los nombres que Carlos les puso y las uniones
   (06 · R3) se conservan. Si la lectura nueva falla o el ticket nuevo se descarta, la anterior queda
   intacta.
-- **R5.5** **«No reemplazar»** descarta el ticket nuevo, con su foto, sin guardar nada.
+- **R5.5** **«Descartar el nuevo»** descarta el ticket nuevo, con su foto, sin guardar nada.
 - **R5.6** **Un repetido que llega por mail** queda en los tickets en curso como «Repetido», con las
   mismas opciones.
 - **R5.7** **También se controla al guardar desde la revisión:** si con lo corregido (el comercio, el
@@ -127,10 +141,10 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **E01** **Dado** Inicio con conexión, **cuando** Carlos toca «Cargar ticket», **entonces** se abre la
   cámara.
 - **E02** **Dado** una foto sacada, **cuando** Carlos toca «Sacar otra parte», saca otra y toca
-  «Leer», **entonces** el ticket se lee con las dos fotos, en orden.
+  «Leer ticket», **entonces** el ticket se lee con las dos fotos, en orden.
 - **E03** **Dado** una foto movida, **cuando** Carlos toca «Volver a sacar», **entonces** se descarta
   esa foto y la cámara queda lista para la misma parte.
-- **E04** **Dado** que Carlos tocó «Leer», **cuando** vuelve a Inicio, **entonces** ve el ticket
+- **E04** **Dado** que Carlos tocó «Leer ticket», **cuando** vuelve a Inicio, **entonces** ve el ticket
   «Leyendo…» y puede tocar «Cargar ticket» para otro.
 - **E05** **Dado** que se corta la conexión al mandar las fotos, **cuando** falla, **entonces** el
   ticket queda «No se pudo mandar el ticket» con «Reintentar» y las fotos se conservan.
@@ -183,11 +197,11 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 ### Repetidos
 
 - **E24** **Dado** el ticket de Diarco ya guardado y su QR legible, **cuando** Carlos le saca otra foto
-  y toca «Leer», **entonces** se avisa «Ya cargaste este ticket» antes de leerlo y no hay costo de
+  y toca «Leer ticket», **entonces** se avisa «Ya cargaste este ticket» antes de leerlo y no hay costo de
   lectura.
 - **E25** **Dado** el aviso de repetido, **cuando** Carlos toca «Reemplazar», **entonces** se lee la
   nueva y, si cierra, se guarda sola, y recién entonces se borra la compra anterior con su copia.
-- **E26** **Dado** el aviso de repetido, **cuando** Carlos toca «No reemplazar», **entonces** no se
+- **E26** **Dado** el aviso de repetido, **cuando** Carlos toca «Descartar el nuevo», **entonces** no se
   guarda nada y la foto se borra.
 - **E27** **Dado** un ticket sin número de comprobante y sin QR, igual a uno guardado en CUIT, fecha,
   hora y total, **cuando** se lee, **entonces** se avisa que es repetido.
@@ -203,13 +217,13 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 ### Lo que cruza reglas
 
 - **E31** **Dado** un ticket de la cámara que quedó «No se pudo leer», **cuando** Carlos toca «Sacar
-  otra», saca la foto y toca «Leer», **entonces** el ticket se lee con la foto nueva y la anterior se
+  otra», saca la foto y toca «Leer ticket», **entonces** el ticket se lee con la foto nueva y la anterior se
   borra; si en la cámara toca «Cancelar», el ticket sigue «No se pudo leer».
 - **E32** **Dado** un ticket «No se pudo leer» o «No se pudo mandar el ticket», **cuando** Carlos toca
   «Descartar», **entonces** se le pide confirmación y, al confirmar, se borran sus fotos.
 - **E33** **Dado** la revisión de un ticket de Diarco cuyo número de comprobante no se leyó, **cuando**
   Carlos escribe 02809-00202637, que ya está guardado, y toca «Guardar», **entonces** no se guarda y
-  aparece «Ya cargaste este ticket», con «Ver la anterior», «Reemplazar» y «No reemplazar».
+  aparece «Ya cargaste este ticket», con «Ver la anterior», «Reemplazar» y «Descartar el nuevo».
 - **E34** **Dado** un mail de Carlos con dos PDF, uno que cierra y otro ya cargado, **cuando** se leen,
   **entonces** el primero se guarda solo y el segundo queda «Repetido» en los tickets en curso: cada
   uno sigue su camino.
@@ -228,3 +242,27 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **E39** **Dado** hoy 08/12/2026 y un ticket leído con fecha 08/12/2027 que cierra, **cuando** se
   controla, **entonces** la fecha queda marcada y el ticket pasa por revisión en lugar de guardarse
   solo.
+
+### Lo que agregaron las mejoras aprobadas por Carlos
+
+- **E40** **Dado** una sola foto sacada, **cuando** Carlos la mira, **entonces** ve «Leer ticket · 1
+  foto» sin pasar por la lista de partes.
+- **E41** **Dado** tres partes en la lista, **cuando** Carlos toca «Repetir» en la 2 y saca otra foto,
+  **entonces** la nueva queda como parte 2, entre la 1 y la 3.
+- **E42** **Dado** tres partes en la lista, **cuando** Carlos toca «Borrar» en la 2, **entonces**
+  quedan dos, la antigua 3 pasa a ser la 2, y abajo dice «Leer ticket · 2 fotos».
+- **E43** **Dado** un ticket leyéndose, **cuando** el lector terminó con el comercio y la fecha,
+  **entonces** «Comercio y fecha» aparece tildado y los otros dos pasos no, sin porcentaje.
+- **E44** **Dado** un lector que no informa sus pasos, **cuando** termina la lectura, **entonces** los
+  tres pasos se tildan juntos.
+- **E45** **Dado** el ticket de Diarco, que cierra, **cuando** se guarda, **entonces** el aviso dice
+  «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5 productos · Las cuentas cierran».
+- **E46** **Dado** la revisión de un ticket cuyos productos suman $ 89.097,01, con $ 12.014,86 de
+  descuentos y un total leído de $ 75.832,15, **cuando** se abre, **entonces** arriba se ve Productos
+  $ 89.097,01, Descuentos −$ 12.014,86, Calculado $ 77.082,15, Total leído $ 75.832,15 y la diferencia
+  $ 1.250,00.
+- **E47** **Dado** la revisión con las etiquetas «1 dato dudoso» y «Falta la sucursal», **cuando**
+  Carlos toca «Falta la sucursal», **entonces** la pantalla lo lleva a la sucursal.
+- **E48** **Dado** un ticket repetido, **cuando** aparece el aviso, **entonces** se ven lado a lado la
+  compra guardada y el ticket nuevo, con su comercio, sucursal, fecha, número de comprobante y total,
+  antes de elegir «Reemplazar» o «Descartar el nuevo».

@@ -12,6 +12,9 @@ Valen para todas las pantallas de la aplicación, salvo que un capítulo diga ot
   (R3.3).
 - **Los cambios** se guardan al hacerlos, con «Deshacer» (R3.5); confirmación solo para lo de R3.6.
 - **El menú** abajo, siempre a la vista (R1.3), con el destino actual marcado.
+- **El selector de tema,** día o noche, siempre a la vista (R1.6).
+- **Sin conexión con la aplicación abierta,** arriba «Sin conexión · Última actualización: <cuándo>»
+  (R3.2).
 
 ## 1. Inicio
 
@@ -35,7 +38,8 @@ Lo que se ve al abrir la aplicación (R1.4).
 **Vacía:**
 
 - Sin ninguna compra todavía: en lugar del gasto del mes, «Sacale una foto a tu primer ticket», junto
-  a «Cargar ticket».
+  a «Cargar ticket», y «También podés reenviar un ticket por mail», con un acceso a la dirección
+  (R2.4; 08 · pantalla 1).
 
 ## 2. Más
 

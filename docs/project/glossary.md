@@ -55,3 +55,5 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Lector elegido | El lector que lee los tickets que se cargan; se elige en Configuración | `selectedReader` |
 | Dirección de tickets | La dirección de mail de Supermercado a la que Carlos reenvía los tickets que le llegan por mail | `receiptsAddress` |
 | Celular con la huella | Un celular que Carlos habilitó para entrar con la huella | `trustedDevice` |
+| Parte (del ticket) | Cada foto de un ticket largo, en orden | `receiptPart` |
+| Tema | Cómo se ve la aplicación: claro u oscuro | `theme` |

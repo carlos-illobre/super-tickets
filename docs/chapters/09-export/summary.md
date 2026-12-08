@@ -7,6 +7,7 @@ Llevarse los datos en una planilla. Las copias de seguridad las resuelve el dise
 
 ## Lo confirmado
 
+- **La pantalla dice qué trae cada hoja y cuánto se baja** («148 compras · 1.206 ítems») (R1.6).
 - **Solo una planilla de Excel,** con dos hojas, «Compras» e «Ítems», sin las copias del ticket (R1).
 
 ## Propuesto, a confirmar

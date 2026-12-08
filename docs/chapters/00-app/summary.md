@@ -8,6 +8,11 @@ avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](
 
 ## Lo confirmado
 
+- **Tema claro y oscuro,** con un selector de día y noche a la vista; la primera vez, el del sistema;
+  después, el que eligió Carlos, en ese dispositivo (R1.6).
+- **Sin conexión con la aplicación abierta,** dice de cuándo son los datos (R3.2).
+- **La primera vez,** Inicio también ofrece reenviar un ticket por mail (R2.4).
+- **El aviso de guardado** dice que las cuentas cierran (R3.8).
 - **Un solo usuario,** en una aplicación web que se instala en el celular; en la computadora, alcanza
   con que funcione (R1.1, R1.2).
 - **Inicio:** «Cargar ticket» grande y, debajo, el gasto del mes en curso; después, los tickets en

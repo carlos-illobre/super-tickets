@@ -24,5 +24,6 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 **Se puede:**
 
 - Cambiar el nombre del comercio o de una sucursal (R1.3, R2.4).
-- En una sucursal, «Unir con otra sucursal»: se elige la otra de la lista de este comercio y se
-  confirma (R2.5).
+- En una sucursal, «Unir con otra sucursal»: se elige la otra de la lista de este comercio, se
+  elige cuál nombre queda, se lee la consecuencia («Las N compras quedan en una sola sucursal. No se
+  pierde ninguna compra») y se confirma (R2.5).

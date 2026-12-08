@@ -20,4 +20,4 @@ leído.
 **Vacía:** sin comparaciones, explica cómo se hacen: el juego de prueba, a pedido, y «Leer con los
 dos» al cargar un ticket.
 
-En la cámara (03 · pantalla 1), en la versión 2, aparece «Leer con los dos» antes de «Leer» (R4.1).
+En la cámara (03 · pantalla 1), en la versión 2, aparece «Leer con los dos» antes de «Leer ticket» (R4.1).

@@ -37,8 +37,10 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
 - **R2.4** **Se le puede cambiar el nombre** a una sucursal, con «Deshacer».
 - **R2.5** **Dos sucursales del mismo comercio que son el mismo local** (la dirección se leyó distinto)
   se unen: sus compras pasan a una sola. Pide confirmación, porque no se puede separar después
-  (00 · R3.6). Queda la sucursal desde la que se unió, con su nombre, y desde entonces reconoce los
-  números y las direcciones de las dos, igual que al unir productos (06 · R3.4).
+  (00 · R3.6). Antes de confirmar se elige cuál de los dos nombres queda, y se dice la consecuencia:
+  «Las 7 compras quedan en una sola sucursal. No se pierde ninguna compra». Desde entonces, la
+  sucursal reconoce los números y las direcciones de las dos, igual que al unir productos
+  (06 · R3.4).
 - **R2.6** **Una sucursal sin compras deja de existir,** igual que un comercio (R1.5).
 
 ## Escenarios
@@ -72,3 +74,6 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
   dos direcciones, **entonces** va a la sucursal que quedó.
 - **E13** **Dado** dos sucursales de Diarco, **cuando** Carlos corrige la sucursal de la única compra
   de una de ellas, **entonces** esa sucursal deja de aparecer.
+- **E14** **Dado** dos sucursales de Diarco con 4 y 3 compras, **cuando** Carlos elige unirlas,
+  **entonces** antes de confirmar elige el nombre que queda y lee «Las 7 compras quedan en una sola
+  sucursal. No se pierde ninguna compra».

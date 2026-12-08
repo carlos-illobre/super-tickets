@@ -52,6 +52,11 @@ tickets por mail.
 - **R5.1** **La dirección a la que se reenvían los tickets** (03 · R3.1), con «Copiar», y una línea que
   explica que solo se aceptan los que se reenvían desde la dirección de Carlos.
 
+## 6. El tema
+
+- **R6.1** **El tema, claro u oscuro,** también se elige acá; es el mismo que el selector de día y
+  noche del marco (00 · R1.6) y se guarda en ese dispositivo.
+
 ## Escenarios
 
 - **E01** **Dado** la versión 1, **cuando** Carlos abre Configuración, **entonces** no ve la elección
@@ -78,3 +83,5 @@ tickets por mail.
   la revisión dice «Cierra» y Carlos lo guarda.
 - **E11** **Dado** una lectura que terminó en una compra, **cuando** Carlos borra esa compra,
   **entonces** la lectura sigue en la lista con su costo, dice «compra borrada» y no se abre.
+- **E12** **Dado** el tema claro, **cuando** Carlos elige oscuro en Configuración, **entonces** la
+  aplicación pasa a oscuro y el selector de día y noche lo muestra.

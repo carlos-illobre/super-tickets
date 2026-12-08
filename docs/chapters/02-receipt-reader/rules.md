@@ -38,6 +38,10 @@ descuentos $ 12.014,86, total $ 77.082,15.
 - **R1.5** **Cada lectura queda registrada** con el lector que la hizo, cuántas imágenes tenía, cuánto
   tardó, cuánto costó y si se pudo leer o por qué no (08 · R3).
 
+- **R1.6** **Mientras lee, el lector informa sus pasos, si puede:** «Comercio y fecha», «Productos y
+  descuentos» y «Comprobar el total» (03 · R2.9). No informa un porcentaje. Un lector que no puede
+  informarlos no está obligado.
+
 ## 2. El código QR
 
 - **R2.1** **Si el ticket trae el QR fiscal y se puede leer,** se lee sin mandarlo a nadie: da el
@@ -194,3 +198,5 @@ lugar y el ticket pasa por revisión (03 · R4.1).
   **entonces** aparece con su costo y «no se pudo leer».
 - **E27** **Dado** hoy 08/12/2026, **cuando** se lee un ticket con fecha 06/12/2025, **entonces** la
   fecha queda marcada y el ticket pasa por revisión aunque cierre; con fecha 06/12/2026, no.
+- **E28** **Dado** un lector que no informa sus pasos, **cuando** lee un ticket, **entonces** igual
+  devuelve la compra leída, y los pasos se tildan juntos al terminar (03 · R2.9).

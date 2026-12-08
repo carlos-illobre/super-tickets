@@ -7,6 +7,8 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo confirmado
 
+- **Al unir sucursales** se elige el nombre que queda y se dice la consecuencia antes de confirmar
+  (R2.5).
 - **Entra cualquier compra con ticket,** no solo de supermercados.
 - **Un comercio es una empresa, por su CUIT,** con todas sus sucursales y formatos: Diarco y Diarco
   Barrio son uno solo (R1.1).
