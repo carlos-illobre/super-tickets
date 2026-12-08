@@ -55,8 +55,9 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   en Configuración (08 · R5.1).
 - **R3.2** **Solo se aceptan los mails que reenvía Carlos desde su dirección,** que se fija en el
   servidor. Los demás se descartan sin leerlos (no se paga la lectura) y sin avisar.
-- **R3.3** **Qué es un ticket en un mail:** cada PDF o imagen adjunta es un ticket (un PDF de varias
-  páginas es un ticket en varias páginas). Si el mail no trae adjuntos, el ticket es el texto del
+- **R3.3** **Qué es un ticket en un mail:** si el mail trae algún PDF, cada PDF es un ticket (uno de
+  varias páginas es un ticket en varias páginas) y las imágenes adjuntas no cuentan: suelen ser logos
+  o firmas. Sin ningún PDF, cada imagen adjunta es un ticket. Sin adjuntos, el ticket es el texto del
   mail.
 - **R3.4** **Se trata igual que uno de la cámara:** se lee, se controla, se guarda solo si cierra o
   queda para revisar (R2.3, R2.4), y puede ser un repetido (R5). Como la aplicación puede estar
@@ -70,7 +71,7 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **R4.1** **Pasa por revisión un ticket que:** no cierra (02 · R3.3); tiene un renglón marcado
   (02 · R3.1); no coincide en la cantidad de unidades (02 · R3.2) o en los descuentos del pie
   (02 · R3.4); tiene un dato que corrigió el QR (02 · R2.2); le falta el comercio, la fecha o el total
-  (02 · R3.5); no trae CUIT y su nombre no es el de un comercio sin CUIT ya creado (05 · R1.4); o se
+  (02 · R3.5); tiene una fecha posterior a hoy o de más de un año atrás (02 · R3.8); no trae CUIT y su nombre no es el de un comercio sin CUIT ya creado (05 · R1.4); o se
   completa a mano después de una lectura fallida (02 · R5.1).
 - **R4.2** **La revisión muestra:** arriba, en una línea, por qué está ahí («No cierra por
   $ 1.250,00», «La fecha la corrigió el QR»); el comercio, la sucursal, la fecha y la hora, el número
@@ -98,8 +99,11 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   paga. Si no, se reconoce después de leerlo.
 - **R5.3** **El aviso:** «Ya cargaste este ticket: Diarco Barrio · 06/12 · $ 77.082,15», con «Ver la
   anterior», «Reemplazar» y «No reemplazar». La elección es la confirmación (00 · R3.6).
-- **R5.4** **«Reemplazar»** borra la compra anterior, con sus correcciones y su copia, y sigue con la
-  nueva: se lee si todavía no se leyó, y se guarda sola si cierra o queda para revisar.
+- **R5.4** **«Reemplazar»** sigue con la nueva: se lee si todavía no se leyó, y se guarda sola si
+  cierra o queda para revisar. La compra anterior, con sus correcciones y su copia, se borra recién
+  cuando la nueva queda guardada; los productos, los nombres que Carlos les puso y las uniones
+  (06 · R3) se conservan. Si la lectura nueva falla o el ticket nuevo se descarta, la anterior queda
+  intacta.
 - **R5.5** **«No reemplazar»** descarta el ticket nuevo, con su foto, sin guardar nada.
 - **R5.6** **Un repetido que llega por mail** queda en los tickets en curso como «Repetido», con las
   mismas opciones.
@@ -181,8 +185,8 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **E24** **Dado** el ticket de Diarco ya guardado y su QR legible, **cuando** Carlos le saca otra foto
   y toca «Leer», **entonces** se avisa «Ya cargaste este ticket» antes de leerlo y no hay costo de
   lectura.
-- **E25** **Dado** el aviso de repetido, **cuando** Carlos toca «Reemplazar», **entonces** se borra la
-  compra anterior con su copia, se lee la nueva y, si cierra, se guarda sola.
+- **E25** **Dado** el aviso de repetido, **cuando** Carlos toca «Reemplazar», **entonces** se lee la
+  nueva y, si cierra, se guarda sola, y recién entonces se borra la compra anterior con su copia.
 - **E26** **Dado** el aviso de repetido, **cuando** Carlos toca «No reemplazar», **entonces** no se
   guarda nada y la foto se borra.
 - **E27** **Dado** un ticket sin número de comprobante y sin QR, igual a uno guardado en CUIT, fecha,
@@ -211,3 +215,16 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   uno sigue su camino.
 - **E35** **Dado** la revisión de un ticket en la que Carlos ya corrigió un importe, **cuando** sale
   sin guardar y vuelve más tarde, **entonces** el importe corregido sigue ahí.
+
+### Lo que agregó la revisión del análisis
+
+- **E36** **Dado** que Carlos eligió «Reemplazar», **cuando** la lectura nueva falla y él descarta el
+  ticket, **entonces** la compra anterior sigue intacta, con sus correcciones y su copia.
+- **E37** **Dado** un producto al que Carlos le cambió el nombre, comprado en la compra que se
+  reemplaza, **cuando** la nueva queda guardada, **entonces** el producto sigue con el nombre que le
+  puso Carlos.
+- **E38** **Dado** un mail de Carlos con un PDF y dos imágenes, **cuando** se lee, **entonces** hay un
+  solo ticket, el del PDF; con solo las dos imágenes, serían dos tickets.
+- **E39** **Dado** hoy 08/12/2026 y un ticket leído con fecha 08/12/2027 que cierra, **cuando** se
+  controla, **entonces** la fecha queda marcada y el ticket pasa por revisión en lugar de guardarse
+  solo.

@@ -52,7 +52,9 @@ son de Carlos y todas cuentan en los gastos (07).
   descuentos); agregar y quitar ítems y descuentos. Se guarda al cambiarlo, con «Deshacer»
   (00 · R3.5).
 - **R4.2** **Al corregir se vuelven a hacer los controles** del renglón y del cierre (02 · R3.1,
-  R3.3): la marca «no cierra» y las de los renglones se ponen o se sacan solas.
+  R3.3): la marca «no cierra» y las de los renglones se ponen o se sacan solas. En un ítem hecho de
+  varios renglones juntados (02 · R4.1), cantidad × precio unitario = importe tolera un centavo por
+  cada renglón juntado: el bife, de dos renglones, hasta dos centavos.
 - **R4.3** **Cambiar el código o la descripción de un ítem** lo vuelve a unir con su producto según
   06 · R1: con uno que ya existe o con uno nuevo. **Cambiar el comercio de la compra** vuelve a unir
   todos sus ítems sin código de barras, que son productos de un comercio (06 · R1.2, R1.3), y pasa la
@@ -126,3 +128,6 @@ son de Carlos y todas cuentan en los gastos (07).
   con ese código, o crea uno, y la leche y los demás ítems con código de barras siguen en su producto.
 - **E19** **Dado** una compra con un ítem que es la única compra de su producto, **cuando** Carlos
   quita ese ítem, **entonces** el producto ya no aparece en Productos; con «Deshacer», vuelve.
+- **E20** **Dado** el bife, juntado de dos renglones (2,060 kg × $ 25.499,00 = $ 52.527,94, con
+  $ 52.527,95 de importe), **cuando** Carlos corrige otro dato de la compra, **entonces** el bife no
+  queda marcado: la diferencia de un centavo está dentro de los dos que tolera.

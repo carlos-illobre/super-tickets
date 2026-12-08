@@ -22,8 +22,8 @@ avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](
 
 - El menú abajo, con Inicio, Compras, Gastos, Productos y Más (R1.3).
 - La versión nueva se toma sola al abrir la aplicación, sin preguntar (R1.5).
-- Sin conexión, cada pantalla muestra lo último que se vio, con todo lo que cambia datos apagado
-  (R3.2).
+- Sin conexión no se entra; si la conexión se corta con la aplicación abierta, cada pantalla muestra
+  lo último que se vio, con todo lo que cambia datos apagado (R3.2).
 - Todo cambio se guarda al hacerlo, con «Deshacer» durante 5 segundos (R3.5).
 - Cómo se escriben los importes, las fechas, los pesos y los porcentajes (R4).
 

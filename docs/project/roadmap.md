@@ -7,7 +7,7 @@ proyecto»). Este archivo es la fuente de verdad de las tareas: los issues de Gi
 
 | Etapa | Qué abarca | Estado |
 |---|---|---|
-| 1. Análisis | Las reglas y las pantallas de todos los capítulos | En curso: reglas y pantallas de todos los capítulos escritas; Carlos confirma lo propuesto (sección «Propuesto, a confirmar» de cada resumen) |
+| 1. Análisis | Las reglas y las pantallas de todos los capítulos | Reglas y pantallas escritas y revisadas; sigue la maqueta. Lo propuesto, a confirmar por Carlos, está en cada resumen |
 | 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Pendiente |
 | 3. Diseño técnico | El diseño de toda la aplicación, con su revisión, y las entregas | Pendiente |
 | 4. Construcción | Las entregas, en orden | Pendiente |

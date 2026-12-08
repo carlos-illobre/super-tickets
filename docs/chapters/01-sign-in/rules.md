@@ -29,6 +29,8 @@ nadie más entra aunque tenga el enlace (constitución, VI).
   «¿Usar la huella en este celular?», con «Sí» y «Ahora no». Con «Ahora no» no se vuelve a ofrecer;
   se puede habilitar desde Configuración (08 · R4.1).
 - **R2.4** **En la computadora** se entra solo con Google.
+- **R2.5** **Sin conexión no se entra,** ni con la huella: «Hace falta conexión para entrar», con
+  «Reintentar». No se muestra nada de lo que se vio la última vez.
 
 ## 3. Cuándo se pide
 
@@ -74,3 +76,5 @@ nadie más entra aunque tenga el enlace (constitución, VI).
   **entonces** ese celular ya no entra con la huella y aparece «Deshacer»; el otro sigue igual.
 - **E12** **Dado** que Carlos toca «Salir», **cuando** se cierra la sesión, **entonces** queda la
   pantalla para entrar y «atrás» no muestra nada de adentro.
+- **E13** **Dado** el celular sin conexión y la huella habilitada, **cuando** Carlos abre la aplicación,
+  **entonces** ve «Hace falta conexión para entrar» con «Reintentar», sin que se le pida la huella.

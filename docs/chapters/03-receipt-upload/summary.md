@@ -24,7 +24,12 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 ## Propuesto, a confirmar
 
 - El aviso de guardado se va solo a los 8 segundos; varios juntos se resumen en uno (R2.3, R2.6).
-- En un mail, cada PDF o imagen adjunta es un ticket; sin adjuntos, el ticket es el texto (R3.3).
+- En un mail, si hay algún PDF, solo los PDF son tickets; las imágenes cuentan solo si no hay ningún
+  PDF; sin adjuntos, el ticket es el texto (R3.3).
+- Reemplazar un repetido borra la compra anterior recién cuando la nueva queda guardada, y conserva
+  los productos, sus nombres y sus uniones; si la nueva falla o se descarta, la anterior queda
+  intacta (R5.4).
+- Un ticket con fecha posterior a hoy, o de más de un año atrás, pasa por revisión (R4.1).
 - Un mail de otro remitente se descarta sin avisar (R3.2).
 - Sin número de comprobante, un repetido se reconoce por CUIT, fecha, hora y total (R5.1).
 - Descartar un ticket en revisión pide confirmación; dejarlo para después lo conserva con su foto

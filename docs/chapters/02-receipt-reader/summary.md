@@ -27,6 +27,8 @@ cuando falla. En la versión 1 lee una IA; en la versión 2, también un OCR (ca
 
 ## Propuesto, a confirmar
 
+- Una fecha posterior a hoy, o de más de un año atrás, queda marcada y el ticket pasa por revisión
+  (R3.8).
 - El código es de barras si tiene 8, 12 o 13 dígitos con su dígito verificador correcto; si no, es
   interno (R4.5).
 - Los descuentos del pie son el resumen de los de los renglones; uno que no figura en ningún renglón

@@ -71,6 +71,8 @@ lugar y el ticket pasa por revisión (03 · R4.1).
   se puede guardar solo; esos datos quedan marcados.
 - **R3.6** **El CUIT tiene un dígito verificador:** uno que no lo cumple se toma como no leído.
 - **R3.7** **Un ticket que pasa todos los controles «cierra»** y se guarda solo (03 · R2.3).
+- **R3.8** **Una fecha dudosa:** una fecha posterior a hoy, o de más de un año atrás, queda marcada:
+  lo más probable es que se haya leído mal un dígito.
 
 ## 4. Los renglones
 
@@ -190,3 +192,5 @@ lugar y el ticket pasa por revisión (03 · R4.1).
   **entonces** se da por fallida, con «Reintentar».
 - **E26** **Dado** una lectura fallida que el lector cobró, **cuando** se mira el gasto de lecturas,
   **entonces** aparece con su costo y «no se pudo leer».
+- **E27** **Dado** hoy 08/12/2026, **cuando** se lee un ticket con fecha 06/12/2025, **entonces** la
+  fecha queda marcada y el ticket pasa por revisión aunque cierre; con fecha 06/12/2026, no.

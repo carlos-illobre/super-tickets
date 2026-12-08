@@ -12,6 +12,7 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 - En un celular con la huella habilitada: el pedido de la huella enseguida (R2.1); si se cancela o
   falla, «Usar la huella» y «Entrar con Google».
 - En un celular sin la huella o en la computadora: solo «Entrar con Google» (R2.2, R2.4).
+- Sin conexión: solo «Hace falta conexión para entrar», con «Reintentar» (R2.5).
 - Si se intentó con otra cuenta de Google: «Esta cuenta no puede entrar a Supermercado» (R1.2).
 
 **Se puede:**

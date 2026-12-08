@@ -18,6 +18,8 @@ corregir y borrar. [Reglas](rules.md) · [pantallas](screens.md).
 
 ## Propuesto, a confirmar
 
+- En un ítem juntado de varios renglones, el control del renglón tolera un centavo por renglón
+  (R4.2).
 - Lo pagado de cada ítem reparte los descuentos sobre la compra entera en proporción a su importe
   (R1.2).
 - El gasto de una compra es su total impreso (R1.3).
