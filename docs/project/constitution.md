@@ -70,9 +70,9 @@ comparar con los mismos tickets: cuánto aciertan, cuánto tardan y cuánto cues
 ### V. Todo número dice de dónde sale
 
 Cada gasto, total o promedio que muestra la aplicación se puede abrir hasta llegar a la compra y a
-los ítems de donde sale. **La aplicación no guarda la foto del ticket:** se guardan solo los datos
-leídos, para no gastar espacio. La foto existe mientras se lee y se revisa, y se borra al confirmar
-la compra.
+los ítems de donde sale, y la compra, hasta su ticket. **La foto original no se guarda:** se lee, y
+de ella queda solo una copia muy chica, en blanco y negro y apenas legible (unos 5 MB por año), como
+respaldo para mirar un dato dudoso después. Así se ahorra espacio sin perder el respaldo.
 
 ### VI. Los datos son de Carlos
 
