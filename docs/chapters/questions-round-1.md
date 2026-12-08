@@ -114,17 +114,10 @@ c) Como b, pero solo se manda con wifi, para no gastar datos móviles.
 **→ b**, con una foto achicada (unos cientos de KB, no los 4 MB de la cámara). La c la dejaría como
 opción si te preocupan los datos.
 
-**P14. ¿Se guarda la foto de cada ticket?**
-a) Sí, siempre, achicada pero legible, como respaldo de lo cargado.
-b) Solo hasta confirmar la compra; después se borra.
-c) Se guarda un tiempo (por ejemplo, 12 meses) y después se borra sola.
-d) Se elige en cada ticket.
-**→ a.** A favor: es la prueba de lo cargado (la constitución pide que todo número llegue a su
-ticket, y la foto es el último paso), permite corregir algo meses después y es lo que hace falta para
-comparar lectores en la versión 2 (P44). En contra: ocupa lugar (unos 300 KB por ticket, unos
-40 MB por año con 10 tickets por semana, manejable gratis) y es información personal (dónde y cuándo
-comprás, cómo pagás) que queda guardada en un servidor; se protege igual que el resto de los datos.
-La b ahorra lugar pero deja la compra sin respaldo.
+**P14. ¿Se guarda la foto de cada ticket?** **Contestada por Carlos: no.** Se guardan solo los datos
+leídos, para ahorrar espacio. La foto vive en el celular mientras espera ser leída (P13) y hasta
+confirmar la compra; después se borra. Los tickets de prueba para comparar lectores (P44) se guardan
+aparte, en el repositorio.
 
 ---
 
@@ -407,7 +400,7 @@ a) Con un juego de tickets de prueba: fotos tuyas elegidas, con lo que debería 
 (lo armamos a partir de tickets ya revisados), que se leen con los dos lectores y se comparan
 aciertos, tiempo y costo.
 b) Además, en el uso diario: un ticket puntual se puede leer con los dos y ver cuál acertó.
-**→ a**, y b como opción. Para la a hacen falta las fotos originales (P14). Una advertencia sobre la
+**→ a**, y b como opción. Las fotos del juego de prueba se guardan en el repositorio, no en la aplicación (P14). Una advertencia sobre la
 versión 2: un OCR devuelve texto, no la compra armada; para que sea comparable hay que escribir, para
 cada formato de ticket, la parte que entiende ese texto (qué renglón es un ítem, cuál un descuento).
 Funciona bien con pocos comercios de formato fijo y mal con muchos. Lo sabremos con la comparación,

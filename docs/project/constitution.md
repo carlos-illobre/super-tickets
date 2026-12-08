@@ -69,16 +69,19 @@ comparar con los mismos tickets: cuánto aciertan, cuánto tardan y cuánto cues
 
 ### V. Todo número dice de dónde sale
 
-Cada gasto, total o promedio que muestra la aplicación se puede abrir hasta llegar a los tickets y
-a los ítems de donde sale. La foto del ticket queda como respaldo de lo cargado mientras Carlos no
-decida otra cosa.
+Cada gasto, total o promedio que muestra la aplicación se puede abrir hasta llegar a la compra y a
+los ítems de donde sale. **La aplicación no guarda la foto del ticket:** se guardan solo los datos
+leídos, para no gastar espacio. La foto existe mientras se lee y se revisa, y se borra al confirmar
+la compra.
 
 ### VI. Los datos son de Carlos
 
 - La aplicación tiene un solo usuario. Nadie más entra, aunque tenga el enlace.
 - Los datos solo salen hacia el lector de tickets elegido, y solo la foto que se lee.
-- Siempre HTTPS. Ni datos ni secretos entran en el repositorio; el `.env` lleva solo lo que cambia
-  entre ambientes, sin valores por omisión.
+- Siempre HTTPS. Ni datos de la aplicación ni secretos entran en el repositorio; el `.env` lleva solo
+  lo que cambia entre ambientes, sin valores por omisión. La excepción son los tickets de prueba
+  (VIII), que Carlos elige para el repositorio, sin los datos internos de la foto (modelo del
+  celular, ubicación).
 - Hay copias de los datos, y Carlos puede llevarse todo en un archivo cuando quiera.
 
 ### VII. Costo cero, salvo leer tickets
@@ -95,7 +98,7 @@ aplicación muestra cuánto se gastó en eso.
 - **Pruebas unitarias rápidas:** todas juntas en menos de 30 segundos, sin Docker.
 - **Cobertura del 100 % de líneas y ramas.** Una línea que ninguna prueba necesita, sobra.
 - **El lector de tickets se prueba con tickets de verdad:** un juego de fotos con lo que debería
-  leerse de cada una, que sirve para probar y para comparar lectores. Las pruebas comunes no llaman
+  leerse de cada una, en `tests/receipts/`, que sirve para probar y para comparar lectores. Las pruebas comunes no llaman
   a la IA: usan lo que ya respondió, guardado.
 - Las pruebas de punta a punta son pocas: solo los caminos principales y lo que una unitaria no
   puede probar.
