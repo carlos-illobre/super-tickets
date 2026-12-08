@@ -7,25 +7,26 @@ maqueta de [docs/design](../design/README.md) vale). Describen el estado actual;
 en los commits.
 
 La lista de capítulos y su estado también está en el [plan](../project/roadmap.md). Las preguntas
-abiertas a Carlos están en [questions-round-1.md](questions-round-1.md), un archivo de trabajo que
+abiertas a Carlos están en [questions-round-2.md](questions-round-2.md), un archivo de trabajo que
 se borra cuando se contestan y sus respuestas pasan a cada capítulo.
 
 | Capítulo | Qué cubre | Depende de | Versión | Estado |
 |---|---|---|---|---|
-| 00 · La aplicación (`00-app`) | El marco: el menú, instalarla en el celular, los estados vacíos, cargando y sin conexión, los errores, el formato de los importes, las fechas y los pesos | — | 1 | Preguntas en curso |
-| 01 · Entrar (`01-sign-in`) | Entrar y salir siendo el único usuario, cuánto dura la sesión, qué ve quien tiene el enlace y no es Carlos | 00 | 1 | Preguntas en curso |
-| 02 · Lector de tickets (`02-receipt-reader`) | Lo que vale para cualquier lector: qué recibe (una o varias fotos) y qué devuelve (la compra leída, con lo no leído marcado); el control de que los números cierren; las lecturas que fallan; el tiempo y el costo de cada lectura. El lector con IA (versión 1) y con OCR (versión 2) | 00 | 1 y 2 | Preguntas en curso |
-| 03 · Cargar un ticket (`03-receipt-upload`) | Sacar la foto o elegirla de la galería, mandarla a leer, ver el avance sin quedar bloqueado, varios tickets seguidos, sin señal, qué pasa con la foto después | 02 | 1 | Preguntas en curso |
-| 04 · Revisar y confirmar (`04-receipt-review`) | Mirar lo leído al lado de la foto, corregir lo marcado, los tickets que no cierran, los duplicados, unir cada ítem con su producto, y confirmar | 03, 06, 07, 08 | 1 | Preguntas en curso |
-| 05 · Compras (`05-purchases`) | El historial de compras y su detalle, corregir o borrar una compra ya confirmada, la carga a mano sin ticket, los descuentos y el medio de pago | 04 | 1 | Preguntas en curso |
-| 06 · Comercios (`06-stores`) | Los comercios (la cadena y su sucursal), cómo se reconocen en un ticket nuevo, cambiarles el nombre, unir dos que son el mismo | 00 | 1 | Preguntas en curso |
-| 07 · Productos (`07-products`) | Qué es «el mismo producto» entre tickets y entre comercios (código de barras, código interno, a mano), su nombre, su contenido (800 g, 2,25 L) y el precio por kilo o por litro, unir y separar productos, su historia de precios | 06 | 1 | Preguntas en curso |
-| 08 · Categorías (`08-categories`) | Las categorías de los productos, quién las pone y cómo se cambian | 07 | 1 | Preguntas en curso |
-| 09 · Análisis (`09-analysis`) | Cuánto se gasta por mes, en qué categoría, en qué comercio y en qué producto; la evolución de los precios; el ahorro por descuentos; cada número abre hasta sus tickets | 05, 06, 07, 08 | 1 | Preguntas en curso |
-| 10 · Presupuesto y alertas (`10-budget`) | Un tope de gasto y los avisos (de gasto o de precio), si Carlos los quiere | 09 | 1 | Preguntas en curso: falta decidir si va |
-| 11 · Configuración (`11-settings`) | El lector elegido, su clave, cuánto se gastó en leer tickets y un tope para ese gasto | 02 | 1 | Preguntas en curso |
-| 12 · Copias y exportación (`12-backup-export`) | Las copias de los datos, llevarse todo en un archivo, recuperar desde una copia, traer compras anteriores | 05 | 1 | Preguntas en curso |
-| 13 · Comparar lectores (`13-reader-comparison`) | El juego de tickets de prueba con lo que debería leerse, leer los mismos tickets con los dos lectores y comparar cuánto aciertan, cuánto tardan y cuánto cuestan | 02, 11 | 2 | Preguntas en curso |
+| 00 · La aplicación ([`00-app`](00-app/summary.md)) | El marco: qué se ve al abrirla, el menú, instalarla en el celular, los estados vacíos, cargando y sin conexión, los errores, el formato de importes y fechas | — | 1 | Preguntas en curso |
+| 01 · Entrar ([`01-sign-in`](01-sign-in/summary.md)) | Entrar con la huella siendo el único usuario, cada vez que se abre; recuperar el acceso si se pierde el celular | 00 | 1 | Preguntas en curso |
+| 02 · Lector de tickets ([`02-receipt-reader`](02-receipt-reader/summary.md)) | Qué recibe (las fotos de un ticket) y qué devuelve cualquier lector; qué se lee; el control de que cierre; el QR; las lecturas fallidas; tiempo y costo de cada lectura. La IA (v1) y el OCR (v2) | 00 | 1 y 2 | Preguntas en curso |
+| 03 · Cargar un ticket ([`03-receipt-upload`](03-receipt-upload/summary.md)) | Sacar las fotos con la cámara, mandarlas a leer, varios tickets seguidos, guardar solo lo que cierra, revisar lo que no, los repetidos, la copia chica de respaldo | 02, 05, 06 | 1 | Preguntas en curso |
+| 04 · Compras ([`04-purchases`](04-purchases/summary.md)) | La lista y el detalle de las compras con su copia del ticket, los descuentos, juntar renglones del mismo producto, corregir y borrar | 03 | 1 | Preguntas en curso |
+| 05 · Comercios ([`05-stores`](05-stores/summary.md)) | Los comercios (cadena) y sus sucursales, reconocerlos, renombrarlos, unirlos | 00 | 1 | Preguntas en curso |
+| 06 · Productos ([`06-products`](06-products/summary.md)) | El mismo producto entre tickets y comercios, su nombre, unir y separar a mano, su historia de precios | 05 | 1 | Preguntas en curso |
+| 07 · Análisis ([`07-analysis`](07-analysis/summary.md)) | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Preguntas en curso |
+| 08 · Configuración ([`08-settings`](08-settings/summary.md)) | El lector elegido y cuánto se gastó en leer tickets | 02 | 1 y 2 | Preguntas en curso |
+| 09 · Exportar ([`09-export`](09-export/summary.md)) | Llevarse los datos en una planilla | 04 | 1 | Preguntas en curso |
+| 10 · Comparar lectores ([`10-reader-comparison`](10-reader-comparison/summary.md)) | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Preguntas en curso |
+
+**Lo que no está, y por qué:** no hay categorías, presupuesto ni alertas, ni carga a mano de compras
+sin ticket: Carlos no los necesita. Las copias de seguridad no son un capítulo: las resuelve el
+diseño técnico (constitución, VI).
 
 Los requerimientos no funcionales generales (un solo usuario, el celular primero, el costo cero,
 los datos de Carlos) están en la [constitución](../project/constitution.md).

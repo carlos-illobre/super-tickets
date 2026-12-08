@@ -7,7 +7,7 @@ proyecto»). Este archivo es la fuente de verdad de las tareas: los issues de Gi
 
 | Etapa | Qué abarca | Estado |
 |---|---|---|
-| 1. Análisis | Las reglas y las pantallas de todos los capítulos | En curso: primera tanda de preguntas a Carlos ([questions-round-1.md](../chapters/questions-round-1.md)) |
+| 1. Análisis | Las reglas y las pantallas de todos los capítulos | En curso: segunda tanda de preguntas a Carlos ([questions-round-2.md](../chapters/questions-round-2.md)) |
 | 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Pendiente |
 | 3. Diseño técnico | El diseño de toda la aplicación, con su revisión, y las entregas | Pendiente |
 | 4. Construcción | Las entregas, en orden | Pendiente |
@@ -28,20 +28,17 @@ arquitecto en la etapa 3.
 
 | # | Módulo | Qué cubre | Depende de | Versión | Estado |
 |---|---|---|---|---|---|
-| 00 | `app` | El marco: menú, instalarla en el celular, estados vacíos, cargando y sin conexión, errores, formato de importes y fechas | — | 1 | Preguntas en curso |
-| 01 | `sign-in` | Entrar y salir siendo el único usuario; la sesión | 00 | 1 | Preguntas en curso |
-| 02 | `receipt-reader` | Qué recibe y qué devuelve cualquier lector; el control de que los números cierren; lecturas fallidas; tiempo y costo de cada lectura; el lector con IA (v1) y con OCR (v2) | 00 | 1 y 2 | Preguntas en curso |
-| 03 | `receipt-upload` | Sacar o elegir la foto, mandarla a leer, el avance, varios tickets seguidos, sin señal, la foto después | 02 | 1 | Preguntas en curso |
-| 04 | `receipt-review` | Revisar lo leído junto a la foto, corregir, tickets que no cierran, duplicados, unir ítems con productos, confirmar | 03, 06, 07, 08 | 1 | Preguntas en curso |
-| 05 | `purchases` | Historial y detalle de compras, corregir o borrar, carga a mano sin ticket, descuentos y medio de pago | 04 | 1 | Preguntas en curso |
-| 06 | `stores` | Comercios (cadena y sucursal), reconocerlos, renombrarlos, unirlos | 00 | 1 | Preguntas en curso |
-| 07 | `products` | El mismo producto entre tickets y comercios, su nombre, su contenido y el precio por kilo o litro, unir y separar, historia de precios | 06 | 1 | Preguntas en curso |
-| 08 | `categories` | Las categorías de los productos, quién las pone y cómo se cambian | 07 | 1 | Preguntas en curso |
-| 09 | `analysis` | Gasto por mes, categoría, comercio y producto; evolución de precios; ahorro; cada número abre hasta sus tickets | 05, 06, 07, 08 | 1 | Preguntas en curso |
-| 10 | `budget` | Tope de gasto y avisos de gasto o de precio, si se quieren | 09 | 1 | Preguntas en curso: falta decidir si va |
-| 11 | `settings` | El lector elegido, su clave, el gasto en leer tickets y su tope | 02 | 1 | Preguntas en curso |
-| 12 | `backup-export` | Copias, llevarse todo en un archivo, recuperar, traer compras anteriores | 05 | 1 | Preguntas en curso |
-| 13 | `reader-comparison` | El juego de tickets de prueba y la comparación de lectores: aciertos, tiempo y costo | 02, 11 | 2 | Preguntas en curso |
+| 00 | `app` | El marco: qué se ve al abrirla, el menú, instalarla en el celular, los estados vacíos, cargando y sin conexión, los errores, el formato de importes y fechas | — | 1 | Preguntas en curso |
+| 01 | `sign-in` | Entrar con la huella siendo el único usuario, cada vez que se abre; recuperar el acceso si se pierde el celular | 00 | 1 | Preguntas en curso |
+| 02 | `receipt-reader` | Qué recibe (las fotos de un ticket) y qué devuelve cualquier lector; qué se lee; el control de que cierre; el QR; las lecturas fallidas; tiempo y costo de cada lectura. La IA (v1) y el OCR (v2) | 00 | 1 y 2 | Preguntas en curso |
+| 03 | `receipt-upload` | Sacar las fotos con la cámara, mandarlas a leer, varios tickets seguidos, guardar solo lo que cierra, revisar lo que no, los repetidos, la copia chica de respaldo | 02, 05, 06 | 1 | Preguntas en curso |
+| 04 | `purchases` | La lista y el detalle de las compras con su copia del ticket, los descuentos, juntar renglones del mismo producto, corregir y borrar | 03 | 1 | Preguntas en curso |
+| 05 | `stores` | Los comercios (cadena) y sus sucursales, reconocerlos, renombrarlos, unirlos | 00 | 1 | Preguntas en curso |
+| 06 | `products` | El mismo producto entre tickets y comercios, su nombre, unir y separar a mano, su historia de precios | 05 | 1 | Preguntas en curso |
+| 07 | `analysis` | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Preguntas en curso |
+| 08 | `settings` | El lector elegido y cuánto se gastó en leer tickets | 02 | 1 y 2 | Preguntas en curso |
+| 09 | `export` | Llevarse los datos en una planilla | 04 | 1 | Preguntas en curso |
+| 10 | `reader-comparison` | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Preguntas en curso |
 
 ## Librerías compartidas
 
