@@ -10,3 +10,4 @@ negocio vive acá: esas están en los capítulos.
   las cuentas y la seguridad.
 - Las entregas de la etapa 4 están en el [plan del proyecto](../project/roadmap.md#entregas).
 - Las variables del servidor, en [`.env.example`](../../.env.example).
+- [La revisión del diseño](design-review.md): los hallazgos de la etapa 3b y lo que decide Carlos.

@@ -21,11 +21,21 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 
 - `save(draft, tx)`: crea la compra desde una compra leída o revisada: pide a `stores` el comercio y
   la sucursal (`stores.resolve`), a `products` el producto de cada ítem (`products.resolveMany`), y
-  publica «compra guardada».
+  publica «compra guardada». **Antes de escribir toma un candado de la base**
+  (`pg_advisory_xact_lock`, uno solo para guardar compras) y vuelve a buscar el repetido dentro de la
+  transacción: dos tickets iguales que terminan de leerse a la vez (dos PDF iguales en un mail, el
+  mismo ticket por la cámara y por mail) no quedan guardados dos veces; el segundo queda repetido
+  (03 · R5.1).
 - `findDuplicate({ taxId, storeId, receiptNumber, date, time, totalCents })` (03 · R5.1).
 - `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
-- Para `analysis`, `products` y `export`: `monthTotals(from, to)`, `itemsForMonths(from, to)`,
-  `itemsOfProduct(productId)`, `allForExport()` (todo en lote, sin una consulta por fila).
+- Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
+  to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
+  último precio, comercios, última compra), `storeStats(storeId)` (compras por sucursal y sin
+  sucursal, con la última fecha), `allForExport()`: todo en lote, sin una consulta por fila.
+- **Lo que queda sin compras:** al guardar, corregir y borrar, calcula qué productos, comercios y
+  sucursales se quedaron sin ítems ni compras y llama a `products.markOrphaned(ids, tx)` y
+  `stores.markOrphaned(…, tx)`. El cambio inverso de «Deshacer» lleva esos identificadores, y al
+  aplicarlo les quita la marca (ver «Deshacer» en el [README](README.md)).
 
 ## API (`/api/purchases/…`)
 
@@ -33,7 +43,7 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 |---|---|---|
 | `GET /?month=YYYY-MM` | — | `{ month, count, totalCents, isCurrent, purchases: [{ id, store, branch, date, time, totalCents, notBalancedByCents }] }` (R2) |
 | `GET /:id` | — | el detalle (R3.1): comercio con logo, sucursal, fecha, hora, número, ítems con producto, lo pagado, descuentos, total, ahorro, marcas, `version`, `copyCount` |
-| `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=86400, immutable` |
+| `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=31536000, immutable`: una copia nunca cambia (si la compra se reemplaza, la nueva tiene otro `id`), así volver a mirarla no gasta datos. Se pide recién con «Ver ticket» |
 | `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de: `field` (comercio, sucursal, fecha, hora, número, total), `item` (cambiar uno), `addItem`, `removeItem`, `itemDiscount`, `purchaseDiscount`. `undo` es el cambio inverso, listo para mandar |
 | `DELETE /:id` | `{ version }` | `204` (R5) |
 
@@ -43,9 +53,11 @@ estaba), `404`.
 ## Eventos
 
 Publica, dentro de la transacción: `purchase-saved { purchaseId, readingId? }`, `purchase-changed {
-purchaseId, months, productIds }`, `purchase-deleted { purchaseId }`. Los escuchan `receipt-reader`
-(08 · R3.2), `products` y `stores` (marcar lo que quedó sin compras, ver «Deshacer» en
-[README](README.md)).
+purchaseId, months, productIds }`, `purchase-deleted { purchaseId }`. Los escucha `receipt-reader`
+(08 · R3.2) y, en la versión 2, `reader-comparison`.
+
+Escucha, dentro de la misma transacción: `products-merged { keepId, removeId }` (pasa los ítems de
+uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las compras, 05 · R2.5).
 
 ## Corregir (`rules.ts`)
 

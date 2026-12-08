@@ -39,13 +39,17 @@ celular (`platform/images/`) y su contenedor de imágenes (su ADR-023).
 
 El servidor no abre ninguna imagen ni PDF: se los pasa al contenedor `images`, aislado como el de
 Ferrebress (sin red hacia afuera, sin el `.env`, sin la base ni los archivos, disco de solo lectura,
-sin privilegios, con tope de memoria, de procesos y de tiempo). Allí:
+sin privilegios, con tope de memoria, de procesador, de procesos y de tiempo). A diferencia de
+Ferrebress, tiene su propia imagen, con sharp y poppler y sin el código del servidor (ADR-003).
+Allí:
 
 - **sharp** abre solo JPEG, PNG y WebP (los demás lectores de libvips bloqueados), con tope de 50
   millones de píxeles, gira según la orientación y devuelve siempre un archivo nuevo, sin los datos
   del original.
-- **poppler** (`pdftoppm`, del paquete de Alpine) pasa cada página de un PDF a imagen, a 150 ppp, con
-  tope de 20 páginas y de 30 segundos.
+- **poppler** (`pdftoppm`, del paquete de Alpine) pasa cada página de un PDF a imagen, a 150 ppp
+  pero con el lado más largo en 2.576 px como mucho (`-scale-to`), así una página armada de un
+  tamaño absurdo no se convierte en una imagen gigante; con tope de 20 páginas y de 30 segundos.
+  Antes, `pdfinfo` cuenta las páginas: un PDF de más de 20 no se abre.
 - Tres trabajos:
   - `normalize`: una foto de la cámara o de un mail, a JPEG nuevo de hasta 2.576 px de lado, sin
     datos. Es lo que se guarda mientras el ticket está en curso y lo que se manda a la IA. A la IA

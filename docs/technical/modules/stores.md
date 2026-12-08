@@ -18,22 +18,28 @@ sucursales.
   normalizada, R2.2). Devuelve `{ storeId, branchId | null, isNewStoreWithoutTaxId }`.
 - `findWithoutTaxIdByName(name)`: para decidir si un ticket sin CUIT pasa por revisión (03 · R4.1).
 - `summaries(ids)`: nombre, logo o inicial y color, para las otras pantallas.
-- Escucha `purchase-changed` y `purchase-deleted`: marca `orphaned_at` en lo que quedó sin compras; una
-  tarea lo borra al minuto si sigue igual (R1.5, R2.6).
+- `markOrphaned({ storeIds, branchIds }, tx)`: lo llama `purchases` con lo que se quedó sin compras;
+  una tarea lo borra al minuto si sigue igual (R1.5, R2.6). `resolve` reutiliza lo marcado solo con
+  el `storeId` y el `branchId` del cambio inverso de «Deshacer»; con un ticket nuevo, borra lo
+  marcado y crea de nuevo (E10).
+- **Lo que lee de las compras** (cuántas tiene cada sucursal y la última) lo declara como
+  `PurchaseFacts` y lo conecta `main.ts` con la fachada de `purchases`, sin importarla (ver [la
+  arquitectura](../architecture.md)).
 
 ## API (`/api/stores/…`)
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `GET /` | — | `[{ id, name, logo \| null, initial, color, purchaseCount, lastPurchaseDate }]` |
-| `GET /:id` | — | el comercio con su CUIT, sus sucursales (con cuántas compras cada una) y sus compras |
+| `GET /` | — | `[{ id, name, logo \| null, initial, color, purchaseCount, lastPurchaseDate }]`, por nombre (05 · pantalla 1) |
+| `GET /:id` | — | `{ store: { id, name, taxId \| null, logo, initial, color, version }, branches: [{ id, name, purchaseCount, lastPurchaseDate, version }], withoutBranchCount }` (05 · pantalla 2): sin la lista de compras, que la pantalla no muestra |
 | `PATCH /:id` | `{ name, version }` | `{ store, undo }` (R1.3) |
 | `PATCH /branches/:id` | `{ name, version }` | `{ branch, undo }` (R2.4) |
 | `POST /branches/merge` | `{ keepId, removeId, keepName }` | la sucursal unida (R2.5). Sin deshacer: pide confirmación en la aplicación |
 
 ## Eventos
 
-Publica `stores-merged` (para nada más que la pantalla a la vista). Escucha los de `purchases`.
+Publica `branches-merged { keepId, removeId }`, dentro de la transacción de unir: lo escucha
+`purchases`, que pasa las compras de una sucursal a la otra. No escucha nada.
 
 ## Pantallas
 
@@ -46,8 +52,10 @@ Publica `stores-merged` (para nada más que la pantalla a la vista). Escucha los
 
 - **Normalizar** nombres y direcciones (`src/shared/text/`): sin mayúsculas, acentos, espacios de más
   ni abreviaturas comunes («Av.» = «Avenida»).
-- **El logo** (R1.6): un mapa fijo CUIT → logo en `src/app/modules/stores/logos.ts`, con los SVG de
-  Carrefour, Disco y Diarco en `views/standard/stores/logos/`. Cambiar el nombre no cambia el logo.
+- **El logo** (R1.6): un mapa fijo CUIT → logo en `src/app/modules/stores/logos.ts`, con los logos de
+  Carrefour (SVG), Disco y Diarco en `views/standard/stores/logos/`. Los PNG originales de la maqueta
+  (10 a 13 KB) se pasan a WebP de 80 px (el doble del círculo de 40 px), de unos 2 KB cada uno, y se
+  bajan con la pantalla que los muestra. Cambiar el nombre no cambia el logo.
 - **El color de la inicial:** uno de 8 colores de la paleta, elegido por un hash del `id` del
   comercio: siempre el mismo.
 

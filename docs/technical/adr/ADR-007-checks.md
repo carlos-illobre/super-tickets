@@ -20,6 +20,7 @@
 | Lógica en las vistas | `packages/checks` | En `views/`: sin `fetch`, temporizadores, `localStorage`, `history`; cada `useState` con su `// vista:` | Igual |
 | Selectores en las pruebas | `packages/checks` | Sin buscar por clase ni selectores de CSS | Igual |
 | Secretos | secretlint | Ninguno | Igual |
+| Fotos del juego de prueba | `packages/checks` | Ninguna imagen de `tests/receipts/` con EXIF, ubicación o modelo del celular (constitución, VI) | Nuevo |
 | Dependencias con fallas | `pnpm audit --prod` | Ninguna moderada o peor | Igual |
 
 - `pnpm links && pnpm secrets` alcanza si solo cambian `.md` (constitución, «Antes de subir»).

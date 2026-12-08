@@ -18,12 +18,15 @@ dirección para los mails y el tema.
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `GET /` | — | `{ balanceToleranceCents, selectedReader, availableReaders, receiptsAddress, ownerMailAddress }` |
+| `GET /` | — | Todo lo que pinta Configuración, de una vez: `{ balanceToleranceCents, selectedReader, availableReaders, receiptsAddress, ownerMailAddress, readingCostThisMonthMicroUsd, trustedDevices }` (los celulares, por la fachada de `sign-in`; el costo, por `ReadingCosts`) |
 | `PUT /tolerance` | `{ balanceToleranceCents, version }` | `{ balanceToleranceCents, undo }`: entero de pesos, de 0 a 100.000 (R2.1) |
 | `PUT /reader` | `{ reader, version }` | `{ reader, undo }`: solo uno de los registrados (R1.2) |
-| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3), por la fachada de `receipt-reader` |
+| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3) |
 
-Los celulares con la huella usan la API de `sign-in` (`/api/sign-in/trusted-devices`).
+El costo de las lecturas lo lee por `ReadingCosts` (`monthCosts`, `monthlyTotals`), que declara en su
+`index.ts` y `main.ts` conecta con la fachada de `receipt-reader`: importarla directo cerraría un
+ciclo (ver [la arquitectura](../architecture.md)). Quitar y volver una huella usan la API de
+`sign-in` (`/api/sign-in/trusted-devices`).
 
 ## Eventos
 

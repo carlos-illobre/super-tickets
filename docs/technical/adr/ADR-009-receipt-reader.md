@@ -157,8 +157,15 @@ guardada y revisada (10 · R1.2).
 que importan), grabada con `pnpm receipts:record <ticket>`, que llama de verdad y cuesta. Las pruebas
 repiten esa respuesta con un `fetch` de mentira que se le pasa al cliente de la IA: prueban el
 adaptador entero (el pedido, los pasos, el costo) sin salir a internet. Cada grabación guarda también
-el pedido que la produjo: si el pedido cambia (otro modelo, otro texto), la prueba avisa que la
-grabación quedó vieja.
+la huella (SHA-256) del pedido que la produjo y su parte de texto (el modelo, la instrucción, el
+esquema), sin las imágenes en base64, que ya están en la carpeta: si el pedido cambia (otro modelo,
+otro texto), la prueba avisa que la grabación quedó vieja. De la respuesta se guardan solo las
+cabeceras que usa el adaptador; nunca la clave, ni el identificador de la organización.
+
+**Las fotos del juego no traen datos internos:** `pnpm receipts:record` se niega a grabar una foto
+con EXIF, ubicación o modelo del celular, y un control de `pnpm check` (`packages/checks`) falla si
+alguna imagen de `tests/receipts/` los trae (constitución, VI). Las fotos se pasan antes por el mismo
+achique que hace el celular.
 
 **`pnpm receipts:compare`** lee todos los tickets con las grabaciones (o, con `--live`, llamando de
 verdad) y muestra, por lector, los números del capítulo 10 (R2): datos acertados, tickets sin error,

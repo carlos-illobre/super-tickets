@@ -50,7 +50,8 @@ internet desde las funciones.
 
 - Su propio usuario de la máquina, sin privilegios, con su propio Docker sin privilegios.
 - Un Docker Compose propio (`deploy/compose.yml`) con `web` (Caddy con la aplicación), `server`,
-  `db` (PostgreSQL 17), `images` (sharp y poppler, sin red hacia afuera ni claves) y `backup`.
+  `db` (PostgreSQL 17), `images` (sharp y poppler, sin red hacia afuera ni claves) y `backup`. CI arma
+  cuatro imágenes: `web`, `server`, `images` y `backup`.
 - Su Caddy escucha solo en `127.0.0.1` (8092 en pruebas, 8093 en producción). El proxy de la máquina
   le pasa sus dominios con un archivo propio (`/etc/caddy/sitios/supermercado.caddy`), que instala
   un administrador una vez. No abre ningún puerto nuevo hacia adentro: el mail se lee hacia afuera
@@ -74,7 +75,19 @@ internet desde las funciones.
 - Lo que depende de esta VM va en `deploy/oracle/` (instalar, desplegar, el archivo del proxy); el
   resto de `deploy/` sirve en cualquier lado. Llevar Supermercado a otra nube es cambiar esa carpeta.
 - Supermercado y Ferrebress comparten la máquina: cada contenedor tiene su tope de memoria (servidor
-  512 MB, base 256 MB, `images` 512 MB) para que uno no tumbe al otro.
+  512 MB, base 256 MB, `images` 512 MB) y `images`, además, de procesador (un núcleo) y de procesos,
+  para que uno no tumbe al otro; los registros de cada servicio tienen tope (10 MB por 3 archivos,
+  como en Ferrebress), así nada llena el disco común.
+- **Cada contenedor recibe solo sus variables,** listadas en el compose, no el `.env` entero: el
+  servidor no tiene las llaves del bucket, `backup` no tiene la clave de la IA ni la del buzón, e
+  `images` y `web` no tienen ninguna. Las imágenes de terceros (PostgreSQL, Caddy) se fijan por su
+  huella (`@sha256:…`), como en Ferrebress.
+- **El servidor tiene 2 minutos y medio para apagarse** (`stop_grace_period`), así un despliegue
+  espera a que termine la lectura en curso (ADR-003).
+- **Quien maneja el dominio maneja la entrada:** con la cuenta de DuckDNS se puede apuntar el
+  dominio a otra máquina, sacarle un certificado y usar ahí la huella y el botón de Google, que
+  están atados al dominio. La cuenta de DuckDNS (que se entra con una cuenta de Google o GitHub de
+  Carlos) tiene que tener la verificación en dos pasos; su token vive solo en la VM.
 - Si la VM se pierde, se pierden las dos aplicaciones hasta reinstalar; los datos de Supermercado
   vuelven de la copia de Object Storage (ADR-015).
 - Si algún día Carlos compra un dominio, el mail puede pasar a Cloudflare Email Routing sin tocar el

@@ -34,9 +34,20 @@ los componentes (XII). La maqueta aprobada es la 2, en un solo archivo HTML.
   nombre accesible, que usan las pruebas.
 - **Las pruebas de los escenarios** usan un conductor por pantalla (`kit`) que busca por rol y texto:
   una vista nueva se prueba con las mismas pruebas.
-- **El service worker** guarda solo el armazón de la aplicación (HTML, JS, CSS, íconos), para abrir
-  rápido y para mostrar «Hace falta conexión para entrar» sin red (01 · R2.5). Nunca guarda
-  respuestas de `/api`. La versión nueva espera a que la aplicación se cierre (sin `skipWaiting`).
+- **El service worker** guarda de antemano solo el armazón con que arranca la aplicación (el HTML,
+  el JS y el CSS de la pantalla de entrar y del marco, los íconos), para abrir rápido y para mostrar
+  «Hace falta conexión para entrar» sin red (01 · R2.5). Los pedazos de cada módulo (y el lector de
+  QR de respaldo, ZXing, que solo usa Safari) **no se bajan de antemano**: se guardan la primera vez
+  que se abren (sus nombres llevan la huella del contenido, así que no cambian sin cambiar de
+  nombre). Así una versión nueva baja solo lo que cambió del armazón, y nadie baja lo que no usa.
+  Nunca guarda respuestas de `/api`.
+- **La versión nueva** se baja al abrir (el navegador mira el service worker en cada apertura; no
+  hay `update()` periódico) y espera, sin `skipWaiting` mientras la aplicación está en uso. **Al
+  abrirla, antes de la pantalla de entrar,** si hay una versión esperando, la activa y recarga: en un
+  celular la aplicación instalada casi nunca se cierra del todo, y la regla pide tomarla «la próxima
+  vez que se abre» (00 · R1.5). No se pierde nada: al abrir siempre se entra de nuevo (01 · R3.1).
+  Si mientras tanto el servidor ya no acepta el contrato de la versión abierta (`426`, ver
+  [modules](../modules/README.md)), la toma en ese momento.
 - **Lo último que se vio** (00 · R3.2) vive en la memoria de la pestaña, por pantalla, con la hora en
   que llegó; al perder la conexión, la pantalla lo muestra con «Sin conexión · Última actualización:
   …» y apaga lo que cambia datos. Al volver la conexión (`online`), se pide de nuevo la pantalla a la

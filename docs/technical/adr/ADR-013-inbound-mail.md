@@ -30,13 +30,15 @@ compartida (ADR-001).
   Gmail avisa al instante cuando llega un mail, sin sondear. Se entra con una contraseña de aplicación
   de esa cuenta (la cuenta necesita la verificación en dos pasos), que va en el `.env`
   (`MAILBOX_PASSWORD`). Si la conexión se corta, se reconecta con espera creciente; al conectar,
-  procesa lo que haya llegado mientras tanto.
+  procesa lo que haya llegado mientras tanto. **Antes de bajar un mail** mira su tamaño (`RFC822.SIZE`
+  de IMAP): uno de más de 25 MB se borra sin bajarlo.
 - **Verificar que lo mandó Carlos** (`mail-in`, con `mailauth`), sobre el mail crudo, sin leer nada
   más:
   1. Un solo remitente en `From`, igual a `OWNER_MAIL_ADDRESS` (sin distinguir mayúsculas).
   2. **Una firma DKIM válida** (verificada por el servidor con la llave pública del DNS del remitente)
      cuyo dominio (`d=`) es el del remitente o uno de sus padres: la alineación de DMARC. La firma
-     tiene que cubrir `From` y `To`.
+     tiene que cubrir `From` y `To`, y el cuerpo entero: una firma con `l=` (que firma solo los
+     primeros bytes) no vale, porque deja agregarle partes a un mail firmado de verdad.
   3. **La dirección de tickets está en el `To` o el `Cc` firmados.** Así un mail viejo de Carlos,
      firmado pero mandado a otra persona, no se puede reenviar al buzón como si fuera suyo.
   4. La primera cabecera `Authentication-Results` de `mx.google.com` dice `dmarc=pass`: una segunda
@@ -44,15 +46,20 @@ compartida (ADR-001).
   5. No se procesó antes (su `Message-ID`, guardado 90 días).
   Si algo no se cumple, el mail se borra del buzón sin abrir sus partes, sin lectura, sin costo y
   sin aviso (03 · E11); la auditoría anota que se descartó, con el remitente y el motivo, sin el
-  contenido.
-- **Las partes** (`mailparser`), con topes: 25 MB el mail entero, 10 adjuntos. Según 03 · R3.3: si hay
+  contenido, y con tope (como los pedidos rechazados de Ferrebress: los repetidos del mismo
+  remitente se cuentan en una sola entrada por hora), así el spam no llena la auditoría.
+- **Las partes** (`mailparser`), con topes: 25 MB el mail entero, 10 adjuntos, 20 MB cada PDF (lo
+  que entra en un pedido a la IA, ADR-010), 50.000 caracteres el texto. Según 03 · R3.3: si hay
   algún PDF, cada PDF es un ticket y las imágenes no cuentan; si no hay PDF, cada imagen (JPEG, PNG,
   WebP) es un ticket; sin adjuntos, el ticket es el texto (el `text/plain`, o el HTML pasado a texto).
   Un mail reenviado trae el original dentro: se toman las partes del mail entero.
 - **El mismo camino que una foto:** cada ticket del mail es un ticket en curso de origen «mail»
   (`receipt-upload`), con sus partes en el almacén, y se lee, se controla y se guarda igual (R3.4). La
-  fecha de la compra es la del ticket (R3.5). Al terminar de pasar sus tickets a la base, el mail se
-  borra del buzón: no queda nada en Gmail.
+  fecha de la compra es la del ticket (R3.5). El `Message-ID` se anota en la misma transacción que
+  crea sus tickets en curso, así un corte a la mitad no lo procesa dos veces. Después, el mail se
+  borra del buzón: **se mueve a la Papelera de Gmail** (`[Gmail]/Trash`), que Gmail vacía sola a los
+  30 días; borrarlo de la bandeja de entrada por IMAP, en Gmail, solo lo archiva y quedaría para
+  siempre en «Todos los mensajes». Lo mismo con los descartados.
 - **La dirección** se fija en el `.env` (`RECEIPTS_ADDRESS`) y se muestra en Configuración (08 · R5.1).
 
 ## Opciones descartadas
@@ -70,7 +77,8 @@ compartida (ADR-001).
 ## Consecuencias
 
 - Carlos crea una cuenta de Gmail por ambiente, le activa la verificación en dos pasos y genera una
-  contraseña de aplicación (está en las tareas de la entrega de los mails).
+  contraseña de aplicación (está en las tareas de la entrega de los mails). Esa contraseña solo abre
+  ese buzón, que no tiene nada más que tickets de paso.
 - Si Carlos manda desde una dirección que no firma con DKIM, el mail se descarta: hoy Gmail, Outlook
   y casi todos firman.
 - La dirección de tickets no es «de Supermercado» en el nombre del dominio: es una cuenta de Gmail.

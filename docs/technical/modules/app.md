@@ -1,8 +1,10 @@
 # app (00 · La aplicación)
 
-El marco: el menú, Inicio, Más, los estados de cada pantalla y los avisos. Solo vive en la
-aplicación (`src/app/modules/app/`, `src/app/shell/`, `src/app/platform/`); en el servidor, la salud
-y la versión son de la plataforma.
+El marco: el menú, Inicio, Más, los estados de cada pantalla y los avisos. En la aplicación vive en
+`src/app/modules/app/`, `src/app/shell/` y `src/app/platform/`. En el servidor tiene un módulo sin
+tablas (`src/server/modules/app/`, solo `index.ts` y `routes.ts`) que arma lo que pinta Inicio con las
+fachadas de otros módulos: no puede estar en `platform/`, que no conoce el negocio (ADR-007). La salud
+y la versión sí son de la plataforma.
 
 ## Tablas
 
@@ -13,9 +15,10 @@ Ninguna.
 | Ruta | Qué devuelve |
 |---|---|
 | `GET /api/health` | `{ ok: true, version }`, sin sesión. Lo usa el despliegue |
-| `GET /api/home` | Lo que pinta Inicio de una vez: `{ today, monthlySpending: { spentCents, lastMonthSoFarCents, changePercent } \| null, hasPurchases, receiptsAddress }`. Arma la respuesta con las fachadas de `analysis`, `purchases` y `settings` |
+| `GET /api/home` | Lo que pinta Inicio de una vez: `{ today, monthlySpending: { spentCents, lastMonthSoFarCents, changePercent } \| null, hasPurchases, receiptsAddress, pending: { receipts, notices } }`. Arma la respuesta con las fachadas de `analysis`, `purchases`, `settings` y `receipt-upload` (`pending` es lo mismo que `GET /api/receipt-upload/pending`) |
 
-Los tickets en curso y los avisos sin ver los da `receipt-upload` (`GET /api/receipt-upload/pending`).
+Fuera de Inicio, el marco pide solo los tickets en curso y los avisos sin ver
+(`GET /api/receipt-upload/pending`), en los casos de ADR-017.
 
 ## Eventos
 
@@ -30,8 +33,8 @@ pedir la pantalla a la vista.
   (`platform/notices`: uno a la vez, 5 segundos; el de guardado, 8 segundos, 03 · R2.3).
 - **1 · Inicio (`useHome`):** `{ canUpload, uploadDisabledText, monthlySpending, firstTime,
   pendingReceipts, notice }`. `canUpload` = en línea (00 · R2.1). `firstTime` = sin compras
-  (00 · R2.4). Pide `/api/home` y `/api/receipt-upload/pending` al abrir y al volver a la vista,
-  nunca solo (00 · R3.7). Acciones: `upload()`, `openSpending()`, `openPending(id)`,
+  (00 · R2.4). Pide `/api/home` (un solo pedido) al abrirse y al volver a la vista, nunca solo
+  (00 · R3.7). Acciones: `upload()`, `openSpending()`, `openPending(id)`,
   `copyReceiptsAddress()`.
 - **2 · Más (`useMore`):** la lista de destinos (Comercios, Exportar, Configuración, y Comparar
   lectores solo en la versión 2) y `signOut()`.
@@ -48,6 +51,15 @@ porcentajes y dólares. `src/shared/time/`: el mes en curso y «a esta altura» 
 - **Datos:** ninguno propio; Inicio muestra el gasto del mes y la dirección de los tickets.
 - **Quién:** solo con sesión; `/api/health` no dice nada más que la versión.
 - **Entrada de afuera:** ninguna.
-- **Secretos:** ninguno. La política de contenido (`default-src 'self'`, sin código en línea,
-  `frame-ancestors 'none'`) la pone Caddy para toda la aplicación (ADR-005). El service worker solo
-  guarda el armazón, nunca respuestas de `/api`.
+- **Secretos:** ninguno. El service worker solo guarda el armazón, nunca respuestas de `/api`.
+- **Cabeceras** (las pone el Caddy de Supermercado, ADR-005):
+  - La política de contenido de toda la aplicación: `default-src 'self'; script-src 'self';
+    style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; worker-src 'self';
+    object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` (las fotos de la
+    cámara se muestran como `blob:`; si el lector de QR de respaldo usa WebAssembly, se suma
+    `'wasm-unsafe-eval'` a `script-src`, nada más). `google-button.html` tiene la suya (ver
+    [sign-in](sign-in.md)).
+  - `Strict-Transport-Security` (un año), `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+    no-referrer`, `Permissions-Policy: camera=(self), geolocation=(), microphone=()`.
+  - Las respuestas de `/api` llevan solo las que sirven para un JSON y `Cache-Control: no-store`,
+    salvo las copias chicas (ver [purchases](purchases.md)).

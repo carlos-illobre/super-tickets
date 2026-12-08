@@ -12,7 +12,7 @@ Supermercado. Decisión: ADR-012.
 | `owner` | una fila: `google_sub` (nulo hasta la primera entrada), `updated_at` |
 | `sessions` | `id`, `token_hash` (SHA-256, único), `device_id`, `method` (`google` \| `passkey`), `created_at`, `last_seen_at`, `closed_at` |
 | `trusted_devices` | `id`, `credential_id` (único), `public_key`, `counter`, `transports`, `device_id`, `device_name`, `created_at`, `last_used_at`, `removed_at` |
-| `nonces` | `value`, `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in`), `challenge`, `expires_at` (2 minutos), de un solo uso |
+| `nonces` | `value`, `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in`), `challenge`, `expires_at` (Google, 10 minutos; WebAuthn, 2), de un solo uso; hasta 100 vivos (ADR-012) |
 
 La auditoría va aparte, en SQLite (`AUDIT_PATH`).
 
@@ -20,7 +20,8 @@ La auditoría va aparte, en SQLite (`AUDIT_PATH`).
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `POST /start` | `{ deviceId }` | `{ googleNonce, passkey: { options } \| null }`: si ese dispositivo tiene una huella habilitada, las opciones para pedirla enseguida (R2.1) |
+| `POST /start` | `{ deviceId }` | `{ passkey: { options } \| null }`: si ese dispositivo tiene una huella habilitada, las opciones para pedirla enseguida (R2.1) |
+| `POST /google-nonce` | — | `{ nonce }`, recién cuando la pantalla va a mostrar el botón de Google (ADR-012) |
 | `POST /google` | `{ credential, deviceId }` | `{ offerPasskey }` y la cookie; `403 not-allowed` si no es la cuenta (R1.2) |
 | `POST /passkey` | `{ deviceId, response }` | la cookie; `401 passkey-failed` |
 | `POST /trusted-devices/register-options` | `{ deviceId, deviceName }` | opciones de WebAuthn (exige sesión de Google, R2.3) |
@@ -29,7 +30,8 @@ La auditoría va aparte, en SQLite (`AUDIT_PATH`).
 | `DELETE /trusted-devices/:id` | — | `{ undoUntil }`; `POST /trusted-devices/:id/restore` la vuelve (R4.2) |
 | `POST /sign-out` | — | cierra la sesión y borra la cookie (R3.4) |
 
-`/start`, `/google` y `/passkey` no exigen sesión y tienen tope de 10 intentos por minuto.
+`/start`, `/google-nonce`, `/google` y `/passkey` no exigen sesión y tienen tope de 10 intentos por
+minuto por dirección.
 
 ## Eventos
 
@@ -40,7 +42,8 @@ No publica ni escucha.
 - **1 · Entrar (`useSignIn`):** `{ state: 'checking' | 'asking-passkey' | 'choose' | 'offline' |
   'rejected', canUsePasskey, isPhone }`. Al abrir llama a `/start`: si falla por conexión,
   `offline` con «Reintentar» (R2.5); si hay huella en el dispositivo, la pide sin tocar nada; si se
-  cancela, `choose`. En la computadora, solo Google (R2.4). Acciones: `usePasskey()`,
+  cancela, `choose`. El marco de Google (`google-button.html`) se monta recién en `choose`, con un
+  `nonce` pedido en ese momento. En la computadora, solo Google (R2.4). Acciones: `usePasskey()`,
   `googleSignedIn(credential)` (lo avisa el marco de `google-button.html`), `retry()`.
 - **2 · ¿Usar la huella? (`useOfferPasskey`):** se muestra una vez después de Google si
   `offerPasskey` y el dispositivo puede; «Ahora no» se anota en `localStorage` y no vuelve (R2.3).
@@ -60,8 +63,14 @@ Ninguna del negocio.
   una sesión abierta con Google en ese mismo dispositivo.
 - **Entrada de afuera:** el pase de Google (firma, emisor, destinatario, vencimiento, `nonce`, correo
   verificado e igual a `OWNER_GOOGLE_EMAIL`, y el `sub` guardado); las respuestas de WebAuthn
-  (origen, identificador del sitio, desafío de un solo uso, verificación del usuario, contador). El
-  `deviceId` es un dato del celular, no una prueba: solo elige qué ofrecer.
+  (origen, identificador del sitio, desafío de un solo uso, verificación del usuario, contador; un
+  contador en 0, el de las huellas que se sincronizan, se acepta). El `deviceId` es un dato del
+  celular, no una prueba: solo elige qué ofrecer.
+- **`google-button.html`** tiene su propia política de contenido, la única que nombra a Google:
+  `script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/;
+  connect-src 'self' https://accounts.google.com/gsi/; style-src 'self'
+  https://accounts.google.com/gsi/style; frame-ancestors 'self'`. Le pasa el pase a la aplicación con
+  `postMessage`, y la aplicación solo acepta mensajes de su mismo origen.
 - **Secretos:** `GOOGLE_CLIENT_ID` (público), `OWNER_GOOGLE_EMAIL`. La cookie es `__Host-`,
   `HttpOnly`, `Secure`, `SameSite=Strict`; la base guarda solo la huella del pase. Topes del servidor:
   12 horas sin pedidos, 24 horas desde la entrada. Cada entrada, rechazo y cambio de huella va a la

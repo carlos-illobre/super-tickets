@@ -29,8 +29,14 @@ nada nunca (00 · R3.7): cada byte cuesta datos móviles.
   estado nuevo y los pasos tildados; y, al guardarse uno, el aviso y la marca «cambiaron las
   compras». Con eso, la pantalla a la vista vuelve a pedir sus datos una vez.
 - **Se cierra** al ocultarse la aplicación (`visibilitychange`) y cuando ya no queda ningún ticket
-  leyéndose. Al volver a la vista, Inicio pide los tickets en curso y los avisos sin ver una vez, y
-  abre el canal de nuevo solo si alguno sigue leyéndose.
+  leyéndose. Al volver a la vista, un solo pedido pone todo al día: en Inicio, el de Inicio
+  (`/api/home`, que trae los tickets en curso y los avisos); en otra pantalla, el marco pide
+  `/api/receipt-upload/pending` **solo si al ocultarse había algún ticket mandándose o leyéndose**
+  (para mostrar el aviso de cómo terminó, 00 · R3.7). Después abre el canal de nuevo solo si alguno
+  sigue leyéndose. Si la vuelta es después de los 5 minutos, nada de esto sale hasta entrar
+  (ADR-012).
+- **Las fotos que se están mandando** (03 · R2.1) no empiezan ninguna parte nueva con la aplicación
+  oculta: la que ya salió termina, y las que faltan se mandan al volver a la vista.
 - **Latido:** un comentario cada 25 s para que el proxy no corte el canal; el canal nunca dura más de
   lo que dura una lectura (2 minutos como mucho) más los tickets que se carguen detrás.
 

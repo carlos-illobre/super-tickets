@@ -18,11 +18,15 @@ y las copias chicas de los tickets (ADR-011); las fotos de los tickets en curso 
      llave privada la guarda Carlos fuera de la máquina (en su gestor de contraseñas): quien entre a
      la VM o al bucket no puede leer las copias.
   3. Lo sube a un bucket de **Object Storage de Oracle** (capa siempre gratuita, 20 GB), con
-     `rclone` por su API compatible con S3, con una llave que solo puede escribir en ese bucket.
-  4. Borra las copias viejas: quedan las de los últimos 14 días y la del primer día de cada uno de
-     los últimos 12 meses. A unos 10 MB por copia, entran de sobra.
+     `rclone` por su API compatible con S3, con una llave que solo puede **crear** objetos en ese
+     bucket: no los lee, no los pisa ni los borra. Cada copia tiene un nombre nuevo (con la fecha);
+     la del primer día de cada mes va además bajo `monthly/`, y las otras bajo `daily/`.
+  4. **Las copias viejas las borra el bucket, no la VM:** dos reglas de vida del bucket (de Oracle)
+     borran lo de `daily/` a los 14 días y lo de `monthly/` a los 400. Así quien entre a la VM no
+     puede borrar ni pisar las copias que ya están afuera. A unos 10 MB por copia, entran de sobra.
   5. Si algo falla, lo anota en el registro y manda un aviso a un canal privado de ntfy, como los
-     despliegues.
+     despliegues. El aviso dice solo que falló y en qué paso: ningún dato ni secreto (los canales de
+     ntfy.sh son públicos para quien sepa su nombre).
 - **Además, una copia local** del último volcado en un volumen de la VM, para volver rápido de un
   error que no sea perder la máquina.
 - **Cómo se vuelve:** `deploy/oracle/README.md` explica bajar la copia, descifrarla con la llave
@@ -41,7 +45,7 @@ y las copias chicas de los tickets (ADR-011); las fotos de los tickets en curso 
 
 ## Consecuencias
 
-- Carlos crea el bucket y la llave en la consola de Oracle, y guarda la llave privada de `age`
-  (tareas de la entrega de las copias).
+- Carlos crea el bucket, sus dos reglas de vida y la llave que solo crea objetos en la consola de
+  Oracle, y guarda la llave privada de `age` (tareas de la entrega de las copias).
 - Una copia vieja de 14 días como mucho, salvo los primeros de mes: un error que se nota tarde se
   puede recuperar del mes.

@@ -77,10 +77,10 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T001 | El espacio de trabajo: pnpm, TypeScript estricto, Node 24, las carpetas `src/shared`, `src/server`, `src/app`, `packages/`, `tools/` (ADR-002) | — |
 | T002 | `packages/checks` y `pnpm check`: Biome, tipos, dependency-cruiser, duplicados, secretos, auditoría de dependencias, enlaces, peso del arranque, cobertura total (ADR-007) | T001 |
 | T003 | Vitest en los tres proyectos y Playwright con una prueba de humo (ADR-006) | T001 |
-| T004 | `packages/server-kit` y el servidor mínimo: `main.ts`, la plataforma, `/api/health` (ADR-003) | T002, T003 |
-| T005 | La aplicación mínima: Vite, Preact, PWA instalable, la vista aparte, los tokens de la maqueta 2, `packages/theme` y `selector-nocturno` (ADR-005, ADR-014) | T002, T003 |
+| T004 | `packages/server-kit` y el servidor mínimo: `main.ts`, la plataforma, `/api/health`; el control de `Origin` y `Content-Type` en los cambios, la versión del contrato (`426`), el límite de pedidos por sesión, el apagado que espera las lecturas (ADR-003; [modules](../technical/modules/README.md)) | T002, T003 |
+| T005 | La aplicación mínima: Vite, Preact, PWA instalable (el service worker guarda de antemano solo el armazón y toma la versión nueva al abrir), la vista aparte, los tokens de la maqueta 2, `packages/theme` y `selector-nocturno`, las cabeceras y la política de contenido (ADR-005, ADR-014; diseño de `app`) | T002, T003 |
 | T006 | `packages/storage` y PostgreSQL con migraciones por módulo y PGlite en las pruebas (ADR-004) | T004 |
-| T007 | El despliegue: Dockerfile, compose, Caddy, GitHub Actions a GHCR, el aviso por ntfy y `deploy.sh` en la VM; el ambiente de pruebas con su dirección (ADR-001). **Carlos:** confirmar el alojamiento y crear el acceso a la VM para el usuario de Supermercado | T004, T005, T006 |
+| T007 | El despliegue: Dockerfile, compose (cada contenedor con solo sus variables, sus topes y las imágenes de terceros fijadas por su huella), Caddy, GitHub Actions a GHCR, el aviso por ntfy y `deploy.sh` en la VM; el ambiente de pruebas con su dirección (ADR-001). **Carlos:** confirmar el alojamiento y crear el acceso a la VM para el usuario de Supermercado | T004, T005, T006 |
 | T008 | Las cuentas comunes de `src/shared/`: `money`, `quantity`, `time`, `format`, `text` (00 · R4) | T001 |
 
 ### E2 · Entrar
@@ -88,11 +88,11 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | Tarea | Qué | Depende de |
 |---|---|---|
 | T009 | `packages/audit` (SQLite por año) | T006 |
-| T010 | `packages/sign-in`, entrada `server`: Google, WebAuthn, sesiones opacas, límites de intentos (ADR-012) | T004, T006 |
+| T010 | `packages/sign-in`, entrada `server`: Google, WebAuthn, sesiones opacas, límites de intentos, el tope de `nonce` vivos (ADR-012) | T004, T006 |
 | T011 | El módulo `sign-in` del servidor: tablas, rutas, la cuenta única (`OWNER_GOOGLE_EMAIL`) | T009, T010 |
 | T012 | `packages/sign-in`, entrada `browser`, y `google-button.html` | T005, T010 |
-| T013 | Pantallas Entrar y ¿Usar la huella? (01 · pantallas 1 y 2). **Carlos:** crear el cliente OAuth de Google para la dirección de pruebas | T011, T012 |
-| T014 | El marco: menú, Inicio vacío (00 · R2.4), Más con Salir, el aviso único con «Deshacer», sin conexión (00 · R3) | T013, T008 |
+| T013 | Pantallas Entrar y ¿Usar la huella? (01 · pantallas 1 y 2), con el botón de Google cargado recién cuando se ofrece. **Carlos:** crear el cliente OAuth de Google para la dirección de pruebas | T011, T012 |
+| T014 | El marco: menú, Inicio vacío (00 · R2.4) con `GET /api/home` en el módulo `app` del servidor, Más con Salir, el aviso único con «Deshacer», sin conexión (00 · R3) | T013, T008 |
 | T015 | El candado de los 5 minutos y volver a la misma pantalla (01 · R3.2, R3.3) | T014 |
 | T016 | Los celulares con la huella en Configuración, con «Quitar» y «Deshacer» (08 · R4) | T014 |
 
@@ -104,7 +104,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T018 | `packages/camera`: la cámara, el QR (BarcodeDetector y ZXing) y el achique (ADR-011) | T005 |
 | T019 | La cámara y la lista de partes (03 · pantalla 1, R1) | T018, T014 |
 | T020 | `packages/images` y el contenedor `images`: `normalize`, `pdf-pages`, `copy` (ADR-011) | T007 |
-| T021 | `receipt-upload`: los tickets en curso, mandar las partes, reintentar y descartar (03 · R1.4, R2.1, R2.2, R2.8) | T019, T020, T017 |
+| T021 | `receipt-upload`: los tickets en curso (también en `/api/home`), mandar las partes (ninguna nueva con la aplicación oculta), reintentar y descartar; los topes de partes y de bytes (03 · R1.4, R2.1, R2.2, R2.8) | T019, T020, T017 |
 | T022 | `packages/ai-extract`: el cliente de la IA, la salida estructurada, el costo, los errores (ADR-010) | T004 |
 | T023 | `receipt-reader`: la interfaz, el adaptador `claude`, la conversión y los pasos (02 · R1, R7; ADR-009) | T022, T017 |
 | T024 | El juego de prueba con el ticket de Diarco: `expected.json`, `pnpm receipts:record` y `receipts:compare`. **Carlos:** la clave de la API de Anthropic en el servidor de pruebas y saldo cargado | T023 |
@@ -120,10 +120,10 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T029 | `settings`: la tolerancia y el lector elegido en el servidor (08 · R1, R2.1) | T006 |
 | T030 | `stores`: crear comercios y sucursales al guardar, logos e iniciales (05 · R1.1, R1.2, R1.6, R2.1–R2.3) | T006, T008 |
 | T031 | `products`: unir cada ítem con su producto o crearlo (06 · R1.1–R1.4, R2) | T030 |
-| T032 | `purchases`: guardar la compra con sus ítems, descuentos y copias; los eventos (04 · R1) | T028, T029, T031 |
-| T033 | Guardar solo lo que cierra, el aviso «Guardada…» y varios avisos juntos; la lectura que vuelve a leerse al reiniciar (03 · R2.3, R2.6, R6) | T032, T026 |
+| T032 | `purchases`: guardar la compra con sus ítems, descuentos y copias, con el candado de guardar; los eventos; `PurchaseFacts` para `products` y `stores` (04 · R1; [arquitectura](../technical/architecture.md)) | T028, T029, T031 |
+| T033 | Guardar solo lo que cierra, el aviso «Guardada…» y varios avisos juntos; la lectura que vuelve a leerse al reiniciar, hasta tres envíos (03 · R2.3, R2.6, R6) | T032, T026 |
 | T034 | El detalle de la compra, solo para mirar, y «Ver ticket» (04 · pantalla 2, R3) | T033 |
-| T035 | Las copias de seguridad: el contenedor `backup`, cifrado con age, al bucket, y volver una copia en pruebas (ADR-015). **Carlos:** crear el bucket y guardar la llave privada | T007 |
+| T035 | Las copias de seguridad: el contenedor `backup`, cifrado con age, al bucket con una llave que solo crea objetos y las reglas de vida del bucket, y volver una copia en pruebas (ADR-015). **Carlos:** crear el bucket, sus reglas y la llave, y guardar la llave privada | T007 |
 | T036 | El ambiente de producción, con su dirección, cuando Carlos dé por bueno el camino principal (ADR-001). **Carlos:** el cliente OAuth y la clave de la IA de producción | T033, T035 |
 
 ### E5 · Revisar
@@ -151,7 +151,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T045 | La lista por mes (04 · pantalla 1, R2) | T034 |
 | T046 | Corregir los datos de la compra, con «Deshacer» y los controles de nuevo (04 · R4.1, R4.2, R4.7) | T045 |
 | T047 | Corregir ítems y descuentos; volver a unir con su producto y cambiar el comercio (04 · R4.3) | T046 |
-| T048 | Lo que queda sin compras deja de existir, y «Deshacer» lo recupera (04 · R4.6; 05 · R1.5; 06 · R1.7) | T047 |
+| T048 | Lo que queda sin compras deja de existir (lo marca `purchases` por las fachadas; deja de verse enseguida; la tarea del minuto, también al arrancar), y solo «Deshacer» lo recupera (04 · R4.6; 05 · R1.5; 06 · R1.7) | T047 |
 | T049 | Borrar la compra con su confirmación (04 · R5) | T045 |
 | T050 | Sin conexión: lo último visto y todo apagado (00 · R3.2; 04 · R4.5) | T046 |
 
@@ -172,16 +172,16 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T056 | La lista y el buscador (06 · pantalla 1, R4) | T031 |
 | T057 | El detalle con la evolución del precio (06 · pantalla 2, R5) | T056, T051 |
 | T058 | Renombrar con «Deshacer» (06 · R2.1) | T057 |
-| T059 | Unir dos productos (06 · R3) | T057 |
+| T059 | Unir dos productos, con `products-merged` que escucha `purchases` (06 · R3) | T057 |
 | T060 | Del detalle de la compra al producto (04 · R3.3) | T057 |
 
 ### E10 · Comercios
 
 | Tarea | Qué | Depende de |
 |---|---|---|
-| T061 | La lista de comercios y un comercio (05 · pantallas 1 y 2) | T030 |
+| T061 | La lista de comercios y un comercio (05 · pantallas 1 y 2) | T030, T032 |
 | T062 | Renombrar comercio y sucursal (05 · R1.3, R2.4) | T061 |
-| T063 | Unir dos sucursales (05 · R2.5) | T061 |
+| T063 | Unir dos sucursales, con `branches-merged` que escucha `purchases` (05 · R2.5) | T061 |
 | T064 | Los logos de Carrefour, Disco y Diarco. **Carlos:** confirmar los CUIT de Carrefour y Disco | T061 |
 
 ### E11 · Los tickets por mail
@@ -189,7 +189,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | Tarea | Qué | Depende de |
 |---|---|---|
 | T065 | `packages/mail-in`: IMAP IDLE, verificación DKIM y DMARC, topes (ADR-013). **Carlos:** elegir la dirección y crear el buzón | T004 |
-| T066 | El adaptador del buzón y la auditoría de los mails descartados (03 · R3.2) | T065, T009 |
+| T066 | El adaptador del buzón (los mails tomados o descartados van a la Papelera de Gmail) y la auditoría de los mails descartados, con tope (03 · R3.2) | T065, T009 |
 | T067 | Qué es un ticket en un mail: PDF, imágenes o texto (03 · R3.3) | T066, T020 |
 | T068 | Leer un PDF y el texto de un mail; la copia en texto (02 · R1.1; 03 · R6.2) | T067, T023 |
 | T069 | Los avisos al abrir la aplicación y el mail que no es un ticket (03 · R3.4, R3.6) | T068, T033 |
@@ -199,7 +199,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 
 | Tarea | Qué | Depende de |
 |---|---|---|
-| T071 | La pantalla Configuración completa: la tolerancia con «Deshacer» (08 · R2) | T029, T016, T027 |
+| T071 | La pantalla Configuración completa, con un solo pedido (`ReadingCosts` y los celulares por la fachada de `sign-in`): la tolerancia con «Deshacer» (08 · R2) | T029, T016, T027 |
 | T072 | La dirección de los tickets con «Copiar» (08 · R5) | T071, T066 |
 | T073 | El tema también en Configuración, junto con el del marco (08 · R6) | T071 |
 

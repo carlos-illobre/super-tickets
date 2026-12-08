@@ -39,9 +39,12 @@ reglas del negocio: esas están en los [capítulos](../chapters/README.md).
 ```
 
 Cinco contenedores en un Docker Compose propio, como Ferrebress: `web`, `server`, `db`, `images` y
-`backup`. El servidor es el único que sale a internet, y solo a tres lugares: la API de la IA, el
-buzón de los tickets y Google (las llaves para verificar el pase). La clave de la IA vive solo en el
-`.env` de la máquina: nunca llega al celular (08 · «Lo que no está acá»).
+`backup`. El código del servidor sale a internet solo a cuatro lugares, todos fijos en el código o
+en el `.env` y nunca tomados de lo que llega (ni del QR, ni de un mail, ni de lo que lee la IA): la
+API de la IA, el buzón de los tickets, Google (las llaves para verificar el pase) y el DNS (las
+llaves DKIM de los mails, ADR-013). `images` y `db` no tienen salida; `backup` sale solo al bucket y
+a ntfy. Cada contenedor recibe solo las variables del `.env` que usa (ADR-001). La clave de la IA
+vive solo en el `.env` de la máquina: nunca llega al celular (08 · «Lo que no está acá»).
 
 **Lo que hace el celular:** saca las fotos con la cámara de la aplicación, lee el QR fiscal de la foto
 entera, la achica y la manda sin los datos internos (ADR-011). Todo lo demás (leer, controlar,
@@ -55,8 +58,16 @@ pide nada; oculta, nada nunca):
 |---|---|---|
 | Todo lo normal | Un pedido HTTP al abrir cada pantalla | — |
 | El avance de un ticket que se está leyendo, el aviso de guardado, «Gastos se actualiza» (03 · E09) | Un canal SSE abierto **solo** mientras la aplicación está a la vista y hay algún ticket mandándose o leyéndose; se cierra al ocultarse y cuando no queda ninguno (ADR-017) | Tiempo real sin pedir nada cuando no hace falta |
-| Los tickets que llegaron por mail con la aplicación cerrada | Al abrir y al volver a la vista, Inicio pide los tickets en curso y los avisos sin ver | La regla los muestra la próxima vez que se abre (03 · R3.4) |
-| La versión nueva | El service worker la baja y la toma al abrir de nuevo (00 · R1.5) | Sin preguntar y sin pedidos de fondo |
+| Los tickets que llegaron por mail con la aplicación cerrada | Al abrir Inicio y al volver a la vista en Inicio, su único pedido (`/api/home`) trae los tickets en curso y los avisos sin ver | La regla los muestra la próxima vez que se abre (03 · R3.4) |
+| Cómo terminó un ticket que se leía mientras la aplicación estaba oculta | Al volver a la vista en otra pantalla, el marco pide los tickets en curso una vez, solo si al ocultarse había alguno mandándose o leyéndose (ADR-017) | 00 · R3.7: «al volver, se ve cómo terminó» |
+| La versión nueva | Al abrir, el navegador mira si hay un service worker nuevo; si lo hay, lo baja y lo toma la próxima vez que se abre (00 · R1.5, ADR-005). Un pedido con un contrato viejo recibe `426` y la aplicación se recarga | Sin preguntar y sin pedidos de fondo: no hay `update()` periódico |
+
+**Lo que la aplicación pide sola**, sin que Carlos toque nada, y nada más que esto: al abrirla, la
+página (casi siempre del service worker) y `POST /api/sign-in/start`; el botón de Google, solo
+cuando la pantalla de entrar lo muestra (en el celular con huella, recién si se cancela la huella,
+ADR-012); al abrir cada pantalla, su pedido; al volver a la vista o al volver la conexión, el pedido
+de la pantalla a la vista, una vez; y el canal de lectura mientras hay algo leyéndose. Un pedido
+automático nuevo se agrega a esta lista antes de programarlo.
 
 ## El código
 
@@ -98,6 +109,7 @@ src/
 │   │   └── mailbox/imap/             el buzón de los tickets (ADR-013)
 │   ├── testing/          el servidor de prueba, PGlite, el lector grabado, los kits de cada módulo
 │   └── modules/
+│       ├── app/                00 · lo que pinta Inicio, armado con otras fachadas (sin tablas)
 │       ├── sign-in/            01 · entrar
 │       ├── receipt-reader/     02 · el contrato de los lectores, los controles, el registro de
 │       │                       lecturas y su costo
@@ -124,8 +136,9 @@ src/
                           común) y <module>/<Screen>.tsx y .css
 ```
 
-El módulo `app` (00) es solo de la aplicación (`src/app/modules/app/`: Inicio, Más, el menú); en el
-servidor no tiene módulo: la salud y la versión son de la plataforma.
+El módulo `app` (00) es casi todo de la aplicación (`src/app/modules/app/`: Inicio, Más, el menú);
+en el servidor solo arma `GET /api/home` con las fachadas de otros módulos (en `platform/` no podría:
+la plataforma no conoce el negocio). La salud y la versión son de la plataforma.
 
 Fuera de `src/`:
 
@@ -159,18 +172,33 @@ transacción puede abarcar varios módulos: quien la abre se la pasa a la fachad
 solo sus tablas. Las dependencias entre módulos del servidor, en una sola dirección:
 
 ```
-receipt-upload ──▶ purchases ──▶ products ──▶ stores
-      │               │  ▲
-      ▼               ▼  │
-receipt-reader     settings      analysis ──▶ purchases, products
-                                 export   ──▶ purchases, stores, products
+receipt-upload    ──▶ purchases, receipt-reader, stores, settings
+purchases         ──▶ products, stores, settings
+receipt-reader    ──▶ purchases (solo escucha sus eventos)
+products          ──▶ stores
+settings          ──▶ sign-in
+app               ──▶ analysis, purchases, settings, receipt-upload
+analysis          ──▶ purchases, products
+export            ──▶ purchases, stores, products
 reader-comparison ──▶ receipt-reader, purchases          (versión 2)
 sign-in: no depende de ningún módulo
 ```
 
+**Lo que `products` y `stores` necesitan de las compras** (cuántas veces se compró un producto, su
+último precio, sus compras, cuántas compras tiene cada sucursal) no lo importan de `purchases`, que
+depende de ellos: sería un ciclo. Cada uno declara en su `index.ts` lo que necesita leer
+(`PurchaseFacts`), y `main.ts` lo conecta con la fachada de `purchases`, igual que a un adaptador.
+Lo mismo `settings` con el costo de las lecturas (`ReadingCosts`, de `receipt-reader`, que escucha a
+`purchases`, que lee la tolerancia de `settings`).
+Lo que **escriben** en las compras va por eventos, al revés de las flechas: al unir dos productos,
+`products` publica «productos unidos» y `purchases` pasa los ítems; al unir dos sucursales, `stores`
+publica «sucursales unidas» y `purchases` pasa las compras, todo en la misma transacción. Lo que
+quedó sin compras lo marca `purchases` llamando a la fachada de cada uno ([modules](modules/README.md)).
+
 Los eventos van al revés de las flechas, dentro de la misma transacción (el bus de eventos de
 `@carlos-illobre/server-kit`): `purchases` publica «compra guardada», «compra corregida» y «compra
-borrada»; `receipt-reader` los escucha para decir en cada lectura cómo terminó (08 · R3.2).
+borrada»; `receipt-reader` los escucha para decir en cada lectura cómo terminó (08 · R3.2), y en la
+versión 2, `reader-comparison`. dependency-cruiser controla que no haya ciclos.
 
 ### Un módulo de la aplicación
 

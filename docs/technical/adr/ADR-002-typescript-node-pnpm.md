@@ -22,6 +22,11 @@ cierre, lo pagado, la inflación personal, la forma de la API.
   LTS, que corre los `.ts` directamente (sin paso de compilación en el servidor).
 - pnpm con un espacio de trabajo: `packages/*`, `src/shared`, `src/server`, `src/app`. Versiones
   exactas (`save-exact`), `engine-strict`.
+- Las dependencias se instalan siempre desde el lockfile (`--frozen-lockfile`, en CI y en las
+  imágenes) y sin correr sus guiones de instalación, salvo las que se nombran una por una en
+  `onlyBuiltDependencies` (con un comentario de por qué); `pnpm audit --prod` corre en cada `pnpm
+  check` (ADR-007). Cada dependencia nueva del servidor que toca algo de afuera (fotos, PDF, mails)
+  se decide en su ADR.
 - Las dependencias que vienen de GitHub van fijadas a un commit: `selector-nocturno` como
   `github:carlos-illobre/selector-nocturno#8f0aad90da8a6345b6d37147cbc30ae4273de8d5`.
 

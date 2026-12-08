@@ -15,8 +15,13 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
   código interno del comercio (R1.2) o por descripción normalizada del comercio (R1.3); si no hay,
   crea el producto con el nombre limpio y la unidad (R1.4, R2.1, R2.2). En lote.
 - `summaries(ids)`: nombre y unidad para el detalle de la compra.
-- Escucha `purchase-changed` y `purchase-deleted`: marca lo que quedó sin compras; una tarea lo borra
-  al minuto (R1.7) con sus claves.
+- `markOrphaned(ids, tx)`: lo llama `purchases` con los productos que se quedaron sin ítems; una
+  tarea los borra al minuto con sus claves (R1.7). `resolveMany` reutiliza un producto marcado solo
+  cuando el ítem trae su `productId` (el cambio inverso de «Deshacer»); con un ticket nuevo, borra el
+  marcado y crea otro (E19).
+- **Lo que lee de las compras** lo declara como `PurchaseFacts` (`itemsOfProduct`, `productStats`) y
+  lo conecta `main.ts` con la fachada de `purchases`: no la importa, porque `purchases` depende de
+  `products` (ver [la arquitectura](../architecture.md)).
 
 ## API (`/api/products/…`)
 
@@ -30,12 +35,13 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 
 ## Eventos
 
-Publica `products-merged { keepId, removeId }`. Escucha los de `purchases`.
+Publica `products-merged { keepId, removeId }`, dentro de la transacción de unir: lo escucha
+`purchases`, que pasa los ítems. No escucha nada.
 
 ## Unir (`rules.ts`)
 
-En una transacción: los ítems de `removeId` pasan a `keepId` (por la fachada de `purchases`), las
-claves de los dos quedan en `keepId`, y `removeId` se borra. La evolución y la inflación salen solas
+En una transacción: las claves de los dos quedan en `keepId`, se publica `products-merged` (y
+`purchases` pasa los ítems de `removeId` a `keepId`), y `removeId` se borra. La evolución y la inflación salen solas
 porque se calculan al pedirlas (R3.4).
 
 ## Pantallas

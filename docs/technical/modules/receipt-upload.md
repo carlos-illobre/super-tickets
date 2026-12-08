@@ -8,7 +8,7 @@ los repetidos y la copia chica. Decisiones: ADR-011 (fotos, QR y copias), ADR-01
 
 | Tabla | Columnas |
 |---|---|
-| `pending_receipts` | `id`, `source` (`camera` \| `mail`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `mail_text` (nulo), `created_at`, `version` |
+| `pending_receipts` | `id`, `source` (`camera` \| `mail`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `read_attempts` (cuántas veces se mandó a leer), `mail_text` (nulo), `created_at`, `version` |
 | `receipt_parts` | `pending_receipt_id`, `position`, `kind` (`image` \| `pdf`), `file_hash` (en el almacén de archivos), `page_count` |
 | `notices` | `id`, `kind` (`saved` \| `to-review` \| `failed` \| `duplicate`), `purchase_id`, `summary` (`jsonb`), `created_at`, `seen_at` |
 | `mail_seen` | `message_id`, `received_at`: los mails ya tomados, 90 días (ADR-013) |
@@ -19,14 +19,14 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `POST /receipts` | `{ partCount, qrText \| null }` | `{ id }` o `409 duplicate` con la comparación (R5.2): reserva el ticket en `sending` |
-| `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG, hasta 2 MB | `204`. Al llegar la última, empieza la lectura |
+| `POST /receipts` | `{ partCount, qrText \| null }` | `{ id, duplicateOf \| null }`: reserva el ticket en `sending`. Si el QR dice que es repetido (R5.2), igual se mandan las partes (hacen falta para «Reemplazar») pero el ticket queda `duplicate` sin leer |
+| `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG, hasta 2 MB | `204`. Al llegar la última, empieza la lectura (salvo en un repetido) |
 | `POST /receipts/:id/retry` | — | reintenta mandar o leer (R1.4, 02 · R5.2) |
 | `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | «Sacar otra»: las fotos nuevas reemplazan a las fallidas (R2.7) |
 | `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6) |
 | `POST /notices/seen` | `{ ids }` | `204` |
 | `GET /receipts/:id` | — | el ticket para revisar: `draft`, `checks` (la cuenta completa y las etiquetas, R4.2), las partes |
-| `GET /receipts/:id/parts/:position` | — | la imagen normalizada, para comparar con zoom (`Cache-Control: private, no-store`) |
+| `GET /receipts/:id/parts/:position` | — | la imagen normalizada (400 a 700 KB), recién cuando Carlos toca «Ver foto», para comparar con zoom; la pantalla la guarda en memoria mientras está abierta. `Cache-Control: private, no-store`: la foto original no queda en el celular (constitución, V) |
 | `PUT /receipts/:id/draft` | `{ draft, version }` | `{ checks, version }`: guarda lo corregido sin guardar la compra (R4.3, R4.5) |
 | `POST /receipts/:id/save` | `{ version }` | `{ purchaseId }`, `422 missing` (qué falta, R4.4) o `409 duplicate` (R5.7) |
 | `POST /receipts/:id/manual` | — | «Completar a mano»: pasa a `to-review` con lo leído (02 · R5.1) |
@@ -45,22 +45,29 @@ transacción.
 1. **Cámara:** `POST /receipts` con el texto del QR. El servidor lo interpreta (`src/shared/fiscal-qr/`)
    y busca el repetido por CUIT y número (`purchases.findDuplicate`); si lo es, el ticket queda
    `duplicate` sin leer (R5.2). Las partes llegan una a una, pasan por `images.normalize` y van al
-   almacén.
+   almacén. La dirección de la AFIP que trae el QR se lee como texto y **nunca se visita**. Un ticket
+   que sigue `sending` 2 minutos después de su última parte recibida pasa a `send-failed` (R1.4).
 2. **Mail:** el adaptador del buzón entrega cada mail verificado (ADR-013); R3.3 decide los tickets
    (cada PDF, o cada imagen, o el texto); cada uno es un ticket `source: 'mail'`.
-3. **Leer** (tarea en segundo plano, una a la vez por ticket, hasta 2 en paralelo):
-   `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo (R2.2): la tarea no
-   depende de la aplicación.
+3. **Leer** (tarea en segundo plano, una a la vez por ticket, hasta 2 lecturas en paralelo dentro de
+   la cola de ADR-003): `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo
+   (R2.2): la tarea no depende de la aplicación. Cada envío a leer suma `read_attempts`.
 4. **Al terminar:** sin comercio, fecha o total, con marcas, con fecha dudosa, sin CUIT y sin comercio
    sin CUIT del mismo nombre, o con el QR corrigiendo algo → `to-review` (R4.1). Si es repetido →
    `duplicate` (R5.1). Si cierra → guardar solo (R2.3): en una transacción, `purchases.save` (que
-   crea comercio, sucursal y productos), las copias (`images.copy`), el aviso `saved` y el fin de la
-   lectura; después se borran las partes (R6.1). Si falla → `failed` con su motivo (02 · R5).
+   crea comercio, sucursal y productos, y vuelve a buscar el repetido con el candado de guardar), las
+   copias (`images.copy`, armadas **antes** de abrir la transacción, para no tenerla abierta mientras
+   trabaja `images`), el aviso `saved` y el fin de la lectura; después se borran las partes (R6.1).
+   Si falla → `failed` con su motivo (02 · R5).
 5. **Reemplazar:** el ticket nuevo se lee si hace falta y se guarda como siempre; la compra anterior se
-   borra en la misma transacción en que la nueva queda guardada, conservando productos, nombres y
-   uniones (R5.4). Si la lectura falla o se descarta, la anterior no se toca.
+   borra en la misma transacción en que la nueva queda guardada, **primero guardar la nueva y después
+   borrar la anterior**: así sus productos, comercio y sucursal siguen teniendo compras y conservan
+   nombres y uniones (R5.4; E37). Si la lectura falla o se descarta, la anterior no se toca.
 6. **Al arrancar el servidor:** los tickets que quedaron `reading` vuelven a leerse (la versión nueva
-   no pierde un ticket, 00 · R1.5).
+   no pierde un ticket, 00 · R1.5), salvo que ya se hayan mandado a leer 3 veces: esos pasan a
+   `failed` («la IA no responde»), así un ticket que tumba el servidor no se paga en cada arranque.
+   Los `sending` pasan a `send-failed`. Las fotos del almacén que no son de ningún ticket en curso
+   (quedaron de un corte entre la base y el disco) se borran.
 
 ## Pantallas
 
@@ -68,15 +75,18 @@ transacción.
   R1.2), `parts` (R1.6), `sending`, `denied` (sin permiso de cámara). Acciones: `take()`,
   `retake(position?)`, `addPart()`, `removePart(position)`, `read()`, `cancel()`. Al sacar, busca el
   QR y achica (`packages/camera`). `read()` vuelve a Inicio enseguida (R2.1) y manda las partes en
-  segundo plano; si se corta, el ticket queda `send-failed` con las fotos en memoria (R1.4).
+  segundo plano, de a una; con la aplicación oculta no empieza ninguna parte nueva (00 · R3.7;
+  ADR-017). Si se corta, el ticket queda `send-failed` con las fotos en memoria (R1.4). Las
+  miniaturas de la lista de partes son de la memoria del celular, no se piden al servidor.
 - **2 · Los tickets en curso (`usePendingReceipts`):** la lista de Inicio, el más nuevo arriba, con
   los tres pasos (R2.9) y las acciones de cada estado: `retry`, `takeAnother`, `completeManually`,
   `discard` (con la confirmación de 00 · R3.6), `review`, `openDuplicate`. Abre y cierra el canal según
   ADR-017.
 - **3 · Revisar (`useReview`, con `state.ts`):** la cuenta de arriba (Productos, Descuentos, Calculado,
   Total leído, diferencia), las etiquetas con el lugar al que llevan, los datos y renglones con lo
-  marcado, las fotos con zoom. Cada cambio recalcula en el celular con `src/shared/receipt/` (se ve
-  enseguida si cierra, R4.3) y se guarda en el borrador (`PUT /draft`). Acciones: `edit(field, value)`,
+  marcado, y «Ver foto», que recién entonces pide las fotos, con zoom. Cada cambio recalcula en el
+  celular con `src/shared/receipt/` (se ve enseguida si cierra, R4.3) y se guarda en el borrador
+  (`PUT /draft`) al confirmar el campo, no con cada tecla. Acciones: `edit(field, value)`,
   `addLine()`, `removeLine(i)`, `addDiscount()`, `chooseStore(id)`, `newStore(name)`, `save()`,
   `discard()`, `goTo(flag)`. Sin conexión, se mira pero `save` está apagado (R4.7).
 - **4 · Repetido (`useDuplicate`):** la compra guardada y el ticket nuevo lado a lado (comercio,
@@ -98,12 +108,14 @@ transacción.
   descartar, 03 · R6.1) y lo leído.
 - **Quién:** todo con sesión, salvo el buzón, que es del servidor.
 - **Entrada de afuera:**
-  - **Fotos:** tope de 2 MB por parte y de 30 partes por ticket; el tipo se mira por sus primeros
-    bytes; nunca las abre el servidor: van al contenedor `images` aislado (ADR-011). El texto del QR,
-    hasta 512 caracteres, se vuelve a interpretar en el servidor.
+  - **Fotos:** tope de 2 MB por parte, de 30 partes y de 20 MB normalizados por ticket (lo que entra
+    en un pedido a la IA, ADR-010); el tipo se mira por sus primeros bytes; nunca las abre el
+    servidor: van al contenedor `images` aislado (ADR-011). El texto del QR, hasta 512 caracteres, se
+    vuelve a interpretar en el servidor y su dirección nunca se visita.
   - **Mails:** solo los que pasan la verificación de ADR-013 (DKIM alineado con la dirección de
     Carlos); los demás se borran sin abrir sus adjuntos ni leerlos (R3.2). Tope de 25 MB por mail y de
     10 adjuntos; solo PDF, JPEG, PNG y WebP; el texto, como texto plano (el HTML se pasa a texto, sin
-    cargar nada externo).
+    cargar nada externo), hasta 50.000 caracteres: un ticket entra de sobra, y un boletín reenviado
+    sin adjuntos no se convierte en una lectura cara.
   - **El borrador:** se valida con el contrato y con los mismos topes que una compra.
 - **Secretos:** `MAILBOX_PASSWORD` (la clave de aplicación del buzón), solo en el servidor.

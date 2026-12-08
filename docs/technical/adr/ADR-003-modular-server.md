@@ -23,7 +23,11 @@ tecnología) sin el costo de servicios separados.
   un adaptador en `src/server/adapters/` que cumple una interfaz que define el módulo que lo usa;
   solo `main.ts` los conecta (constitución, IV).
 - **Las tareas largas** (leer un ticket, recibir un mail, armar la copia) corren dentro del mismo
-  proceso, en una cola con un tope de tres a la vez y su tiempo límite, sin bloquear los pedidos.
+  proceso, en una cola con un tope de tres a la vez (de las cuales, como mucho dos son lecturas) y
+  su tiempo límite, sin bloquear los pedidos.
+- **Al apagarse** (un despliegue, `SIGTERM`), el servidor deja de tomar tareas nuevas y espera a que
+  terminen las lecturas en curso, hasta 2 minutos y medio (el compose le da ese tiempo con
+  `stop_grace_period`): un despliegue no corta una lectura ni la hace pagar dos veces.
 
 ## Opciones descartadas
 
@@ -33,10 +37,11 @@ tecnología) sin el costo de servicios separados.
   mismas piezas es lo que permite compartir paquetes.
 - **Un proceso aparte o un broker para la cola de lecturas:** con diez tickets por mes, una cola en
   memoria alcanza. Si el servidor se reinicia, al arrancar retoma los tickets que estaban «Leyendo…»
-  (están en la base).
+  (están en la base), hasta tres envíos por ticket (ver el diseño de `receipt-upload`).
 
 ## Consecuencias
 
-- Un despliegue, una imagen del servidor (que también corre `images` con otro comando).
+- Un despliegue, una imagen del servidor y otra para `images` (con sharp y poppler, sin el código
+  del servidor ni nada del negocio: lo que no está no se puede atacar), como en `.env.example`.
 - Un error que tumba el proceso corta las lecturas en curso; al volver, se leen de nuevo (y se
-  vuelven a pagar: es raro y cuesta centavos).
+  vuelven a pagar: es raro y cuesta centavos), hasta tres veces.
