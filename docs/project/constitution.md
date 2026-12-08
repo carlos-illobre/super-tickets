@@ -38,9 +38,10 @@ reglas, funcionales y no funcionales.
 ### II. La vara es anotar a mano
 
 Cargar un ticket tiene que ser más rápido y más cómodo que anotarlo en una libreta. La foto hace el
-trabajo: la persona solo mira lo que se leyó, corrige lo que esté mal y confirma.
+trabajo: un ticket que cierra se guarda solo, con un aviso corto para mirarlo si se quiere; solo el
+que no cierra, o tiene algo dudoso, pasa por revisión.
 
-- Lo que se lee bien no se toca: corregir es la excepción, no un paso obligatorio.
+- Lo que se lee bien no se toca: revisar y corregir es la excepción, no un paso obligatorio.
 - Se aprende sin manual: cada pantalla se explica sola y su estado vacío dice qué hacer.
 - Sin ventanas de confirmación, salvo para lo que no se puede recuperar.
 - Los errores van en el lugar, en castellano, y dicen qué hacer.
