@@ -7,6 +7,8 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo confirmado
 
+- **Cada comercio se muestra con el logo de su cadena,** asociado por CUIT; sin logo conocido, un
+  círculo de color con su inicial, siempre del mismo color (R1.6).
 - **Al unir sucursales** se elige el nombre que queda y se dice la consecuencia antes de confirmar
   (R2.5).
 - **Entra cualquier compra con ticket,** no solo de supermercados.

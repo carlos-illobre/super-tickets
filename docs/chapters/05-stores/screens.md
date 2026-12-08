@@ -6,8 +6,8 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 
 ## 1. Comercios
 
-**Muestra:** los comercios en orden alfabético, cada uno con cuántas compras tiene y la fecha de la
-última.
+**Muestra:** los comercios en orden alfabético, cada uno con su logo o su inicial (R1.6), cuántas
+compras tiene y la fecha de la última.
 
 **Se puede:** tocar uno para ver su detalle (pantalla 2).
 
@@ -17,7 +17,7 @@ maqueta aprobada. Las reglas están en [rules.md](rules.md). Valen las generales
 
 **Muestra:**
 
-- Su nombre y su CUIT (o «Sin CUIT»).
+- Su logo o su inicial (R1.6), su nombre y su CUIT (o «Sin CUIT»).
 - Sus sucursales, cada una con cuántas compras tiene y la fecha de la última; y, si hay, cuántas
   compras están «sin sucursal».
 
