@@ -1,0 +1,77 @@
+# ADR-013: Los tickets por mail
+
+**Estado:** propuesto. Depende del ADR-001 y de la dirección que elija Carlos.
+
+## Contexto
+
+Carlos reenvía el mail de un ticket a una dirección de Supermercado (03 · R3.1). Solo se aceptan los
+que reenvía él desde su dirección, fijada en el servidor; los demás se descartan sin leerlos ni
+pagar y sin avisar (R3.2). El campo From se puede falsificar: hace falta una prueba de que el mail
+salió de verdad del servidor de correo de Carlos. Un mail tiene PDF, imágenes o el ticket en el texto
+(R3.3), y entra al mismo camino que una foto (R3.4). Costo cero y sin abrir puertos nuevos en la VM
+compartida (ADR-001).
+
+## Opciones comparadas
+
+| | **Un buzón gratuito propio, leído por IMAP** | Un servidor SMTP propio en la VM | Cloudflare Email Routing con un Email Worker |
+|---|---|---|---|
+| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@supermercado-pruebas.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
+| Costo | Cero | Cero | El dominio, unos US$ 10 por año, salvo que Carlos ya tenga uno |
+| Qué hay que abrir | Nada: el servidor se conecta hacia afuera | El puerto 25 de la VM hacia adentro, con su certificado; recibe a todos los robots de spam | Nada en la VM: el Worker le manda el mail al servidor por HTTPS, firmado |
+| Verificar que es de Carlos | DKIM del mail, verificado por el servidor; Gmail además deja su resultado de SPF, DKIM y DMARC | DKIM, SPF y DMARC, verificados por el servidor | Cloudflare verifica SPF y DKIM; el servidor vuelve a verificar DKIM |
+| Riesgo | Google podría dejar de dar contraseñas de aplicación para IMAP | Un servicio más expuesto a internet; Gmail podría no entregar a un dominio sin MX | Otro proveedor más |
+
+## Decisión (propuesta)
+
+**Un buzón de Gmail propio de Supermercado, uno por ambiente, leído por IMAP**, con
+`packages/mail-in`:
+
+- **La conexión:** el servidor mantiene abierta una conexión IMAP a `imap.gmail.com` con IDLE (`imapflow`):
+  Gmail avisa al instante cuando llega un mail, sin sondear. Se entra con una contraseña de aplicación
+  de esa cuenta (la cuenta necesita la verificación en dos pasos), que va en el `.env`
+  (`MAILBOX_PASSWORD`). Si la conexión se corta, se reconecta con espera creciente; al conectar,
+  procesa lo que haya llegado mientras tanto.
+- **Verificar que lo mandó Carlos** (`mail-in`, con `mailauth`), sobre el mail crudo, sin leer nada
+  más:
+  1. Un solo remitente en `From`, igual a `OWNER_MAIL_ADDRESS` (sin distinguir mayúsculas).
+  2. **Una firma DKIM válida** (verificada por el servidor con la llave pública del DNS del remitente)
+     cuyo dominio (`d=`) es el del remitente o uno de sus padres: la alineación de DMARC. La firma
+     tiene que cubrir `From` y `To`.
+  3. **La dirección de tickets está en el `To` o el `Cc` firmados.** Así un mail viejo de Carlos,
+     firmado pero mandado a otra persona, no se puede reenviar al buzón como si fuera suyo.
+  4. La primera cabecera `Authentication-Results` de `mx.google.com` dice `dmarc=pass`: una segunda
+     opinión, del que recibió el mail.
+  5. No se procesó antes (su `Message-ID`, guardado 90 días).
+  Si algo no se cumple, el mail se borra del buzón sin abrir sus partes, sin lectura, sin costo y
+  sin aviso (03 · E11); la auditoría anota que se descartó, con el remitente y el motivo, sin el
+  contenido.
+- **Las partes** (`mailparser`), con topes: 25 MB el mail entero, 10 adjuntos. Según 03 · R3.3: si hay
+  algún PDF, cada PDF es un ticket y las imágenes no cuentan; si no hay PDF, cada imagen (JPEG, PNG,
+  WebP) es un ticket; sin adjuntos, el ticket es el texto (el `text/plain`, o el HTML pasado a texto).
+  Un mail reenviado trae el original dentro: se toman las partes del mail entero.
+- **El mismo camino que una foto:** cada ticket del mail es un ticket en curso de origen «mail»
+  (`receipt-upload`), con sus partes en el almacén, y se lee, se controla y se guarda igual (R3.4). La
+  fecha de la compra es la del ticket (R3.5). Al terminar de pasar sus tickets a la base, el mail se
+  borra del buzón: no queda nada en Gmail.
+- **La dirección** se fija en el `.env` (`RECEIPTS_ADDRESS`) y se muestra en Configuración (08 · R5.1).
+
+## Opciones descartadas
+
+- **El servidor SMTP propio:** abrir el puerto 25 en una VM compartida, administrar su certificado y
+  recibir spam, para lo mismo que da un buzón gratuito.
+- **Cloudflare Email Routing:** la mejor si Carlos tiene o compra un dominio; con un subdominio de
+  DuckDNS no se puede. Si cambia eso, se cambia el adaptador `adapters/mailbox/` por una ruta que
+  recibe el mail del Worker, y `mail-in` verifica igual.
+- **La API de Gmail con OAuth:** pedir el permiso de leer el correo obliga a una verificación de
+  Google o a renovar el permiso cada siete días.
+- **Creer solo en el `From` o solo en el `Authentication-Results`:** el primero se falsifica; el
+  segundo lo escribe quien recibe, y si un día cambia el proveedor del buzón, se pierde la prueba.
+
+## Consecuencias
+
+- Carlos crea una cuenta de Gmail por ambiente, le activa la verificación en dos pasos y genera una
+  contraseña de aplicación (está en las tareas de la entrega de los mails).
+- Si Carlos manda desde una dirección que no firma con DKIM, el mail se descarta: hoy Gmail, Outlook
+  y casi todos firman.
+- La dirección de tickets no es «de Supermercado» en el nombre del dominio: es una cuenta de Gmail.
+  Si Carlos quiere una dirección con dominio propio, hace falta el dominio: lo decide Carlos.

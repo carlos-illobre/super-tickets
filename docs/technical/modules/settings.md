@@ -1,0 +1,55 @@
+# settings (08 · Configuración)
+
+Los ajustes (la tolerancia y el lector elegido) y la pantalla que junta todo lo que se configura:
+el costo de las lecturas (de `receipt-reader`), los celulares con la huella (de `sign-in`), la
+dirección para los mails y el tema.
+
+## Tablas (esquema `settings`)
+
+| Tabla | Columnas |
+|---|---|
+| `settings` | `key`, `value` (`jsonb`), `version`. Claves: `balance-tolerance-cents` (arranca en 10000, R2.1) y `selected-reader` (arranca en `ai`, R1.1) |
+
+## La fachada (`index.ts`)
+
+`balanceToleranceCents()` y `selectedReader()`, con una copia en memoria que se renueva al cambiarlos.
+
+## API (`/api/settings/…`)
+
+| Ruta | Entra | Sale |
+|---|---|---|
+| `GET /` | — | `{ balanceToleranceCents, selectedReader, availableReaders, receiptsAddress, ownerMailAddress }` |
+| `PUT /tolerance` | `{ balanceToleranceCents, version }` | `{ balanceToleranceCents, undo }`: entero de pesos, de 0 a 100.000 (R2.1) |
+| `PUT /reader` | `{ reader, version }` | `{ reader, undo }`: solo uno de los registrados (R1.2) |
+| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3), por la fachada de `receipt-reader` |
+
+Los celulares con la huella usan la API de `sign-in` (`/api/sign-in/trusted-devices`).
+
+## Eventos
+
+Ninguno: la marca «no cierra» se calcula al leer, así cambiar la tolerancia vale para todo sin
+recalcular (R2.2).
+
+## Pantallas
+
+- **1 · Configuración (`useSettings`):** la tolerancia (`setTolerance(pesos)`, con «Deshacer»), el
+  lector (oculto mientras haya uno solo, R1.1), el gasto en lecturas del mes (`openCosts()`), los
+  celulares (`removeTrustedDevice(id)` con «Deshacer», `trustThisDevice()` si el celular puede y no la
+  tiene), la dirección de los tickets con `copyAddress()` y la línea de R5.1, y el tema (el mismo
+  almacén que el selector del marco, ADR-014).
+- **2 · Lo que cuesta leer tickets (`useReadingCosts`):** el mes en curso y los anteriores, cada
+  lectura con su fecha, lector, imágenes, tiempo, costo («US$ 0,012») y cómo terminó;
+  `openPurchase(id)` si tiene compra (R3.3).
+
+## Cuentas
+
+Dólares con tres decimales por lectura y dos en los totales (`src/shared/format/`, 00 · R4.5), desde
+micro-dólares.
+
+## Seguridad
+
+- **Datos:** los ajustes, el costo de las lecturas y la dirección de los tickets.
+- **Quién:** solo con sesión.
+- **Entrada de afuera:** la tolerancia, entero en el rango; el lector, de la lista.
+- **Secretos:** la clave de la IA **no** se ve ni se cambia desde acá (está solo en el `.env`). La
+  dirección de Carlos para los mails tampoco se cambia desde la aplicación (`OWNER_MAIL_ADDRESS`).

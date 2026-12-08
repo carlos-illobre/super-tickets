@@ -57,3 +57,8 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Celular con la huella | Un celular que Carlos habilitó para entrar con la huella | `trustedDevice` |
 | Parte (del ticket) | Cada foto de un ticket largo, en orden | `receiptPart` |
 | Tema | Cómo se ve la aplicación: claro u oscuro | `theme` |
+| Compra leída | Lo que devuelve la lectura de un ticket, ya controlado: los datos convertidos, los renglones juntados y lo marcado | `readPurchase` |
+| Paso de la lectura | Cada uno de los tres pasos que se tildan mientras se lee un ticket: «Comercio y fecha», «Productos y descuentos», «Comprobar el total» | `readingStep` |
+| Descuento del pie | Cada descuento del bloque «Descuentos» al final del ticket; resume los de los renglones | `footerDiscount` |
+| Descuento sobre la compra entera | Un descuento que no es de ningún ítem; se reparte en lo pagado | `purchaseDiscount` |
+| Aviso | El mensaje corto que aparece en cualquier pantalla («Guardada: …», «Deshacer») | `notice` |
