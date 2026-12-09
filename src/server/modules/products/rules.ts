@@ -1,0 +1,37 @@
+// Lo que decide el módulo de los productos, sin tecnología: qué reconoce a un producto (06 · R1.1–R1.3)
+// y con qué nombre nace (R2.1).
+import { classifyCode } from '@supermercado/shared/barcode';
+import { normalizeText } from '@supermercado/shared/text';
+
+// Un ítem de la compra que se va a guardar, con lo que hace falta para su producto.
+export type ProductInput = {
+  code: string | null;
+  description: string | null;
+  cleanName: string | null;
+  unit: 'unit' | 'kg';
+};
+
+export type ProductKey =
+  | { kind: 'barcode'; key: string }
+  | { kind: 'internal-code' | 'description'; key: string };
+
+// El código de barras en cualquier comercio; sin él, el código interno o la descripción normalizada
+// dentro del comercio. Sin nada, no hay con qué reconocerlo: nace un producto nuevo.
+export function productKey(item: ProductInput): ProductKey | null {
+  if (item.code !== null) {
+    const code = classifyCode(item.code);
+    return { kind: code.kind === 'barcode' ? 'barcode' : 'internal-code', key: code.code };
+  }
+  if (item.description !== null)
+    return { kind: 'description', key: normalizeText(item.description) };
+  return null;
+}
+
+export const keyText = (key: ProductKey) => `${key.kind}:${key.key}`;
+
+export const newProductName = (item: ProductInput) =>
+  item.cleanName ?? item.description ?? 'Sin descripción';
+
+// Lo que encuentra la búsqueda (R4.1): el nombre, la descripción y el código, normalizados.
+export const searchText = (item: ProductInput) =>
+  normalizeText([newProductName(item), item.description ?? '', item.code ?? ''].join(' '));

@@ -2,6 +2,7 @@
 // Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
 // tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
 import { appModule } from './modules/app/index.ts';
+import { productsModule } from './modules/products/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { receiptUploadModule } from './modules/receipt-upload/index.ts';
 import { settingsModule } from './modules/settings/index.ts';
@@ -19,11 +20,13 @@ export function createModules(options: ModulesOptions): ServerModule[] {
   const settings = settingsModule(reading.reading);
   const upload = receiptUploadModule(reading.reading);
   const stores = storesModule();
+  const products = productsModule();
   return [
     signInModule(options.signIn),
     settings.module,
     reading.module,
     stores.module,
+    products.module,
     upload.module,
     appModule(upload.upload),
   ];
