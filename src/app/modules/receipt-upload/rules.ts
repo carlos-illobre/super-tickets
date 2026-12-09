@@ -90,6 +90,12 @@ function failedActions(receipt: PendingReceipt): CardAction[] {
   return [...actions, 'discard'];
 }
 
+// Por qué no se pudo leer; un mail que no trae un ticket lo dice así (03 · R3.6).
+function failureOf({ failure, source }: PendingReceipt) {
+  const code = failure ?? 'invalid';
+  return code === 'not-a-receipt' && source === 'mail' ? 'mail-not-a-receipt' : code;
+}
+
 function serverCard(receipt: PendingReceipt, now: Date): Card {
   const when = whenText(new Date(receipt.createdAt), now);
   const meta =
@@ -99,12 +105,7 @@ function serverCard(receipt: PendingReceipt, now: Date): Card {
   if (receipt.state === 'sending' || receipt.state === 'send-failed')
     return failed(receipt.id, meta, texts.closedWhileSending, ['discard']);
   if (receipt.state === 'failed')
-    return failed(
-      receipt.id,
-      meta,
-      texts.readFailed[receipt.failure ?? 'invalid'],
-      failedActions(receipt),
-    );
+    return failed(receipt.id, meta, texts.readFailed[failureOf(receipt)], failedActions(receipt));
   if (receipt.state === 'duplicate')
     return {
       key: receipt.id,

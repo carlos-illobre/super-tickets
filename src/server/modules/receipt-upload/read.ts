@@ -2,9 +2,20 @@
 // sus partes del almacén (las fotos, o el PDF de un mail) o el texto del mail, se lo pasa al lector
 // con los pasos que va tildando y, al terminar, lo guarda solo si cierra (save.ts) o lo deja para
 // revisar o fallido. Cada ticket sigue solo (R2.2).
+
+import { newId } from '@carlos-illobre/server-kit';
 import type { Platform } from '../../platform/modules.ts';
 import type { ReadingOutcome, ReceiptInput, ReceiptReading } from '../receipt-reader/index.ts';
-import { addStep, type Db, findTicket, finishReading, partsOf, startReading } from './data.ts';
+import {
+  addStep,
+  type Db,
+  findTicket,
+  finishReading,
+  partsOf,
+  type ReadEnd,
+  startReading,
+} from './data.ts';
+import { noticeIfMail } from './notices.ts';
 import type { Finished, Settled } from './save.ts';
 
 export type ReadHooks = {
@@ -31,21 +42,27 @@ async function inputOf(platform: Platform, db: Db, id: string): Promise<ReceiptI
 export function createReadJob(platform: Platform, reading: ReceiptReading, hooks: ReadHooks) {
   const db = platform.db as Db;
   const { changed } = hooks;
-  // Lo que cierra se guarda; lo demás queda para revisar o fallido.
+  // Lo que cierra se guarda; lo demás queda para revisar, repetido o fallido, y si vino por mail deja
+  // su aviso (R3.4).
   async function settle(id: string, outcome: ReadingOutcome) {
-    if (outcome.ok) {
-      const { purchase: read, readingId } = outcome;
-      const end = await hooks.save({ id, read, readingId });
-      if (end === undefined) return;
-      await finishReading(db, id, { ...end, failure: null, readingId });
-      return;
+    const end = await endOf(id, outcome);
+    if (end === undefined) return;
+    await finishReading(db, id, end);
+    await noticeIfMail(
+      db,
+      id,
+      { id: newId(platform.clock), kind: end.state },
+      platform.clock.now(),
+    );
+  }
+  async function endOf(id: string, outcome: ReadingOutcome): Promise<ReadEnd | undefined> {
+    if (!outcome.ok) {
+      const { partial: draft, failure, readingId } = outcome;
+      return { state: 'failed', draft, failure, readingId };
     }
-    await finishReading(db, id, {
-      state: 'failed',
-      draft: outcome.partial,
-      failure: outcome.failure,
-      readingId: outcome.readingId,
-    });
+    const { purchase: read, readingId } = outcome;
+    const end = await hooks.save({ id, read, readingId });
+    return end && { ...end, failure: null, readingId };
   }
   return async (id: string) => {
     await startReading(db, id);

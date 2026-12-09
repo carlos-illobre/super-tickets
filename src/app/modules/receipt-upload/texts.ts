@@ -1,5 +1,9 @@
 // Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
-import type { Notice, PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type {
+  Notice,
+  PendingReceipt,
+  SavedNotice,
+} from '@supermercado/shared/contracts/receipt-upload';
 import { formatListDate, formatMoney } from '@supermercado/shared/format';
 import type { ReviewReason, ReviewReasonCode } from '@supermercado/shared/receipt';
 
@@ -23,6 +27,13 @@ const reasons: Record<Exclude<ReviewReasonCode, 'not-balanced'>, string> = {
 };
 
 const products = (count: number) => `${count} ${count === 1 ? 'producto' : 'productos'}`;
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+const savedCount = (count: number) =>
+  count === 1 ? 'Se guardó 1 ticket' : `Se guardaron ${count} tickets`;
+const arrived = (counts: number[]) => {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return total === 1 ? 'Llegó 1 ticket por mail' : `Llegaron ${total} tickets por mail`;
+};
 
 export const texts = {
   appName: 'Supermercado',
@@ -67,6 +78,8 @@ export const texts = {
     unavailable: 'No se pudo leer: la IA no responde',
     timeout: 'No se pudo leer: tardó demasiado',
     'not-a-receipt': 'No se pudo leer este ticket: la foto no parece un ticket',
+    // Un mail de Carlos que no es un ticket (03 · R3.6).
+    'mail-not-a-receipt': 'No se pudo leer este ticket: el mail no trae un ticket',
     blurry: 'No se pudo leer este ticket: la foto está borrosa',
     cut: 'No se pudo leer este ticket: la foto está cortada',
     refused: 'No se pudo leer este ticket',
@@ -90,7 +103,7 @@ export const texts = {
   discardDetail: 'Se borra la foto y no se guarda nada.',
   discardCancel: 'Cancelar',
   // El aviso de lo que se guardó solo (R2.3, R2.6).
-  saved: (summary: Notice['summary'], today: string) =>
+  saved: (summary: SavedNotice['summary'], today: string) =>
     [
       `Guardada: ${summary.storeName}`,
       formatListDate(summary.date, today),
@@ -100,7 +113,17 @@ export const texts = {
         ? 'Las cuentas cierran'
         : `No cierra por ${formatMoney(summary.notBalancedByCents)}`,
     ].join(' · '),
-  savedMany: (count: number) => `Se guardaron ${count} tickets`,
+  // Varios avisos juntos (R2.6): cuántos se guardaron (o cuántos llegaron por mail, si no se guardó
+  // ninguno) y cuántos quedaron para revisar, repetidos o sin poder leerse.
+  manyNotices: (counts: Record<Notice['kind'], number>) =>
+    [
+      counts.saved > 0 ? savedCount(counts.saved) : arrived(Object.values(counts)),
+      counts['to-review'] > 0 ? `${counts['to-review']} para revisar` : null,
+      counts.duplicate > 0 ? plural(counts.duplicate, 'repetido', 'repetidos') : null,
+      counts.failed > 0 ? plural(counts.failed, 'no se pudo leer', 'no se pudieron leer') : null,
+    ]
+      .filter((part) => part !== null)
+      .join(' · '),
   // Uno repetido (R5): la compra guardada; si ya no está, solo «Repetido».
   duplicate: (previous: PendingReceipt['duplicate'], today: string) =>
     previous === null

@@ -75,9 +75,9 @@ export const pendingReceipt = z.object({
 });
 export type PendingReceipt = z.infer<typeof pendingReceipt>;
 
-// Un aviso sin ver (R2.3, R2.6): por ahora, el de un ticket que se guardó solo, con lo que dice
+// Un aviso sin ver (R2.3, R2.6): el de un ticket que se guardó solo, con lo que dice
 // «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5 productos · Las cuentas cierran».
-export const notice = z.object({
+export const savedNotice = z.object({
   id: z.string(),
   kind: z.literal('saved'),
   purchaseId: z.string(),
@@ -90,6 +90,16 @@ export const notice = z.object({
     notBalancedByCents: z.nullable(z.number()),
   }),
 });
+export type SavedNotice = z.infer<typeof savedNotice>;
+
+// Y el de un ticket por mail que quedó para revisar, no se pudo leer o es repetido: llegó con la
+// aplicación cerrada (R3.4) y se cuenta en el aviso de varios («Se guardaron 2 tickets · 1 para
+// revisar»).
+export const mailNoticeKinds = ['to-review', 'failed', 'duplicate'] as const;
+export const notice = z.union([
+  savedNotice,
+  z.object({ id: z.string(), kind: z.enum(mailNoticeKinds) }),
+]);
 export type Notice = z.infer<typeof notice>;
 
 // GET /pending: los tickets en curso, el más nuevo arriba (R2.2), y los avisos sin ver, el más viejo
@@ -170,7 +180,7 @@ export const draftResponse = z.object({ version: z.number() });
 // POST /receipts/:id/save: guardar desde la revisión (R4.4), sobre la versión que se ve; vuelve el
 // aviso «Guardada…» (R2.3). Si falta algo, `422 missing` dice qué.
 export const saveBody = z.object({ version: z.int() });
-export const saveResponse = z.object({ purchaseId: z.string(), notice });
+export const saveResponse = z.object({ purchaseId: z.string(), notice: savedNotice });
 export const missingError = z.object({
   error: z.literal('missing'),
   missing: z.array(z.enum(missingFields)),

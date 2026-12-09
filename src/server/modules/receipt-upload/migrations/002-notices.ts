@@ -1,6 +1,6 @@
 // Los avisos sin ver (diseño de receipt-upload): el de cada ticket que se guardó solo, con lo que
 // dice, hasta que la aplicación lo muestra (03 · R2.3, R2.6). Los de revisar, fallido y repetido se
-// suman con sus entregas.
+// suman con los tickets por mail (005).
 import { type Kysely, sql } from 'kysely';
 import type { Migration } from 'kysely/migration';
 

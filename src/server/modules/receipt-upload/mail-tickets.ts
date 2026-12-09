@@ -4,10 +4,11 @@
 // El Message-ID se anota en la misma transacción que crea los tickets: un mail que vuelve a llegar no
 // se toma dos veces. Los mails ya tomados se olvidan a los 90 días.
 import { readParts } from '@carlos-illobre/mail-in';
-import { newId } from '@carlos-illobre/server-kit';
+import { type Clock, newId } from '@carlos-illobre/server-kit';
 import type { Platform } from '../../platform/modules.ts';
 import type { UploadContext } from './context.ts';
 import type { Db } from './data.ts';
+import { noticeIfMail } from './notices.ts';
 import { type MailTicket, type TicketFailure, ticketsInMail } from './rules.ts';
 import { uploadSettings } from './settings.ts';
 
@@ -87,7 +88,7 @@ export function createMailTaker(platform: Platform, ctx: UploadContext) {
   return async (raw: Uint8Array, messageId: string | null) => {
     if (messageId !== null && (await seen(db, messageId)) !== undefined) return;
     const tickets = await ticketsOf(platform, raw);
-    await saveTickets(db, tickets, messageId, platform.clock.now());
+    await saveTickets({ db, clock: platform.clock }, tickets, messageId);
     for (const { id, ticket } of tickets) {
       if (ticket.failure === null) await ctx.readNew(id);
       else await ctx.changed(id);
@@ -106,7 +107,12 @@ async function ticketsOf(platform: Platform, raw: Uint8Array): Promise<NewTicket
 }
 
 // El Message-ID y los tickets, juntos.
-async function saveTickets(db: Db, tickets: NewTicket[], messageId: string | null, at: Date) {
+async function saveTickets(
+  { db, clock }: { db: Db; clock: Clock },
+  tickets: NewTicket[],
+  messageId: string | null,
+) {
+  const at = clock.now();
   await db.transaction().execute(async (trx) => {
     if (messageId !== null) {
       await trx
@@ -114,6 +120,10 @@ async function saveTickets(db: Db, tickets: NewTicket[], messageId: string | nul
         .values({ message_id: messageId, received_at: at })
         .execute();
     }
-    for (const { id, ticket } of tickets) await insertMailTicket(trx, id, ticket, at);
+    for (const { id, ticket } of tickets) {
+      await insertMailTicket(trx, id, ticket, at);
+      if (ticket.failure !== null)
+        await noticeIfMail(trx, id, { id: newId(clock), kind: 'failed' }, at);
+    }
   });
 }

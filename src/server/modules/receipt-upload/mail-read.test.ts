@@ -1,6 +1,6 @@
 // Leer un ticket de un mail y guardarlo con su copia (02 · R1.1; 03 · R3.4, R3.5, R6.2).
 import { blankPdf } from '@carlos-illobre/images/testing';
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import type { SavedNotice } from '@supermercado/shared/contracts/receipt-upload';
 import { describe, expect, it, vi } from 'vitest';
 import { mailServer } from '../../testing/mail.ts';
 import { diarcoTranscript } from '../../testing/receipts.ts';
@@ -16,16 +16,16 @@ const closes: ReaderResult = {
 type Server = Awaited<ReturnType<typeof mailServer>>;
 
 // El aviso «Guardada…» que deja, cuando termina de leerse.
-async function savedNotice(mail: Server): Promise<Notice> {
-  let notice: Notice | undefined;
+async function savedNotice(mail: Server): Promise<SavedNotice> {
+  let notice: SavedNotice | undefined;
   await vi.waitFor(async () => {
     const pending = (await (await mail.json('GET', '/api/receipt-upload/pending')).json()) as {
-      notices: Notice[];
+      notices: SavedNotice[];
     };
     [notice] = pending.notices;
     expect(notice).toBeDefined();
   });
-  return notice as Notice;
+  return notice as SavedNotice;
 }
 
 const copy = (mail: Server, purchaseId: string, position: number) =>

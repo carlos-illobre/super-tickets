@@ -5,6 +5,7 @@ import { createReceiptUpload } from './migrations/001-receipt-upload.ts';
 import { createNotices } from './migrations/002-notices.ts';
 import { addDuplicates } from './migrations/003-duplicates.ts';
 import { addMail } from './migrations/004-mail.ts';
+import { addMailNotices } from './migrations/005-mail-notices.ts';
 
 export const receiptUploadSchema: ModuleSchema = {
   schema: 'receipt_upload',
@@ -13,5 +14,6 @@ export const receiptUploadSchema: ModuleSchema = {
     '002': createNotices,
     '003': addDuplicates,
     '004': addMail,
+    '005': addMailNotices,
   },
 };

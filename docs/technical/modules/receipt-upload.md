@@ -10,7 +10,7 @@ los repetidos y la copia chica. Decisiones: ADR-011 (fotos, QR y copias), ADR-01
 |---|---|
 | `pending_receipts` | `id`, `source` (`camera` \| `mail`), `part_count` (las partes reservadas), `last_part_at` (cuándo llegó la última parte, o la reserva: cuenta para pasar a `send-failed`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `read_attempts` (cuántas veces se mandó a leer), `mail_text` (nulo), `created_at`, `version` |
 | `receipt_parts` | `pending_receipt_id`, `position`, `kind` (`image` \| `pdf`), `file_hash` (en el almacén de archivos), `byte_count` (cuánto ocupa normalizada: el tope de 20 MB por ticket), `page_count` |
-| `notices` | `id`, `kind` (`saved`; `to-review`, `failed` y `duplicate` se suman con los tickets por mail, que son los que llegan con la aplicación cerrada), `purchase_id`, `summary` (`jsonb`: la cadena, la fecha, el total, cuántos productos y si cierra), `created_at`, `seen_at` |
+| `notices` | `id`, `kind` (`saved`; `to-review`, `failed` y `duplicate`, solo de los tickets por mail, que son los que llegan con la aplicación cerrada), `purchase_id` y `summary` (`jsonb`: la cadena, la fecha, el total, cuántos productos y si cierra), los dos solo en `saved`, `created_at`, `seen_at` |
 | `mail_seen` | `message_id`, `received_at`: los mails ya tomados, 90 días (ADR-013) |
 
 Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
@@ -130,8 +130,11 @@ aviso y el fin del ticket en curso.
   repetido dice «Repetido: comercio · fecha · total» de la compra guardada y abre esta pantalla.
 - **El aviso de guardado** (R2.3, R2.6; `notices.ts`): los avisos sin ver llegan con Inicio, con
   los tickets en curso o por el canal; cada uno se muestra una sola vez, 8 segundos, y después se
-  marca visto (`POST /notices/seen`). Uno solo dice qué se guardó, con «Ver», que abre la compra;
-  varios juntos, «Se guardaron N tickets».
+  marca visto (`POST /notices/seen`). Uno solo guardado dice qué se guardó, con «Ver», que abre la
+  compra; varios juntos, cuántos de cada clase, sin «Ver»: «Se guardaron 2 tickets · 1 para
+  revisar», «Se guardó 1 ticket · 1 repetido · 2 no se pudieron leer»; sin ninguno guardado, cuántos
+  llegaron: «Llegó 1 ticket por mail · 1 para revisar» (R2.6, R3.4). Un ticket por mail que no es un
+  ticket dice «No se pudo leer este ticket: el mail no trae un ticket», con «Descartar» (R3.6).
 
 ## Cuentas
 

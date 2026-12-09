@@ -18,7 +18,7 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type ReceiptUploadNoticeKind = "saved";
+export type ReceiptUploadNoticeKind = "duplicate" | "failed" | "saved" | "to-review";
 
 export type ReceiptUploadPartKind = "image" | "pdf";
 
@@ -37,9 +37,9 @@ export interface ReceiptUploadNotices {
   created_at: Timestamp;
   id: string;
   kind: ReceiptUploadNoticeKind;
-  purchase_id: string;
+  purchase_id: string | null;
   seen_at: Timestamp | null;
-  summary: Json;
+  summary: Json | null;
 }
 
 export interface ReceiptUploadPendingReceipts {

@@ -4,6 +4,7 @@ import type {
   Notice,
   PendingReceipt,
   ReviewResponse,
+  SavedNotice,
 } from '@supermercado/shared/contracts/receipt-upload';
 import { diarcoRead } from '@supermercado/shared/testing';
 
@@ -33,7 +34,7 @@ export const homeWith = (receipts: PendingReceipt[], notices: Notice[] = []): Ho
 });
 
 // El aviso de un ticket que se guardó solo, como lo manda el servidor.
-export const savedNotice = (change: Partial<Notice> = {}): Notice => ({
+export const savedNotice = (change: Partial<SavedNotice> = {}): SavedNotice => ({
   id: 'n1',
   kind: 'saved',
   purchaseId: 'p1',

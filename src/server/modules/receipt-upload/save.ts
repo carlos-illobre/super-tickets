@@ -5,7 +5,10 @@
 // «Repetido» (R5.1); si no cierra, para revisar.
 import { newId } from '@carlos-illobre/server-kit';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
-import { type Notice, receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
+import {
+  receiptUploadTopic,
+  type SavedNotice,
+} from '@supermercado/shared/contracts/receipt-upload';
 import type { FiscalQr } from '@supermercado/shared/fiscal-qr';
 import { applyQr, checkPurchase } from '@supermercado/shared/receipt';
 import { localDate } from '@supermercado/shared/time';
@@ -74,7 +77,7 @@ async function copiesOf({ images, files }: Platform, db: Db, id: string): Promis
   return copies.filter((bytes) => bytes !== 'unreadable').map((bytes) => ({ kind: 'webp', bytes }));
 }
 
-export type Saved = { saved: true; notice: Notice } | { saved: false; duplicateOf: string };
+export type Saved = { saved: true; notice: SavedNotice } | { saved: false; duplicateOf: string };
 
 // Guarda la compra de un ticket con sus copias chicas, armadas antes de abrir la transacción; en
 // ella quedan el aviso «Guardada…» y el fin del ticket en curso. Después se borran sus fotos y la
@@ -88,7 +91,7 @@ export async function saveTicket(
   const db = platform.db as Db;
   const hashes = (await partsOf(db, finished.id)).map((part) => part.file_hash);
   const copies = await copiesOf(platform, db, finished.id);
-  let notice: Notice | undefined;
+  let notice: SavedNotice | undefined;
   const result = await deps.purchases.save(
     {
       read: finished.read,
@@ -106,7 +109,7 @@ export async function saveTicket(
   if (!result.saved) return result;
   await removeFiles(hashes);
   platform.realtime.publish(receiptUploadTopic, { notice });
-  return { saved: true, notice: notice as Notice };
+  return { saved: true, notice: notice as SavedNotice };
 }
 
 type RemoveFiles = (hashes: readonly string[]) => Promise<void>;

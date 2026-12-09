@@ -2,7 +2,7 @@
 // ticket», 4): el ticket sale de los tickets en curso, queda la compra con sus copias chicas, la
 // foto original se borra y queda un aviso sin ver hasta que la aplicación lo muestra.
 import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import type { SavedNotice } from '@supermercado/shared/contracts/receipt-upload';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoQrText, diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';
@@ -33,7 +33,7 @@ async function load(upload: Upload, parts = 1, qrText: string | null = null) {
 const pendingOf = async (upload: Upload) =>
   (await (await upload.json('GET', '/api/receipt-upload/pending')).json()) as {
     receipts: unknown[];
-    notices: Notice[];
+    notices: SavedNotice[];
   };
 
 const endings = (upload: Upload) =>
@@ -76,7 +76,7 @@ describe('guardar solo lo que cierra', () => {
     const upload = await uploadServer();
     upload.script.answer(answer());
     await load(upload, 2);
-    const [notice] = (await pendingOf(upload)).notices as [Notice];
+    const [notice] = (await pendingOf(upload)).notices as [SavedNotice];
     const detail = (await (
       await upload.json('GET', `/api/purchases/${notice.purchaseId}`)
     ).json()) as PurchaseDetail;
