@@ -7,20 +7,23 @@ aprobada, manda en cómo se ve y cómo se usa la aplicación; lo que tiene que p
 
 ## Qué es y cómo abrirla
 
-**Carlos aprobó la maqueta 2:** es la que manda. La 1 queda solo como referencia.
+**Carlos aprobó la maqueta 2:** es la que manda. La 1 queda solo como referencia. La 3 tiene las
+mismas pantallas, textos y flujos que la 2, con el estilo de PancakeSwap (ver
+[«La maqueta 3»](#la-maqueta-3)).
 
-Hay dos maquetas, para comparar. [`mockups/index.html`](mockups/index.html) deja elegir cuál
+Hay tres maquetas, para comparar. [`mockups/index.html`](mockups/index.html) deja elegir cuál
 abrir:
 
 | Maqueta | Archivo | Qué cambia |
 |---|---|---|
 | **Versión 1 · verde** | [`mockups/v1/index.html`](mockups/v1/index.html) | La primera: papel de ticket y tinta, acento verde, la letra del sistema |
 | **Versión 2 · paleta de Cocinadas** | [`mockups/v2/index.html`](mockups/v2/index.html) | Naranja y letra redondeada, el tema con el selector nocturno, logos de comercios y nueve mejoras (ver [«La maqueta 2»](#la-maqueta-2)) |
+| **Versión 3 · estilo PancakeSwap** | [`mockups/v3/index.html`](mockups/v3/index.html) | Lo mismo que la 2, con letra Kanit, cian y violeta, tarjetas grandes y botones como teclas (ver [«La maqueta 3»](#la-maqueta-3)) |
 
 Cada una es un solo archivo, con todo adentro: no pide nada a internet. Se abre con doble clic en
-cualquier navegador, o en el celular. Lo que sigue vale para las dos, salvo donde dice otra cosa.
+cualquier navegador, o en el celular. Lo que sigue vale para las tres, salvo donde dice otra cosa.
 
-«Maqueta 1» y «maqueta 2» son dos propuestas de diseño. No hay que confundirlas con la «versión 1» y
+«Maqueta 1», «maqueta 2» y «maqueta 3» son propuestas de diseño. No hay que confundirlas con la «versión 1» y
 la «versión 2» de la aplicación (la llave de la lista y la marca «V2»), que son las de los capítulos.
 
 - **En el celular** ocupa toda la pantalla, como la aplicación. La franja oscura de arriba
@@ -85,8 +88,8 @@ cada pantalla.
 
 ## Las pantallas
 
-El «id» es el de la lista de la maqueta (`v1/index.html#id`, `v2/index.html#id`). «V2» marca lo de la
-versión 2 de la aplicación; «M2», lo que solo está en la maqueta 2.
+El «id» es el de la lista de la maqueta (`v1/index.html#id`, `v2/index.html#id`, `v3/index.html#id`).
+«V2» marca lo de la versión 2 de la aplicación; «M2», lo que solo está en las maquetas 2 y 3.
 
 | Capítulo · pantalla de `screens.md` | En la maqueta (id) |
 |---|---|
@@ -116,10 +119,10 @@ versión 2 de la aplicación; «M2», lo que solo está en la maqueta 2.
 «Sin conexión» se puede ver en cualquier pantalla con la llave «Conexión» de la lista: aparece la
 franja y se apaga todo lo que cambia datos.
 
-## Decisiones del diseñador (las dos maquetas)
+## Decisiones del diseñador (todas las maquetas)
 
-Lo que se eligió donde las reglas no decían. Valen para las dos maquetas, salvo las que la maqueta 2
-cambia (4, 6, 8, 14 y 17; ver [«La maqueta 2»](#la-maqueta-2)). Si Carlos aprueba la maqueta, quedan aprobadas; las que
+Lo que se eligió donde las reglas no decían. Valen para las tres maquetas, salvo las que la maqueta 2
+cambia (4, 6, 8, 14 y 17; ver [«La maqueta 2»](#la-maqueta-2)), que la 3 mantiene como la 2. Si Carlos aprueba la maqueta, quedan aprobadas; las que
 son más que aspecto conviene pasarlas a su capítulo.
 
 1. **«Cargar ticket» va arriba en Inicio,** como pide 00 · R2.1, aunque lo demás ponga la acción
@@ -263,6 +266,171 @@ y de dónde salieron están en [`mockups/logos`](mockups/logos/README.md).
 8. **Los logos van sobre un círculo blanco** también en el tema oscuro, para que no cambien de color.
 9. **El color de la inicial** de un comercio sale de una lista fija de ocho colores, según el
    comercio, y no cambia entre pantallas.
+
+## La maqueta 3
+
+Las mismas pantallas, textos, flujos y cambios que la maqueta 2, con el estilo gráfico de
+[PancakeSwap](https://pancake.xyz/liquidity/pools?chain=bsc). Se toma el estilo, no la marca: no hay
+conejo, logo, ilustraciones, dibujos ni nombres de PancakeSwap. El ícono de Supermercado, los logos de
+Carrefour, Disco y Diarco, las iniciales de los demás comercios y el `<selector-nocturno>` son los de
+la maqueta 2.
+
+### El lenguaje visual
+
+Fondo blanco o gris violáceo, tinta violeta muy oscura, **cian** para la acción y **violeta** para lo
+elegido, letra **Kanit**, tarjetas de esquinas grandes y botones que parecen teclas.
+
+- **Letra:** Kanit en todo, también en los números, como en PancakeSwap. Solo la descripción tal como
+  viene en el ticket sigue en letra de máquina (`ui-monospace`), para distinguirla del nombre limpio.
+- **Botones como teclas:** el borde de abajo es más grueso y más oscuro que el resto (3 px en los
+  comunes, 4 px en los principales, 6 px en «Cargar ticket»). Al apretarlos bajan y el borde se achica.
+- **Tarjetas y listas:** esquinas de 24 px, un borde de 1 px que abajo es de 2 px y una sombra apenas.
+  Como en PancakeSwap, las tarjetas son un poco más oscuras que la pantalla en los dos temas: en el
+  claro, pantalla blanca y tarjetas gris violáceo; en el oscuro, pantalla gris y tarjetas casi negras.
+- **El gasto del mes** (Inicio y Gastos) va sobre el degradé suave de PancakeSwap, de celeste a lila
+  en el claro y de azul a violeta en el oscuro.
+- **Rótulos de sección** en mayúsculas, violeta, 13 px y peso 600 (los de PancakeSwap: «FROM … PICKS»).
+- **Lo elegido** va en violeta: el destino del menú (con su fondo lila y borde de 2 px abajo), la opción
+  de un selector (píldora rellena), un mes, un punto del gráfico. Los enlaces también son violetas.
+- **Los avisos de estado** (bien, marcado, peligro) son tarjetas con su color de fondo, el borde del
+  color y 2 px abajo. «Sin conexión» es una franja ámbar con borde abajo.
+- **Barras de Gastos:** cian, con la elegida y el mes en curso (rayado) en violeta. La barra de avance
+  de «Leyendo…» es un degradé de cian a violeta.
+- **Lo demás** (tamaños mínimos de 44 px para tocar, una mano, gráficos, movimiento, hojas que suben)
+  es igual a la maqueta 2.
+
+### Los valores, para programarla
+
+Todo está en las variables del principio del `<style>` de [`mockups/v3/index.html`](mockups/v3/index.html);
+el tema va en `data-tema` de la raíz (`claro` u `oscuro`).
+
+**Colores que cambian con el tema** (variable: claro · oscuro; para qué)
+
+- `--bg`: `#FFFFFF` · `#27262C`; la pantalla, la barra de arriba, el menú y las hojas.
+- `--surface`: `#FAF9FA` · `#18171A`; tarjetas y listas.
+- `--surface2`: `#EEEAF4` · `#372F47`; campos de texto, buscador, selector de opciones, lo apagado, el
+  fondo de la computadora.
+- `--line`: `#E7E3EB` · `#383241`; bordes de tarjetas y separadores.
+- `--line2`: `#D7CAEC` · `#55496E`; bordes de campos, selectores y etiquetas.
+- `--ink`: `#280D5F` · `#F4EEFF`; texto e importes.
+- `--ink2` y `--ink3`: `#66599A` · `#B8ADD2`; texto secundario y rótulos. (PancakeSwap usa `#7A6EAA`
+  en el claro, que no llega a 4,5 sobre las tarjetas: se oscureció.)
+- `--accent-ink`: `#7645D9` · `#A881FC`; enlaces, rótulos de sección, el destino actual del menú.
+- `--accent-soft`: `#F3EFFF` · `#322B48`; el fondo de lo elegido.
+- `--teal-ink`: `#00727A` · `#48D0DB`; la letra de los botones comunes y de los de borde cian.
+- `--tertiary`: `#EFF4F5` · `#353547`; el fondo de los botones comunes.
+- `--hero`: `linear-gradient(139.73deg, #E5FDFF 0%, #F3EFFF 100%)` ·
+  `linear-gradient(139.73deg, #313D5C 0%, #3D2A54 100%)`; la tarjeta del gasto del mes.
+- `--bar` y `--bar-sel`: `#53DEE9` y `#7645D9` · `#0098A1` y `#A881FC`; las barras de Gastos.
+- `--ok`, `--ok-bg`, `--ok-line`: `#067962` sobre `#EAFBF7`, borde `#31D0AA` · `#3DDBB5` sobre
+  `#0C3A32`, borde `#129E7D`; «Cierra», los pasos cumplidos.
+- `--warn`, `--warn-bg`, `--warn-line`: `#824903` sobre `#FBF2E7`, borde `#FFB237` · `#FFB237` sobre
+  `#452E14`, borde `#754300`; no cierra, un dato marcado, repetido, sin conexión.
+- `--danger`, `--danger-bg`: `#AF287E` sobre `#FFF0F9` · `#FB7EC1` sobre `#3A1A2E`; errores.
+- `--danger-btn` y `--on-danger`: `#ED4B9E` con letra `#191326` · `#F35EAB` con letra `#191326`; el
+  botón de lo que no se recupera («Borrar compra»).
+- `--seg-on` y `--on-seg`: `#66599A` con letra `#FFFFFF` · `#B8ADD2` con letra `#191326`; la opción
+  elegida de un selector.
+- `--scrim`: `rgba(40,13,95,.6)` · `rgba(8,6,11,.7)`; lo de atrás de una hoja.
+- `--shadow`: `0 2px 12px -8px rgba(25,19,38,.1), 0 1px 1px rgba(25,19,38,.05)` ·
+  `0 2px 12px -8px rgba(0,0,0,.5), 0 1px 1px rgba(0,0,0,.2)`; tarjetas y listas.
+- `--press` y `--press-soft`: `rgba(0,0,0,.2)` y `rgba(0,0,0,.1)` · `rgba(0,0,0,.3)` y
+  `rgba(0,0,0,.25)`; el borde de abajo de los botones comunes y del de peligro.
+
+**Colores iguales en los dos temas**
+
+- `--accent` `#1FC7D4` (cian): el fondo del botón principal; `--accent-deep` `#0098A1`, su borde de
+  abajo; `--accent-2` `#53DEE9`, cian claro.
+- `--on-accent` `#191326`: la letra sobre el cian (8,8 a 1). **No va blanca**, como en el claro de
+  PancakeSwap, porque el blanco sobre ese cian da 2,0.
+- `--violet` `#7645D9`: el foco, el resaltado de un dato al que se salta, el borde de la opción elegida.
+- `--focus`: `0 0 0 1px #7645D9, 0 0 0 4px rgba(118,69,217,.6)`; el anillo de foco de botones y campos.
+- Avisos de color propio: `--green` `#31D0AA`, `--amber` `#FFB237`, `--red` `#ED4B9E`, `--blue`
+  `#4BA0E7` (el ícono de «Leyendo…»).
+- Iniciales de los comercios (fondo y letra), en este orden: `#1FC7D4`/`#191326`,
+  `#7645D9`/`#FFFFFF`, `#31D0AA`/`#191326`, `#FFB237`/`#191326`, `#66599A`/`#FFFFFF`,
+  `#D7CAEC`/`#191326`, `#4BA0E7`/`#191326`, `#ED4B9E`/`#191326`.
+- La cámara y el visor son oscuros en los dos temas: fondo `#0B0D0C`, botones `#353547` con letra
+  `#48D0DB`, el principal cian; la lista de partes, tarjetas `#18171A` con borde `#383241`.
+
+**Letra**
+
+- Kanit 400, 500 y 600, solo el juego latino, en [`mockups/fonts`](mockups/fonts/README.md)
+  (`kanit-400.woff2`, `kanit-500.woff2`, `kanit-600.woff2`, con su licencia `OFL.txt`). La aplicación la
+  sirve desde su servidor (`font-src 'self'`); en la maqueta va incrustada.
+- Pila: `"Kanit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Letra de máquina:
+  `ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace`.
+- Pesos: 400 el texto y el menú; 500 los importes de las listas, los datos de una ficha y las
+  etiquetas; 600 títulos, botones, nombres, rótulos, negritas e importes grandes. No hay 700 ni 800.
+- Tamaños: texto 16 px con interlineado 1,4; secundario 13 a 14 px; menú 12 px; rótulos de sección
+  13 px en mayúsculas con espaciado `.04em`; títulos de pantalla 28 px (20 px con «volver»); títulos
+  de hoja 20 px; el gasto del mes 40 px y sus centavos al 55 %; el total de una compra 24 px.
+- Espaciado: botones `.02em`; títulos `-.01em`; importes `.01em`.
+- **Los números no son de ancho fijo:** Kanit no trae cifras tabulares (`tnum`). Los importes se
+  alinean a la derecha para que encolumnen por la coma.
+
+**Forma**
+
+- Esquinas (`--r`, `--r-btn`, `--r-sm`): tarjetas, listas, la cuenta de la revisión, la lista de
+  partes y «Cargar ticket», 24 px; botones, campos, selectores, avisos, chips y opciones, 16 px; botones
+  chicos, íconos de renglón y esqueletos, 12 px; hojas que suben, 32 px arriba; etiquetas y avatares,
+  redondos.
+- Bordes: tarjetas, listas, avisos, campos, opciones y buscador, 1 px con 2 px abajo; la barra de
+  arriba de las pantallas con «volver» y el menú, 1 px.
+- **El borde de abajo de los botones:** comunes, 3 px `--press-soft`; principal, 4 px `--accent-deep`;
+  «Cargar ticket», 6 px; peligro, 3 px `--press`; chips de la revisión, 3 px de su color. Al apretar:
+  `translateY(2px)` y el borde baja a 1 px («Cargar ticket»: 4 px y 2 px). El de borde cian
+  (`.btn.quiet`) tiene 2 px de cian alrededor y no cambia.
+- Sombras: `--shadow` en tarjetas; las hojas, `0 -10px 40px rgba(0,0,0,.2)`; el aviso,
+  `0 8px 28px rgba(0,0,0,.3)`. Los botones no llevan sombra: el borde hace de sombra.
+- Medidas: botones de 48 px de alto (44 px los chicos, 76 px «Cargar ticket»); menú de 64 px; barra de
+  arriba de 56 px; todo lo que se toca, 44 px o más.
+
+### Lo que no se tomó de PancakeSwap
+
+- **La marca:** el conejo, el logo, las ilustraciones, los íconos de tokens y los nombres.
+- **El botón redondo levantado del centro del menú** (el de «Swap»): Supermercado tiene cinco destinos
+  iguales y «Cargar ticket» ya está arriba en Inicio; agregarlo sería otra función.
+- **La letra blanca sobre el cian** del tema claro: no cumple AA. Va oscura en los dos temas.
+- **El gris de los textos secundarios** (`#7A6EAA`): se oscureció a `#66599A` en el claro para llegar
+  a 4,5 sobre las tarjetas y los campos.
+- **El verde para lo que sube y el rosa para lo que baja:** los porcentajes siguen sin color, como en
+  las maquetas 1 y 2. El rosa queda para los errores y el borrar.
+- **Las tablas anchas, los filtros y los menús desplegables** de la versión de computadora: la
+  aplicación es para el celular.
+
+### Decisiones del diseñador en la maqueta 3
+
+1. **Las tarjetas, más oscuras que la pantalla en los dos temas,** como en PancakeSwap. Se distinguen
+   por el borde (con sus 2 px abajo) más que por la sombra.
+2. **El botón común es el «terciario» de PancakeSwap** (gris azulado con letra verde azulada), no uno
+   blanco con borde: así todos los botones son teclas.
+3. **«Cancelar» y las acciones secundarias** usan el botón común. El de borde cian (`.btn.quiet`)
+   queda para lo que en la maqueta 2 iba sin fondo: «Descartar» en un ticket que no se pudo leer.
+4. **Los botones de pie toman el ancho de su texto,** sin cortarse en dos renglones, porque Kanit es
+   más ancha que Nunito: «Descartar el nuevo» no entraba en la mitad del ancho.
+5. **La franja «Sin conexión»** pasa de oscura a ámbar: en PancakeSwap lo oscuro sobre claro no se usa
+   para avisos.
+6. **El aviso de abajo** («Guardada», «Deshacer») sigue en tinta sobre fondo, con la línea del tiempo
+   en cian.
+7. **En el gráfico de Gastos,** el mes en curso rayado y el elegido van en violeta, y los demás en cian.
+
+### Desventajas para esta aplicación
+
+- **Los números no encolumnan del todo:** Kanit no tiene cifras de ancho fijo; en las listas de
+  importes las cifras bailan un poco aunque estén alineadas a la derecha. Si molesta, se pueden poner
+  solo los importes en una letra con cifras tabulares, a costa de mezclar dos letras.
+- **Kanit es ancha y alta:** entra menos texto por renglón que con Nunito o la letra del sistema; los
+  nombres largos de productos pasan antes a dos renglones y los botones de pie dejan de ser de igual
+  ancho (ver la decisión 4).
+- **Los secundarios en violeta grisáceo** se leen peor que el gris neutro de la maqueta 2 al sol,
+  aunque cumplan AA (5,1 a 6,1 en el claro).
+- **El cian no se puede usar para texto** sobre blanco (2,0): los enlaces son violetas y los botones
+  comunes, verde azulado. Son tres colores de acción en vez de uno.
+- **Lo oscuro es violáceo, no negro:** en pantallas OLED gasta algo más de batería que el `#0D0D0D` de
+  la maqueta 2.
+- **Pesa más:** tres pesos de Kanit son unos 58 KB (77 KB incrustados en la maqueta); la aplicación
+  los baja una vez y quedan en caché. Mientras cargan, se ve la letra del sistema.
 
 ## Qué no hacen las maquetas
 
