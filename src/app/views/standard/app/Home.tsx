@@ -1,8 +1,10 @@
 // Inicio (00 · pantalla 1; maqueta 3): el logo, el nombre y el selector de día y noche arriba;
 // «Cargar ticket», grande, apagado sin conexión (R2.1); la primera vez, «Sacale una foto a tu primer
-// ticket». El gasto del mes y la dirección para reenviarlos por mail llegan con sus entregas.
+// ticket»; debajo, los tickets en curso (03 · pantalla 2). El gasto del mes y la dirección para
+// reenviarlos por mail llegan con sus entregas.
 import { type HomeModel, texts, useHome, useTheme } from '../../../modules/app/model.ts';
 import { texts as uploadTexts } from '../../../modules/receipt-upload/model.ts';
+import { PendingReceipts } from '../receipt-upload/PendingReceipts.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { ThemeSwitch } from '../ui/ThemeSwitch.tsx';
@@ -66,6 +68,7 @@ export function Home() {
       </header>
       <Upload home={home} />
       <HomeBody home={home} />
+      {home.state === 'loading' ? null : <PendingReceipts />}
     </main>
   );
 }

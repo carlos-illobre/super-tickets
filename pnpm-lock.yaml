@@ -183,6 +183,9 @@ importers:
       '@carlos-illobre/audit':
         specifier: workspace:*
         version: link:../../packages/audit
+      '@carlos-illobre/images':
+        specifier: workspace:*
+        version: link:../../packages/images
       '@carlos-illobre/server-kit':
         specifier: workspace:*
         version: link:../../packages/server-kit

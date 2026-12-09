@@ -11,6 +11,8 @@ const env = {
   GOOGLE_CLIENT_ID: 'cliente.apps.googleusercontent.com',
   OWNER_GOOGLE_EMAIL: 'carlos@example.com',
   RECEIPT_READER_MODEL: 'claude-haiku-5-5',
+  FILES_PATH: '/data/files',
+  IMAGES_URL: 'http://images:3100',
 };
 
 describe('la configuración', () => {

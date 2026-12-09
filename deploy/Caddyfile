@@ -45,8 +45,14 @@
 	}
 
 	handle /api/* {
-		# El servidor corta antes, con su propio tope (ADR-003); este es el de la puerta.
-		request_body {
+		# El servidor corta antes, con su propio tope (ADR-003); este es el de la puerta. Las partes
+		# de un ticket (03 · R1.3) llegan de a una, crudas, hasta 2 MB.
+		@part path_regexp ^/api/receipt-upload/receipts/[^/]+/parts/[0-9]+$
+		request_body @part {
+			max_size 2MB
+		}
+		@notPart not path_regexp ^/api/receipt-upload/receipts/[^/]+/parts/[0-9]+$
+		request_body @notPart {
 			max_size 64KB
 		}
 		# Las respuestas JSON viajan comprimidas: en el celular cada byte se paga con datos.

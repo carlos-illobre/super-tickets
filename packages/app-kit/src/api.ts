@@ -12,7 +12,33 @@ export type Schema<T> = {
 // `offline`: no se llegó al servidor; `unexpected`: llegó algo que no cumple el contrato.
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
-export type Call = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown };
+// `bytes`: un archivo crudo (`application/octet-stream`) en lugar de JSON, para un camino de subida.
+export type Call = {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  bytes?: Uint8Array;
+};
+
+const request = (
+  contract: { header: string; version: number },
+  path: string,
+  { method = 'GET', body, bytes }: Call,
+) => {
+  const headers: Record<string, string> = { [contract.header]: String(contract.version) };
+  if (method === 'GET') return fetch(path, { headers });
+  if (bytes !== undefined) {
+    headers['Content-Type'] = 'application/octet-stream';
+    return fetch(path, { method, headers, body: bytes as BodyInit });
+  }
+  headers['Content-Type'] = 'application/json';
+  return fetch(path, { method, headers, body: JSON.stringify(body ?? {}) });
+};
+
+// El cuerpo de la respuesta: `null` si no trae (204); nada si no es JSON.
+const read = (response: Response | undefined): Promise<{ error?: unknown } | null | undefined> =>
+  response?.status === 204
+    ? Promise.resolve(null)
+    : (response?.json().catch(() => undefined) ?? Promise.resolve(undefined));
 
 export function createApi(contract: { header: string; version: number }) {
   const online = createStore(navigator.onLine);
@@ -21,13 +47,6 @@ export function createApi(contract: { header: string; version: number }) {
   const updateRequired = createStore(false);
   addEventListener('online', () => online.set(true));
   addEventListener('offline', () => online.set(false));
-
-  const request = (path: string, { method = 'GET', body }: Call) => {
-    const headers: Record<string, string> = { [contract.header]: String(contract.version) };
-    if (method === 'GET') return fetch(path, { headers });
-    headers['Content-Type'] = 'application/json';
-    return fetch(path, { method, headers, body: JSON.stringify(body ?? {}) });
-  };
 
   // Lo que dijo el servidor cuando no salió bien.
   const refused = (data: { error?: unknown }): ApiResult<never> => {
@@ -38,16 +57,17 @@ export function createApi(contract: { header: string; version: number }) {
   };
 
   async function call<T>(path: string, schema: Schema<T>, init: Call = {}): Promise<ApiResult<T>> {
-    const response = await request(path, init).catch(() => undefined);
+    const response = await request(contract, path, init).catch(() => undefined);
     // Sin respuesta, o sin JSON (la página de error de un proxy mientras el servidor se reinicia),
     // es como sin conexión.
-    const data = (await response?.json().catch(() => undefined)) as { error?: unknown } | undefined;
-    if (!(response && data)) {
+    const data = await read(response);
+    if (!response || data === undefined) {
       online.set(false);
       return { ok: false, error: 'offline' };
     }
     online.set(true);
-    if (!response.ok) return refused(data);
+    // Un 204 es siempre una respuesta buena: acá `data` es el cuerpo del rechazo.
+    if (!response.ok) return refused(data as { error?: unknown });
     const parsed = schema.safeParse(data);
     if (!parsed.success) return { ok: false, error: 'unexpected' };
     lastReplyAt.set(new Date());

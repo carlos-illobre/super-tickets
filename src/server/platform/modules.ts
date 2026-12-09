@@ -1,8 +1,9 @@
 // El contrato entre la plataforma y cada módulo del servidor (ADR-003): lo que un módulo recibe al
 // registrarse y lo que tiene que dar.
 import type { Audit } from '@carlos-illobre/audit';
+import type { Images } from '@carlos-illobre/images';
 import type { Clock, Http, RateLimiter, Shutdown } from '@carlos-illobre/server-kit';
-import type { ModuleSchema } from '@carlos-illobre/storage';
+import type { FileStore, ModuleSchema } from '@carlos-illobre/storage';
 import type { Kysely } from 'kysely';
 import type { Config } from './config.ts';
 import type { SessionGate } from './session.ts';
@@ -20,6 +21,9 @@ export type Platform = {
   // El mismo contador de pedidos de la plataforma, para los topes propios de un módulo.
   limiter: RateLimiter;
   audit: Audit;
+  // Las fotos de los tickets en curso, por su huella, y el contenedor aislado que las abre (ADR-011).
+  files: FileStore;
+  images: Images;
 };
 
 // Un módulo del servidor: su esquema, si guarda algo, y su registro (rutas, eventos que escucha).

@@ -9,6 +9,7 @@
   "dependencies": {
     "@carlos-illobre/ai-extract": "workspace:*",
     "@carlos-illobre/audit": "workspace:*",
+    "@carlos-illobre/images": "workspace:*",
     "@carlos-illobre/server-kit": "workspace:*",
     "@carlos-illobre/sign-in": "workspace:*",
     "@carlos-illobre/storage": "workspace:*",

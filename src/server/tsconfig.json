@@ -25,6 +25,9 @@
     },
     {
       "path": "../../packages/ai-extract"
+    },
+    {
+      "path": "../../packages/images"
     }
   ]
 }

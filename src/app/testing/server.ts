@@ -21,10 +21,19 @@ export const signInRoutes = (): Routes => ({
       monthlySpending: null,
       hasPurchases: false,
       receiptsAddress: null,
-      pending: { receipts: 0, notices: 0 },
+      pending: { receipts: [], notices: 0 },
     },
   ],
 });
+
+// Las fotos van crudas; lo demás, en JSON.
+const bodyOf = (body: RequestInit['body']) =>
+  body === undefined || body instanceof Uint8Array ? body : JSON.parse(String(body));
+
+const replyOf = (answer: Route | undefined, route: string, body: unknown) =>
+  typeof answer === 'function'
+    ? answer(body)
+    : (answer ?? ([500, { error: `sin ruta de prueba: ${route}` }] as Reply));
 
 export function fakeServer(routes: Routes = {}) {
   const all: Routes = { ...signInRoutes(), ...routes };
@@ -32,17 +41,13 @@ export function fakeServer(routes: Routes = {}) {
   let online = true;
   vi.stubGlobal('fetch', async (path: string, init: RequestInit = {}) => {
     const route = `${init.method ?? 'GET'} ${path}`;
-    const body = init.body === undefined ? undefined : JSON.parse(String(init.body));
+    const body = bodyOf(init.body);
     if (!online) throw new TypeError('Failed to fetch');
     calls.push({ route, body });
-    const answer = all[route];
-    const result =
-      typeof answer === 'function'
-        ? answer(body)
-        : (answer ?? [500, { error: `sin ruta de prueba: ${route}` }]);
+    const result = replyOf(all[route], route, body);
     if (result === 'offline') throw new TypeError('Failed to fetch');
     const [status, reply] = result;
-    return new Response(JSON.stringify(reply), { status });
+    return new Response(status === 204 ? null : JSON.stringify(reply), { status });
   });
   return {
     calls,

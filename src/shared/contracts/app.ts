@@ -1,6 +1,7 @@
 // La forma de lo que devuelve /api/home (diseño de app): lo que pinta Inicio de una vez. Lo valida la
 // aplicación al leer la respuesta.
 import * as z from 'zod/mini';
+import { pendingReceipt } from './receipt-upload.ts';
 
 export const homeResponse = z.object({
   // Hoy en la hora de Argentina (`YYYY-MM-DD`).
@@ -16,6 +17,7 @@ export const homeResponse = z.object({
   hasPurchases: z.boolean(),
   // La dirección para reenviar tickets por mail (08 · R5.1), si está configurada.
   receiptsAddress: z.nullable(z.string()),
-  pending: z.object({ receipts: z.number(), notices: z.number() }),
+  // Los tickets en curso, el más nuevo arriba (03 · pantalla 2), y cuántos avisos quedan sin ver.
+  pending: z.object({ receipts: z.array(pendingReceipt), notices: z.number() }),
 });
 export type HomeResponse = z.infer<typeof homeResponse>;

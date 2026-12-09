@@ -8,8 +8,8 @@ los repetidos y la copia chica. Decisiones: ADR-011 (fotos, QR y copias), ADR-01
 
 | Tabla | Columnas |
 |---|---|
-| `pending_receipts` | `id`, `source` (`camera` \| `mail`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `read_attempts` (cuántas veces se mandó a leer), `mail_text` (nulo), `created_at`, `version` |
-| `receipt_parts` | `pending_receipt_id`, `position`, `kind` (`image` \| `pdf`), `file_hash` (en el almacén de archivos), `page_count` |
+| `pending_receipts` | `id`, `source` (`camera` \| `mail`), `part_count` (las partes reservadas), `last_part_at` (cuándo llegó la última parte, o la reserva: cuenta para pasar a `send-failed`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `read_attempts` (cuántas veces se mandó a leer), `mail_text` (nulo), `created_at`, `version` |
+| `receipt_parts` | `pending_receipt_id`, `position`, `kind` (`image` \| `pdf`), `file_hash` (en el almacén de archivos), `byte_count` (cuánto ocupa normalizada: el tope de 20 MB por ticket), `page_count` |
 | `notices` | `id`, `kind` (`saved` \| `to-review` \| `failed` \| `duplicate`), `purchase_id`, `summary` (`jsonb`), `created_at`, `seen_at` |
 | `mail_seen` | `message_id`, `received_at`: los mails ya tomados, 90 días (ADR-013) |
 
@@ -20,7 +20,7 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | Ruta | Entra | Sale |
 |---|---|---|
 | `POST /receipts` | `{ partCount, qrText \| null }` | `{ id, duplicateOf \| null }`: reserva el ticket en `sending`. Si el QR dice que es repetido (R5.2), igual se mandan las partes (hacen falta para «Reemplazar») pero el ticket queda `duplicate` sin leer |
-| `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG, hasta 2 MB | `204`. Al llegar la última, empieza la lectura (salvo en un repetido) |
+| `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG (`application/octet-stream`), hasta 2 MB | `204`. Al llegar la última, empieza la lectura (salvo en un repetido). `400 not-a-photo` (no es un JPEG por sus primeros bytes), `422 unreadable` (el contenedor `images` no la pudo abrir), `413 too-large` (2 MB la parte o 20 MB el ticket), `409 not-sending` (el ticket ya no espera partes). Una parte que ya llegó se reemplaza |
 | `POST /receipts/:id/retry` | — | reintenta mandar o leer (R1.4, 02 · R5.2) |
 | `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | «Sacar otra»: las fotos nuevas reemplazan a las fallidas (R2.7) |
 | `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6) |
@@ -31,7 +31,7 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | `POST /receipts/:id/save` | `{ version }` | `{ purchaseId }`, `422 missing` (qué falta, R4.4) o `409 duplicate` (R5.7) |
 | `POST /receipts/:id/manual` | — | «Completar a mano»: pasa a `to-review` con lo leído (02 · R5.1) |
 | `POST /receipts/:id/replace` | — | «Reemplazar» (R5.4) |
-| `DELETE /receipts/:id` | — | «Descartar» y «Descartar el nuevo» (R2.8, R4.6, R5.5) |
+| `DELETE /receipts/:id` | — | «Descartar» y «Descartar el nuevo» (R2.8, R4.6, R5.5); `409 reading` mientras se lee |
 | `GET /api/realtime?topics=receipt-upload` | — | el canal SSE mientras se lee (ADR-017) |
 
 ## Eventos

@@ -1,0 +1,160 @@
+/* Los tickets en curso de la maqueta 3: renglones separados por una línea de puntos, con el ícono
+   del estado en un cuadrado (lila leyendo, ámbar para revisar, rosa si falló) y los pasos debajo. */
+@layer screens {
+  h2.sec {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-ink);
+    margin: 24px 2px 8px;
+  }
+
+  .pt {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .pt:first-child {
+    border-top: 0;
+  }
+
+  .pt .top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .pt .st {
+    font-weight: 600;
+    font-size: 15px;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pt .st small,
+  .pt .keep {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .pt .st.review {
+    color: var(--warn);
+  }
+
+  .pt .st.failed {
+    color: var(--danger);
+  }
+
+  .pt .ic {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .pt .ic .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pt .ic.reading {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .pt .ic.review {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  .pt .ic.failed {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .pt .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 46px;
+    margin: 0;
+    list-style: none;
+  }
+
+  .pt .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .pt .step .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pt .step.done {
+    color: var(--ok);
+  }
+
+  .pt .step.now {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pt .step .dot {
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .pt .step .dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--line-2);
+  }
+
+  .pt .keep {
+    padding-left: 46px;
+  }
+
+  .pt .btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pt .btns .btn {
+    flex: 1 1 auto;
+  }
+
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin {
+      animation: none;
+    }
+  }
+}

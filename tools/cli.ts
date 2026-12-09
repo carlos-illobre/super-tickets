@@ -24,6 +24,7 @@ import {
   writeTableTypes,
 } from '@carlos-illobre/storage/table-types';
 import { receiptReaderSchema } from '../src/server/modules/receipt-reader/schema.ts';
+import { receiptUploadSchema } from '../src/server/modules/receipt-upload/schema.ts';
 import { signInSchema } from '../src/server/modules/sign-in/schema.ts';
 
 const root = process.cwd();
@@ -36,6 +37,10 @@ const tableTypes: TableTypesTarget[] = [
   {
     schema: receiptReaderSchema,
     path: 'src/server/modules/receipt-reader/tables.generated.ts',
+  },
+  {
+    schema: receiptUploadSchema,
+    path: 'src/server/modules/receipt-upload/tables.generated.ts',
   },
 ];
 

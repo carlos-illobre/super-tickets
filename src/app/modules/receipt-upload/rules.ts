@@ -1,0 +1,118 @@
+// Cómo se ve cada ticket en curso (03 · pantalla 2), sin tecnología: lo que tiene el servidor junto
+// con lo que todavía se está mandando desde este celular, el más nuevo arriba (R2.2).
+import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import { formatMoney } from '@supermercado/shared/format';
+import { localDate, localTime } from '@supermercado/shared/time';
+import { texts } from './texts.ts';
+
+export type CardAction = 'retry' | 'discard';
+export type StepState = 'done' | 'now' | 'next';
+
+export type Card = {
+  // `local-…` si todavía no llegó entero al servidor desde este celular; si no, su id.
+  key: string;
+  look: 'reading' | 'review' | 'failed';
+  title: string;
+  // El comercio y el total de uno para revisar.
+  detail: string | null;
+  meta: string;
+  steps: readonly { name: string; state: StepState }[] | null;
+  actions: readonly CardAction[];
+};
+
+// Lo que se está mandando desde acá, con sus fotos en memoria.
+export type LocalTicket = {
+  key: string;
+  id: string | null;
+  partCount: number;
+  status: 'sending' | 'failed';
+  at: Date;
+};
+
+const minute = 60_000;
+const day = 24 * 60 * minute;
+
+// «recién», «hoy 20:41», «ayer 09:15» o «04/12 18:30».
+export function whenText(at: Date, now: Date): string {
+  if (now.getTime() - at.getTime() < minute) return texts.justNow;
+  const time = localTime(at);
+  const date = localDate(at);
+  if (date === localDate(now)) return texts.today(time);
+  if (date === localDate(new Date(now.getTime() - day))) return texts.yesterday(time);
+  return `${date.slice(8, 10)}/${date.slice(5, 7)} ${time}`;
+}
+
+// Los tres pasos (R2.9): los terminados tildados y el siguiente, en curso.
+function stepsOf(done: number) {
+  return texts.steps.map((name, index) => ({
+    name,
+    state: (index < done ? 'done' : index === done ? 'now' : 'next') as StepState,
+  }));
+}
+
+const reading = (key: string, meta: string, done: number): Card => ({
+  key,
+  look: 'reading',
+  title: texts.reading,
+  detail: null,
+  meta,
+  steps: stepsOf(done),
+  actions: [],
+});
+
+const failed = (key: string, meta: string, title: string, actions: CardAction[]): Card => ({
+  key,
+  look: 'failed',
+  title,
+  detail: null,
+  meta,
+  steps: null,
+  actions,
+});
+
+function localCard(ticket: LocalTicket, now: Date): Card {
+  const meta = texts.uploaded(whenText(ticket.at, now), ticket.partCount);
+  return ticket.status === 'sending'
+    ? reading(ticket.key, meta, 0)
+    : failed(ticket.key, meta, texts.sendFailed, ['retry', 'discard']);
+}
+
+function serverCard(receipt: PendingReceipt, now: Date): Card {
+  const when = whenText(new Date(receipt.createdAt), now);
+  const meta =
+    receipt.source === 'mail' ? texts.byMail(when) : texts.uploaded(when, receipt.partCount);
+  if (receipt.state === 'reading') return reading(receipt.id, meta, receipt.stepsDone.length);
+  // Uno que se mandaba desde un celular que ya no tiene sus fotos (R1.8).
+  if (receipt.state === 'sending' || receipt.state === 'send-failed')
+    return failed(receipt.id, meta, texts.closedWhileSending, ['discard']);
+  if (receipt.state === 'failed')
+    return failed(receipt.id, meta, texts.readFailed[receipt.failure ?? 'invalid'], ['discard']);
+  const parts = [
+    receipt.store,
+    receipt.totalCents === null ? null : formatMoney(receipt.totalCents),
+  ];
+  const detail = parts.filter((part) => part !== null).join(' · ') || texts.noStoreNorTotal;
+  return {
+    key: receipt.id,
+    look: 'review',
+    title: texts.toReview,
+    detail,
+    meta,
+    steps: null,
+    actions: [],
+  };
+}
+
+export function cardsOf(
+  pending: readonly PendingReceipt[],
+  local: readonly LocalTicket[],
+  now: Date,
+): Card[] {
+  const here = new Set(local.map((ticket) => ticket.id));
+  const fromServer = pending.filter((receipt) => !here.has(receipt.id));
+  const all = [
+    ...local.map((ticket) => ({ at: ticket.at.getTime(), card: localCard(ticket, now) })),
+    ...fromServer.map((r) => ({ at: Date.parse(r.createdAt), card: serverCard(r, now) })),
+  ];
+  return all.sort((a, b) => b.at - a.at).map(({ card }) => card);
+}

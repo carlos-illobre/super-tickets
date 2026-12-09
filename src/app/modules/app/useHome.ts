@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { paths, router } from '../../platform/router.ts';
 import { signedIn } from '../../shell/session.ts';
+import { showPending } from '../receipt-upload/index.ts';
 
 export type HomeModel = {
   state: 'loading' | 'failed' | 'ready';
@@ -29,8 +30,9 @@ export function useHome(): HomeModel {
   async function load() {
     setFailed(false);
     const result = await fetchHome();
-    if (result.ok) setHome(result.data);
-    else setFailed(true);
+    if (!result.ok) return setFailed(true);
+    setHome(result.data);
+    showPending(result.data.pending.receipts);
   }
 
   useEffect(() => {

@@ -1,0 +1,105 @@
+// Los tickets en curso (03 · pantalla 2; maqueta 3), en Inicio: cada uno con su estado, cuándo se
+// cargó y, si no se pudo leer o mandar, sus opciones. «Descartar» pide confirmación (R2.8).
+import {
+  type Card,
+  type PendingModel,
+  texts,
+  usePendingReceipts,
+} from '../../../modules/receipt-upload/model.ts';
+import { Icon } from '../ui/Icon.tsx';
+import { ConfirmSheet } from '../ui/Sheet.tsx';
+import './PendingReceipts.css';
+
+const Steps = ({ card }: { card: Card }) => (
+  <>
+    <ul class="steps">
+      {card.steps?.map((step) => (
+        <li key={step.name} class={`step ${step.state}`}>
+          {step.state === 'done' ? (
+            <Icon name="check" />
+          ) : step.state === 'now' ? (
+            <Icon name="load" class="spin" />
+          ) : (
+            <span class="dot" />
+          )}
+          {step.name}
+        </li>
+      ))}
+    </ul>
+    <small class="keep">{texts.keepUploading}</small>
+  </>
+);
+
+const icons = { reading: 'load', review: 'alert', failed: 'x' } as const;
+
+const Actions = ({ card, model }: { card: Card; model: PendingModel }) => (
+  <div class="btns">
+    {card.actions.map((action) =>
+      action === 'retry' ? (
+        <button
+          key={action}
+          type="button"
+          class="btn small"
+          disabled={!model.canAct}
+          onClick={() => model.retry(card.key)}
+        >
+          {texts.retry}
+        </button>
+      ) : (
+        <button
+          key={action}
+          type="button"
+          class="btn small quiet"
+          disabled={!model.canAct}
+          onClick={() => model.askDiscard(card.key)}
+        >
+          {texts.discard}
+        </button>
+      ),
+    )}
+  </div>
+);
+
+const PendingCard = ({ card, model }: { card: Card; model: PendingModel }) => (
+  <li class="pt" aria-label={card.title}>
+    <div class="top">
+      <span class={`ic ${card.look}`}>
+        <Icon name={icons[card.look]} class={card.look === 'reading' ? 'spin' : ''} />
+      </span>
+      <div class={`st ${card.look}`}>
+        {card.title}
+        {card.detail === null ? null : <small>{card.detail}</small>}
+        <small>{card.meta}</small>
+      </div>
+    </div>
+    {card.steps === null ? null : <Steps card={card} />}
+    {card.actions.length === 0 ? null : <Actions card={card} model={model} />}
+  </li>
+);
+
+export function PendingReceipts() {
+  const model = usePendingReceipts();
+  if (model.cards.length === 0) return null;
+  return (
+    <section aria-labelledby="pending-title">
+      <h2 class="sec" id="pending-title">
+        {texts.pendingTitle}
+      </h2>
+      <ul class="list">
+        {model.cards.map((card) => (
+          <PendingCard key={card.key} card={card} model={model} />
+        ))}
+      </ul>
+      {model.confirming ? (
+        <ConfirmSheet
+          question={texts.discardQuestion}
+          detail={texts.discardDetail}
+          confirm={texts.discard}
+          cancel={texts.discardCancel}
+          onConfirm={model.confirmDiscard}
+          onCancel={model.cancelDiscard}
+        />
+      ) : null}
+    </section>
+  );
+}

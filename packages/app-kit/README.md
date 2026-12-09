@@ -14,7 +14,7 @@ Las piezas comunes de una aplicación web instalable (PWA), sin nada de ningún 
 - `./api`: `createApi`, el único punto por donde la aplicación habla con su servidor: manda la
   versión del contrato, valida cada respuesta, se entera de si hay conexión y de cuándo contestó
   bien por última vez, y avisa si la sesión se cerró o si hace falta la versión nueva. Los errores
-  llegan como un código.
+  llegan como un código. Con `bytes` manda un archivo crudo; una respuesta 204 llega como `null`.
 - `./router`: `createRouter`, la ruta actual del navegador y cómo ir a otra.
 - `./notices`: `createNotices`, un solo aviso a la vez, con un botón opcional («Deshacer») y un
   tiempo para irse.

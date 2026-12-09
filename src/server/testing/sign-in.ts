@@ -12,13 +12,17 @@ export const carlos = { sub: 'sub-de-carlos', email: testConfig.OWNER_GOOGLE_EMA
 export type TestServer = Awaited<ReturnType<typeof testServer>>;
 
 // Con el lector de tickets que pida la prueba; si no pide ninguno, uno sin nada preparado.
-export const signInServer = (options: Partial<ModulesOptions> = {}) =>
+export const signInServer = (
+  options: Partial<ModulesOptions> = {},
+  outside: Parameters<typeof testServer>[1] = {},
+) =>
   testServer(
     createModules({
       receiptReader: scriptedReader().reader,
       ...options,
       signIn: { googleKeys: testGoogle.keys },
     }),
+    outside,
   );
 
 const post = (server: TestServer, path: string, body: unknown, cookie?: string) =>

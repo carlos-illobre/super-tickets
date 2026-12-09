@@ -11,4 +11,6 @@ export const platformSettings = {
   // Al apagarse espera las lecturas en curso hasta 2 minutos y 25 segundos: el compose le da 2 y
   // medio (stop_grace_period) y quedan unos segundos para cerrar la base.
   shutdownWaitMs: 145_000,
+  // Lo que se espera al contenedor de las imágenes: sharp y poppler cortan a los 30 segundos.
+  imagesTimeMs: 60_000,
 };

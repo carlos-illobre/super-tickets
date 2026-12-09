@@ -20,6 +20,10 @@ const configSchema = z.object({
   GOOGLE_CLIENT_ID: text,
   // La única cuenta de Google que entra (01 · R1.1).
   OWNER_GOOGLE_EMAIL: z.email(),
+  // La carpeta de las fotos de los tickets en curso (el almacén de archivos) y el contenedor que las
+  // abre (ADR-011).
+  FILES_PATH: text,
+  IMAGES_URL: z.url(),
   // La clave de la API de Anthropic (ADR-010). Puede faltar: sin ella el servidor arranca y cada
   // lectura falla con «Falta configurar la clave de la IA en el servidor» (02 · R7.3).
   ANTHROPIC_API_KEY: z.optional(z.string()),

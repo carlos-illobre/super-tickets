@@ -4,8 +4,9 @@
 // cobertura: solo arranca; lo que arma se prueba con el servidor de prueba.
 import { replayFetch } from '@carlos-illobre/ai-extract';
 import { inMemoryAudit } from '@carlos-illobre/audit';
+import { localImages } from '@carlos-illobre/images/local';
 import { createTestGoogle } from '@carlos-illobre/sign-in/testing';
-import { inMemoryUrl } from '@carlos-illobre/storage';
+import { inMemoryUrl, memoryFiles } from '@carlos-illobre/storage';
 import { serve } from '@hono/node-server';
 import { createClaudeReader } from '../adapters/receipt-readers/claude/index.ts';
 import { createServer } from '../app.ts';
@@ -22,6 +23,9 @@ export const e2eConfig: Config = {
   GOOGLE_CLIENT_ID: 'cliente-e2e',
   OWNER_GOOGLE_EMAIL: 'carlos@example.com',
   RECEIPT_READER_MODEL: 'claude-haiku-5-5',
+  // Las pruebas usan el almacén en memoria y las imágenes en el mismo proceso.
+  FILES_PATH: '/no-se-usa',
+  IMAGES_URL: 'http://no-se-usa.test',
 };
 export const e2eGooglePort = 3001;
 
@@ -35,6 +39,7 @@ const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
 const { http } = await createServer(
   e2eConfig,
   createModules({ receiptReader: e2eReader, signIn: { googleKeys: google.keys } }),
+  { files: memoryFiles(), images: localImages() },
 );
 serve({ fetch: http.fetch, port: e2eConfig.PORT, hostname: '127.0.0.1' });
 

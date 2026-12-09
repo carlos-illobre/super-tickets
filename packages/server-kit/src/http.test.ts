@@ -32,6 +32,9 @@ function server(overrides: Partial<HttpOptions> = {}) {
   http.get('/api/broken', () => {
     throw new Error('se rompió');
   });
+  http.upload('/api/files/:id', 100, async (c) =>
+    c.json({ id: c.req.param('id'), size: (await c.req.arrayBuffer()).byteLength }),
+  );
   addHealth(http, 'abc123', async () => undefined);
   return { http, logError };
 }
@@ -86,6 +89,25 @@ describe('los pedidos de la aplicación', () => {
     const broken = await http.request('/api/broken', { headers: app });
     expect([broken.status, await broken.json()]).toEqual([500, { error: 'unexpected' }]);
     expect(logError).toHaveBeenCalledWith(new Error('se rompió'));
+  });
+
+  it('un camino de subida recibe un archivo crudo con su propio tope', async () => {
+    const { http } = server();
+    const file = { ...app, Origin: origin, 'Content-Type': 'application/octet-stream' };
+    const put = (headers: Record<string, string>, size: number, path = '/api/files/7') =>
+      http.request(path, { method: 'PUT', headers, body: new Uint8Array(size) });
+    const ok = await put(file, 100);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ id: '7', size: 100 });
+    const big = await put(file, 101);
+    expect(big.status).toBe(413);
+    expect(await big.json()).toEqual({ error: 'too-large' });
+    expect((await put({ ...file, 'Content-Type': 'application/json' }, 10)).status).toBe(400);
+    expect((await put({ ...file, Origin: 'https://otro.example' }, 10)).status).toBe(400);
+    // Solo en su camino y con PUT: en otro, un cuerpo crudo sigue siendo un pedido mal hecho.
+    expect((await put(file, 10, '/api/names')).status).toBe(400);
+    const post = await http.request('/api/files/7', { method: 'POST', headers: file, body: 'x' });
+    expect(post.status).toBe(400);
   });
 
   it('pasado el límite de pedidos, 429 con cuándo reintentar', async () => {

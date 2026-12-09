@@ -1,0 +1,131 @@
+// Las rutas de los tickets en curso (diseño de receipt-upload, «API»), todas con sesión: reservar un
+// ticket, mandar sus partes de a una, reintentar el envío y descartar.
+
+import { sniff } from '@carlos-illobre/images';
+import { fail, newId, readBody } from '@carlos-illobre/server-kit';
+import { maxPartBytes, reserveBody } from '@supermercado/shared/contracts/receipt-upload';
+import { parseFiscalQr } from '@supermercado/shared/fiscal-qr';
+import type { Context } from 'hono';
+import * as z from 'zod/mini';
+import type { Platform } from '../../platform/modules.ts';
+import type { UploadContext } from './context.ts';
+import { deleteTicket, findTicket, insertTicket, partsOf, savePart, setState } from './data.ts';
+import { fitsInTicket } from './rules.ts';
+import { uploadSettings } from './settings.ts';
+
+const path = '/api/receipt-upload/receipts';
+const reserve = readBody(reserveBody);
+const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
+const positionOf = (c: Context, count: number) =>
+  z.coerce
+    .number()
+    .check(z.int(), z.minimum(1), z.maximum(count))
+    .safeParse(c.req.param('position')).data;
+
+// Reservar el ticket: queda «mandándose» hasta que llegue la última parte.
+function addReserve({ http, sessions, clock }: Platform, ctx: UploadContext) {
+  http.post(path, sessions.required, reserve.step, async (c) => {
+    const { partCount, qrText } = reserve.of(c);
+    const id = newId(clock);
+    // La dirección que trae el QR se lee como texto y nunca se visita.
+    const qr = qrText === null ? null : parseFiscalQr(qrText);
+    await insertTicket(ctx.db, { id, partCount, qr, at: clock.now() });
+    return c.json({ id });
+  });
+}
+
+// El ticket y el lugar de una parte que llega, si se puede recibir.
+async function target(c: Context, ctx: UploadContext) {
+  await ctx.expireSending();
+  const id = idOf(c);
+  const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
+  if (ticket === undefined) return fail(c, 404, 'not-found');
+  const position = positionOf(c, ticket.part_count);
+  if (position === undefined) return fail(c, 400, 'bad-request');
+  if (ticket.state !== 'sending') return fail(c, 409, 'not-sending');
+  return { ticket, position };
+}
+
+// La foto normalizada en el contenedor aislado, si es una foto que entra en el ticket.
+async function normalized(c: Context, { images }: Platform, ctx: UploadContext, at: Target) {
+  const photo = new Uint8Array(await c.req.arrayBuffer());
+  if (sniff(photo) !== 'jpeg') return fail(c, 400, 'not-a-photo');
+  const result = await images.normalize(photo);
+  if (result === 'unreadable') return fail(c, 422, 'unreadable');
+  const others = (await partsOf(ctx.db, at.ticket.id)).filter((p) => p.position !== at.position);
+  const otherBytes = others.reduce((sum, part) => sum + part.byte_count, 0);
+  if (!fitsInTicket(otherBytes, result.byteLength, uploadSettings.maxTicketBytes)) {
+    return fail(c, 413, 'too-large');
+  }
+  return { bytes: result, last: others.length + 1 === at.ticket.part_count };
+}
+
+type Target = Exclude<Awaited<ReturnType<typeof target>>, Response>;
+
+// Una parte: la foto cruda, que se normaliza en el contenedor aislado y va al almacén por su huella.
+// Con la última, empieza la lectura.
+function addPart(platform: Platform, ctx: UploadContext) {
+  const { http, sessions, clock, files } = platform;
+  http.upload(`${path}/:id/parts/:position`, maxPartBytes, sessions.required, async (c) => {
+    const at = await target(c, ctx);
+    if (at instanceof Response) return at;
+    const photo = await normalized(c, platform, ctx, at);
+    if (photo instanceof Response) return photo;
+    const hash = await files.save(photo.bytes);
+    const replaced = await savePart(
+      ctx.db,
+      { ticketId: at.ticket.id, position: at.position, hash, bytes: photo.bytes.byteLength },
+      clock.now(),
+    );
+    if (replaced !== undefined && replaced !== hash) await ctx.removeFiles([replaced]);
+    if (photo.last) await ctx.startReading(at.ticket.id);
+    return c.body(null, 204);
+  });
+}
+
+// Reintentar el envío de un ticket que no se pudo mandar (R1.4): vuelve a «mandándose» y la
+// aplicación manda las partes de nuevo.
+function addRetry({ http, sessions, clock }: Platform, ctx: UploadContext) {
+  http.post(`${path}/:id/retry`, sessions.required, async (c) => {
+    const id = idOf(c);
+    const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
+    if (ticket === undefined) return fail(c, 404, 'not-found');
+    const resumed = await setState(ctx.db, ticket.id, 'sending', ['sending', 'send-failed'], {
+      lastPartAt: clock.now(),
+    });
+    if (!resumed) return fail(c, 409, 'not-sending');
+    ctx.changed();
+    return c.body(null, 204);
+  });
+}
+
+// Descartar (R2.8): se borran el ticket y sus fotos. Uno que se está leyendo no se descarta.
+function addDiscard({ http, sessions }: Platform, ctx: UploadContext) {
+  http.delete(`${path}/:id`, sessions.required, async (c) => {
+    const id = idOf(c);
+    const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
+    if (ticket === undefined) return fail(c, 404, 'not-found');
+    if (ticket.state === 'reading') return fail(c, 409, 'reading');
+    const hashes = (await partsOf(ctx.db, ticket.id)).map((part) => part.file_hash);
+    await deleteTicket(ctx.db, ticket.id);
+    await ctx.removeFiles(hashes);
+    if (ticket.reading_id !== null) await ctx.reading.setEnding(ticket.reading_id, 'discarded');
+    ctx.changed();
+    return c.body(null, 204);
+  });
+}
+
+// Los tickets en curso (03 · pantalla 2): Inicio los trae con /api/home; esto, al cambiar alguno.
+function addPending({ http, sessions }: Platform, ctx: UploadContext) {
+  http.get('/api/receipt-upload/pending', sessions.required, async (c) =>
+    c.json({ receipts: await ctx.pending() }),
+  );
+}
+
+export function addRoutes(platform: Platform, ctx: UploadContext) {
+  addPending(platform, ctx);
+  addReserve(platform, ctx);
+  addPart(platform, ctx);
+  addRetry(platform, ctx);
+  addDiscard(platform, ctx);
+}

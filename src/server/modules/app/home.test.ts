@@ -13,7 +13,7 @@ describe('GET /api/home', () => {
       monthlySpending: null,
       hasPurchases: false,
       receiptsAddress: null,
-      pending: { receipts: 0, notices: 0 },
+      pending: { receipts: [], notices: 0 },
     });
     await server.close();
   });

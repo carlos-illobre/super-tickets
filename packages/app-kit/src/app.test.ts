@@ -79,6 +79,23 @@ describe('la llamada al servidor', () => {
     expect(await api.call('/api/a', schema)).toEqual({ ok: false, error: 'unexpected' });
   });
 
+  it('manda un archivo crudo y acepta una respuesta sin cuerpo (204)', async () => {
+    const api = createApi(contract);
+    const fetch = vi.fn(async (..._: unknown[]) => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    const nothing = { safeParse: (raw: unknown) => ({ success: true as const, data: raw }) };
+    const bytes = new Uint8Array([1, 2]);
+    expect(await api.call('/api/f', nothing, { method: 'PUT', bytes })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(fetch).toHaveBeenLastCalledWith('/api/f', {
+      method: 'PUT',
+      headers: { 'X-Contract-Version': '3', 'Content-Type': 'application/octet-stream' },
+      body: bytes,
+    });
+  });
+
   it('sin respuesta o sin JSON es sin conexión, hasta que vuelve', async () => {
     const api = createApi(contract);
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('sin red')));

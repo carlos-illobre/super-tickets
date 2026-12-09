@@ -15,10 +15,17 @@ export type KitErrorCode =
   | 'not-found'
   | 'update-required'
   | 'too-many-requests'
+  | 'too-large'
   | 'unexpected';
 
 export type HttpVariables = { ipAddress: string };
-export type Http = Hono<{ Variables: HttpVariables }>;
+type Handler = MiddlewareHandler<{ Variables: HttpVariables }>;
+export type Http = Hono<{ Variables: HttpVariables }> & {
+  // La única excepción a «el cuerpo es JSON con el tope común»: un camino (PUT) que recibe un archivo
+  // como cuerpo crudo (`application/octet-stream`) con su propio tope, que la ruta lee como flujo.
+  // Lo demás (el origen, la versión del contrato, el límite de pedidos) sigue igual.
+  upload(path: string, maxBytes: number, ...handlers: Handler[]): void;
+};
 
 export type HttpOptions = {
   // El origen de la aplicación (`https://…`): los cambios tienen que venir de ahí.
@@ -60,13 +67,30 @@ export class Refused extends Error {
   }
 }
 
+// `/api/x/:id/parts/:position` → una expresión que acepta cualquier valor en cada parámetro.
+const pattern = (path: string) =>
+  new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/:\w+/g, '[^/]+')}$`);
+
+const limitOf = (maxSize: number) =>
+  bodyLimit({ maxSize, onError: (c) => fail(c, 413, 'too-large') });
+
 export function createHttp(options: HttpOptions): Http {
-  const http: Http = new Hono<{ Variables: HttpVariables }>();
-  const limit = bodyLimit({
+  const uploads: { path: RegExp; limit: MiddlewareHandler }[] = [];
+  const uploadOf = (c: Context) =>
+    c.req.method === 'PUT' ? uploads.find((upload) => upload.path.test(c.req.path)) : undefined;
+  const http: Http = Object.assign(new Hono<{ Variables: HttpVariables }>(), {
+    upload(path: string, maxBytes: number, ...handlers: Handler[]) {
+      uploads.push({ path: pattern(path), limit: limitOf(maxBytes) });
+      http.put(path, ...(handlers as [Handler]));
+    },
+  });
+  const common = bodyLimit({
     maxSize: options.bodyLimitBytes,
     onError: (c) => fail(c, 400, 'bad-request'),
   });
-  http.use('/api/*', identify(options), noStore, limit, guard(options), throttle(options));
+  const limit: MiddlewareHandler = (c, next) => (uploadOf(c)?.limit ?? common)(c, next);
+  const guarded = guard(options, (c) => uploadOf(c) !== undefined);
+  http.use('/api/*', identify(options), noStore, limit, guarded, throttle(options));
   http.notFound((c) => fail(c, 404, 'not-found'));
   http.onError((error, c) => {
     // Un cuerpo que no es JSON es un pedido mal hecho, no una falla: sin traza en el registro.
@@ -101,21 +125,25 @@ function identify({
   };
 }
 
-// Un cambio (lo que no es GET ni HEAD) tiene que venir de la aplicación y traer JSON: así otro sitio
-// no puede mandarlo con un formulario.
-const badMutation = (c: Context, publicOrigin: string): boolean =>
+// Un cambio (lo que no es GET ni HEAD) tiene que venir de la aplicación y traer JSON (o, en un camino
+// de subida, un archivo crudo): así otro sitio no puede mandarlo con un formulario.
+const badMutation = (c: Context, publicOrigin: string, upload: boolean): boolean =>
   c.req.method !== 'GET' &&
   c.req.method !== 'HEAD' &&
   (c.req.header('Origin') !== publicOrigin ||
-    c.req.header('Content-Type')?.split(';')[0] !== 'application/json');
+    c.req.header('Content-Type')?.split(';')[0] !==
+      (upload ? 'application/octet-stream' : 'application/json'));
 
-function guard({ publicOrigin, contract }: HttpOptions): MiddlewareHandler {
+function guard(
+  { publicOrigin, contract }: HttpOptions,
+  isUpload: (c: Context) => boolean,
+): MiddlewareHandler {
   return async (c, next) => {
     if (openPaths.has(c.req.path)) return next();
     const version = Number(c.req.header(contract.header) || Number.NaN);
     if (!Number.isInteger(version)) return fail(c, 400, 'bad-request');
     if (version < contract.minimum) return fail(c, 426, 'update-required');
-    if (badMutation(c, publicOrigin)) return fail(c, 400, 'bad-request');
+    if (badMutation(c, publicOrigin, isUpload(c))) return fail(c, 400, 'bad-request');
     return next();
   };
 }

@@ -50,6 +50,17 @@
     color: var(--on-danger);
   }
 
+  /* El de menos peso, al lado de otro: solo el borde. */
+  .btn.quiet {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--teal-ink);
+  }
+
+  .btn.quiet:active {
+    border-bottom-width: 2px;
+  }
+
   .btn.block {
     display: flex;
     width: 100%;

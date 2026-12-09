@@ -1,8 +1,12 @@
 // El servidor armado: la salud, lo común de todos los pedidos y el apagado (ADR-003, modules/README).
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { sql } from 'kysely';
 import { describe, expect, it } from 'vitest';
+import { createServer } from './app.ts';
 import type { ServerModule } from './platform/modules.ts';
-import { testServer } from './testing/server.ts';
+import { testConfig, testServer } from './testing/server.ts';
 
 describe('la salud', () => {
   it('dice la versión que corre, sin sesión ni contrato, y prueba la base', async () => {
@@ -12,6 +16,21 @@ describe('la salud', () => {
     expect(await response.json()).toEqual({ ok: true, version: 'test' });
     expect(server.queries() - before).toBe(1);
     await server.close();
+  });
+});
+
+describe('las fotos', () => {
+  it('sin dobles de prueba, usa el almacén en disco y el contenedor de las imágenes', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'supermercado-files-'));
+    const server = await createServer({ ...testConfig, FILES_PATH: dir }, []);
+    const hash = await server.platform.files.save(new Uint8Array([1, 2]));
+    expect(await readdir(dir, { recursive: true })).toContain(`${hash.slice(0, 2)}/${hash}`);
+    // El contenedor no está: pedirle algo es que no anda.
+    await expect(server.platform.images.normalize(new Uint8Array([1]))).rejects.toThrow(
+      'El contenedor de las imágenes no anda',
+    );
+    await server.close();
+    await rm(dir, { recursive: true });
   });
 });
 

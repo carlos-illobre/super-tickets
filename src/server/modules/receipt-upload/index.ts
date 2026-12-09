@@ -1,0 +1,25 @@
+// La fachada de los tickets en curso (diseño de receipt-upload): el módulo con su esquema y sus rutas,
+// y lo que usa Inicio (los tickets en curso). Lee con la fachada de receipt-reader.
+import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type { Platform, ServerModule } from '../../platform/modules.ts';
+import type { ReceiptReading } from '../receipt-reader/index.ts';
+import { createUploadContext, type UploadContext } from './context.ts';
+import { addRoutes } from './routes.ts';
+import { receiptUploadSchema } from './schema.ts';
+
+export type ReceiptUpload = { pending(): Promise<PendingReceipt[]> };
+
+export function receiptUploadModule(reading: ReceiptReading) {
+  let ctx: UploadContext | undefined;
+  const upload: ReceiptUpload = { pending: () => (ctx as UploadContext).pending() };
+  const module: ServerModule = {
+    name: 'receipt-upload',
+    schema: receiptUploadSchema,
+    async register(platform: Platform) {
+      ctx = createUploadContext(platform, reading);
+      addRoutes(platform, ctx);
+      await ctx.recover();
+    },
+  };
+  return { module, upload };
+}
