@@ -1,6 +1,8 @@
 // Lo que comparten las rutas, la lectura y el arranque de los tickets en curso: la base, el lector,
 // la cola de lecturas y las fotos del almacén.
 import { receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
+import type { CheckOptions } from '@supermercado/shared/receipt';
+import { localDate } from '@supermercado/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import {
@@ -21,19 +23,27 @@ import { onRestart, toPendingReceipt } from './rules.ts';
 import { createAutoSave, type SaveDeps } from './save.ts';
 import { uploadSettings } from './settings.ts';
 
+// Con qué se controla un ticket para revisar: la tolerancia vigente y hoy.
+const checkOptions = (platform: Platform, deps: SaveDeps) => () => ({
+  toleranceCents: deps.settings.balanceToleranceCents(),
+  today: localDate(platform.clock.now()),
+});
+
 // Avisa por el canal en tiempo real cómo quedó un ticket que cambió (ADR-017).
-const notifier = (platform: Platform, db: Db) => async (id: string) => {
-  const row = await findTicket(db, id);
-  platform.realtime.publish(
-    receiptUploadTopic,
-    row === undefined ? { removed: id } : { receipt: toPendingReceipt(row) },
-  );
-};
+const notifier =
+  (platform: Platform, db: Db, options: () => CheckOptions) => async (id: string) => {
+    const row = await findTicket(db, id);
+    platform.realtime.publish(
+      receiptUploadTopic,
+      row === undefined ? { removed: id } : { receipt: toPendingReceipt(row, options()) },
+    );
+  };
 
 export function createUploadContext(platform: Platform, reading: ReceiptReading, deps: SaveDeps) {
   const db = platform.db as Db;
   const { clock, files } = platform;
-  const changed = notifier(platform, db);
+  const options = checkOptions(platform, deps);
+  const changed = notifier(platform, db, options);
   // Borra del almacén las fotos que ya no son de ninguna parte.
   async function removeFiles(hashes: readonly string[]) {
     const used = await hashesInUse(db, hashes);
@@ -61,7 +71,7 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading,
     async pending() {
       await expire();
       const [tickets, notices] = await Promise.all([allTickets(db), unseenNotices(db)]);
-      return { receipts: tickets.map(toPendingReceipt), notices };
+      return { receipts: tickets.map((row) => toPendingReceipt(row, options())), notices };
     },
     // Al arrancar (00 · R1.5): lo que quedó leyéndose se vuelve a leer, lo que quedó mandándose ya no
     // se manda y las fotos que no son de ningún ticket se borran.

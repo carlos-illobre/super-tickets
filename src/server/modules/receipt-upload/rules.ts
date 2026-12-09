@@ -1,7 +1,12 @@
 // Lo que decide el módulo sobre un ticket en curso (diseño de receipt-upload), sin tecnología: cómo se
 // resume para Inicio, si una parte entra en el ticket y qué pasa con lo que quedó a medias al arrancar.
-import type { ReadingStep, ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type {
+  Flag,
+  ReadingStep,
+  ReadPurchase,
+} from '@supermercado/shared/contracts/receipt-reader';
 import type { FailureCode, PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import { type CheckOptions, checkPurchase, reviewReasons } from '@supermercado/shared/receipt';
 import type { ReaderFailure } from '../receipt-reader/index.ts';
 
 export type TicketRow = {
@@ -22,7 +27,20 @@ export function failureCode(failure: ReaderFailure | null): FailureCode | null {
   return failure.kind === 'unreadable' ? failure.detail : failure.kind;
 }
 
-export function toPendingReceipt(row: TicketRow): PendingReceipt {
+// El primer motivo por el que está para revisar (R4.1), con la tolerancia vigente.
+function reasonOf(draft: ReadPurchase, options: CheckOptions) {
+  const { flags, balance } = checkPurchase(draft, options);
+  const [first] = reviewReasons({
+    flags,
+    date: draft.date,
+    today: options.today,
+    differenceCents: balance.differenceCents,
+    manual: false,
+  });
+  return first ?? null;
+}
+
+export function toPendingReceipt(row: TicketRow, options: CheckOptions): PendingReceipt {
   const draft = row.draft as ReadPurchase | null;
   return {
     id: row.id,
@@ -34,7 +52,16 @@ export function toPendingReceipt(row: TicketRow): PendingReceipt {
     failure: failureCode(row.failure as ReaderFailure | null),
     store: draft?.store.tradeName ?? null,
     totalCents: draft?.totalCents ?? null,
+    reason: row.state === 'to-review' ? reasonOf(draft as ReadPurchase, options) : null,
   };
+}
+
+// Un ticket sin CUIT (05 · R1.4): si su nombre es el de un comercio sin CUIT ya creado, va a ese
+// comercio y el CUIT sin leer no lo manda a revisión; si no, se elige el comercio al revisarlo.
+export function withoutTaxId(read: ReadPurchase, known: boolean): ReadPurchase {
+  if (read.store.taxId !== null || read.store.tradeName === null) return read;
+  const flags: Flag[] = read.flags.filter((flag) => flag.field !== 'store.taxId');
+  return { ...read, flags: known ? flags : [...flags, { field: 'store', reason: 'no-tax-id' }] };
 }
 
 // Una parte entra si el ticket no pasa su tope con ella (sin contar la que reemplaza).

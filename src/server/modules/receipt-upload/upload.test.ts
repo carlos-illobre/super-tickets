@@ -53,6 +53,7 @@ describe('cargar un ticket', () => {
           failure: null,
           store: 'Diarco Barrio',
           totalCents: 7583215,
+          reason: { code: 'not-balanced', cents: 125000 },
         },
       ]),
     );

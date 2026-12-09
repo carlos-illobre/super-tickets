@@ -38,6 +38,7 @@ export function wireModules(options: ModulesOptions) {
   const upload = receiptUploadModule(reading.reading, {
     purchases: purchases.purchases,
     settings: settings.settings,
+    stores: stores.stores,
   });
   const modules: ServerModule[] = [
     signInModule(options.signIn),

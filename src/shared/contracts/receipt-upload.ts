@@ -3,6 +3,7 @@
 // al leer la respuesta.
 import * as z from 'zod/mini';
 import { maxQrTextLength } from '../fiscal-qr/index.ts';
+import { reviewReasonCodes } from '../receipt/review.ts';
 import { readingSteps } from './receipt-reader.ts';
 
 // Hasta 20 fotos por ticket, de hasta 2 MB cada una (03 · R1.3).
@@ -54,6 +55,8 @@ export const pendingReceipt = z.object({
   // Lo leído que se muestra en el ticket para revisar: el comercio y el total, si se leyeron.
   store: z.nullable(z.string()),
   totalCents: z.nullable(z.number()),
+  // Por qué está para revisar (R4.1): el primer motivo, y por cuánto no cierra.
+  reason: z.nullable(z.object({ code: z.enum(reviewReasonCodes), cents: z.nullable(z.number()) })),
 });
 export type PendingReceipt = z.infer<typeof pendingReceipt>;
 

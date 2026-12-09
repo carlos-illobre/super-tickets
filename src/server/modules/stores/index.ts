@@ -2,6 +2,7 @@
 // compra al guardarla, con la transacción de quien guarda (05 · R1.1, R1.2, R2.1–R2.3), y lo que
 // hace falta para mostrarlos en otras pantallas.
 import type { Clock } from '@carlos-illobre/server-kit';
+import { normalizeText } from '@supermercado/shared/text';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import {
@@ -10,6 +11,7 @@ import {
   findOrCreateBranch,
   findOrCreateStore,
   storesById,
+  withoutTaxIdNamed,
 } from './data.ts';
 import {
   branchKey,
@@ -30,6 +32,9 @@ export type Stores = {
   // Con la transacción de quien guarda, ve el comercio recién creado.
   summaries(ids: readonly string[], trx?: Kysely<unknown>): Promise<Map<string, StoreSummary>>;
   branchNames(ids: readonly string[]): Promise<Map<string, string>>;
+  // El comercio sin CUIT de ese nombre, si hay: un ticket sin CUIT que lo nombra no pasa por
+  // revisión por eso (03 · R4.1; R1.4).
+  findWithoutTaxIdByName(name: string): Promise<string | null>;
 };
 
 export function storesModule() {
@@ -63,6 +68,8 @@ export function storesModule() {
       const rows = await branchesById(ready().db, ids);
       return new Map(rows.map((row) => [row.id, row.name]));
     },
+    findWithoutTaxIdByName: async (name) =>
+      (await withoutTaxIdNamed(ready().db, normalizeText(name)))?.id ?? null,
   };
   const module: ServerModule = {
     name: 'stores',

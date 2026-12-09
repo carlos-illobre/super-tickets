@@ -12,17 +12,25 @@ import { localDate } from '@supermercado/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import type { Purchases } from '../purchases/index.ts';
 import type { Settings } from '../settings/index.ts';
+import type { Stores } from '../stores/index.ts';
 import { type Db, deleteTicket, findTicket, partsOf } from './data.ts';
 import { insertNotice } from './notices.ts';
+import { withoutTaxId } from './rules.ts';
 
-export type SaveDeps = { purchases: Purchases; settings: Settings };
+export type SaveDeps = { purchases: Purchases; settings: Settings; stores: Stores };
 
 export type Finished = { id: string; read: ReadPurchase; readingId: string; images: Uint8Array[] };
 
 // Lo leído con el QR del ticket aplicado, y si cierra.
 async function checked(platform: Platform, db: Db, deps: SaveDeps, finished: Finished) {
   const ticket = await findTicket(db, finished.id);
-  const read = applyQr(finished.read, (ticket?.qr ?? null) as FiscalQr | null);
+  const withQr = applyQr(finished.read, (ticket?.qr ?? null) as FiscalQr | null);
+  const name = withQr.store.tradeName;
+  const known =
+    withQr.store.taxId === null &&
+    name !== null &&
+    (await deps.stores.findWithoutTaxIdByName(name)) !== null;
+  const read = withoutTaxId(withQr, known);
   const { closes } = checkPurchase(read, {
     toleranceCents: deps.settings.balanceToleranceCents(),
     today: localDate(platform.clock.now()),

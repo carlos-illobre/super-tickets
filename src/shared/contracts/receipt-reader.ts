@@ -41,7 +41,7 @@ export const transcript = z.strictObject({
 });
 export type Transcript = z.infer<typeof transcript>;
 
-// Por qué un dato quedó marcado (ADR-009). Los controles (02 · R3) se suman con su tarea.
+// Por qué un dato quedó marcado (ADR-009).
 export const flagReason = z.enum([
   'unread',
   'line-mismatch',
@@ -51,6 +51,8 @@ export const flagReason = z.enum([
   'doubtful-date',
   'missing',
   'not-balanced',
+  // Sin CUIT y sin un comercio sin CUIT de ese nombre: se elige el comercio (05 · R1.4).
+  'no-tax-id',
 ]);
 export type FlagReason = z.infer<typeof flagReason>;
 

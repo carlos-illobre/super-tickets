@@ -57,7 +57,11 @@ describe('al arrancar', () => {
     const ctx = createUploadContext(
       server.platform,
       { read, setEnding: vi.fn() },
-      { purchases: {} as never, settings: {} as never },
+      {
+        purchases: {} as never,
+        settings: { balanceToleranceCents: () => 0 } as never,
+        stores: {} as never,
+      },
     );
     await ctx.recover();
     await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());

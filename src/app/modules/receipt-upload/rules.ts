@@ -110,7 +110,7 @@ function serverCard(receipt: PendingReceipt, now: Date): Card {
   return {
     key: receipt.id,
     look: 'review',
-    title: texts.toReview,
+    title: texts.toReview(receipt.reason),
     detail,
     meta,
     steps: null,

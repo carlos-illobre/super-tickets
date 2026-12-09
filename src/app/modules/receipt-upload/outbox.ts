@@ -38,6 +38,7 @@ const reading = (id: string, partCount: number, at: Date): PendingReceipt => ({
   failure: null,
   store: null,
   totalCents: null,
+  reason: null,
 });
 
 // Espera a que la aplicación esté a la vista.

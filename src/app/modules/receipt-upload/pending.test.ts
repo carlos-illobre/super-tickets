@@ -31,20 +31,30 @@ describe('los tickets en curso', () => {
     ]);
   });
 
-  it('para revisar, con el comercio y el total si se leyeron; el más nuevo arriba', async () => {
+  it('receipt-upload-E16: para revisar con su motivo, y con el comercio y el total si se leyeron; el más nuevo arriba', async () => {
     await openWith([
-      receipt({ id: 'a', state: 'to-review', createdAt: '2026-12-01T12:00:00Z' }),
+      receipt({
+        id: 'a',
+        state: 'to-review',
+        reason: { code: 'missing-store', cents: null },
+        createdAt: '2026-12-01T12:00:00Z',
+      }),
       receipt({
         id: 'b',
         state: 'to-review',
         store: 'Diarco Barrio',
         totalCents: 7708215,
+        reason: { code: 'not-balanced', cents: 125_000 },
         createdAt: '2026-12-02T12:00:00Z',
       }),
     ]);
     expect(pendingKit.cards().map(({ title, lines }) => [title, ...lines])).toEqual([
-      ['Para revisar', 'Diarco Barrio · $ 77.082,15', 'Cargado 02/12 09:00 · 1 foto'],
-      ['Para revisar', 'Sin comercio ni total', 'Cargado 01/12 09:00 · 1 foto'],
+      [
+        'Para revisar: no cierra por $ 1.250,00',
+        'Diarco Barrio · $ 77.082,15',
+        'Cargado 02/12 09:00 · 1 foto',
+      ],
+      ['Para revisar: falta el comercio', 'Sin comercio ni total', 'Cargado 01/12 09:00 · 1 foto'],
     ]);
   });
 

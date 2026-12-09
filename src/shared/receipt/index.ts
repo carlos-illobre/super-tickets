@@ -13,6 +13,13 @@ export { lineMatches, unitsMatch } from './lines.ts';
 export { mergeLines, type ReceiptItem } from './merge.ts';
 export { paidAmounts, savingsOf } from './paid.ts';
 export { applyQr } from './qr.ts';
+export {
+  type ReasonInput,
+  type ReviewReason,
+  type ReviewReasonCode,
+  reviewReasonCodes,
+  reviewReasons,
+} from './review.ts';
 
 export type Balance = {
   // La suma de los importes de los renglones (no el subtotal impreso, que trae el redondeo).

@@ -1,6 +1,26 @@
 // Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
 import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
 import { formatListDate, formatMoney } from '@supermercado/shared/format';
+import type { ReviewReason, ReviewReasonCode } from '@supermercado/shared/receipt';
+
+// Por qué está para revisar (R4.1), como sigue a «Para revisar: ».
+const reasons: Record<Exclude<ReviewReasonCode, 'not-balanced'>, string> = {
+  manual: 'lectura incompleta: completá lo que falta',
+  'missing-store': 'falta el comercio',
+  'missing-date': 'falta la fecha',
+  'missing-total': 'falta el total',
+  'line-mismatch': 'un renglón no da: cantidad por precio no es el importe',
+  unread: 'hay datos sin leer',
+  'unit-count': 'la cantidad de unidades no coincide',
+  'footer-discount': 'los descuentos del pie no coinciden',
+  'qr-tax-id': 'el CUIT lo corrigió el QR',
+  'qr-date': 'la fecha la corrigió el QR',
+  'qr-number': 'el número lo corrigió el QR',
+  'qr-total': 'el total lo corrigió el QR',
+  'future-date': 'la fecha es futura',
+  'old-date': 'la fecha es de hace más de un año',
+  'no-tax-id': 'el ticket no trae CUIT: elegí el comercio',
+};
 
 const products = (count: number) => `${count} ${count === 1 ? 'producto' : 'productos'}`;
 
@@ -33,7 +53,10 @@ export const texts = {
   reading: 'Leyendo…',
   steps: ['Comercio y fecha', 'Productos y descuentos', 'Comprobar el total'],
   keepUploading: 'Podés seguir cargando otros tickets.',
-  toReview: 'Para revisar',
+  toReview: (reason: ReviewReason | null) =>
+    reason === null
+      ? 'Para revisar'
+      : `Para revisar: ${reason.code === 'not-balanced' ? `no cierra por ${formatMoney(reason.cents as number)}` : reasons[reason.code]}`,
   noStoreNorTotal: 'Sin comercio ni total',
   sendFailed: 'No se pudo mandar el ticket',
   closedWhileSending: 'Se cerró la aplicación antes de mandar las fotos: sacá las fotos de nuevo',

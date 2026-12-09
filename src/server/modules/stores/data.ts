@@ -56,6 +56,15 @@ export async function findOrCreateBranch(
   return id;
 }
 
+// Si hay un comercio sin CUIT con ese nombre normalizado (05 · R1.4).
+export const withoutTaxIdNamed = (db: Db, nameKey: string) =>
+  db
+    .selectFrom('stores.stores')
+    .select('id')
+    .where('tax_id', 'is', null)
+    .where('name_key', '=', nameKey)
+    .executeTakeFirst();
+
 export const storesById = (db: Db, ids: readonly string[]) =>
   db
     .selectFrom('stores.stores')
