@@ -80,9 +80,10 @@ function localCard(ticket: LocalTicket, now: Date): Card {
 }
 
 // Si fallaron las fotos (02 · R5.1), se saca otra, solo si vinieron de la cámara, se completa a mano
-// si se leyó algo, o se descarta; si la lectura no terminó (R5.2), se reintenta.
+// si se leyó algo, o se descarta; si la lectura no terminó (R5.2), se reintenta. Un PDF demasiado
+// largo solo se descarta (03 · R3.7).
 function failedActions(receipt: PendingReceipt): CardAction[] {
-  if (!['not-a-receipt', 'blurry', 'cut'].includes(receipt.failure ?? ''))
+  if (!['not-a-receipt', 'blurry', 'cut', 'too-long', 'too-large'].includes(receipt.failure ?? ''))
     return ['retry', 'discard'];
   const actions: CardAction[] = receipt.source === 'camera' ? ['another'] : [];
   if (receipt.canComplete) actions.push('manual');

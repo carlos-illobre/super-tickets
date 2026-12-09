@@ -28,6 +28,11 @@ export type ReceiptUploadState = "duplicate" | "failed" | "reading" | "send-fail
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface ReceiptUploadMailSeen {
+  message_id: string;
+  received_at: Timestamp;
+}
+
 export interface ReceiptUploadNotices {
   created_at: Timestamp;
   id: string;
@@ -44,6 +49,7 @@ export interface ReceiptUploadPendingReceipts {
   failure: Json | null;
   id: string;
   last_part_at: Timestamp;
+  mail_text: string | null;
   part_count: number;
   qr: Json | null;
   read_attempts: Generated<number>;
@@ -65,6 +71,7 @@ export interface ReceiptUploadReceiptParts {
 }
 
 export interface DB {
+  "receipt_upload.mail_seen": ReceiptUploadMailSeen;
   "receipt_upload.notices": ReceiptUploadNotices;
   "receipt_upload.pending_receipts": ReceiptUploadPendingReceipts;
   "receipt_upload.receipt_parts": ReceiptUploadReceiptParts;

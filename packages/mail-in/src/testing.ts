@@ -11,7 +11,8 @@ export type TestMail = {
   to: string;
   cc?: string;
   subject?: string;
-  messageId?: string;
+  // Sin decir, uno fijo; `null`, sin Message-ID.
+  messageId?: string | null;
   text?: string;
   html?: string;
   attachments?: readonly TestAttachment[];
@@ -50,7 +51,7 @@ export function composeMail(mail: TestMail): string {
     `To: ${mail.to}`,
     ...(mail.cc ? [`Cc: ${mail.cc}`] : []),
     `Subject: ${mail.subject ?? 'Fwd: ticket'}`,
-    `Message-ID: ${mail.messageId ?? '<prueba@example.com>'}`,
+    ...(mail.messageId === null ? [] : [`Message-ID: ${mail.messageId ?? '<prueba@example.com>'}`]),
     'Date: Thu, 10 Dec 2026 10:00:00 -0300',
     'MIME-Version: 1.0',
   ];

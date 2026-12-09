@@ -125,6 +125,11 @@ function readings(db: Db, queue: ReadQueue, changed: (id: string) => Promise<voi
       else if (await setState(db, id, 'reading', ['sending'])) queue.add(id);
       await changed(id);
     },
+    // Uno que ya se creó leyéndose (el de un mail): a la cola.
+    async readNew(id: string) {
+      queue.add(id);
+      await changed(id);
+    },
     // «Reemplazar» un repetido que todavía no se leyó (R5.4): se lee ahora.
     async replaceAndRead(id: string) {
       if (!(await startReplacing(db, id))) return false;

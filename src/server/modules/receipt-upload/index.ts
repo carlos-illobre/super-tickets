@@ -13,6 +13,7 @@ import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';
 import { addDuplicateRoutes } from './duplicate.ts';
 import { listenMail, type MailOptions } from './mail.ts';
+import { createMailTaker } from './mail-tickets.ts';
 import { addReviewRoutes } from './review.ts';
 import { addRoutes } from './routes.ts';
 import type { SaveDeps } from './save.ts';
@@ -37,8 +38,7 @@ export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps, mai
       addReviewRoutes(platform, ctx);
       addDuplicateRoutes(platform, ctx);
       await ctx.recover();
-      // Los mails verificados se toman con su entrega (T065).
-      listenMail(platform, mail, async () => undefined);
+      listenMail(platform, mail, createMailTaker(platform, ctx));
     },
   };
   return { module, upload };

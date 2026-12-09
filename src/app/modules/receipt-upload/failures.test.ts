@@ -49,6 +49,20 @@ describe('una lectura que falla', () => {
     ]);
   });
 
+  it('receipt-upload-E50: un PDF de más de 20 páginas, o de más de 20 MB, solo se descarta', async () => {
+    await openWith([
+      receipt({ id: 'a', state: 'failed', failure: 'too-long', source: 'mail' }),
+      receipt({ id: 'b', state: 'failed', failure: 'too-large', source: 'mail' }),
+    ]);
+    expect(pendingKit.cards().map(({ title, buttons }) => [title, ...buttons])).toEqual([
+      [
+        'No se pudo leer: el PDF tiene más de 20 páginas; mandá solo las páginas del ticket',
+        'Descartar',
+      ],
+      ['No se pudo leer: el PDF pesa más de 20 MB; mandá solo las páginas del ticket', 'Descartar'],
+    ]);
+  });
+
   it('receipt-reader-E24: sin saldo, «Reintentar» la vuelve a leer', async () => {
     const server = await openWith([receipt({ state: 'failed', failure: 'no-credit' })], {
       [`POST ${base}/receipts/r1/retry`]: [204, null],

@@ -209,7 +209,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 |---|---|---|
 | T063 | `packages/mail-in`: IMAP IDLE, verificación DKIM y DMARC, topes (ADR-013). **Carlos:** crear la cuenta de Gmail dedicada, con la verificación en dos pasos y una contraseña de aplicación | T004 |
 | T064 | El adaptador del buzón (los mails tomados o descartados van a la Papelera de Gmail) y la auditoría de los mails descartados, con tope (03 · R3.2) | T063, T009 |
-| T065 | Qué es un ticket en un mail: PDF, imágenes o texto (03 · R3.3); un PDF de más de 20 páginas, «No se pudo leer: el PDF es demasiado largo» sin leerlo (03 · R1.3) | T064, T020 |
+| T065 | Qué es un ticket en un mail: PDF, imágenes o texto (03 · R3.3); un PDF de más de 20 páginas, «No se pudo leer: el PDF tiene más de 20 páginas…» sin leerlo (03 · R3.7) | T064, T020 |
 | T066 | Leer un PDF y el texto de un mail; la copia en texto (02 · R1.1; 03 · R6.2) | T065, T023 |
 | T067 | Los avisos al abrir la aplicación y el mail que no es un ticket (03 · R3.4, R3.6) | T066, T033 |
 | T068 | La dirección en Inicio la primera vez (00 · R2.4) | T067 |

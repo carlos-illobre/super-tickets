@@ -71,6 +71,9 @@ export const texts = {
     cut: 'No se pudo leer este ticket: la foto está cortada',
     refused: 'No se pudo leer este ticket',
     invalid: 'No se pudo leer este ticket',
+    'too-long':
+      'No se pudo leer: el PDF tiene más de 20 páginas; mandá solo las páginas del ticket',
+    'too-large': 'No se pudo leer: el PDF pesa más de 20 MB; mandá solo las páginas del ticket',
   },
   uploaded: (when: string, photos: number) =>
     `Cargado ${when} · ${photos} ${photos === 1 ? 'foto' : 'fotos'}`,

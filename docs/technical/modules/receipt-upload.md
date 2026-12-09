@@ -55,8 +55,13 @@ aviso y el fin del ticket en curso.
 2. **Mail:** el adaptador del buzón entrega cada mail verificado (ADR-013); R3.3 decide los tickets
    (cada PDF, o cada imagen, o el texto); cada uno es un ticket `source: 'mail'`. **Un PDF de más de
    20 páginas** (lo cuenta `pdfinfo` en el contenedor `images`, ADR-011) no se manda a leer: el
-   ticket queda `failed` con «No se pudo leer: el PDF es demasiado largo» y «Descartar» (03 · R1.3),
-   sin costo.
+   ticket queda `failed` (`too-long`) con «No se pudo leer: el PDF tiene más de 20 páginas; mandá solo
+   las páginas del ticket» y «Descartar» (03 · R3.7), sin costo. Lo mismo un PDF de más de 20 MB, que
+   no entra en un pedido a la IA (`too-large`: «No se pudo leer: el PDF pesa más de 20 MB; mandá solo
+   las páginas del ticket»). Una imagen o un PDF que el contenedor no puede abrir, o un mail sin
+   adjuntos ni texto, quedan `not-a-receipt` sin leerse. Cada ticket se crea ya `reading` (o
+   `failed`) en la misma transacción que anota el `Message-ID` en `mail_seen` (`mail-tickets.ts`);
+   una tarea de cada minuto borra los de más de 90 días.
 3. **Leer** (tarea en segundo plano, una a la vez por ticket, hasta 2 lecturas en paralelo dentro de
    la cola de ADR-003): `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo
    (R2.2): la tarea no depende de la aplicación. Cada envío a leer suma `read_attempts`.

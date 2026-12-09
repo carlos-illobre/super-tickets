@@ -25,8 +25,13 @@ export type TicketRow = {
 // La compra guardada de un repetido, como la dice su tarjeta (R5).
 export type Previous = NonNullable<PendingReceipt['duplicate']>;
 
+// Las fallas que pone el módulo sin leer: un PDF de más de 20 páginas (R3.7) o de más de lo que entra
+// en un pedido a la IA.
+export type UploadFailure = { kind: 'too-long' } | { kind: 'too-large' };
+export type TicketFailure = ReaderFailure | UploadFailure;
+
 // La falla del lector como la ve la aplicación: la de una foto que no sirve dice por qué.
-export function failureCode(failure: ReaderFailure | null): FailureCode | null {
+export function failureCode(failure: TicketFailure | null): FailureCode | null {
   if (failure === null) return null;
   return failure.kind === 'unreadable' ? failure.detail : failure.kind;
 }
@@ -57,7 +62,7 @@ export function toPendingReceipt(
     createdAt: row.created_at.toISOString(),
     partCount: row.part_count,
     stepsDone: row.steps_done as ReadingStep[],
-    failure: failureCode(row.failure as ReaderFailure | null),
+    failure: failureCode(row.failure as TicketFailure | null),
     store: draft?.store.tradeName ?? null,
     totalCents: draft?.totalCents ?? null,
     // Uno completado a mano conserva la falla de su lectura: es lo que lo distingue (R4.1).
@@ -88,9 +93,29 @@ export const onRestart = (row: Pick<TicketRow, 'read_attempts'>, maxAttempts: nu
   row.read_attempts >= maxAttempts ? ('fail' as const) : ('read' as const);
 
 // Las lecturas que no terminaron se reintentan (02 · R5.2); una foto que no sirve, no: se saca otra
-// (R5.1).
-export const retryableRead = (failure: ReaderFailure): boolean =>
-  !['not-a-receipt', 'unreadable'].includes(failure.kind);
+// (R5.1); un PDF demasiado largo, tampoco.
+export const retryableRead = (failure: TicketFailure): boolean =>
+  !['not-a-receipt', 'unreadable', 'too-long', 'too-large'].includes(failure.kind);
+
+// Un ticket de un mail: un PDF, una imagen, el texto, o nada que leer.
+export type MailTicket =
+  | { kind: 'pdf' | 'image'; bytes: Uint8Array }
+  | { kind: 'text'; text: string }
+  | { kind: 'nothing' };
+
+// Qué es un ticket en un mail (R3.3): cada PDF; sin PDF, cada imagen; sin adjuntos, el texto. Un mail
+// sin nada de eso es un solo ticket que no se pudo leer (R3.6).
+export function ticketsInMail(mail: {
+  attachments: readonly { kind: string; bytes: Uint8Array }[];
+  text: string;
+}): MailTicket[] {
+  const pdfs = mail.attachments.filter((attachment) => attachment.kind === 'pdf');
+  const chosen = pdfs.length > 0 ? pdfs : mail.attachments;
+  if (chosen.length > 0) {
+    return chosen.map(({ kind, bytes }) => ({ kind: kind === 'pdf' ? 'pdf' : 'image', bytes }));
+  }
+  return mail.text.trim() === '' ? [{ kind: 'nothing' }] : [{ kind: 'text', text: mail.text }];
+}
 
 // «Completar a mano» (02 · R5.1) se ofrece si de la foto que no sirvió se leyó algo.
 export function readSomething(read: ReadPurchase | null): read is ReadPurchase {

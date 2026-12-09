@@ -32,6 +32,9 @@ export const failureCode = z.enum([
   'timeout',
   'refused',
   'invalid',
+  // Un PDF de un mail de más de 20 páginas (R3.7) o de más de 20 MB: no se lee.
+  'too-long',
+  'too-large',
 ]);
 export type FailureCode = z.infer<typeof failureCode>;
 

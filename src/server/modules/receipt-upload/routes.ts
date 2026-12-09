@@ -13,7 +13,6 @@ import { type FiscalQr, parseFiscalQr } from '@supermercado/shared/fiscal-qr';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
-import type { ReaderFailure } from '../receipt-reader/index.ts';
 import type { UploadContext } from './context.ts';
 import {
   deleteTicket,
@@ -25,7 +24,7 @@ import {
   setState,
 } from './data.ts';
 import { markSeen } from './notices.ts';
-import { fitsInTicket, retryableRead } from './rules.ts';
+import { fitsInTicket, retryableRead, type TicketFailure } from './rules.ts';
 import { uploadSettings } from './settings.ts';
 
 const path = '/api/receipt-upload/receipts';
@@ -118,7 +117,7 @@ function addRetry({ http, sessions, clock }: Platform, ctx: UploadContext) {
     const id = idOf(c);
     const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
     if (ticket === undefined) return fail(c, 404, 'not-found');
-    if (ticket.state === 'failed' && !retryableRead(ticket.failure as ReaderFailure)) {
+    if (ticket.state === 'failed' && !retryableRead(ticket.failure as TicketFailure)) {
       return fail(c, 409, 'not-retryable');
     }
     if (await ctx.retryReading(ticket.id)) return c.body(null, 204);

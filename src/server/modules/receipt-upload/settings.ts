@@ -17,6 +17,13 @@ export const uploadSettings = {
     maxBytes: 25 * 1024 * 1024,
     // El receptor al que se le cree el resultado de DMARC: Gmail.
     receivedBy: 'mx.google.com',
+    // Hasta 10 adjuntos, y el texto hasta 50.000 caracteres: un ticket entra de sobra.
+    maxAttachments: 10,
+    maxTextChars: 50_000,
+    // Un PDF de más páginas no se lee (03 · R3.7).
+    maxPdfPages: 20,
+    // Los Message-ID de los mails ya tomados se olvidan a los 90 días.
+    seenForMs: 90 * 24 * 60 * 60 * 1000,
     // Cada remitente descartado, o cada falla del buzón, se anota una vez por hora como mucho.
     auditEveryMs: 60 * 60 * 1000,
   },
