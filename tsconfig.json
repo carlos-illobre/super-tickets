@@ -3,6 +3,7 @@
   "references": [
     { "path": "src/shared" },
     { "path": "packages/checks" },
+    { "path": "packages/audit" },
     { "path": "packages/server-kit" },
     { "path": "packages/storage" },
     { "path": "packages/theme" },

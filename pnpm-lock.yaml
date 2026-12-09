@@ -47,6 +47,8 @@ importers:
 
   packages/app-kit: {}
 
+  packages/audit: {}
+
   packages/checks: {}
 
   packages/server-kit:
