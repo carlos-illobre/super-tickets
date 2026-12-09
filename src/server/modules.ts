@@ -1,13 +1,17 @@
 // Los módulos del servidor, en el orden en que migran y se registran (arquitectura, «El código»).
-// Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera por dobles de
-// prueba (las llaves de Google).
+// Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
+// tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
 import { appModule } from './modules/app/index.ts';
+import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { type SignInOptions, signInModule } from './modules/sign-in/index.ts';
 import type { ServerModule } from './platform/modules.ts';
 
-export type ModulesOptions = { signIn?: SignInOptions };
+export type ModulesOptions = {
+  receiptReader: ReceiptReader;
+  signIn?: SignInOptions;
+};
 
-export const createModules = (options: ModulesOptions = {}): ServerModule[] => [
-  signInModule(options.signIn),
-  appModule(),
-];
+export function createModules(options: ModulesOptions): ServerModule[] {
+  const reading = receiptReaderModule({ reader: options.receiptReader });
+  return [signInModule(options.signIn), reading.module, appModule()];
+}

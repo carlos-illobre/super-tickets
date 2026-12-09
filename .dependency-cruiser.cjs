@@ -46,9 +46,11 @@ module.exports = {
       },
     },
     {
+      // Solo main.ts conecta los adaptadores; los servidores de prueba (src/server/testing/) también,
+      // con las respuestas grabadas en lugar del proveedor.
       name: 'nadie-importa-un-adaptador',
       severity: 'error',
-      from: { pathNot: ['^src/server/main\\.ts$', '^src/server/adapters/'] },
+      from: { pathNot: ['^src/server/main\\.ts$', '^src/server/adapters/', '^src/server/testing/'] },
       to: { path: '^src/server/adapters/' },
     },
     {

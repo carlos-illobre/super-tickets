@@ -40,6 +40,10 @@ services:
       # Entrar (ADR-012): el cliente OAuth de Google y la única cuenta que entra.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
       OWNER_GOOGLE_EMAIL: ${OWNER_GOOGLE_EMAIL:?falta OWNER_GOOGLE_EMAIL}
+      # El lector con IA (ADR-010). Sin la clave el servidor arranca igual y cada lectura falla con
+      # «Falta configurar la clave de la IA en el servidor» (02 · R7.3); el modelo es obligatorio.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RECEIPT_READER_MODEL: ${RECEIPT_READER_MODEL:?falta RECEIPT_READER_MODEL}
       # Las fotos de los tickets en curso, en su volumen, y el contenedor que las abre (ADR-011).
       FILES_PATH: /data/files
       IMAGES_URL: http://images:3100

@@ -8,6 +8,7 @@ import { createServer } from '../app.ts';
 import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
 import type { ServerModule } from '../platform/modules.ts';
+import { scriptedReader } from './reader.ts';
 
 export const testConfig: Config = {
   VERSION: 'test',
@@ -18,9 +19,12 @@ export const testConfig: Config = {
   AUDIT_PATH: inMemoryAudit,
   GOOGLE_CLIENT_ID: 'cliente-de-prueba',
   OWNER_GOOGLE_EMAIL: 'carlos@example.com',
+  RECEIPT_READER_MODEL: 'claude-haiku-5-5',
 };
 
-export async function testServer(modules: ServerModule[] = createModules()) {
+export async function testServer(
+  modules: ServerModule[] = createModules({ receiptReader: scriptedReader().reader }),
+) {
   const clock = fixedClock(new Date('2026-12-08T15:00:00Z'));
   let queries = 0;
   const server = await createServer(testConfig, modules, { clock, onQuery: () => (queries += 1) });

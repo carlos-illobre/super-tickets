@@ -81,6 +81,8 @@ if unset_value POSTGRES_PASSWORD; then
 fi
 fill PUBLIC_ORIGIN "https://$DOMAIN"
 fill WEB_PORT "$WEB_PORT"
+# El modelo que lee los tickets (ADR-010); se cambia a mano en el .env si hace falta.
+fill RECEIPT_READER_MODEL claude-haiku-5-5
 printf '%s\n' "$current" | sudo install -o "$USER_NAME" -m 600 /dev/stdin "$env_file"
 printf 'NTFY_TOPIC=%s\n' "$NTFY_TOPIC" | sudo install -o "$USER_NAME" -m 600 /dev/stdin "$home/supermercado/deploy.env"
 ok ".env y deploy.env al día, con permisos 600"

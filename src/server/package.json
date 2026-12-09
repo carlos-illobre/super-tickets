@@ -7,6 +7,7 @@
     "dev": "node --env-file=../../.env --watch main.ts"
   },
   "dependencies": {
+    "@carlos-illobre/ai-extract": "workspace:*",
     "@carlos-illobre/audit": "workspace:*",
     "@carlos-illobre/server-kit": "workspace:*",
     "@carlos-illobre/sign-in": "workspace:*",

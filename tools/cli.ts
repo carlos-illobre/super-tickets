@@ -23,6 +23,7 @@ import {
   type TableTypesTarget,
   writeTableTypes,
 } from '@carlos-illobre/storage/table-types';
+import { receiptReaderSchema } from '../src/server/modules/receipt-reader/schema.ts';
 import { signInSchema } from '../src/server/modules/sign-in/schema.ts';
 
 const root = process.cwd();
@@ -32,6 +33,10 @@ const viewFolder = 'src/app/views';
 // Cada módulo del servidor suma acá su esquema cuando nace.
 const tableTypes: TableTypesTarget[] = [
   { schema: signInSchema, path: 'src/server/modules/sign-in/tables.generated.ts' },
+  {
+    schema: receiptReaderSchema,
+    path: 'src/server/modules/receipt-reader/tables.generated.ts',
+  },
 ];
 
 function boot(): string[] {

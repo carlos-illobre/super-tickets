@@ -2,7 +2,8 @@
 // esas llaves, entrar con la cuenta de Carlos (u otra) y una huella de prueba. Devuelve la cookie para
 // los pedidos que exigen sesión.
 import { createAuthenticator, createTestGoogle } from '@carlos-illobre/sign-in/testing';
-import { createModules } from '../modules.ts';
+import { createModules, type ModulesOptions } from '../modules.ts';
+import { scriptedReader } from './reader.ts';
 import { testConfig, testServer } from './server.ts';
 
 export const testGoogle = await createTestGoogle(testConfig.GOOGLE_CLIENT_ID);
@@ -10,8 +11,15 @@ export const carlos = { sub: 'sub-de-carlos', email: testConfig.OWNER_GOOGLE_EMA
 
 export type TestServer = Awaited<ReturnType<typeof testServer>>;
 
-export const signInServer = () =>
-  testServer(createModules({ signIn: { googleKeys: testGoogle.keys } }));
+// Con el lector de tickets que pida la prueba; si no pide ninguno, uno sin nada preparado.
+export const signInServer = (options: Partial<ModulesOptions> = {}) =>
+  testServer(
+    createModules({
+      receiptReader: scriptedReader().reader,
+      ...options,
+      signIn: { googleKeys: testGoogle.keys },
+    }),
+  );
 
 const post = (server: TestServer, path: string, body: unknown, cookie?: string) =>
   server.request(path, {

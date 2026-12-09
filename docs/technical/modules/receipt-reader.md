@@ -9,9 +9,11 @@ interfaz y el juego de prueba) y ADR-010 (el lector con IA).
 
 | Tabla | Columnas |
 |---|---|
-| `readings` | `id`, `started_at`, `reader` (`ai` \| `ocr`), `model`, `image_count`, `duration_ms`, `cost_usd_micros`, `outcome` (`read` \| `not-a-receipt` \| `unreadable` \| `no-credit` \| `no-key` \| `unavailable` \| `timeout`), `ending` (`pending-review` \| `saved` \| `failed` \| `discarded` \| `purchase-deleted`), `purchase_id` (nulo), `pending_receipt_id` (nulo), `for_comparison` (bool, versión 2), `result` (`jsonb`: la `ReadPurchase`, para la comparación de la versión 2) |
+| `readings` | `id`, `started_at`, `reader` (`ai` \| `ocr`), `model`, `image_count`, `duration_ms`, `cost_usd_micros`, `outcome` (`read` \| `not-a-receipt` \| `unreadable` \| `no-credit` \| `no-key` \| `unavailable` \| `timeout` \| `refused` \| `invalid`), `ending` (`pending-review` \| `saved` \| `failed` \| `discarded` \| `purchase-deleted`), `purchase_id` (nulo), `pending_receipt_id` (nulo), `for_comparison` (bool, versión 2), `result` (`jsonb`: la `ReadPurchase`, para la comparación de la versión 2) |
 
-`result` guarda solo lo leído del ticket, sin la foto; se borra a los 90 días si la lectura no es de
+`refused` es el modelo que se negó (ADR-010) e `invalid`, una respuesta que no cumple el contrato de la
+transcripción; las dos se ven como «No se pudo leer este ticket», con «Reintentar». `result` guarda
+solo lo leído del ticket, sin la foto; se borra a los 90 días si la lectura no es de
 una compra guardada.
 
 ## La fachada (`index.ts`)

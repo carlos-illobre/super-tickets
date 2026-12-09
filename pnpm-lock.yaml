@@ -177,6 +177,9 @@ importers:
 
   src/server:
     dependencies:
+      '@carlos-illobre/ai-extract':
+        specifier: workspace:*
+        version: link:../../packages/ai-extract
       '@carlos-illobre/audit':
         specifier: workspace:*
         version: link:../../packages/audit

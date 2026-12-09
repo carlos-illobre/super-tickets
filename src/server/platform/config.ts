@@ -20,6 +20,11 @@ const configSchema = z.object({
   GOOGLE_CLIENT_ID: text,
   // La única cuenta de Google que entra (01 · R1.1).
   OWNER_GOOGLE_EMAIL: z.email(),
+  // La clave de la API de Anthropic (ADR-010). Puede faltar: sin ella el servidor arranca y cada
+  // lectura falla con «Falta configurar la clave de la IA en el servidor» (02 · R7.3).
+  ANTHROPIC_API_KEY: z.optional(z.string()),
+  // El modelo que lee los tickets (ADR-010); uno sin precio conocido no arranca.
+  RECEIPT_READER_MODEL: text,
 });
 
 export type Config = z.infer<typeof configSchema>;

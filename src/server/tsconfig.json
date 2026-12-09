@@ -22,6 +22,9 @@
     },
     {
       "path": "../../packages/sign-in"
+    },
+    {
+      "path": "../../packages/ai-extract"
     }
   ]
 }
