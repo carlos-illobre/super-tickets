@@ -13,6 +13,11 @@ const retryIn = (message: RegExp) =>
     }),
   );
 
+const themeSwitch = () =>
+  document
+    .querySelector('.theme selector-nocturno')
+    ?.shadowRoot?.querySelector('button[role="switch"]') as HTMLButtonElement;
+
 const toleranceButton = () =>
   screen.getByRole('button', { name: /^Tolerancia para que un ticket cierre/ });
 
@@ -43,6 +48,10 @@ export const settingsKit = {
   mailAddress: () => document.querySelector('.mail-address p')?.textContent ?? null,
   mailHint: () => String(document.querySelector('.mail-address + .settings-hint')?.textContent),
   copyAddress: () => userEvent.click(screen.getByRole('button', { name: 'Copiar' })),
+  // El tema (R6.1): el renglón y su selector de día y noche, que guarda su botón en su propia raíz.
+  themeRow: () => String(document.querySelector('.theme .main')?.textContent),
+  themeDark: () => themeSwitch().getAttribute('aria-checked') === 'true',
+  toggleTheme: () => userEvent.click(themeSwitch()),
   toleranceNote: () => String(screen.getByRole('dialog').querySelector('.q')?.textContent),
   // Lo que cuesta leer tickets: el renglón de Configuración y su pantalla.
   waitForCosts: () =>

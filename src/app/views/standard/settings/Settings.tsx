@@ -1,8 +1,8 @@
 // Configuración (08 · pantalla 1; maqueta 3), de arriba abajo: la tolerancia, que se toca para
 // cambiarla; lo que cuesta leer tickets en el mes, que abre su pantalla; la dirección de los tickets
-// por mail con «Copiar»; y los celulares con la huella, con «Quitar» en cada uno y «Usar la huella en
-// este celular» si corresponde.
-import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
+// por mail con «Copiar»; el tema, con el mismo selector de día y noche que Inicio; y los celulares
+// con la huella, con «Quitar» en cada uno y «Usar la huella en este celular» si corresponde.
+import { texts as appTexts, type ShellModel, useTheme } from '../../../modules/app/model.ts';
 import {
   type CostsSummaryModel,
   type DeviceRow,
@@ -118,6 +118,29 @@ const Mail = ({ model }: { model: MailModel }) => (
   </>
 );
 
+// El tema (R6.1): el mismo que el selector de Inicio, guardado en este dispositivo. Usa la etiqueta
+// <selector-nocturno> que ya registró el arranque (ui/ThemeSwitch.tsx, en Inicio y en Entrar):
+// importar el componente desde acá lo sacaría del arranque a un archivo aparte, que pesa más
+// (ADR-005).
+function Theme() {
+  const { dark, chooseDark } = useTheme();
+  return (
+    <div class="list">
+      <div class="row theme">
+        <span class="main">
+          <b>{texts.dark}</b>
+          <small>{texts.themeHint}</small>
+        </span>
+        <selector-nocturno
+          label={appTexts.darkTheme}
+          noche={dark}
+          onChange={(event) => chooseDark(event.detail.noche)}
+        />
+      </div>
+    </div>
+  );
+}
+
 function Content() {
   const model = useSettings();
   if (model.state === 'loading') return <div class="list settings-skeleton" />;
@@ -130,6 +153,8 @@ function Content() {
       <CostsSummary model={model.costs} />
       {model.mail && <h2 class="section">{texts.mail}</h2>}
       {model.mail && <Mail model={model.mail} />}
+      <h2 class="section">{texts.theme}</h2>
+      <Theme />
       <h2 class="section">{texts.trustedDevices}</h2>
       <TrustedDevices model={model.devices} />
     </>

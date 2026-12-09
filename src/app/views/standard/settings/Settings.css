@@ -89,6 +89,10 @@
     user-select: all;
   }
 
+  .theme {
+    cursor: default;
+  }
+
   .trust-here {
     margin-top: 10px;
   }

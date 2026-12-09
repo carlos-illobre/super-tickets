@@ -49,5 +49,9 @@ export const texts = {
     'Reenviá a esta dirección el mail del ticket. Solo se aceptan los que reenviás desde tu dirección; si el mail trae PDF, cada PDF es un ticket.',
   copied: 'Dirección copiada',
   copyFailed: 'No se pudo copiar: tocá la dirección y copiala a mano.',
+  // El tema (08 · R6.1; maqueta 3).
+  theme: 'Tema',
+  dark: 'Oscuro',
+  themeHint: 'La primera vez toma el del celular; después vale lo que elijas acá.',
   costsFailed: 'No se pudo traer lo que cuesta leer tickets. Revisá la conexión.',
 };
