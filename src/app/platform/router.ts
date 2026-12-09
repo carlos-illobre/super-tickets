@@ -5,6 +5,7 @@ export const paths = {
   home: '/',
   more: '/more',
   settings: '/settings',
+  readingCosts: '/settings/reading-costs',
   camera: '/camera',
 } as const;
 

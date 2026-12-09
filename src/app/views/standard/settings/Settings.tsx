@@ -1,14 +1,16 @@
-// Configuración (08 · pantalla 1; maqueta 3): por ahora, los celulares con la huella, con «Quitar» en
-// cada uno y «Usar la huella en este celular» si corresponde. Lo demás de Configuración llega con
-// sus entregas.
+// Configuración (08 · pantalla 1; maqueta 3): por ahora, lo que cuesta leer tickets en el mes, que
+// abre su pantalla, y los celulares con la huella, con «Quitar» en cada uno y «Usar la huella en este
+// celular» si corresponde. Lo demás de Configuración llega con sus entregas.
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   type DeviceRow,
   type TrustedDevicesModel,
   texts,
+  useCostsSummary,
   useTrustedDevices,
 } from '../../../modules/settings/model.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { LoadFailed } from './LoadFailed.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';
 import './Settings.css';
@@ -41,15 +43,7 @@ const Device = ({ device, model }: { device: DeviceRow; model: TrustedDevicesMod
 function TrustedDevices() {
   const model = useTrustedDevices();
   if (model.state === 'loading') return <div class="list settings-skeleton" />;
-  if (model.state === 'failed')
-    return (
-      <div class="settings-failed">
-        <p class="err">{texts.failed}</p>
-        <button type="button" class="btn small" onClick={model.retry}>
-          {texts.retry}
-        </button>
-      </div>
-    );
+  if (model.state === 'failed') return <LoadFailed message={texts.failed} retry={model.retry} />;
   return (
     <>
       <ul class="list" aria-label={texts.trustedDevices}>
@@ -77,6 +71,26 @@ function TrustedDevices() {
   );
 }
 
+// El gasto del mes en curso, con el acceso a lo que cuesta leer tickets.
+function CostsSummary() {
+  const model = useCostsSummary();
+  if (model.state === 'loading') return <div class="list settings-skeleton" />;
+  if (model.state === 'failed')
+    return <LoadFailed message={texts.costsFailed} retry={model.retry} />;
+  return (
+    <div class="list">
+      <button type="button" class="row" onClick={model.open}>
+        <span class="main">
+          <b>{model.month}</b>
+          <small>{model.summary}</small>
+        </span>
+        <b class="num">{model.total}</b>
+        <Icon name="chev" class="chev" />
+      </button>
+    </div>
+  );
+}
+
 export const Settings = ({ shell }: { shell: ShellModel }) => (
   <main aria-label={texts.screen}>
     <header class="sub-header">
@@ -85,6 +99,8 @@ export const Settings = ({ shell }: { shell: ShellModel }) => (
       </button>
       <h1>{texts.screen}</h1>
     </header>
+    <h2 class="section">{texts.costs}</h2>
+    <CostsSummary />
     <h2 class="section">{texts.trustedDevices}</h2>
     <TrustedDevices />
   </main>

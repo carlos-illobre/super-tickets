@@ -12,6 +12,7 @@ import { More } from './app/More.tsx';
 import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
 import { Camera } from './receipt-upload/Camera.tsx';
+import { ReadingCosts } from './settings/ReadingCosts.tsx';
 import { Settings } from './settings/Settings.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
 import { SignIn } from './sign-in/SignIn.tsx';
@@ -21,6 +22,7 @@ const screens = {
   home: () => <Home />,
   more: () => <More />,
   settings: (shell: ShellModel) => <Settings shell={shell} />,
+  readingCosts: (shell: ShellModel) => <ReadingCosts shell={shell} />,
   camera: () => <Camera />,
 };
 

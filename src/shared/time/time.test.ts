@@ -5,6 +5,7 @@ import {
   localDate,
   localTime,
   monthOf,
+  nextMonth,
   previousMonth,
   sameDayLastMonth,
   timeZone,
@@ -25,6 +26,8 @@ describe('los meses', () => {
     expect(monthOf('2026-12-06')).toBe('2026-12');
     expect(previousMonth('2026-12')).toBe('2026-11');
     expect(previousMonth('2027-01')).toBe('2026-12');
+    expect(nextMonth('2026-11')).toBe('2026-12');
+    expect(nextMonth('2026-12')).toBe('2027-01');
     expect(dayOfMonth('2026-12-06')).toBe(6);
   });
 

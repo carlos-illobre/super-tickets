@@ -30,6 +30,11 @@ export function previousMonth(month: Month): Month {
   return number === 1 ? `${year - 1}-12` : `${year}-${pad(number - 1)}`;
 }
 
+export function nextMonth(month: Month): Month {
+  const [year, number] = parts(month);
+  return number === 12 ? `${year + 1}-01` : `${year}-${pad(number + 1)}`;
+}
+
 // Los días del mes: el día 0 del mes siguiente es el último de este.
 const daysIn = (month: Month) => {
   const [year, number] = parts(month);

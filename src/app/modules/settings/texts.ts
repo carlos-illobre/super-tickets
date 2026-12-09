@@ -13,4 +13,22 @@ export const texts = {
   trustHere: 'Usar la huella en este celular',
   failed: 'No se pudo traer los celulares. Revisá la conexión.',
   retry: 'Reintentar',
+  // Lo que cuesta leer tickets (08 · R3; pantalla 2).
+  costs: 'Lo que cuesta leer tickets',
+  noReadings: 'Todavía no se leyó ningún ticket',
+  noReadingsThisMonth: 'Todavía no se leyó ningún ticket este mes',
+  readingCount: (count: number) => `${count} ${count === 1 ? 'lectura' : 'lecturas'}`,
+  withAi: (count: number) => `${count} ${count === 1 ? 'lectura' : 'lecturas'} con la IA`,
+  images: (count: number) => `${count} ${count === 1 ? 'imagen' : 'imágenes'}`,
+  readers: { ai: 'IA', ocr: 'OCR' },
+  endings: {
+    'pending-review': 'Para revisar',
+    saved: 'Compra guardada',
+    failed: 'No se pudo leer',
+    discarded: 'Descartado',
+    'purchase-deleted': 'Compra borrada',
+  },
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
+  costsFailed: 'No se pudo traer lo que cuesta leer tickets. Revisá la conexión.',
 };

@@ -21,7 +21,7 @@ dirección para los mails y el tema.
 | `GET /` | — | Todo lo que pinta Configuración, de una vez: `{ balanceToleranceCents, selectedReader, availableReaders, receiptsAddress, ownerMailAddress, readingCostThisMonthMicroUsd, trustedDevices }` (los celulares, por la fachada de `sign-in`; el costo, por `ReadingCosts`) |
 | `PUT /tolerance` | `{ balanceToleranceCents, version }` | `{ balanceToleranceCents, undo }`: entero de pesos, de 0 a 100.000 (R2.1) |
 | `PUT /reader` | `{ reader, version }` | `{ reader, undo }`: solo uno de los registrados (R1.2) |
-| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3) |
+| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3): los meses con lecturas, del más viejo al más nuevo, y las del mes pedido, la más nueva arriba, contados en la hora de Argentina. `400 invalid-month` si el mes no es `YYYY-MM` |
 
 El costo de las lecturas lo lee por `ReadingCosts` (`monthCosts`, `monthlyTotals`), que declara en su
 `index.ts` y `main.ts` conecta con la fachada de `receipt-reader`: importarla directo cerraría un

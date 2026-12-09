@@ -1,0 +1,37 @@
+// La forma de lo que sale por /api/settings (diseño de settings): por ahora, lo que cuesta leer
+// tickets (08 · R3). Lo valida la aplicación al leer la respuesta.
+import * as z from 'zod/mini';
+
+// Un mes, `YYYY-MM`.
+export const monthText = z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/));
+
+// Cómo terminó una lectura (02 · R1.5; 08 · R3.2).
+export const readingEnding = z.enum([
+  'pending-review',
+  'saved',
+  'failed',
+  'discarded',
+  'purchase-deleted',
+]);
+export type ReadingEnding = z.infer<typeof readingEnding>;
+
+export const readingRow = z.object({
+  id: z.string(),
+  startedAt: z.string(),
+  reader: z.enum(['ai', 'ocr']),
+  imageCount: z.number(),
+  durationMs: z.number(),
+  // En millonésimas de dólar (ADR-004).
+  costMicroUsd: z.number(),
+  ending: readingEnding,
+  purchaseId: z.nullable(z.string()),
+});
+export type ReadingRow = z.infer<typeof readingRow>;
+
+// Los meses con lecturas y su gasto, del más viejo al más nuevo, y las lecturas del mes pedido, la
+// más nueva arriba.
+export const readingCostsResponse = z.object({
+  months: z.array(z.object({ month: z.string(), totalMicroUsd: z.number() })),
+  readings: z.array(readingRow),
+});
+export type ReadingCostsResponse = z.infer<typeof readingCostsResponse>;

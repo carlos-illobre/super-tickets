@@ -4,6 +4,7 @@
 import { appModule } from './modules/app/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { receiptUploadModule } from './modules/receipt-upload/index.ts';
+import { settingsModule } from './modules/settings/index.ts';
 import { type SignInOptions, signInModule } from './modules/sign-in/index.ts';
 import type { ServerModule } from './platform/modules.ts';
 
@@ -15,5 +16,11 @@ export type ModulesOptions = {
 export function createModules(options: ModulesOptions): ServerModule[] {
   const reading = receiptReaderModule({ reader: options.receiptReader });
   const upload = receiptUploadModule(reading.reading);
-  return [signInModule(options.signIn), reading.module, upload.module, appModule(upload.upload)];
+  return [
+    signInModule(options.signIn),
+    settingsModule(reading.reading),
+    reading.module,
+    upload.module,
+    appModule(upload.upload),
+  ];
 }

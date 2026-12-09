@@ -5,6 +5,14 @@ import { userEvent } from '@testing-library/user-event';
 
 const list = () => screen.getByRole('list', { name: 'Celulares con la huella' });
 
+// «Reintentar» al lado del error que dice `message`.
+const retryIn = (message: RegExp) =>
+  userEvent.click(
+    within(screen.getByText(message).parentElement as HTMLElement).getByRole('button', {
+      name: 'Reintentar',
+    }),
+  );
+
 export const settingsKit = {
   waitForList: () => waitFor(list),
   // Cada celular: su nombre (con «este» si es este) y sus dos líneas.
@@ -22,6 +30,30 @@ export const settingsKit = {
     return button === null ? 'no' : button.hasAttribute('disabled') ? 'apagado' : 'sí';
   },
   failed: () => screen.queryByText(/^No se pudo traer los celulares/) !== null,
-  retry: () => userEvent.click(screen.getByRole('button', { name: 'Reintentar' })),
+  retry: () => retryIn(/^No se pudo traer los celulares/),
   back: () => userEvent.click(screen.getByRole('button', { name: 'Volver' })),
+  // Lo que cuesta leer tickets: el renglón de Configuración y su pantalla.
+  waitForCosts: () =>
+    waitFor(() => screen.getByRole('button', { name: /lecturas? con la IA|Todavía no se leyó/ })),
+  costsSummary: () =>
+    String(
+      screen.getByRole('button', { name: /lecturas? con la IA|Todavía no se leyó/ }).textContent,
+    ),
+  openCosts: () =>
+    userEvent.click(screen.getByRole('button', { name: /lecturas? con la IA|Todavía no se leyó/ })),
+  // El mes que se ve, con su gasto.
+  month: () => String(document.querySelector('.monthnav .mid')?.textContent),
+  readings: () =>
+    [...document.querySelectorAll('.reading')].map((row) => [
+      row.querySelector('b')?.textContent,
+      row.querySelector('small')?.textContent,
+      row.querySelector(':scope > b')?.textContent,
+    ]),
+  empty: () => (document.querySelector('.costs-empty') as HTMLElement).textContent,
+  previousMonth: () => userEvent.click(screen.getByRole('button', { name: 'Mes anterior' })),
+  nextMonth: () => userEvent.click(screen.getByRole('button', { name: 'Mes siguiente' })),
+  canGo: (name: 'Mes anterior' | 'Mes siguiente') =>
+    !screen.getByRole('button', { name }).hasAttribute('disabled'),
+  costsFailed: () => screen.queryByText(/^No se pudo traer lo que cuesta/) !== null,
+  retryCosts: () => retryIn(/^No se pudo traer lo que cuesta/),
 };
