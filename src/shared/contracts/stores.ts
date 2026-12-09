@@ -55,3 +55,16 @@ export const storeDetail = z.object({
   withoutBranchCount: z.number(),
 });
 export type StoreDetail = z.infer<typeof storeDetail>;
+
+// PATCH /:id y PATCH /branches/:id: el nombre nuevo, con la versión que se vio (R1.3, R2.4). Devuelve
+// cómo quedó y el cambio inverso, listo para mandar con «Deshacer».
+export const maxNameLength = 80;
+export const renameBody = z.object({
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(maxNameLength)),
+  version: z.int(),
+});
+export type RenameBody = z.infer<typeof renameBody>;
+const renamed = z.object({ id: z.string(), name: z.string(), version: z.number() });
+export const renameStoreResult = z.object({ store: renamed, undo: renameBody });
+export const renameBranchResult = z.object({ branch: renamed, undo: renameBody });
+export type Renamed = z.infer<typeof renamed>;

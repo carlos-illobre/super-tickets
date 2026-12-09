@@ -2,6 +2,7 @@
 // gráfico, el cambio, la tabla de los meses y sus compras, como los ve y los toca la persona.
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
+import { nameSheetKit } from '../app/name-sheet-kit.ts';
 
 const main = () => screen.getByRole('main', { name: 'Producto' });
 const text = (root: Element | null | undefined, selector: string) =>
@@ -25,20 +26,12 @@ export const productKit = {
     purchases().map((row) =>
       [...row.querySelectorAll('b, small')].map((part) => String(part.textContent)),
     ),
-  // La hoja del nombre: escribir, «Listo», el error y tocar afuera.
+  // La hoja del nombre: abrirla, escribir, «Listo», el error y tocar afuera.
   rename: () => userEvent.click(within(main()).getByRole('button', { name: /^Nombre/ })),
   canRename: () =>
     !(within(main()).getByRole('button', { name: /^Nombre/ }) as HTMLButtonElement).disabled,
   sheet: () => screen.queryByRole('dialog', { name: 'Nombre del producto' }),
-  typeName: async (name: string) => {
-    const input = within(screen.getByRole('dialog')).getByLabelText('Cómo querés verlo');
-    await userEvent.clear(input);
-    await userEvent.type(input, name);
-  },
-  done: () =>
-    userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Listo' })),
-  sheetError: () => screen.queryByRole('alert')?.textContent ?? null,
-  closeSheet: () => userEvent.click(screen.getByRole('button', { name: 'Cerrar' })),
+  ...nameSheetKit,
   canMerge: () => within(main()).queryByRole('button', { name: 'Unir con otro' }) !== null,
   mergeHint: () => text(main(), '.merge .hint'),
   merge: () => userEvent.click(within(main()).getByRole('button', { name: 'Unir con otro' })),

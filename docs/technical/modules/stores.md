@@ -47,8 +47,8 @@ sucursales.
 | `GET /` | — | `{ today, stores: [{ id, name, mark, purchaseCount, lastPurchaseDate }] }`, por nombre, solo los que tienen compras (05 · pantalla 1). `mark` es `{ logo \| null, initial, color }` |
 | `GET /choices` | — | `{ stores: [{ id, name, taxId \| null }] }`, por nombre: la lista para elegir el comercio de un ticket en la revisión (R1.4; 03 · R4.3) |
 | `GET /:id` | — | `{ today, store: { id, name, taxId \| null, mark, chains, version }, branches: [{ id, name, purchaseCount, lastPurchaseDate, version }], withoutBranchCount }` (05 · pantalla 2): `chains`, los nombres de las cadenas de sus compras como las muestra cada compra (R1.7), por nombre; las sucursales, por nombre. Sin la lista de compras, que la pantalla no muestra. Uno sin compras o que no existe: `404 not-found` |
-| `PATCH /:id` | `{ name, version }` | `{ store, undo }` (R1.3): el nombre de 1 a 80 caracteres; otra versión, `409 stale` |
-| `PATCH /branches/:id` | `{ name, version }` | `{ branch, undo }` (R2.4), igual |
+| `PATCH /:id` | `{ name, version }` | `{ store: { id, name, version }, undo: { name, version } }` (R1.3): el nombre de 1 a 80 caracteres; otra versión, `409 stale`; uno sin compras o que no existe, `404 not-found`. No cambia lo que leen los tickets (`read_name`, `name_key`): ningún ticket nuevo se lo vuelve a cambiar y la cadena que lo creó se sigue reconociendo (R1.7) |
+| `PATCH /branches/:id` | `{ name, version }` | `{ branch: { id, name, version }, undo }` (R2.4), igual |
 | `POST /branches/merge` | `{ keepId, removeId, keepName }` | `{ branch }`: la sucursal unida, con el nombre elegido, que tiene que ser el de una de las dos (R2.5); `422 not-mergeable` si son de comercios distintos o la misma. Sin deshacer: pide confirmación en la aplicación |
 
 ## Eventos

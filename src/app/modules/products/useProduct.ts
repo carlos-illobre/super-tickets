@@ -4,17 +4,12 @@
 // hoja para cambiarlo, con la versión que se ve; cambiado, aparece «Deshacer» (R2.1; 00 · R3.5). Solo
 // sin código de barras, «Unir con otro» (R3.2; E10).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import {
-  maxNameLength,
-  type ProductDetail,
-  type RenameBody,
-} from '@supermercado/shared/contracts/products';
+import { maxNameLength, type ProductDetail } from '@supermercado/shared/contracts/products';
 import { useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { useLoaded } from '../../platform/loaded.ts';
-import { notices } from '../../platform/notices.ts';
 import { paths, productIdOf, router } from '../../platform/router.ts';
-import { type NameSheetModel, notifyRenamed, useNameSheet } from '../app/index.ts';
+import { type NameSheetModel, sendRename, useNameSheet } from '../app/index.ts';
 import { productsApi } from './api.ts';
 import {
   type PriceChart,
@@ -43,17 +38,6 @@ export type ProductModel = {
   merge: { hint: string; start(): void } | null;
 };
 
-// Manda el nombre; con «Deshacer», el cambio inverso. Si otro celular lo cambió, se trae como quedó.
-function useRename(id: string, reload: () => void) {
-  async function send(body: RenameBody) {
-    const result = await productsApi.rename(id, body);
-    reload();
-    if (result.ok) return notifyRenamed(() => void send(result.data.undo));
-    notices.notify(result.error === 'stale' ? texts.changedElsewhere : texts.renameFailed);
-  }
-  return send;
-}
-
 // Sin código de barras, «Unir con otro» (R3.2).
 const mergeOf = (shown: ProductDetail | undefined, id: string) =>
   shown && shown.product.codeKind !== 'barcode'
@@ -76,7 +60,10 @@ export function useProduct(): ProductModel {
   const online = useStore(api.online);
   const { shown, missing, gone, retry } = useLoaded(`product:${id}`, () => productsApi.detail(id));
   const [selected, setSelected] = useState<number | null>(null);
-  const send = useRename(id, retry);
+  const send = sendRename((body) => productsApi.rename(id, body), retry, {
+    stale: texts.changedElsewhere,
+    other: texts.renameFailed,
+  });
   const names = useNameSheet(maxNameLength, (name) => {
     void send({ name, version: shown?.product.version as number });
   });

@@ -2,4 +2,5 @@
 export type { BranchRowView, StoreRowView, StoreView } from './rules.ts';
 export { texts } from './texts.ts';
 export { type StoreModel, useStoreDetail } from './useStoreDetail.ts';
+export type { BranchSheet } from './useStoreNames.ts';
 export { type StoresModel, useStores } from './useStores.ts';

@@ -43,8 +43,9 @@ pedir la pantalla a la vista.
   lectores solo en la versión 2) y `signOut()`.
 - **La hoja para cambiar un nombre (`useNameSheet`, la fachada `index.ts`):** la usan el producto, el
   comercio y la sucursal. Un campo con el nombre como está; vacío dice «El nombre no puede quedar
-  vacío» y no manda nada; el mismo nombre tampoco. Cambiado, `notifyRenamed(undo)` da «Nombre
-  cambiado» con «Deshacer». La vista es `views/standard/app/NameSheet.tsx`, sobre `EditSheet` de
+  vacío» y no manda nada; el mismo nombre tampoco. `sendRename(call, reload, failed)` lo manda y
+  trae de nuevo lo que se ve: cambiado, da «Nombre cambiado» con «Deshacer», que manda el cambio
+  inverso; si otro celular lo cambió (`409 stale`) o no llegó, lo dice. La vista es `views/standard/app/NameSheet.tsx`, sobre `EditSheet` de
   `ui/Sheet.tsx`, la misma hoja de corregir de la revisión.
 - **Los estados de cada pantalla** (00 · R3.1 a R3.3) los da una pieza común: `loading` solo pasado
   medio segundo, `offline` con la hora de lo último visto, `empty` con su texto.

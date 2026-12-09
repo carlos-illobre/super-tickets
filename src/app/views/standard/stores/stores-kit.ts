@@ -2,6 +2,7 @@
 // lo ve la persona.
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
+import { nameSheetKit } from '../app/name-sheet-kit.ts';
 
 const text = (root: Element | null | undefined, selector: string) =>
   root?.querySelector(selector)?.textContent ?? null;
@@ -38,4 +39,25 @@ export const storeKit = {
   notes: () => [...storeMain().querySelectorAll('.note')].map((note) => note.textContent),
   message: () => text(storeMain(), '.purchase-empty p'),
   retry: () => userEvent.click(within(storeMain()).getByRole('button', { name: 'Reintentar' })),
+  // El nombre del comercio y la hoja de una sucursal, con la hoja del nombre.
+  rename: () => userEvent.click(within(storeMain()).getByRole('button', { name: /^Nombre/ })),
+  canRename: () =>
+    !(within(storeMain()).getByRole('button', { name: /^Nombre/ }) as HTMLButtonElement).disabled,
+  openBranch: (name: string) =>
+    userEvent.click(within(storeMain()).getByRole('button', { name: new RegExp(`^${name}`) })),
+  canOpenBranch: (name: string) =>
+    !(
+      within(storeMain()).getByRole('button', {
+        name: new RegExp(`^${name}`),
+      }) as HTMLButtonElement
+    ).disabled,
+  sheet: () => screen.queryByRole('dialog')?.getAttribute('aria-label') ?? null,
+  // Lo que ofrece la hoja de una sucursal.
+  actions: () =>
+    [...screen.getByRole('dialog').querySelectorAll('.stack .btn')].map(
+      (button) => button.textContent,
+    ),
+  act: (name: string) =>
+    userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name })),
+  ...nameSheetKit,
 };

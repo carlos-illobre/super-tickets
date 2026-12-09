@@ -16,6 +16,14 @@ export const texts = {
   noTaxId: 'Sin CUIT',
   branches: 'Sucursales',
   noBranches: 'Sus tickets no dicen el local.',
+  renameStoreTitle: 'Nombre del comercio',
+  renameStoreLabel: 'Cómo querés verlo',
+  renameBranchTitle: 'Nombre de la sucursal',
+  renameBranchLabel: 'Cómo querés verla',
+  renameBranch: 'Cambiar nombre',
+  close: 'Cerrar',
+  renameFailed: 'No se pudo cambiar el nombre. Revisá la conexión.',
+  changedElsewhere: 'Cambió en otro celular: se ve como quedó.',
   withoutBranch: (count: number) =>
     `${count} ${count === 1 ? 'compra sin sucursal' : 'compras sin sucursal'}: el ticket no decía el local.`,
 };
