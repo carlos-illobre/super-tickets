@@ -83,7 +83,10 @@ respaldo para mirar un dato dudoso después. Así se ahorra espacio sin perder e
   lo que cambia entre ambientes, sin valores por omisión. La excepción son los tickets de prueba
   (VIII), que Carlos elige para el repositorio, sin los datos internos de la foto (modelo del
   celular, ubicación).
-- Hay copias de los datos, y Carlos puede llevarse todo en un archivo cuando quiera.
+- **No hay copias de seguridad automáticas:** es una aplicación personal y Carlos prefiere no
+  mantenerlas. Si se pierde la máquina, se pierden los datos; Carlos puede llevarse todo en la
+  planilla cuando quiera.
+- **Hay un solo ambiente, producción:** la aplicación la usa solo Carlos.
 
 ### VII. Costo cero, salvo leer tickets
 
@@ -97,7 +100,10 @@ aplicación muestra cuánto se gastó en eso.
 - **Las pruebas usan el módulo como lo usa el resto del sistema:** el servidor por su API, la
   aplicación por lo que ve y toca la persona. No prueban cómo está hecho por dentro.
 - **Pruebas unitarias rápidas:** todas juntas en menos de 30 segundos, sin Docker.
-- **Cobertura del 100 % de líneas y ramas.** Una línea que ninguna prueba necesita, sobra.
+- **Cobertura del 100 % de líneas y ramas.** Una línea que ninguna prueba necesita, sobra. Las
+  únicas excepciones son los archivos que solo arrancan algo o solo hablan con el hardware o el
+  sistema (el arranque, la cámara), en una lista corta y con su porqué; su lógica va aparte y
+  se prueba.
 - **El lector de tickets se prueba con tickets de verdad:** un juego de fotos con lo que debería
   leerse de cada una, en `tests/receipts/`, que sirve para probar y para comparar lectores. Las pruebas comunes no llaman
   a la IA: usan lo que ya respondió, guardado.
