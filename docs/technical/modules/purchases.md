@@ -91,7 +91,8 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
   canGoNext, rows, empty } }`. `/purchases` es el mes en curso; `/purchases/month/YYYY-MM`, el mes
   que se pasó o que tocó Gastos (R2.3). Pasar de mes reemplaza la dirección, sin dejar cada paso en el
   historial. No hay «siguiente» en el mes en curso ni «anterior» antes de la primera compra. Sin
-  ninguna compra, «Cargar ticket». Acciones: `previous()`, `next()`, `open(id)`, `upload()`.
+  ninguna compra, «Cargar ticket». Abierta desde Gastos, sigue marcado Gastos y arriba va «Volver».
+  Acciones: `previous()`, `next()`, `open(id)`, `upload()`.
 - **2 · El detalle (`usePurchase`, con `rules.ts` y `edit.ts`):** los datos listos para mostrar.
   Corregir usa las mismas hojas que la revisión (la fachada de `receipt-upload` da `openForm` y
   `sheetModel`): la compra se convierte en un borrador de la revisión (`draftOf`), lo escrito en la

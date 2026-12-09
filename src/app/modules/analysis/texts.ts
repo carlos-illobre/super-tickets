@@ -15,6 +15,7 @@ export const texts = {
   thousands: (value: number) => `${value} mil`,
   purchaseCount: (count: number) => `${count} ${count === 1 ? 'compra' : 'compras'}`,
   monthsAsList: 'Ver los meses en lista',
+  seeThem: 'tocá para verlas',
   // La inflación personal (R2).
   inflation: 'Inflación personal',
   oneMoreMonth: 'Hace falta un mes más para comparar',

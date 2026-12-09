@@ -1,7 +1,7 @@
 // La lista de las compras (04 · pantalla 1; maqueta 3): el mes con las flechas para el anterior y el
 // siguiente, cuántas compras y su total; cada compra con la marca del comercio, la sucursal, «no
 // cierra por» si no cierra, el total y cuándo. Sin ninguna compra, «Cargar ticket».
-import { texts as appTexts } from '../../../modules/app/model.ts';
+import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   type MonthView,
   type PurchaseRowView,
@@ -85,11 +85,24 @@ function Content({ model }: { model: PurchasesModel }) {
   return <Month view={model.view as MonthView} model={model} />;
 }
 
-export function Purchases() {
+// Desde Gastos (07 · R1.4) se abre con «Volver»; desde el menú, con el título grande.
+const Title = ({ shell }: { shell: ShellModel }) =>
+  shell.tab === 'spending' ? (
+    <header class="sub-header">
+      <button type="button" class="icon-button" aria-label={appTexts.back} onClick={shell.back}>
+        <Icon name="back" />
+      </button>
+      <h1>{texts.list}</h1>
+    </header>
+  ) : (
+    <h1 class="screen-title">{texts.list}</h1>
+  );
+
+export function Purchases({ shell }: { shell: ShellModel }) {
   const model = usePurchases();
   return (
     <main aria-label={texts.list} class="purchases">
-      <h1 class="screen-title">{texts.list}</h1>
+      <Title shell={shell} />
       <Content model={model} />
     </main>
   );

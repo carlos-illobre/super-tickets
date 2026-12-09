@@ -36,5 +36,6 @@ export const homeKit = {
       ]
     );
   },
+  openSpending: () => userEvent.click(document.querySelector('main .spend') as Element),
   isOpen: () => screen.queryByRole('main', { name: 'Inicio' }) !== null,
 };

@@ -5,9 +5,13 @@ import { act, waitFor } from '@testing-library/preact';
 import { describe, expect, it, vi } from 'vitest';
 import { inflationOf, openSpending, spendingOf } from '../../testing/analysis.ts';
 import { openSignedIn } from '../../testing/open.ts';
+import { purchaseRowOf, purchasesMonthOf } from '../../testing/purchases.ts';
 import { fakeServer } from '../../testing/server.ts';
 import { spendingKit } from '../../views/standard/analysis/spending-kit.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
+
+const monthOf = (month: string) =>
+  purchasesMonthOf([purchaseRowOf()], { month, isCurrent: false, firstMonth: '2026-08' });
 
 describe('Gastos', () => {
   it('analysis-E06: arriba, lo que va de diciembre y lo de noviembre a esta altura', async () => {
@@ -32,7 +36,7 @@ describe('Gastos', () => {
     expect(spendingKit.selected()).toEqual([
       'Diciembre 2026',
       '$ 120.000,00',
-      'En curso · 2 compras',
+      'En curso · 2 compras · tocá para verlas',
     ]);
     expect(spendingKit.list()).toEqual([
       ['Diciembre · en curso', '$ 120.000,00'],
@@ -42,7 +46,11 @@ describe('Gastos', () => {
       ['Agosto', '$ 90.000,00'],
     ]);
     await spendingKit.select(/^Noviembre/);
-    expect(spendingKit.selected()).toEqual(['Noviembre 2026', '$ 100.000,00', '3 compras']);
+    expect(spendingKit.selected()).toEqual([
+      'Noviembre 2026',
+      '$ 100.000,00',
+      '3 compras · tocá para verlas',
+    ]);
     expect(spendingKit.bars()[3]).toEqual(['Noviembre: $ 100.000,00', false, true]);
   });
 
@@ -58,6 +66,23 @@ describe('Gastos', () => {
       ['Noviembre ', 'No hay productos comprados en octubre y en noviembre para comparar', null],
       ['En 12 meses ', 'Acumulada, con 2 de 12 meses', '+5,1 %'],
     ]);
+  });
+
+  it('analysis-E07: tocar el mes elegido, o uno de la lista, abre sus compras con «Volver», y Gastos sigue marcado', async () => {
+    await openSpending({
+      'GET /api/purchases?month=2026-11': [200, monthOf('2026-11')],
+      'GET /api/purchases?month=2026-09': [200, monthOf('2026-09')],
+    });
+    await waitFor(() => expect(spendingKit.bars()).toHaveLength(5));
+    await spendingKit.select(/^Noviembre/);
+    await spendingKit.openSelected();
+    await waitFor(() => expect(frameKit.screen()).toBe('Compras'));
+    expect(location.pathname).toBe('/purchases/month/2026-11');
+    expect(frameKit.tabs().find((tab) => tab.current)?.name).toBe('Gastos');
+    await frameKit.act('Volver');
+    await waitFor(() => expect(spendingKit.bars()).toHaveLength(5));
+    await spendingKit.openListed(/^Septiembre/);
+    await waitFor(() => expect(location.pathname).toBe('/purchases/month/2026-09'));
   });
 
   it('con 12 meses, «Los últimos 12 meses»; sin acumulada, no se ve', async () => {

@@ -130,7 +130,7 @@ export function selectedView(data: SpendingResponse, month: string | null) {
     month: found.month,
     title: formatMonthTitle(found.month),
     amount: formatMoney(found.spentCents),
-    detail: found.isCurrent ? `${texts.inCourse} · ${count}` : count,
+    detail: `${found.isCurrent ? `${texts.inCourse} · ` : ''}${count} · ${texts.seeThem}`,
   };
 }
 

@@ -20,6 +20,8 @@ export type HomeModel = {
   firstTime: boolean;
   // El gasto del mes, con lo del mes pasado a esta altura (R2.2); sin compras, nada.
   spending: SpendingCardView | null;
+  // Tocar el gasto del mes lleva a Gastos (00 · R2.2).
+  openSpending(): void;
   retry(): void;
 };
 
@@ -57,6 +59,7 @@ export function useHome(): HomeModel {
     upload: () => router.navigate(paths.camera),
     firstTime: home ? !home.hasPurchases : false,
     spending: home?.monthlySpending ? spendingCard(home.monthlySpending, home.today) : null,
+    openSpending: () => router.navigate(paths.spending),
     retry: () => void load(),
   };
 }

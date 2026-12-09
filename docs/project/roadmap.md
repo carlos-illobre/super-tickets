@@ -81,7 +81,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | E5 · Revisar | Un ticket que no cierra queda para revisar; lo corrige, lo deja para después, lo guarda o lo descarta | T035–T039 | Programada: falta desplegar y que Carlos la pruebe |
 | E6 · Repetidos | Vuelve a sacar el mismo ticket: «Ya cargaste este ticket», reemplaza o descarta | T040–T042 | Programada: falta desplegar y que Carlos la pruebe |
 | E7 · Compras | La lista por mes, el detalle, corregir con «Deshacer», borrar | T043–T048 | Programada: falta desplegar y que Carlos la pruebe |
-| E8 · Gastos | El gasto del mes en Inicio y en Gastos, la inflación personal y de dónde sale | T049–T053 | Pendiente |
+| E8 · Gastos | El gasto del mes en Inicio y en Gastos, la inflación personal y de dónde sale | T049–T053 | Programada: falta desplegar y que Carlos la pruebe |
 | E9 · Productos | Buscar, ver la evolución del precio, renombrar, unir | T054–T058 | Pendiente |
 | E10 · Comercios | La lista con logos, renombrar, unir sucursales | T059–T062 | Pendiente |
 | E11 · Los tickets por mail | Reenvía un ticket y aparece guardado al abrir; uno de otra dirección no aparece | T063–T068 | Pendiente |

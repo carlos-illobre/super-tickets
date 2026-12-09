@@ -8,6 +8,17 @@
     background: var(--hero);
     text-align: left;
     color: var(--ink);
+    font: inherit;
+  }
+
+  button.spend {
+    cursor: pointer;
+  }
+
+  .spend .chev {
+    width: 18px;
+    height: 18px;
+    color: var(--ink-3);
   }
 
   .spend .lab {

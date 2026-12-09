@@ -23,7 +23,7 @@ function HomeBody({ home }: { home: HomeModel }) {
         </button>
       </div>
     );
-  if (home.spending) return <SpendingCard view={home.spending} />;
+  if (home.spending) return <SpendingCard view={home.spending} open={home.openSpending} />;
   return home.firstTime ? (
     <div class="card first-ticket">
       <TicketArt />

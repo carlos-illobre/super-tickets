@@ -24,10 +24,20 @@ export const spendingKit = {
       bar.getAttribute('aria-pressed') === 'true',
     ]),
   labels: () => texts(main(), '.barlab span'),
-  select: (name: RegExp) => userEvent.click(within(main()).getByRole('button', { name })),
+  select: (name: RegExp) =>
+    userEvent.click(
+      within(main().querySelector('.bars') as HTMLElement).getByRole('button', { name }),
+    ),
   selected: () => {
     const row = main().querySelector('.selrow');
     return row && [...texts(row, '.ln b'), text(row, 'small')];
+  },
+  openSelected: () => userEvent.click(main().querySelector('.selrow') as Element),
+  // Abre un mes de la lista, que se despliega primero.
+  openListed: async (name: RegExp) => {
+    await userEvent.click(within(main()).getByText('Ver los meses en lista'));
+    const list = main().querySelector('details.tbl') as HTMLElement;
+    await userEvent.click(within(list).getByRole('button', { name }));
   },
   list: () =>
     [...main().querySelectorAll('details.tbl .ln')].map((line) => [

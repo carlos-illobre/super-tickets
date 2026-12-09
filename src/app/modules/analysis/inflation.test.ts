@@ -26,7 +26,7 @@ const openDecember = async (routes = {}) => {
 };
 
 describe('De dónde sale la inflación', () => {
-  it('analysis-E08: diciembre sale del cacao y de la leche, primero el que más aportó, con su precio en los dos meses', async () => {
+  it('analysis-E08, E15: diciembre sale del cacao y de la leche, primero el que más aportó, con su precio en los dos meses', async () => {
     await openDecember();
     await waitFor(() => expect(inflationKit.card()?.[0]).toBe('+9,1 %'));
     expect(location.pathname).toBe('/spending/inflation/2026-12');
@@ -103,7 +103,7 @@ describe('De dónde sale la inflación', () => {
 });
 
 describe('La inflación en 12 meses', () => {
-  it('analysis-E14: la acumulada con cuántos meses tienen número, y sus meses, el más nuevo arriba; tocar uno con número abre sus productos', async () => {
+  it('analysis-E14, E19: la acumulada con cuántos meses tienen número, y sus meses, el más nuevo arriba; tocar uno con número abre sus productos', async () => {
     await openSpending({
       'GET /api/analysis/inflation': [200, accumulatedOf()],
       'GET /api/analysis/inflation/2026-09': [

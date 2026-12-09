@@ -1,9 +1,10 @@
 // Gastos (07 · pantalla 1; maqueta 3): arriba, lo que va del mes contra el mes pasado a esta altura;
 // las barras de los meses con su escala, el mes en curso rayado y el elegido resaltado, con su gasto y
-// cuántas compras; los meses en lista; y la inflación personal del mes en curso y del anterior, con su
+// cuántas compras; los meses en lista; cada mes abre sus compras (R1.4); y la inflación personal del mes en curso y del anterior, con su
 // cobertura, y la acumulada. Sin compras, «Cargar ticket».
 import {
   type InflationRow,
+  type SelectedView,
   type SpendingModel,
   type SpendingView,
   texts,
@@ -54,13 +55,20 @@ const Months = ({ view, model }: { view: SpendingView; model: SpendingModel }) =
   <div class="card months">
     <Bars view={view} model={model} />
     {model.selected && (
-      <div class="selrow">
-        <span class="ln">
-          <b>{model.selected.title}</b>
-          <b class="num">{model.selected.amount}</b>
+      <button
+        type="button"
+        class="selrow"
+        onClick={() => model.openMonth((model.selected as SelectedView).month)}
+      >
+        <span class="what">
+          <span class="ln">
+            <b>{model.selected.title}</b>
+            <b class="num">{model.selected.amount}</b>
+          </span>
+          <small>{model.selected.detail}</small>
         </span>
-        <small>{model.selected.detail}</small>
-      </div>
+        <Icon name="chev" class="chev" />
+      </button>
     )}
     <details class="tbl">
       <summary>
@@ -68,10 +76,10 @@ const Months = ({ view, model }: { view: SpendingView; model: SpendingModel }) =
         {texts.monthsAsList}
       </summary>
       {view.list.map((row) => (
-        <div key={row.month} class="ln">
+        <button key={row.month} type="button" class="ln" onClick={() => model.openMonth(row.month)}>
           <span class="l">{row.title}</span>
           <span class="num">{row.amount}</span>
-        </div>
+        </button>
       ))}
     </details>
   </div>

@@ -29,7 +29,7 @@ describe('Inicio', () => {
     expect(homeKit.firstTime()).toBe(false);
   });
 
-  it('app-E01: con compras, el gasto del mes debajo de «Cargar ticket», con lo del mes pasado a esta altura', async () => {
+  it('app-E01: con compras, el gasto del mes debajo de «Cargar ticket», con lo del mes pasado a esta altura; tocarlo lleva a Gastos', async () => {
     const spending = {
       spentCents: 41_230_000,
       lastMonthSoFarCents: 38_015_020,
@@ -63,6 +63,9 @@ describe('Inicio', () => {
     await waitFor(() =>
       expect(homeKit.spending()?.[2]).toBe('Es tu primer mes: todavía no hay con qué comparar.'),
     );
+    // Tocarlo lleva a Gastos (R2.2).
+    await homeKit.openSpending();
+    await waitFor(() => expect(location.pathname).toBe('/spending'));
   });
 
   it('app-E10: abierta en Inicio y sin tocarla, en una hora no le pide nada al servidor', async () => {

@@ -7,7 +7,8 @@
 // y se guarda solo: el aviso «Guardada…», su detalle con la copia chica y lo que
 // costó la lectura, que abre la compra. Al final, el mismo ticket otra vez queda «Repetido» (E6) y
 // «Reemplazar» guarda el nuevo en lugar del anterior. Después, Compras (E7): el mes con las dos,
-// corregir el total de la que no cierra con «Deshacer» y borrarla.
+// corregir el total de la que no cierra con «Deshacer» y borrarla. Y Gastos (E8): desde Inicio, el
+// mes con lo que queda y sus compras.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -216,4 +217,29 @@ test('purchases-E05, E09, E13: Compras muestra el mes con las dos; se corrige el
   );
   await confirm.getByRole('button', { name: 'Borrar compra' }).click();
   await expect(list.locator('.monthnav')).toContainText('1 compra · $ 77.082,15');
+});
+
+test('app-E01, analysis-E03, E07: el gasto del mes en Inicio lleva a Gastos, y diciembre abre sus compras', async ({
+  context,
+  page,
+}) => {
+  await prepare(context);
+  await signIn(page);
+  // Queda la compra de $ 77.082,15 (la otra se borró en la prueba anterior).
+  const home = page.getByRole('main', { name: 'Inicio' });
+  await expect(home.locator('.spend .amt')).toHaveText('$ 77.082,15');
+  await home.locator('.spend').click();
+
+  const spending = page.getByRole('main', { name: 'Gastos' });
+  await expect(spending.locator('.selrow')).toContainText('Diciembre 2026$ 77.082,15');
+  await expect(spending.locator('.selrow small')).toHaveText(
+    'En curso · 1 compra · tocá para verlas',
+  );
+  await expect(spending.getByText('Hace falta un mes más para comparar')).toBeVisible();
+  await spending.locator('.selrow').click();
+
+  const list = page.getByRole('main', { name: 'Compras' });
+  await expect(list.locator('.monthnav')).toContainText('1 compra · $ 77.082,15');
+  await list.getByRole('button', { name: 'Volver' }).click();
+  await expect(spending.locator('.bars button')).toHaveCount(1);
 });

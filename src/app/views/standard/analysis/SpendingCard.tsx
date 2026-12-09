@@ -2,6 +2,7 @@
 // centavos más chicos y lo que se llevaba a esta altura del mes pasado. En Inicio y arriba de Gastos.
 import type { SpendingCardView } from '../../../modules/analysis/model.ts';
 import { texts } from '../../../modules/analysis/model.ts';
+import { Icon } from '../ui/Icon.tsx';
 import './SpendingCard.css';
 
 const LastMonth = ({ lastMonth }: { lastMonth: SpendingCardView['lastMonth'] }) =>
@@ -14,15 +15,26 @@ const LastMonth = ({ lastMonth }: { lastMonth: SpendingCardView['lastMonth'] }) 
     </p>
   );
 
-export const SpendingCard = ({ view }: { view: SpendingCardView }) => (
-  <div class="card spend">
-    <div class="lab">
-      <span>{view.label}</span>
-    </div>
-    <div class="amt num">
-      {view.amount}
-      <small>{view.cents}</small>
-    </div>
-    <LastMonth lastMonth={view.lastMonth} />
-  </div>
-);
+// En Inicio, tocarla lleva a Gastos (00 · R2.2).
+export function SpendingCard({ view, open }: { view: SpendingCardView; open?: () => void }) {
+  const content = (
+    <>
+      <div class="lab">
+        <span>{view.label}</span>
+        {open && <Icon name="chev" class="chev" />}
+      </div>
+      <div class="amt num">
+        {view.amount}
+        <small>{view.cents}</small>
+      </div>
+      <LastMonth lastMonth={view.lastMonth} />
+    </>
+  );
+  return open ? (
+    <button type="button" class="card spend" onClick={open}>
+      {content}
+    </button>
+  ) : (
+    <div class="card spend">{content}</div>
+  );
+}

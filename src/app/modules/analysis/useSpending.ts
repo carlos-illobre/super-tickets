@@ -1,6 +1,6 @@
 // El modelo de Gastos (07 · pantalla 1; diseño de analysis, «1 · Gastos»): se trae al abrirse y al
-// volver la conexión; sin ella, se ve lo último visto (00 · R3.2). Tocar una barra elige su mes; una
-// inflación abre de dónde sale (pantalla 2).
+// volver la conexión; sin ella, se ve lo último visto (00 · R3.2). Tocar una barra elige su mes; un
+// mes abre sus compras (R1.4) y una inflación, de dónde sale (pantalla 2).
 import { useState } from 'preact/hooks';
 import { paths, router } from '../../platform/router.ts';
 import { analysisApi } from './api.ts';
@@ -16,6 +16,8 @@ export type SpendingModel = {
   // «Cargar ticket» anda solo con conexión (00 · R2.1).
   canUpload: boolean;
   upload(): void;
+  // Un mes abre su lista de compras (R1.4).
+  openMonth(month: string): void;
   openInflation(month: string): void;
   openAccumulated(): void;
   retry(): void;
@@ -32,6 +34,7 @@ export function useSpending(): SpendingModel {
     select,
     canUpload: online,
     upload: () => router.navigate(paths.camera),
+    openMonth: (spent) => router.navigate(paths.purchasesOf(spent)),
     openInflation: (inflation) => router.navigate(paths.inflation(inflation)),
     openAccumulated: () => router.navigate(paths.accumulated),
     retry,
