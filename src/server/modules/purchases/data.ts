@@ -165,7 +165,8 @@ export async function insertItems(db: Db, purchaseId: string, items: ItemRecord[
     await db.insertInto('purchases.item_discounts').values(discounts).execute();
 }
 
-export const purchaseRow = (db: Db, id: string) =>
+// Las compras con lo que muestra su detalle (04 · R3.1) y cuántas copias tienen.
+const purchaseRows = (db: Db) =>
   db
     .selectFrom('purchases.purchases')
     .select([
@@ -185,29 +186,40 @@ export const purchaseRow = (db: Db, id: string) =>
         .select(eb.fn.countAll<number>().as('count'))
         .whereRef('purchase_id', '=', 'purchases.purchases.id')
         .as('copy_count'),
-    )
-    .where('id', '=', id)
-    .executeTakeFirst();
+    );
 
-export const itemsOf = (db: Db, id: string) =>
+export const purchaseRow = (db: Db, id: string) =>
+  purchaseRows(db).where('id', '=', id).executeTakeFirst();
+
+// Todas, de la más vieja a la más nueva (09 · R1.2); las del mismo día sin hora, primero.
+export const allPurchaseRows = (db: Db) =>
+  purchaseRows(db)
+    .orderBy('date')
+    .orderBy('time', (ob) => ob.nullsFirst())
+    .orderBy('id')
+    .execute();
+
+// Los renglones, sus descuentos y los descuentos sobre la compra entera: de una compra o, sin
+// `id`, de todas.
+export const itemsOf = (db: Db, id?: string) =>
   Promise.all([
     db
       .selectFrom('purchases.items')
       .selectAll()
-      .where('purchase_id', '=', id)
+      .$if(id !== undefined, (qb) => qb.where('purchase_id', '=', id as string))
       .orderBy('position')
       .execute(),
     db
       .selectFrom('purchases.item_discounts')
       .innerJoin('purchases.items', 'purchases.items.id', 'item_id')
-      .select(['item_id', 'name', 'purchases.item_discounts.amount_cents'])
-      .where('purchase_id', '=', id)
+      .select(['item_id', 'purchase_id', 'name', 'purchases.item_discounts.amount_cents'])
+      .$if(id !== undefined, (qb) => qb.where('purchase_id', '=', id as string))
       .orderBy('purchases.item_discounts.position')
       .execute(),
     db
       .selectFrom('purchases.purchase_discounts')
-      .select(['name', 'amount_cents'])
-      .where('purchase_id', '=', id)
+      .select(['purchase_id', 'name', 'amount_cents'])
+      .$if(id !== undefined, (qb) => qb.where('purchase_id', '=', id as string))
       .orderBy('position')
       .execute(),
   ]);

@@ -3,49 +3,76 @@
 import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
-import { chainOf, type Stores } from '../stores/index.ts';
-import { discountRowsOf, itemRecordsOf } from './correct-data.ts';
-import { type Db, itemsOf, purchaseRow, purchasesById } from './data.ts';
+import { chainOf, type StoreSummary, type Stores } from '../stores/index.ts';
+import { discountRowsOf, type ItemRows, itemRecordsOf } from './correct-data.ts';
+import { type Db, type ItemRecord, itemsOf, purchaseRow, purchasesById } from './data.ts';
 import { detailOf } from './rules.ts';
 
-type Deps = { stores: Stores; products: Products; settings: Settings };
+export type Deps = { stores: Stores; products: Products; settings: Settings };
 
-export async function loadDetail(
-  db: Db,
-  { stores, products, settings }: Deps,
-  id: string,
-): Promise<PurchaseDetail | undefined> {
-  const purchase = await purchaseRow(db, id);
-  if (purchase === undefined) return undefined;
-  const rows = await itemsOf(db, id);
-  const [items, purchaseDiscounts] = [itemRecordsOf(rows), discountRowsOf(rows)];
-  const branchIds = purchase.branch_id === null ? [] : [purchase.branch_id];
-  const [storeSummaries, branchNames, productSummaries] = await Promise.all([
-    stores.summaries([purchase.store_id]),
-    stores.branchNames(branchIds),
+type Row = NonNullable<Awaited<ReturnType<typeof purchaseRow>>>;
+type Lookups = {
+  stores: Map<string, StoreSummary>;
+  branches: Map<string, string>;
+  products: Map<string, { name: string }>;
+};
+
+// Lo que se pide a las otras fachadas para mostrar esas compras, en lote.
+export async function lookupsOf(
+  { stores, products }: Deps,
+  purchases: readonly Row[],
+  items: readonly ItemRecord[],
+): Promise<Lookups> {
+  const branchIds = purchases.flatMap((purchase) => purchase.branch_id ?? []);
+  const [storeSummaries, branches, productSummaries] = await Promise.all([
+    stores.summaries([...new Set(purchases.map((purchase) => purchase.store_id))]),
+    stores.branchNames([...new Set(branchIds)]),
     products.summaries([...new Set(items.map((item) => item.productId))]),
   ]);
-  const store = storeSummaries.get(purchase.store_id) as Parameters<typeof chainOf>[0];
+  return { stores: storeSummaries, branches, products: productSummaries };
+}
+
+// El detalle de una compra con sus renglones y lo que se pidió afuera.
+export function buildDetail(
+  purchase: Row,
+  rows: ItemRows,
+  lookups: Lookups,
+  toleranceCents: number,
+): PurchaseDetail {
+  const store = lookups.stores.get(purchase.store_id) as StoreSummary;
   return detailOf(
     {
       id: purchase.id,
       version: purchase.version,
       storeId: purchase.store_id,
       store: chainOf(store, purchase.trade_name),
-      branch: purchase.branch_id === null ? null : (branchNames.get(purchase.branch_id) as string),
+      branch:
+        purchase.branch_id === null ? null : (lookups.branches.get(purchase.branch_id) as string),
       date: purchase.date,
       time: purchase.time,
       receiptNumber: purchase.receipt_number,
       totalCents: purchase.total_cents,
-      items: items.map(({ id: _, codeKind: __, ...item }) => ({
+      items: itemRecordsOf(rows).map(({ id: _, codeKind: __, ...item }) => ({
         ...item,
-        productName: productSummaries.get(item.productId)?.name as string,
+        productName: lookups.products.get(item.productId)?.name as string,
       })),
-      purchaseDiscounts,
+      purchaseDiscounts: discountRowsOf(rows),
       copyCount: Number(purchase.copy_count),
     },
-    settings.balanceToleranceCents(),
+    toleranceCents,
   );
+}
+
+export async function loadDetail(
+  db: Db,
+  deps: Deps,
+  id: string,
+): Promise<PurchaseDetail | undefined> {
+  const purchase = await purchaseRow(db, id);
+  if (purchase === undefined) return undefined;
+  const rows = await itemsOf(db, id);
+  const lookups = await lookupsOf(deps, [purchase], itemRecordsOf(rows));
+  return buildDetail(purchase, rows, lookups, deps.settings.balanceToleranceCents());
 }
 
 // La cadena y el total de cada compra, para mostrarlas en otras pantallas (08 · R3.3).

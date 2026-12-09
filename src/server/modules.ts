@@ -9,6 +9,7 @@
 import { createEvents } from '@carlos-illobre/server-kit';
 import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
+import { exportModule } from './modules/export/index.ts';
 import { type ProductEvents, productsModule } from './modules/products/index.ts';
 import { type PurchaseEvents, type Purchases, purchasesModule } from './modules/purchases/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
@@ -39,8 +40,8 @@ const factsOf = (purchases: () => Purchases) => ({
   },
 });
 
-// Los módulos y las fachadas que las pruebas usan directo.
-export function wireModules(options: ModulesOptions) {
+// Cada módulo con su fachada, conectados entre sí.
+function wireFacades(options: ModulesOptions) {
   const events = createEvents<PurchaseEvents>();
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
   const facts = factsOf(() => purchases.purchases);
@@ -68,6 +69,13 @@ export function wireModules(options: ModulesOptions) {
     options.mail,
   );
   const analysis = analysisModule({ purchases: purchases.purchases, products: products.products });
+  return { signIn, settings, reading, stores, products, purchases, upload, analysis };
+}
+
+// Los módulos y las fachadas que las pruebas usan directo.
+export function wireModules(options: ModulesOptions) {
+  const { signIn, settings, reading, stores, products, purchases, upload, analysis } =
+    wireFacades(options);
   const modules: ServerModule[] = [
     signIn.module,
     settings.module,
@@ -77,6 +85,7 @@ export function wireModules(options: ModulesOptions) {
     purchases.module,
     upload.module,
     analysis.module,
+    exportModule({ purchases: purchases.purchases }),
     appModule({
       upload: upload.upload,
       purchases: purchases.purchases,

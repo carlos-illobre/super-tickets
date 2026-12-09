@@ -232,6 +232,9 @@ importers:
       '@carlos-illobre/sign-in':
         specifier: workspace:*
         version: link:../../packages/sign-in
+      '@carlos-illobre/spreadsheet':
+        specifier: workspace:*
+        version: link:../../packages/spreadsheet
       '@carlos-illobre/storage':
         specifier: workspace:*
         version: link:../../packages/storage
@@ -260,6 +263,9 @@ importers:
       kysely-pglite-dialect:
         specifier: 1.4.0
         version: 1.4.0(@electric-sql/pglite@0.5.12)(kysely@0.29.7)
+      xlsx:
+        specifier: file:../../packages/spreadsheet/vendor/xlsx-0.20.3.tgz
+        version: file:packages/spreadsheet/vendor/xlsx-0.20.3.tgz
 
   src/shared:
     dependencies:

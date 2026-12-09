@@ -14,6 +14,7 @@
     "@carlos-illobre/realtime": "workspace:*",
     "@carlos-illobre/server-kit": "workspace:*",
     "@carlos-illobre/sign-in": "workspace:*",
+    "@carlos-illobre/spreadsheet": "workspace:*",
     "@carlos-illobre/storage": "workspace:*",
     "@hono/node-server": "2.1.8",
     "@supermercado/shared": "workspace:*",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@carlos-illobre/checks": "workspace:*",
     "@electric-sql/pglite": "0.5.12",
-    "kysely-pglite-dialect": "1.4.0"
+    "kysely-pglite-dialect": "1.4.0",
+    "xlsx": "file:../../packages/spreadsheet/vendor/xlsx-0.20.3.tgz"
   }
 }

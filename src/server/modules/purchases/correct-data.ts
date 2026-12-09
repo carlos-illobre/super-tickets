@@ -27,7 +27,7 @@ export type Editable = {
   purchaseDiscounts: DiscountRow[];
 };
 
-type ItemRows = Awaited<ReturnType<typeof itemsOf>>;
+export type ItemRows = Awaited<ReturnType<typeof itemsOf>>;
 
 // Los ítems leídos, cada uno con sus descuentos.
 export const itemRecordsOf = ([items, itemDiscounts]: ItemRows): ItemRecord[] =>

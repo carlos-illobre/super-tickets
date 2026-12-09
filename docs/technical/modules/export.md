@@ -15,14 +15,18 @@ Ninguno.
 
 ## Armar la planilla (`rules.ts`)
 
-Lee todo por `purchases.allForExport()` (con comercio, sucursal y producto en lote) y arma dos hojas
-para `packages/spreadsheet`:
+Lee todo por `purchases.allForExport()` (el detalle de cada compra, con comercio, sucursal y producto
+en lote, y el CUIT) y arma dos hojas para `packages/spreadsheet`; cuántas compras e ítems, por
+`purchases.exportCounts()`:
 
 - **«Compras»** (R1.2), de la más vieja a la más nueva: fecha, hora, comercio, CUIT, sucursal, número,
   total, ahorro, «no cierra por» (vacío si cierra, con la tolerancia vigente).
 - **«Ítems»** (R1.3): fecha, comercio, sucursal, número, producto, descripción, código, cantidad,
-  unidad, precio unitario, importe, descuentos (suma), detalle («15 % Billeteras Virtuales −1.973,81;
-  …») y lo pagado.
+  unidad («kg» o «un.»), precio unitario, importe, descuentos (suma), detalle (cada descuento con su
+  nombre como lo imprime el ticket y su importe: «15% Billeteras Virtuales −1.973,81; …») y lo
+  pagado. Un ítem sin descuentos deja vacías esas dos columnas.
+- El CUIT con sus guiones y el número de comprobante, como texto (para no perder los ceros de
+  adelante).
 - Importes y cantidades como números (pesos con dos decimales, cantidades con tres) y fechas como
   fechas (R1.4).
 
@@ -42,5 +46,7 @@ Lo pagado y el ahorro de `src/shared/receipt/`; el cierre de `src/shared/receipt
   la puede disparar con la sesión.
 - **Entrada de afuera:** ninguna. **Fórmulas:** los textos que vienen de tickets (descripciones,
   nombres) se escriben como texto, nunca como fórmula: un texto que empieza con `=`, `+`, `-` o `@`
-  va como celda de texto, contra la inyección de fórmulas.
+  va como celda de texto, contra la inyección de fórmulas (`packages/spreadsheet` no escribe
+  fórmulas).
+- **La respuesta:** `Cache-Control: no-store` y `X-Content-Type-Options: nosniff`.
 - **Secretos:** ninguno.

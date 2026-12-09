@@ -49,7 +49,10 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 - Para `export` y, por su `PurchaseFacts`, `products` y `stores`: `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
   último precio, comercios, última compra), `storeStats(ids | null)` (cuántas compras tiene
   cada comercio, la última fecha y sus cadenas impresas), `branchStats(storeId)` (compras por
-  sucursal y sin sucursal, con la última fecha), `allForExport()`: todo en lote, sin una consulta por fila.
+  sucursal y sin sucursal, con la última fecha); para `export`, `allForExport()` (todas las compras
+  con su detalle y el CUIT del comercio, de la más vieja a la más nueva, en cuatro consultas y un
+  pedido a cada fachada, sin una consulta por fila) y `exportCounts()` (cuántas compras y cuántos
+  ítems).
 - **Lo que queda sin compras:** al guardar, corregir y borrar, calcula qué productos, comercios y
   sucursales se quedaron sin ítems ni compras y llama a `products.markOrphaned(ids, tx)` y
   `stores.markOrphaned(…, tx)`. El cambio inverso de «Deshacer» lleva esos identificadores, y al

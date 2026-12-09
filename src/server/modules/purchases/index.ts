@@ -15,6 +15,7 @@ import { correctPurchase } from './correct.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
+import { allForExport, type ExportPurchase, exportCounts } from './export-data.ts';
 import { firstMonth, itemsBetween, totalsBetween } from './facts.ts';
 import { monthList } from './list.ts';
 import { itemsOfProduct, moveItems, productStats } from './product-facts.ts';
@@ -25,6 +26,7 @@ import { purchasesSchema } from './schema.ts';
 import { branchStats, moveBranch, storeStats } from './store-facts.ts';
 
 export type { PurchaseEvents } from './events.ts';
+export type { ExportPurchase } from './export-data.ts';
 export type { ReceiptCopy, SavedSummary, SaveInput } from './save.ts';
 
 export type SaveResult =
@@ -60,6 +62,9 @@ export type Purchases = {
   // Para stores (su `PurchaseFacts`, 05 · pantallas 1 y 2).
   storeStats(ids: readonly string[] | null): Promise<StoreStats[]>;
   branchStats(storeId: string): Promise<BranchStats>;
+  // Para export (09 · R1): todas las compras con su detalle y su CUIT, y cuántas y cuántos ítems.
+  allForExport(): Promise<ExportPurchase[]>;
+  exportCounts(): Promise<{ purchaseCount: number; itemCount: number }>;
 };
 
 export type DuplicateQuery = Pick<
@@ -147,6 +152,8 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     itemsOfProduct: (id) => itemsOfProduct(db, id),
     storeStats: (ids) => storeStats(db, ids),
     branchStats: (id) => branchStats(db, id),
+    allForExport: () => allForExport(db, deps),
+    exportCounts: () => exportCounts(db),
   };
 }
 
@@ -170,6 +177,8 @@ export function purchasesModule(deps: PurchasesDeps) {
     itemsOfProduct: (id) => ready().itemsOfProduct(id),
     storeStats: (ids) => ready().storeStats(ids),
     branchStats: (id) => ready().branchStats(id),
+    allForExport: () => ready().allForExport(),
+    exportCounts: () => ready().exportCounts(),
   };
   const module: ServerModule = {
     name: 'purchases',
