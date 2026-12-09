@@ -1,16 +1,18 @@
-// Configuración (08 · pantalla 1; maqueta 3): por ahora, lo que cuesta leer tickets en el mes, que
-// abre su pantalla, y los celulares con la huella, con «Quitar» en cada uno y «Usar la huella en este
-// celular» si corresponde. Lo demás de Configuración llega con sus entregas.
+// Configuración (08 · pantalla 1; maqueta 3), de arriba abajo: la tolerancia, que se toca para
+// cambiarla; lo que cuesta leer tickets en el mes, que abre su pantalla; y los celulares con la
+// huella, con «Quitar» en cada uno y «Usar la huella en este celular» si corresponde.
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
+  type CostsSummaryModel,
   type DeviceRow,
+  type SettingsModel,
   type TrustedDevicesModel,
   texts,
-  useCostsSummary,
-  useTrustedDevices,
+  useSettings,
 } from '../../../modules/settings/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { LoadFailed } from './LoadFailed.tsx';
+import { ToleranceSheet } from './ToleranceSheet.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';
 import './Settings.css';
@@ -40,54 +42,80 @@ const Device = ({ device, model }: { device: DeviceRow; model: TrustedDevicesMod
   </li>
 );
 
-function TrustedDevices() {
-  const model = useTrustedDevices();
+const TrustedDevices = ({ model }: { model: TrustedDevicesModel }) => (
+  <>
+    <ul class="list" aria-label={texts.trustedDevices}>
+      {model.devices.map((device) => (
+        <Device key={device.id} device={device} model={model} />
+      ))}
+      {model.devices.length === 0 && (
+        <li class="row">
+          <small>{texts.none}</small>
+        </li>
+      )}
+    </ul>
+    {model.canTrustHere && (
+      <button
+        type="button"
+        class="btn block trust-here"
+        disabled={!model.canChange}
+        onClick={model.trustHere}
+      >
+        <Icon name="finger" />
+        {texts.trustHere}
+      </button>
+    )}
+  </>
+);
+
+// El gasto del mes en curso, con el acceso a lo que cuesta leer tickets.
+const CostsSummary = ({ model }: { model: CostsSummaryModel }) => (
+  <div class="list">
+    <button type="button" class="row" onClick={model.open}>
+      <span class="main">
+        <b>{model.month}</b>
+        <small>{model.summary}</small>
+      </span>
+      <b class="num">{model.total}</b>
+      <Icon name="chev" class="chev" />
+    </button>
+  </div>
+);
+
+const Tolerance = ({ model }: { model: SettingsModel }) => (
+  <>
+    <div class="list">
+      <button
+        type="button"
+        class="row tolerance"
+        aria-label={`${texts.tolerance}: ${model.tolerance.amount}`}
+        disabled={!model.canChange}
+        onClick={model.tolerance.edit}
+      >
+        <span class="main">
+          <b class="num">{model.tolerance.amount}</b>
+        </span>
+        <Icon name="pen" class="pen" />
+      </button>
+    </div>
+    <p class="settings-hint">{texts.toleranceHint}</p>
+    {model.tolerance.sheet && <ToleranceSheet sheet={model.tolerance.sheet} />}
+  </>
+);
+
+function Content() {
+  const model = useSettings();
   if (model.state === 'loading') return <div class="list settings-skeleton" />;
   if (model.state === 'failed') return <LoadFailed message={texts.failed} retry={model.retry} />;
   return (
     <>
-      <ul class="list" aria-label={texts.trustedDevices}>
-        {model.devices.map((device) => (
-          <Device key={device.id} device={device} model={model} />
-        ))}
-        {model.devices.length === 0 && (
-          <li class="row">
-            <small>{texts.none}</small>
-          </li>
-        )}
-      </ul>
-      {model.canTrustHere && (
-        <button
-          type="button"
-          class="btn block trust-here"
-          disabled={!model.canChange}
-          onClick={model.trustHere}
-        >
-          <Icon name="finger" />
-          {texts.trustHere}
-        </button>
-      )}
+      <h2 class="section">{texts.tolerance}</h2>
+      <Tolerance model={model} />
+      <h2 class="section">{texts.costs}</h2>
+      <CostsSummary model={model.costs} />
+      <h2 class="section">{texts.trustedDevices}</h2>
+      <TrustedDevices model={model.devices} />
     </>
-  );
-}
-
-// El gasto del mes en curso, con el acceso a lo que cuesta leer tickets.
-function CostsSummary() {
-  const model = useCostsSummary();
-  if (model.state === 'loading') return <div class="list settings-skeleton" />;
-  if (model.state === 'failed')
-    return <LoadFailed message={texts.costsFailed} retry={model.retry} />;
-  return (
-    <div class="list">
-      <button type="button" class="row" onClick={model.open}>
-        <span class="main">
-          <b>{model.month}</b>
-          <small>{model.summary}</small>
-        </span>
-        <b class="num">{model.total}</b>
-        <Icon name="chev" class="chev" />
-      </button>
-    </div>
   );
 }
 
@@ -99,9 +127,6 @@ export const Settings = ({ shell }: { shell: ShellModel }) => (
       </button>
       <h1>{texts.screen}</h1>
     </header>
-    <h2 class="section">{texts.costs}</h2>
-    <CostsSummary />
-    <h2 class="section">{texts.trustedDevices}</h2>
-    <TrustedDevices />
+    <Content />
   </main>
 );

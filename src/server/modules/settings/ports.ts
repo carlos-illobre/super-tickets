@@ -1,6 +1,8 @@
 // Lo que settings necesita leer de otros módulos sin importarlos (arquitectura, «Los módulos»):
-// modules.ts los conecta con las fachadas de receipt-reader y de purchases.
+// modules.ts los conecta con las fachadas de receipt-reader, de purchases y de sign-in.
 import type { Reading } from '@supermercado/shared/contracts/settings';
+import type { TrustedDevicesResponse } from '@supermercado/shared/contracts/sign-in';
+import type { RequestSession } from '../../platform/session.ts';
 
 export type ReadingCosts = {
   monthCosts(month: string): Promise<{ totalMicroUsd: number; readings: Reading[] }>;
@@ -12,4 +14,9 @@ export type PurchaseSummaries = {
   summaries(
     ids: readonly string[],
   ): Promise<Map<string, { storeName: string; totalCents: number }>>;
+};
+
+// Los celulares con la huella, para la sesión que pregunta (08 · R4.1).
+export type TrustedDevices = {
+  list(session: RequestSession): Promise<TrustedDevicesResponse>;
 };

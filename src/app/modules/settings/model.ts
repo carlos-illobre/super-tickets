@@ -1,16 +1,9 @@
-// La fachada del módulo settings para la vista (ADR-005): por ahora, lo que cuesta leer tickets, los
-// celulares con la huella y los textos de Configuración.
+// La fachada del módulo settings para la vista (ADR-005): Configuración, lo que cuesta leer tickets
+// y los textos.
 
 export type { CostRow } from './rules.ts';
 export { texts } from './texts.ts';
-export {
-  type CostsSummaryModel,
-  type ReadingCostsModel,
-  useCostsSummary,
-  useReadingCosts,
-} from './useReadingCosts.ts';
-export {
-  type DeviceRow,
-  type TrustedDevicesModel,
-  useTrustedDevices,
-} from './useTrustedDevices.ts';
+export { type ReadingCostsModel, useReadingCosts } from './useReadingCosts.ts';
+export { type CostsSummaryModel, type SettingsModel, useSettings } from './useSettings.ts';
+export type { ToleranceModel, ToleranceSheetModel } from './useTolerance.ts';
+export type { DeviceRow, TrustedDevicesModel } from './useTrustedDevices.ts';

@@ -28,6 +28,8 @@ const card = () => {
   return [first?.title, ...(first?.buttons ?? [])];
 };
 
+const at = (minute: number) => `2026-12-08T15:0${minute}:00.000Z`;
+
 describe('una lectura que falla', () => {
   it('receipt-reader-E22: una foto que no es un ticket: «Sacar otra» y «Descartar»', async () => {
     await openWith([receipt({ state: 'failed', failure: 'not-a-receipt' })]);
@@ -51,8 +53,9 @@ describe('una lectura que falla', () => {
 
   it('receipt-upload-E50: un PDF de más de 20 páginas, o de más de 20 MB, solo se descarta', async () => {
     await openWith([
-      receipt({ id: 'a', state: 'failed', failure: 'too-long', source: 'mail' }),
-      receipt({ id: 'b', state: 'failed', failure: 'too-large', source: 'mail' }),
+      // La más nueva, arriba.
+      receipt({ id: 'a', state: 'failed', failure: 'too-long', source: 'mail', createdAt: at(2) }),
+      receipt({ id: 'b', state: 'failed', failure: 'too-large', source: 'mail', createdAt: at(1) }),
     ]);
     expect(pendingKit.cards().map(({ title, buttons }) => [title, ...buttons])).toEqual([
       [

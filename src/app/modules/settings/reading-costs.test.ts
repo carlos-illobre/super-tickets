@@ -1,16 +1,19 @@
 // Lo que cuesta leer tickets (08 · R3; pantalla 2): el gasto del mes en Configuración y, en su
 // pantalla, cada lectura con su costo y cómo terminó, mes por mes.
-import { waitFor } from '@testing-library/preact';
+import { act, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openSignedIn } from '../../testing/open.ts';
 import { diarcoPurchase } from '../../testing/purchases.ts';
-import { fakeServer, type Routes } from '../../testing/server.ts';
+import type { Routes } from '../../testing/server.ts';
+import {
+  openSettings as openSettingsWith,
+  settingsAnswer,
+  settingsPath,
+} from '../../testing/settings.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
 import { purchaseKit } from '../../views/standard/purchases/purchase-kit.ts';
 import { settingsKit } from '../../views/standard/settings/settings-kit.ts';
 
 const path = '/api/settings/reading-costs';
-const devices = { today: '2026-12-08', canTrustThisDevice: false, trustedDevices: [] };
 
 const reading = (n: number, change: Record<string, unknown> = {}) => ({
   id: `lectura-${n}`,
@@ -32,11 +35,19 @@ const costs = (readings: unknown[], months = [{ month: '2026-12', totalMicroUsd:
   readings,
 });
 
-async function openSettings(routes: Routes) {
-  const server = fakeServer({ 'GET /api/sign-in/trusted-devices': [200, devices], ...routes });
-  await openSignedIn();
-  await frameKit.go('Más');
-  await frameKit.openSettings();
+// Configuración con el gasto del mes en curso (lo trae con todo lo demás) y las lecturas de cada
+// mes en su pantalla.
+async function openSettings(routes: Routes, month = { count: 12, microUsd: 149_992 }) {
+  const server = await openSettingsWith({
+    [`GET ${settingsPath}`]: [
+      200,
+      settingsAnswer({
+        readingCountThisMonth: month.count,
+        readingCostThisMonthMicroUsd: month.microUsd,
+      }),
+    ],
+    ...routes,
+  });
   await settingsKit.waitForCosts();
   return server;
 }
@@ -137,32 +148,28 @@ describe('lo que cuesta leer tickets', () => {
   });
 
   it('sin lecturas en el mes, Configuración lo dice', async () => {
-    await openSettings({ [`GET ${path}?month=2026-12`]: [200, costs([], [])] });
+    await openSettings({}, { count: 0, microUsd: 0 });
     expect(settingsKit.costsSummary()).toBe('DiciembreTodavía no se leyó ningún ticketUS$ 0,00');
   });
 
   it('si no se puede traer, lo dice y deja reintentar', async () => {
-    const server = fakeServer({
-      'GET /api/sign-in/trusted-devices': [200, devices],
-      [`GET ${path}?month=2026-12`]: [500, { error: 'x' }],
-    });
-    await openSignedIn();
-    await frameKit.go('Más');
-    await frameKit.openSettings();
+    const server = await openSettings({ [`GET ${path}?month=2026-12`]: [500, { error: 'x' }] });
+    await settingsKit.openCosts();
     await waitFor(() => expect(settingsKit.costsFailed()).toBe(true));
     server.set(`GET ${path}?month=2026-12`, [200, costs(december)]);
     await settingsKit.retryCosts();
-    await settingsKit.waitForCosts();
-    await settingsKit.openCosts();
     await waitFor(() => expect(settingsKit.readings()).toHaveLength(12));
   });
 
   it('con una sola lectura, «1 lectura con la IA»; un mes que no se pudo traer deja reintentar', async () => {
     const months = [{ month: '2026-11', totalMicroUsd: 0 }];
-    const server = await openSettings({
-      [`GET ${path}?month=2026-12`]: [200, costs([reading(1)], months)],
-      [`GET ${path}?month=2026-11`]: [500, { error: 'x' }],
-    });
+    const server = await openSettings(
+      {
+        [`GET ${path}?month=2026-12`]: [200, costs([reading(1)], months)],
+        [`GET ${path}?month=2026-11`]: [500, { error: 'x' }],
+      },
+      { count: 1, microUsd: 13_272 },
+    );
     expect(settingsKit.costsSummary()).toBe('Diciembre1 lectura con la IAUS$ 0,01');
     await settingsKit.openCosts();
     await waitFor(() => expect(settingsKit.canGo('Mes anterior')).toBe(true));
@@ -173,5 +180,15 @@ describe('lo que cuesta leer tickets', () => {
     await waitFor(() =>
       expect(settingsKit.empty()).toBe('Todavía no se leyó ningún ticket este mes'),
     );
+  });
+
+  it('abierta sin conexión, trae las lecturas cuando vuelve', async () => {
+    const server = await openSettings({ [`GET ${path}?month=2026-12`]: [200, costs(december)] });
+    act(() => server.goOffline());
+    await settingsKit.openCosts();
+    await waitFor(() => expect(frameKit.screen()).toBe('Lo que cuesta leer tickets'));
+    expect(server.asked()).not.toContain(`GET ${path}?month=2026-12`);
+    act(() => server.goOnline());
+    await waitFor(() => expect(settingsKit.readings()).toHaveLength(12));
   });
 });

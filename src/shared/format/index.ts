@@ -20,6 +20,9 @@ function decimal(units: number, decimals: number): string {
 export const formatMoney = (cents: number): string =>
   `${cents < 0 ? minus : ''}$ ${decimal(cents, 2)}`;
 
+// Un monto en pesos enteros, como la tolerancia (08 · R2.1; maqueta 3): «$ 100.000».
+export const formatPesos = (cents: number): string => `$ ${decimal(Math.trunc(cents / 100), 0)}`;
+
 // Un descuento siempre en negativo, lo guarde el sistema con el signo que lo guarde.
 export const formatDiscount = (cents: number): string => formatMoney(-Math.abs(cents));
 

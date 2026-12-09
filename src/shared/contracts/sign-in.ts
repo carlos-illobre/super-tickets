@@ -48,6 +48,7 @@ export const trustedDevicesResponse = z.object({
   canTrustThisDevice: z.boolean(),
   trustedDevices: z.array(trustedDevice),
 });
+export type TrustedDevicesResponse = z.infer<typeof trustedDevicesResponse>;
 export const removeTrustedDeviceResponse = z.object({ undoUntil: z.string() });
 
 // Los rechazos que la aplicación convierte en texto: otra cuenta de Google (R1.2), un pase o una

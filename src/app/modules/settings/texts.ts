@@ -11,7 +11,7 @@ export const texts = {
   undo: 'Deshacer',
   none: 'Ningún celular entra con la huella.',
   trustHere: 'Usar la huella en este celular',
-  failed: 'No se pudo traer los celulares. Revisá la conexión.',
+  failed: 'No se pudo traer la configuración. Revisá la conexión.',
   retry: 'Reintentar',
   // Lo que cuesta leer tickets (08 · R3; pantalla 2).
   costs: 'Lo que cuesta leer tickets',
@@ -28,5 +28,19 @@ export const texts = {
     discarded: 'Descartado',
     'purchase-deleted': 'Compra borrada',
   },
+  // La tolerancia (08 · R2; maqueta 3, `tolerance`).
+  tolerance: 'Tolerancia para que un ticket cierre',
+  toleranceHint:
+    'Si los renglones menos los descuentos difieren del total impreso hasta este monto, el ticket cierra y se guarda solo.',
+  toleranceTitle: 'Tolerancia',
+  toleranceLabel: 'Monto entero, en pesos',
+  toleranceNote:
+    'Cuánto puede no cerrar un ticket y darse igual por bueno. Vale también para las compras ya guardadas.',
+  toleranceRange: 'La tolerancia va de $ 0 a $ 100.000',
+  toleranceChanged: (amount: string) => `Tolerancia: ${amount}`,
+  toleranceFailed: 'No se pudo cambiar la tolerancia. Revisá la conexión.',
+  changedElsewhere: 'Cambió en otro celular: se ve como quedó.',
+  done: 'Listo',
+  close: 'Cerrar',
   costsFailed: 'No se pudo traer lo que cuesta leer tickets. Revisá la conexión.',
 };

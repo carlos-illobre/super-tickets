@@ -1,5 +1,6 @@
 /* Configuración, como en la maqueta 3: la barra de arriba con «volver», los rótulos de sección en
-   violeta y mayúsculas, y cada celular con su «Quitar». */
+   violeta y mayúsculas, la tolerancia grande con su lápiz y su línea de ayuda, y cada celular con su
+   «Quitar». */
 @layer screens {
   .sub-header {
     position: sticky;
@@ -57,6 +58,22 @@
 
   .device .tag {
     margin-left: 6px;
+  }
+
+  .tolerance b {
+    font-size: 20px;
+  }
+
+  .tolerance .pen {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+  }
+
+  .settings-hint {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 8px 2px 0;
   }
 
   .trust-here {

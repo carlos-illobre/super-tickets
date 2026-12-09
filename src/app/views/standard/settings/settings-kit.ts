@@ -13,6 +13,9 @@ const retryIn = (message: RegExp) =>
     }),
   );
 
+const toleranceButton = () =>
+  screen.getByRole('button', { name: /^Tolerancia para que un ticket cierre/ });
+
 export const settingsKit = {
   waitForList: () => waitFor(list),
   // Cada celular: su nombre (con «este» si es este) y sus dos líneas.
@@ -29,9 +32,14 @@ export const settingsKit = {
     const button = screen.queryByRole('button', { name: 'Usar la huella en este celular' });
     return button === null ? 'no' : button.hasAttribute('disabled') ? 'apagado' : 'sí';
   },
-  failed: () => screen.queryByText(/^No se pudo traer los celulares/) !== null,
-  retry: () => retryIn(/^No se pudo traer los celulares/),
+  failed: () => screen.queryByText(/^No se pudo traer la configuración/) !== null,
+  retry: () => retryIn(/^No se pudo traer la configuración/),
   back: () => userEvent.click(screen.getByRole('button', { name: 'Volver' })),
+  // La tolerancia (R2): el monto que se ve y tocarlo para cambiarlo, en la hoja del nombre.
+  tolerance: () => String(toleranceButton().textContent),
+  editTolerance: () => userEvent.click(toleranceButton()),
+  canEditTolerance: () => !toleranceButton().hasAttribute('disabled'),
+  toleranceNote: () => String(screen.getByRole('dialog').querySelector('.q')?.textContent),
   // Lo que cuesta leer tickets: el renglón de Configuración y su pantalla.
   waitForCosts: () =>
     waitFor(() => screen.getByRole('button', { name: /lecturas? con la IA|Todavía no se leyó/ })),

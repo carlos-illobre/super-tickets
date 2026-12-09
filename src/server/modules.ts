@@ -3,7 +3,7 @@
 // tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado), las llaves de Google y el
 // buzón de los tickets por mail.
 // Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`,
-// `PurchaseFacts`), el bus de los eventos de las compras, que publica purchases y escucha
+// `PurchaseFacts`, `TrustedDevices`), el bus de los eventos de las compras, que publica purchases y escucha
 // receipt-reader, y los de los productos y las sucursales, que publican products y stores al unir y
 // escucha purchases.
 import { createEvents } from '@carlos-illobre/server-kit';
@@ -44,10 +44,10 @@ export function wireModules(options: ModulesOptions) {
   const events = createEvents<PurchaseEvents>();
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
   const facts = factsOf(() => purchases.purchases);
-  const settings = settingsModule(reading.reading, { summaries: facts.summaries });
-  const storeEvents = createEvents<StoreEvents>();
+  const signIn = signInModule(options.signIn);
+  const settings = settingsModule(reading.reading, { summaries: facts.summaries }, signIn.devices);
+  const [storeEvents, productEvents] = [createEvents<StoreEvents>(), createEvents<ProductEvents>()];
   const stores = storesModule({ facts: facts.stores, events: storeEvents });
-  const productEvents = createEvents<ProductEvents>();
   const products = productsModule({
     stores: stores.stores,
     events: productEvents,
@@ -69,7 +69,7 @@ export function wireModules(options: ModulesOptions) {
   );
   const analysis = analysisModule({ purchases: purchases.purchases, products: products.products });
   const modules: ServerModule[] = [
-    signInModule(options.signIn),
+    signIn.module,
     settings.module,
     reading.module,
     stores.module,

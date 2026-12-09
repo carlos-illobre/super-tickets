@@ -1,6 +1,8 @@
-// La forma de lo que sale por /api/settings (diseño de settings): por ahora, lo que cuesta leer
-// tickets (08 · R3). Lo valida la aplicación al leer la respuesta.
+// La forma de lo que sale por /api/settings (diseño de settings): todo lo que pinta Configuración,
+// la tolerancia y lo que cuesta leer tickets (08 · R2, R3). Lo valida la aplicación al leer la
+// respuesta.
 import * as z from 'zod/mini';
+import { trustedDevicesResponse } from './sign-in.ts';
 
 // La tolerancia (08 · R2.1): un monto entero en pesos, de $ 0 a $ 100.000, que arranca en $ 100. Se
 // guarda en centavos.
@@ -57,3 +59,16 @@ export const readingCostsResponse = z.object({
   readings: z.array(readingRow),
 });
 export type ReadingCostsResponse = z.infer<typeof readingCostsResponse>;
+
+// GET /: todo lo que pinta Configuración, de una vez (08 · pantalla 1). La tolerancia con su versión,
+// para cambiarla; la dirección de los tickets por mail, o nula si el servidor no tiene buzón; el
+// gasto y la cantidad de lecturas del mes en curso; los celulares con la huella.
+export const settingsResponse = z.object({
+  balanceToleranceCents: z.number(),
+  toleranceVersion: z.number(),
+  receiptsAddress: z.nullable(z.string()),
+  readingCostThisMonthMicroUsd: z.number(),
+  readingCountThisMonth: z.number(),
+  devices: trustedDevicesResponse,
+});
+export type SettingsResponse = z.infer<typeof settingsResponse>;

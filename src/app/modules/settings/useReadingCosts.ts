@@ -1,7 +1,6 @@
-// El modelo de «Lo que cuesta leer tickets» (08 · R3; pantalla 2) y de su renglón en Configuración:
-// el gasto del mes en curso y, en la pantalla, el de los meses anteriores con «anterior» y
-// «siguiente», y las lecturas del mes, la más nueva arriba (02 · R1.5). Se trae al abrirse y al
-// volver la conexión.
+// El modelo de «Lo que cuesta leer tickets» (08 · R3; pantalla 2): el gasto del mes en curso y el de
+// los meses anteriores con «anterior» y «siguiente», y las lecturas del mes, la más nueva arriba
+// (02 · R1.5). Se trae al abrirse y al volver la conexión.
 import { useStore } from '@carlos-illobre/app-kit/store';
 import type { ReadingCostsResponse } from '@supermercado/shared/contracts/settings';
 import {
@@ -15,21 +14,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { paths, router } from '../../platform/router.ts';
 import { settingsApi } from './api.ts';
-import { type CostRow, costRow, firstMonth, monthName, monthTitle, monthTotal } from './rules.ts';
+import { type CostRow, costRow, firstMonth, monthTitle, monthTotal } from './rules.ts';
 import { texts } from './texts.ts';
 
 type Loading = 'loading' | 'failed' | 'ready';
-
-export type CostsSummaryModel = {
-  state: Loading;
-  // «Diciembre».
-  month: string;
-  // «12 lecturas con la IA» o «Todavía no se leyó ningún ticket».
-  summary: string;
-  total: string;
-  open(): void;
-  retry(): void;
-};
 
 export type ReadingCostsModel = {
   state: Loading;
@@ -47,7 +35,7 @@ export type ReadingCostsModel = {
   retry(): void;
 };
 
-const thisMonth = () => monthOf(localDate(new Date()));
+export const thisMonth = () => monthOf(localDate(new Date()));
 
 // Lo que cuesta el mes, del servidor.
 function useMonthCosts(month: Month) {
@@ -65,20 +53,6 @@ function useMonthCosts(month: Month) {
   }, [online, month]);
   const state: Loading = failed ? 'failed' : loaded ? 'ready' : 'loading';
   return { loaded, state, retry: () => void load() };
-}
-
-export function useCostsSummary(): CostsSummaryModel {
-  const month = thisMonth();
-  const { loaded, state, retry } = useMonthCosts(month);
-  const count = loaded?.readings.length ?? 0;
-  return {
-    state,
-    month: monthName(month),
-    summary: count === 0 ? texts.noReadings : texts.withAi(count),
-    total: loaded ? monthTotal(loaded) : '',
-    open: () => router.navigate(paths.readingCosts),
-    retry,
-  };
 }
 
 export function useReadingCosts(): ReadingCostsModel {

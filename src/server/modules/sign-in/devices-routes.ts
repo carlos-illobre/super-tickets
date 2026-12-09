@@ -6,11 +6,16 @@ import {
   registrationOptions,
   verifyRegistration,
 } from '@carlos-illobre/sign-in/server';
-import { registerOptionsBody, trustDeviceBody } from '@supermercado/shared/contracts/sign-in';
+import {
+  registerOptionsBody,
+  type TrustedDevicesResponse,
+  trustDeviceBody,
+} from '@supermercado/shared/contracts/sign-in';
 import { localDate, localTime } from '@supermercado/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
+import type { RequestSession } from '../../platform/session.ts';
 import type { SignInContext } from './context.ts';
 import {
   addTrustedDevice,
@@ -79,23 +84,33 @@ function addTrust({ http, clock, sessions, audit }: Platform, ctx: SignInContext
   });
 }
 
-function addList({ http, clock, sessions, audit }: Platform, ctx: SignInContext) {
-  // La lista (R4.1) y si este dispositivo puede habilitar la huella (08 · R4.1).
-  http.get(path, sessions.required, async (c) => {
-    const now = clock.now();
-    const { deviceId } = sessions.of(c);
-    await purgeRemoved(ctx.db, undoSince(now, signInSettings.undoMs));
-    const rows = await listTrustedDevices(ctx.db);
-    return c.json({
-      today: localDate(now),
-      canTrustThisDevice: canTrustDevice(
-        sessions.of(c),
-        deviceId,
-        rows.some((row) => row.deviceId === deviceId),
-      ),
-      trustedDevices: rows.map((row) => toTrustedDevice(row, deviceId)),
-    });
-  });
+// La lista (R4.1) y si este dispositivo puede habilitar la huella (08 · R4.1), para la sesión que
+// pregunta. También la pide Configuración, por la fachada.
+export async function trustedDevicesFor(
+  { clock }: Platform,
+  ctx: SignInContext,
+  session: RequestSession,
+): Promise<TrustedDevicesResponse> {
+  const now = clock.now();
+  const { deviceId } = session;
+  await purgeRemoved(ctx.db, undoSince(now, signInSettings.undoMs));
+  const rows = await listTrustedDevices(ctx.db);
+  return {
+    today: localDate(now),
+    canTrustThisDevice: canTrustDevice(
+      session,
+      deviceId,
+      rows.some((row) => row.deviceId === deviceId),
+    ),
+    trustedDevices: rows.map((row) => toTrustedDevice(row, deviceId)),
+  };
+}
+
+function addList(platform: Platform, ctx: SignInContext) {
+  const { http, clock, sessions, audit } = platform;
+  http.get(path, sessions.required, async (c) =>
+    c.json(await trustedDevicesFor(platform, ctx, sessions.of(c))),
+  );
 
   // «Quitar» (R4.2): queda un minuto para «Deshacer» y después se borra.
   http.delete(`${path}/:id`, sessions.required, async (c) => {

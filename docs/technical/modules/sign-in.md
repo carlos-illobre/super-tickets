@@ -18,6 +18,11 @@ Una huella quitada queda con `removed_at` un minuto, para «Deshacer», y despu�
 auditoría va aparte, en SQLite (`AUDIT_PATH`): `signed-in`, `sign-in-rejected` (con el motivo, sin
 el correo), `signed-out` y `trusted-device-added`, `-removed` y `-restored`.
 
+## La fachada (`index.ts`)
+
+`devices.list(session)`: los celulares con la huella y si este puede habilitarla, lo mismo que
+`GET /trusted-devices`, para que Configuración lo traiga con todo lo demás (08 · pantalla 1).
+
 ## API (`/api/sign-in/…`)
 
 | Ruta | Entra | Sale |

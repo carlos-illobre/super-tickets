@@ -17,7 +17,6 @@ export { texts as signInTexts } from './texts.ts';
 export const canTrustHere = async (): Promise<boolean> => isPhone() && (await canUsePasskey());
 
 export const trustedDevicesApi = {
-  list: signInApi.trustedDevices,
   remove: signInApi.remove,
   restore: signInApi.restore,
 };

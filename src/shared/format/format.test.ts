@@ -10,6 +10,7 @@ import {
   formatMonthName,
   formatMonthTitle,
   formatPercent,
+  formatPesos,
   formatQuantity,
   formatReadingCost,
   formatTime,
@@ -26,6 +27,11 @@ describe('los importes (00 · R4.1)', () => {
     expect(formatMoney(5)).toBe('$ 0,05');
     expect(formatMoney(100_000_000)).toBe('$ 1.000.000,00');
     expect(formatMoney(-197_381)).toBe('−$ 1.973,81');
+  });
+
+  it('settings-E04: un monto en pesos enteros, como la tolerancia, sin decimales', () => {
+    expect(formatPesos(10_000)).toBe('$ 100');
+    expect(formatPesos(10_000_000)).toBe('$ 100.000');
   });
 
   it('un descuento se escribe en negativo', () => {
