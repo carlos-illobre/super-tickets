@@ -91,8 +91,9 @@ describe('guardar desde la revisión', () => {
   it('si con lo corregido es repetido, no se guarda', async () => {
     const upload = await uploadServer();
     await load(upload, diarcoTranscript);
-    const id = await load(upload);
-    const { version } = await review(upload, id);
+    // Sin número y con otro total no es repetido: queda para revisar.
+    const id = await load(upload, { ...unbalancedTranscript, receiptNumber: null });
+    const version = await correct(upload, id, { receiptNumber: '02809-00202637' });
     const response = await saveAs(upload, id, version);
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({

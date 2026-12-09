@@ -53,7 +53,8 @@
     color: var(--ink-2);
   }
 
-  .pt .st.review {
+  .pt .st.review,
+  .pt .st.duplicate {
     color: var(--warn);
   }
 
@@ -80,7 +81,8 @@
     color: var(--accent-ink);
   }
 
-  .pt .ic.review {
+  .pt .ic.review,
+  .pt .ic.duplicate {
     background: var(--warn-bg);
     color: var(--warn);
   }

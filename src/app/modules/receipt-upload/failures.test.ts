@@ -91,7 +91,7 @@ describe('«Sacar otra» (03 · R2.7)', () => {
 
   it('receipt-upload-E31: con «Cancelar» el ticket sigue «No se pudo leer» y el siguiente es uno nuevo', async () => {
     const server = await openWith([blurry], {
-      [`POST ${base}/receipts`]: [200, { id: 'r2' }],
+      [`POST ${base}/receipts`]: [200, { id: 'r2', duplicateOf: null }],
       [`PUT ${base}/receipts/r2/parts/1`]: [204, null],
       [`GET ${base}/pending`]: [200, { receipts: [blurry], notices: [] }],
     });

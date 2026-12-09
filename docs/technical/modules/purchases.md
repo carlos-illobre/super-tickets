@@ -19,7 +19,10 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 
 ## La fachada (`index.ts`)
 
-- `save({ read, readingId, copies }, also?)`: guarda una compra leída que cierra. Abre la transacción
+- `save({ read, readingId, copies, storeId, replaces }, also?)`: guarda una compra leída (`storeId`:
+  el comercio elegido en la revisión, 05 · R1.4; `replaces`: la compra repetida que reemplaza,
+  03 · R5.4, que no cuenta como repetido y se borra después de escribir la nueva, en la misma
+  transacción, con «compra borrada»). Abre la transacción
   con el bus de eventos, pide a `stores` el comercio y la sucursal (`stores.resolve`), a `products`
   el producto de cada ítem (`products.resolveMany`), escribe la compra con los renglones juntados
   (`merged_line_count`) y las copias, corre `also(tx, { purchaseId, summary })` (lo que guarda quien
@@ -32,8 +35,10 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 - `detail(id)`: el detalle, el mismo de `GET /:id`. `hasAny()`: si hay alguna compra.
   `summaries(ids)`: el comercio y el total de cada compra, en lote (para la lista de costos de
   `settings`).
-- `findDuplicate({ taxId, storeId, receiptNumber, date, time, totalCents })` (03 · R5.1): por el
-  comercio (su CUIT) y el número; sin número, por la fecha, la hora y el total.
+- `findDuplicate({ store, receiptNumber, date, time, totalCents }, except?)` (03 · R5.1): por el
+  comercio (su CUIT o, sin CUIT, el sin CUIT de ese nombre: `stores.find`) y el número; sin número,
+  por la fecha, la hora y el total (sin fecha o sin total, no hay repetido). `except`: la compra que
+  se reemplaza.
 - `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
 - Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
   to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,

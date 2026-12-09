@@ -8,7 +8,7 @@ import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';
-import { type Db, findDuplicate, insertPurchase, lockSaving } from './data.ts';
+import { type Db, deletePurchase, findDuplicate, insertPurchase, lockSaving } from './data.ts';
 import { itemDiscounts, notBalancedBy, purchaseOf } from './rules.ts';
 
 export type SaveInput = {
@@ -17,6 +17,8 @@ export type SaveInput = {
   readingId: string | null;
   // El comercio elegido en la revisión (05 · R1.4), si se eligió.
   storeId: string | null;
+  // La compra repetida que reemplaza (03 · R5.4): se borra después de guardar esta.
+  replaces: string | null;
   // Las copias chicas, armadas antes de abrir la transacción.
   copies: Uint8Array[];
 };
@@ -74,7 +76,7 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
     time: read.time,
     totalCents: read.totalCents as number,
   };
-  const duplicate = await findDuplicate(db, key);
+  const duplicate = await findDuplicate(db, { ...key, except: input.replaces });
   if (duplicate !== undefined) throw new Duplicate(duplicate);
   const productIds = await deps.products.resolveMany(checked.items, storeId, trx);
   const id = newId(deps.clock);
@@ -91,6 +93,8 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
     purchaseDiscounts: checked.purchaseDiscounts,
     copies: input.copies,
   });
+  // Primero la nueva y después la anterior: sus productos, comercio y sucursal siguen con compras.
+  const replaced = input.replaces !== null && (await deletePurchase(db, input.replaces));
   const store = (await deps.stores.summaries([storeId], trx)).get(storeId);
   const summary: SavedSummary = {
     storeName: chainOf(store as NonNullable<typeof store>, read.store.tradeName).name,
@@ -99,5 +103,5 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
     productCount: checked.items.length,
     notBalancedByCents: notBalancedBy(checked.balance),
   };
-  return { purchaseId: id, summary };
+  return { purchaseId: id, summary, replaced: replaced ? input.replaces : null };
 }

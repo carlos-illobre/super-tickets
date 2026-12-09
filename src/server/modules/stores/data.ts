@@ -65,6 +65,10 @@ export const withoutTaxIdNamed = (db: Db, nameKey: string) =>
     .where('name_key', '=', nameKey)
     .executeTakeFirst();
 
+// El comercio de ese CUIT (03 · R5.1).
+export const withTaxId = (db: Db, taxId: string) =>
+  db.selectFrom('stores.stores').select('id').where('tax_id', '=', taxId).executeTakeFirst();
+
 // El comercio elegido en la revisión, si todavía existe.
 export const storeExists = async (db: Db, id: string) =>
   (await db.selectFrom('stores.stores').select('id').where('id', '=', id).executeTakeFirst()) !==

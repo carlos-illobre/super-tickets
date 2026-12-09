@@ -19,7 +19,7 @@ export async function purchasesServer() {
   const server = await testServer(wired.modules);
   const { cookie } = await signInWithGoogle(server);
   const save = (read: ReadPurchase, copies: Uint8Array[] = []) =>
-    wired.purchases.save({ read, readingId: null, copies, storeId: null });
+    wired.purchases.save({ read, readingId: null, copies, storeId: null, replaces: null });
   const get = async (path: string) => server.request(path, { headers: { Cookie: cookie } });
   return { server, purchases: wired.purchases, save, get, cookie };
 }

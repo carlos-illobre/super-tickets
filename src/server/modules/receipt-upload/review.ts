@@ -98,7 +98,7 @@ function addDraft({ http, sessions }: Platform, ctx: UploadContext) {
 }
 
 // Las fotos de las partes, para las copias chicas; una que ya no está en el almacén no tiene copia.
-async function imagesOf({ files }: Platform, ctx: UploadContext, id: string) {
+export async function imagesOf({ files }: Platform, ctx: UploadContext, id: string) {
   const parts = await partsOf(ctx.db, id);
   const images = await Promise.all(parts.map((part) => files.read(part.file_hash)));
   return images.filter((image) => image !== undefined);

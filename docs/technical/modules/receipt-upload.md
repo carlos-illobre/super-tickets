@@ -23,7 +23,7 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG (`application/octet-stream`), hasta 2 MB | `204`. Al llegar la última, empieza la lectura (salvo en un repetido). `400 not-a-photo` (no es un JPEG por sus primeros bytes), `422 unreadable` (el contenedor `images` no la pudo abrir), `413 too-large` (2 MB la parte o 20 MB el ticket), `409 not-sending` (el ticket ya no espera partes). Una parte que ya llegó se reemplaza |
 | `POST /receipts/:id/retry` | — | `204`: reintenta mandar o leer (R1.4, 02 · R5.2). `409 not-retryable` si fallaron las fotos (no es un ticket, borrosa o cortada: 02 · R5.1, se saca otra o se descarta), `409 not-sending` si no se estaba mandando ni había fallado |
 | `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | `204`. «Sacar otra», en un ticket de la cámara que no se pudo leer: vuelve a «mandándose» con las partes nuevas, se borran las fotos viejas y su lectura queda `discarded` (R2.7). `409 not-failed` si no es un ticket de la cámara que falló |
-| `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6); uno para revisar trae su primer motivo (`reason`: R4.1, en el orden de `reviewReasons` de `src/shared/receipt/`); uno que no se pudo leer dice si se puede completar a mano (`canComplete`: se leyó algo de la foto, 02 · R5.1) |
+| `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6); uno para revisar trae su primer motivo (`reason`: R4.1, en el orden de `reviewReasons` de `src/shared/receipt/`); uno que no se pudo leer dice si se puede completar a mano (`canComplete`: se leyó algo de la foto, 02 · R5.1); uno repetido trae la compra guardada como la dice su tarjeta (`duplicate`: `{ purchaseId, store, date, totalCents }`, nulo si ya no está) |
 | `POST /notices/seen` | `{ ids }` | `204` |
 | `GET /receipts/:id` | — | el ticket para revisar: `{ id, source, partCount, version, draft, toleranceCents }`; la cuenta completa y las etiquetas (R4.2) las arma el celular con `src/shared/receipt/` y la tolerancia vigente. `409 not-to-review` si no está para revisar |
 | `GET /receipts/:id/parts/:position` | — | la imagen normalizada (400 a 700 KB), recién cuando Carlos toca «Ver foto», para comparar con zoom; la pantalla la guarda en memoria mientras está abierta. `Cache-Control: private, no-store`: la foto original no queda en el celular (constitución, V) |
@@ -61,7 +61,8 @@ aviso y el fin del ticket en curso.
    (R2.2): la tarea no depende de la aplicación. Cada envío a leer suma `read_attempts`.
 4. **Al terminar:** sin comercio, fecha o total, con marcas, con fecha dudosa, sin CUIT y sin comercio
    sin CUIT del mismo nombre, o con el QR corrigiendo algo → `to-review` (R4.1). Si es repetido →
-   `duplicate` (R5.1). Si cierra → guardar solo (R2.3): en una transacción, `purchases.save` (que
+   `duplicate` (R5.1), con `duplicate_of`: se busca antes que lo demás, porque un ticket ya cargado no
+   se revisa; sin número hacen falta la fecha y el total para saberlo. Si cierra → guardar solo (R2.3): en una transacción, `purchases.save` (que
    crea comercio, sucursal y productos, y vuelve a buscar el repetido con el candado de guardar), las
    copias (`images.copy`, armadas **antes** de abrir la transacción, para no tenerla abierta mientras
    trabaja `images`), el aviso `saved` y el fin de la lectura; después se borran las partes (R6.1).

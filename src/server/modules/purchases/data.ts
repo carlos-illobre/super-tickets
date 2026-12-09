@@ -14,6 +14,8 @@ export async function lockSaving(db: Db) {
 
 export type DuplicateKey = {
   storeId: string;
+  // La compra que se reemplaza no cuenta (03 · R5.4).
+  except?: string | null;
   receiptNumber: string | null;
   date: string;
   time: string | null;
@@ -27,6 +29,7 @@ export async function findDuplicate(db: Db, key: DuplicateKey) {
     .selectFrom('purchases.purchases')
     .select('id')
     .where('store_id', '=', key.storeId)
+    .$if((key.except ?? null) !== null, (q) => q.where('id', '!=', key.except as string))
     .$if(key.receiptNumber !== null, (q) => q.where('receipt_number', '=', key.receiptNumber))
     .$if(key.receiptNumber === null, (q) =>
       q
@@ -227,3 +230,9 @@ export const purchasesById = (db: Db, ids: readonly string[]) =>
     .select(['id', 'store_id', 'trade_name', 'total_cents'])
     .where('id', 'in', ids)
     .execute();
+
+// Borra una compra con sus renglones, descuentos y copias (03 · R5.4); dice si estaba.
+export async function deletePurchase(db: Db, id: string): Promise<boolean> {
+  const result = await db.deleteFrom('purchases.purchases').where('id', '=', id).executeTakeFirst();
+  return result.numDeletedRows > 0n;
+}

@@ -19,6 +19,8 @@ sucursales.
   si no, busca o crea como siempre. Un comercio nuevo sin CUIT se crea recién acá, al guardar.
   Devuelve `{ storeId, branchId | null, isNewStoreWithoutTaxId }`.
 - `findWithoutTaxIdByName(name)`: para decidir si un ticket sin CUIT pasa por revisión (03 · R4.1).
+- `find(taxId, name)`: el comercio de ese CUIT o, sin CUIT, el sin CUIT de ese nombre, sin crearlo:
+  para buscar el repetido (03 · R5.1).
 - `summaries(ids)`: el nombre y la cadena que lo creó (`readName`); con `chainOf(summary,
   tradeName)`, cada compra muestra su cadena (R1.7) con su inicial y su color. `branchNames(ids)`:
   el nombre de cada sucursal.

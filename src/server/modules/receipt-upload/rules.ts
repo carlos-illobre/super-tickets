@@ -19,7 +19,11 @@ export type TicketRow = {
   part_count: number;
   read_attempts: number;
   created_at: Date;
+  duplicate_of: string | null;
 };
+
+// La compra guardada de un repetido, como la dice su tarjeta (R5).
+export type Previous = NonNullable<PendingReceipt['duplicate']>;
 
 // La falla del lector como la ve la aplicación: la de una foto que no sirve dice por qué.
 export function failureCode(failure: ReaderFailure | null): FailureCode | null {
@@ -40,7 +44,11 @@ function reasonOf(draft: ReadPurchase, options: CheckOptions, manual: boolean) {
   return first ?? null;
 }
 
-export function toPendingReceipt(row: TicketRow, options: CheckOptions): PendingReceipt {
+export function toPendingReceipt(
+  row: TicketRow,
+  options: CheckOptions,
+  previous: Previous | null = null,
+): PendingReceipt {
   const draft = row.draft as ReadPurchase | null;
   return {
     id: row.id,
@@ -58,6 +66,7 @@ export function toPendingReceipt(row: TicketRow, options: CheckOptions): Pending
         ? reasonOf(draft as ReadPurchase, options, row.failure !== null)
         : null,
     canComplete: row.state === 'failed' && readSomething(draft),
+    duplicate: row.state === 'duplicate' ? previous : null,
   };
 }
 

@@ -6,7 +6,7 @@ import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { PurchaseEvents } from '../purchases/index.ts';
 import { createCosts, type ReadingCosts } from './costs.ts';
-import { updateEnding } from './data.ts';
+import { endPurchaseReadings, updateEnding } from './data.ts';
 import type { ReceiptReader } from './reader.ts';
 import { createReading, type ReceiptReading } from './reading.ts';
 import { receiptReaderSchema } from './schema.ts';
@@ -52,6 +52,11 @@ export function receiptReaderModule({
       purchaseEvents.on('purchase-saved', async ({ purchaseId, readingId }, trx) => {
         if (readingId !== null)
           await updateEnding(trx as Kysely<DB>, readingId, 'saved', purchaseId);
+        return undefined;
+      });
+      // La lectura sigue con su costo (08 · R3.2).
+      purchaseEvents.on('purchase-deleted', async ({ purchaseId }, trx) => {
+        await endPurchaseReadings(trx as Kysely<DB>, purchaseId);
         return undefined;
       });
       registered = {

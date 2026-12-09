@@ -13,6 +13,7 @@ import {
   storeExists,
   storesById,
   withoutTaxIdNamed,
+  withTaxId,
 } from './data.ts';
 import { addRoutes } from './routes.ts';
 import {
@@ -37,6 +38,8 @@ export type Stores = {
   // El comercio sin CUIT de ese nombre, si hay: un ticket sin CUIT que lo nombra no pasa por
   // revisión por eso (03 · R4.1; R1.4).
   findWithoutTaxIdByName(name: string): Promise<string | null>;
+  // El comercio de ese CUIT o, sin CUIT, el sin CUIT de ese nombre, sin crearlo (03 · R5.1).
+  find(taxId: string | null, name: string | null): Promise<string | null>;
 };
 
 export function storesModule() {
@@ -73,6 +76,10 @@ export function storesModule() {
     },
     findWithoutTaxIdByName: async (name) =>
       (await withoutTaxIdNamed(ready().db, normalizeText(name)))?.id ?? null,
+    async find(taxId, name) {
+      if (taxId !== null) return (await withTaxId(ready().db, taxId))?.id ?? null;
+      return name === null ? null : stores.findWithoutTaxIdByName(name);
+    },
   };
   const module: ServerModule = {
     name: 'stores',

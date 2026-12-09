@@ -41,6 +41,15 @@ export async function saveReading(db: Kysely<DB>, reading: NewReading) {
     .execute();
 }
 
+// Las lecturas de una compra que se borró (03 · R5.4; 08 · R3.2).
+export async function endPurchaseReadings(db: Kysely<DB>, purchaseId: string) {
+  await db
+    .updateTable('receipt_reader.readings')
+    .set({ ending: 'purchase-deleted' })
+    .where('purchase_id', '=', purchaseId)
+    .execute();
+}
+
 export async function updateEnding(
   db: Kysely<DB>,
   id: string,

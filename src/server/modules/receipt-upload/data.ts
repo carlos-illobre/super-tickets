@@ -7,7 +7,14 @@ export type Db = Kysely<DB>;
 const tickets = 'receipt_upload.pending_receipts' as const;
 const parts = 'receipt_upload.receipt_parts' as const;
 
-export type NewTicket = { id: string; partCount: number; qr: unknown; at: Date };
+export type NewTicket = {
+  id: string;
+  partCount: number;
+  qr: unknown;
+  at: Date;
+  // La compra guardada de la que es repetido, si lo dijo el QR (03 · R5.2).
+  duplicateOf: string | null;
+};
 
 export async function insertTicket(db: Db, ticket: NewTicket) {
   await db
@@ -17,6 +24,7 @@ export async function insertTicket(db: Db, ticket: NewTicket) {
       source: 'camera',
       state: 'sending',
       qr: ticket.qr === null ? null : JSON.stringify(ticket.qr),
+      duplicate_of: ticket.duplicateOf,
       part_count: ticket.partCount,
       last_part_at: ticket.at,
       created_at: ticket.at,
@@ -138,13 +146,21 @@ export async function addStep(db: Db, id: string, step: string) {
 }
 
 export type ReadEnd = {
-  state: 'to-review' | 'failed';
+  state: 'to-review' | 'failed' | 'duplicate';
   draft: unknown;
   failure: unknown;
-  readingId: string;
+  readingId: string | null;
+  // De qué compra es repetido (03 · R5.1).
+  duplicateOf?: string | null;
 };
 
-export async function finishReading(db: Db, id: string, end: ReadEnd) {
+// Cómo quedó un ticket al terminar de leerse o, después de «Reemplazar», uno ya leído.
+export async function finishReading(
+  db: Db,
+  id: string,
+  end: ReadEnd,
+  from: ReceiptUploadState = 'reading',
+) {
   await db
     .updateTable(tickets)
     .set((eb) => ({
@@ -152,10 +168,11 @@ export async function finishReading(db: Db, id: string, end: ReadEnd) {
       draft: end.draft === null ? null : JSON.stringify(end.draft),
       failure: end.failure === null ? null : JSON.stringify(end.failure),
       reading_id: end.readingId,
+      duplicate_of: end.duplicateOf ?? null,
       version: eb('version', '+', 1),
     }))
     .where('id', '=', id)
-    .where('state', '=', 'reading')
+    .where('state', '=', from)
     .execute();
 }
 

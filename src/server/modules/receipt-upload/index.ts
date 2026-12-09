@@ -10,6 +10,7 @@ import {
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';
+import { addDuplicateRoutes } from './duplicate.ts';
 import { addReviewRoutes } from './review.ts';
 import { addRoutes } from './routes.ts';
 import type { SaveDeps } from './save.ts';
@@ -30,6 +31,7 @@ export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps) {
       ctx = createUploadContext(platform, reading, deps);
       addRoutes(platform, ctx);
       addReviewRoutes(platform, ctx);
+      addDuplicateRoutes(platform, ctx);
       await ctx.recover();
     },
   };

@@ -55,6 +55,7 @@ describe('cargar un ticket', () => {
           totalCents: 7583215,
           reason: { code: 'not-balanced', cents: 125000 },
           canComplete: false,
+          duplicate: null,
         },
       ]),
     );

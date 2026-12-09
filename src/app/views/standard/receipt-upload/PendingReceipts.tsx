@@ -32,7 +32,7 @@ const Steps = ({ card }: { card: Card }) => (
   </>
 );
 
-const icons = { reading: 'load', review: 'alert', failed: 'x' } as const;
+const icons = { reading: 'load', review: 'alert', duplicate: 'dup', failed: 'x' } as const;
 
 const labels = {
   retry: texts.retry,
@@ -78,10 +78,10 @@ const Top = ({ card }: { card: Card }) => (
   </>
 );
 
-// Uno para revisar se toca entero y abre la revisión.
+// Uno para revisar o repetido se toca entero y abre su pantalla.
 const PendingCard = ({ card, model }: { card: Card; model: PendingModel }) => (
   <li class="pt" aria-label={card.title}>
-    {card.look === 'review' ? (
+    {card.look === 'review' || card.look === 'duplicate' ? (
       <button type="button" class="top open" onClick={() => model.open(card.key)}>
         <Top card={card} />
         <Icon name="chev" class="chev" />

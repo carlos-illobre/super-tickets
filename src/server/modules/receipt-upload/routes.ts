@@ -9,7 +9,7 @@ import {
   reserveBody,
   seenBody,
 } from '@supermercado/shared/contracts/receipt-upload';
-import { parseFiscalQr } from '@supermercado/shared/fiscal-qr';
+import { type FiscalQr, parseFiscalQr } from '@supermercado/shared/fiscal-qr';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
@@ -38,6 +38,15 @@ const positionOf = (c: Context, count: number) =>
     .check(z.int(), z.minimum(1), z.maximum(count))
     .safeParse(c.req.param('position')).data;
 
+const duplicateByQr = (ctx: UploadContext, qr: FiscalQr) =>
+  ctx.deps.purchases.findDuplicate({
+    store: { taxId: qr.taxId, tradeName: null },
+    receiptNumber: qr.receiptNumber,
+    date: qr.date,
+    time: null,
+    totalCents: qr.totalCents,
+  });
+
 // Reservar el ticket: queda «mandándose» hasta que llegue la última parte.
 function addReserve({ http, sessions, clock }: Platform, ctx: UploadContext) {
   http.post(path, sessions.required, reserve.step, async (c) => {
@@ -45,8 +54,10 @@ function addReserve({ http, sessions, clock }: Platform, ctx: UploadContext) {
     const id = newId(clock);
     // La dirección que trae el QR se lee como texto y nunca se visita.
     const qr = qrText === null ? null : parseFiscalQr(qrText);
-    await insertTicket(ctx.db, { id, partCount, qr, at: clock.now() });
-    return c.json({ id });
+    // Con el QR, el repetido se reconoce antes de leer y la lectura no se paga (R5.2).
+    const duplicateOf = qr === null ? null : ((await duplicateByQr(ctx, qr)) ?? null);
+    await insertTicket(ctx.db, { id, partCount, qr, at: clock.now(), duplicateOf });
+    return c.json({ id, duplicateOf });
   });
 }
 
@@ -94,7 +105,7 @@ function addPart(platform: Platform, ctx: UploadContext) {
       clock.now(),
     );
     if (replaced !== undefined && replaced !== hash) await ctx.removeFiles([replaced]);
-    if (photo.last) await ctx.startReading(at.ticket.id);
+    if (photo.last) await ctx.startReading(at.ticket.id, at.ticket.duplicate_of !== null);
     return c.body(null, 204);
   });
 }

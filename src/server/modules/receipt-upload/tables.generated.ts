@@ -40,6 +40,7 @@ export interface ReceiptUploadNotices {
 export interface ReceiptUploadPendingReceipts {
   created_at: Timestamp;
   draft: Json | null;
+  duplicate_of: string | null;
   failure: Json | null;
   id: string;
   last_part_at: Timestamp;
@@ -47,6 +48,7 @@ export interface ReceiptUploadPendingReceipts {
   qr: Json | null;
   read_attempts: Generated<number>;
   reading_id: string | null;
+  replaces: string | null;
   source: ReceiptUploadSource;
   state: ReceiptUploadState;
   steps_done: Generated<string[]>;

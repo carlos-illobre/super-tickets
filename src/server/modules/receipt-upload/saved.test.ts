@@ -136,14 +136,20 @@ describe('guardar solo lo que cierra', () => {
     await upload.server.close();
   });
 
-  it('el mismo ticket guardado otra vez no se guarda dos veces: queda para revisar (03 · R5.1)', async () => {
+  it('el mismo ticket guardado otra vez no se guarda dos veces: queda «Repetido» (03 · R5.1)', async () => {
     const upload = await uploadServer();
     upload.script.answer(answer());
     await load(upload);
     upload.script.answer(answer());
     const id = await load(upload);
     expect(await pendingOf(upload)).toMatchObject({
-      receipts: [{ id, state: 'to-review' }],
+      receipts: [
+        {
+          id,
+          state: 'duplicate',
+          duplicate: { store: 'Diarco Barrio', date: '2026-12-06', totalCents: 7_708_215 },
+        },
+      ],
       notices: [{ kind: 'saved' }],
     });
     await upload.server.close();

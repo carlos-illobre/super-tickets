@@ -15,7 +15,8 @@ export const reserveBody = z.object({
   // El texto del QR fiscal tal como se leyó en el celular; el servidor lo vuelve a interpretar.
   qrText: z.nullable(z.string().check(z.maxLength(maxQrTextLength))),
 });
-export const reserveResponse = z.object({ id: z.string() });
+// `duplicateOf`: la compra guardada de la que es repetido, si lo dijo el QR (R5.2).
+export const reserveResponse = z.object({ id: z.string(), duplicateOf: z.nullable(z.string()) });
 
 // Lo que vuelve sin cuerpo (204).
 export const noContent = z.null();
@@ -59,6 +60,15 @@ export const pendingReceipt = z.object({
   reason: z.nullable(z.object({ code: z.enum(reviewReasonCodes), cents: z.nullable(z.number()) })),
   // Uno que no se pudo leer del que se leyó algo: ofrece «Completar a mano» (02 · R5.1).
   canComplete: z.boolean(),
+  // Uno repetido (R5): la compra guardada, como la dice su tarjeta.
+  duplicate: z.nullable(
+    z.object({
+      purchaseId: z.string(),
+      store: z.string(),
+      date: z.string(),
+      totalCents: z.number(),
+    }),
+  ),
 });
 export type PendingReceipt = z.infer<typeof pendingReceipt>;
 
@@ -177,4 +187,26 @@ export type ReceiptUploadErrorCode =
   | 'reading'
   | 'not-retryable'
   | 'not-failed'
-  | 'nothing-read';
+  | 'nothing-read'
+  | 'not-duplicate';
+
+// GET /receipts/:id/duplicate: la compra guardada y el ticket nuevo lado a lado (R5.3, pantalla 4).
+// Del ticket nuevo que reconoció el QR antes de leerlo (`read: false`) se sabe lo que trae el QR.
+const duplicateSide = z.object({
+  store: z.nullable(z.string()),
+  branch: z.nullable(z.string()),
+  date: z.nullable(z.string()),
+  time: z.nullable(z.string()),
+  receiptNumber: z.nullable(z.string()),
+  totalCents: z.nullable(z.number()),
+});
+export const duplicateResponse = z.object({
+  id: z.string(),
+  read: z.boolean(),
+  // Nulo si la compra guardada ya no está.
+  previous: z.nullable(
+    z.extend(duplicateSide, { purchaseId: z.string(), productCount: z.number() }),
+  ),
+  next: duplicateSide,
+});
+export type DuplicateResponse = z.infer<typeof duplicateResponse>;

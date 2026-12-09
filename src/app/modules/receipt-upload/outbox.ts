@@ -40,6 +40,7 @@ const reading = (id: string, partCount: number, at: Date): PendingReceipt => ({
   totalCents: null,
   reason: null,
   canComplete: false,
+  duplicate: null,
 });
 
 // Espera a que la aplicación esté a la vista.

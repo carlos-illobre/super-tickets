@@ -1,8 +1,8 @@
 // Al terminar de leer (diseño de receipt-upload, «El camino de un ticket», 4): con el QR aplicado
 // (02 · R2.2), si la compra cierra se guarda sola (03 · R2.3) con sus copias chicas, armadas antes de
 // abrir la transacción (R6.2); en esa misma transacción quedan el aviso y el fin del ticket en curso.
-// Después se borran sus fotos (R6.1) y la aplicación recibe el aviso. Si no cierra, o es repetida,
-// queda para revisar.
+// Después se borran sus fotos (R6.1) y la aplicación recibe el aviso. Si es repetida queda
+// «Repetido» (R5.1); si no cierra, para revisar.
 import { newId } from '@carlos-illobre/server-kit';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import { type Notice, receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
@@ -26,7 +26,15 @@ export type Finished = {
   images: Uint8Array[];
   // El comercio elegido en la revisión (05 · R1.4).
   storeId?: string | null;
+  // La compra repetida que reemplaza, después de «Reemplazar» (R5.4).
+  replaces?: string | null;
 };
+
+// Cómo quedó: guardado (nada), para revisar o repetido.
+export type Settled =
+  | undefined
+  | { state: 'to-review'; draft: ReadPurchase }
+  | { state: 'duplicate'; draft: ReadPurchase; duplicateOf: string };
 
 // Lo leído con el QR del ticket aplicado, y si cierra.
 async function checked(platform: Platform, db: Db, deps: SaveDeps, finished: Finished) {
@@ -42,7 +50,7 @@ async function checked(platform: Platform, db: Db, deps: SaveDeps, finished: Fin
     toleranceCents: deps.settings.balanceToleranceCents(),
     today: localDate(platform.clock.now()),
   });
-  return { read, closes };
+  return { read, closes, replaces: ticket?.replaces ?? null };
 }
 
 async function copiesOf(platform: Platform, images: Uint8Array[]) {
@@ -71,6 +79,7 @@ export async function saveTicket(
       readingId: finished.readingId,
       copies,
       storeId: finished.storeId ?? null,
+      replaces: finished.replaces ?? null,
     },
     async (trx, { purchaseId, summary }) => {
       notice = { id: newId(platform.clock), kind: 'saved', purchaseId, summary };
@@ -84,17 +93,29 @@ export async function saveTicket(
   return { saved: true, notice: notice as Notice };
 }
 
-// Devuelve lo leído con el QR si queda para revisar, o nada si se guardó.
-export function createAutoSave(
+type RemoveFiles = (hashes: readonly string[]) => Promise<void>;
+
+// Lo leído (o lo que ya estaba leído, al reemplazar): si es repetido de otra compra queda
+// «Repetido»; si cierra se guarda solo; si no, queda para revisar.
+export async function settle(
   platform: Platform,
   deps: SaveDeps,
-  removeFiles: (hashes: readonly string[]) => Promise<void>,
-) {
+  removeFiles: RemoveFiles,
+  finished: Finished & { closes: boolean },
+): Promise<Settled> {
+  const { read, closes } = finished;
+  const duplicateOf = await deps.purchases.findDuplicate(read, finished.replaces ?? null);
+  if (duplicateOf !== undefined) return { state: 'duplicate', draft: read, duplicateOf };
+  if (!closes) return { state: 'to-review', draft: read };
+  const result = await saveTicket(platform, deps, removeFiles, finished);
+  return result.saved ? undefined : { state: 'duplicate', draft: read, ...result };
+}
+
+// Al terminar de leer: con el QR aplicado y el comercio sin CUIT reconocido.
+export function createAutoSave(platform: Platform, deps: SaveDeps, removeFiles: RemoveFiles) {
   const db = platform.db as Db;
-  return async (finished: Finished): Promise<ReadPurchase | undefined> => {
-    const { read, closes } = await checked(platform, db, deps, finished);
-    if (!closes) return read;
-    const result = await saveTicket(platform, deps, removeFiles, { ...finished, read });
-    return result.saved ? undefined : read;
+  return async (finished: Finished): Promise<Settled> => {
+    const { read, closes, replaces } = await checked(platform, db, deps, finished);
+    return settle(platform, deps, removeFiles, { ...finished, read, closes, replaces });
   };
 }

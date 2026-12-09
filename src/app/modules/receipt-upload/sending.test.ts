@@ -17,7 +17,7 @@ const reading = receipt({ id: 'r1', state: 'reading', partCount: 1 });
 // El servidor que recibe bien el ticket r1, salvo lo que la prueba cambie.
 function uploadServer(routes: Record<string, Route> = {}) {
   return fakeServer({
-    [`POST ${base}/receipts`]: [200, { id: 'r1' }],
+    [`POST ${base}/receipts`]: [200, { id: 'r1', duplicateOf: null }],
     [part(1)]: [204, null],
     [part(2)]: [204, null],
     [part(3)]: [204, null],
@@ -100,7 +100,7 @@ describe('mandar un ticket', () => {
     const server = uploadServer({ [`POST ${base}/receipts`]: [500, { error: 'x' }] });
     await takeAndRead();
     await waitFor(() => expect(pendingKit.titles()).toEqual(['No se pudo mandar el ticket']));
-    server.set(`POST ${base}/receipts`, [200, { id: 'r1' }]);
+    server.set(`POST ${base}/receipts`, [200, { id: 'r1', duplicateOf: null }]);
     await pendingKit.retry();
     await waitFor(() => expect(pendingKit.titles()).toEqual(['Leyendo…']));
     expect(sent(server)).toEqual(['1: jpeg de foto 1']);
@@ -153,7 +153,7 @@ describe('mandar un ticket', () => {
     const server = uploadServer({ [part(1)]: [500, { error: 'x' }] });
     await takeAndRead();
     await waitFor(() => expect(pendingKit.titles()).toEqual(['No se pudo mandar el ticket']));
-    server.set(`POST ${base}/receipts`, [200, { id: 'r2' }]);
+    server.set(`POST ${base}/receipts`, [200, { id: 'r2', duplicateOf: null }]);
     server.set(`PUT ${base}/receipts/r2/parts/1`, [204, null]);
     server.set(`GET ${base}/pending`, [200, { receipts: [receipt({ id: 'r2' })], notices: [] }]);
     await homeKit.upload();

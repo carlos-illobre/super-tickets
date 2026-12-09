@@ -3,12 +3,13 @@
 // que otros muestran de una compra.
 import type { Clock, Events } from '@carlos-illobre/server-kit';
 import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
-import { anyPurchase, type Db } from './data.ts';
+import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
 import { addRoutes } from './routes.ts';
@@ -30,11 +31,18 @@ export type AlsoInSave = (
 
 export type Purchases = {
   save(input: SaveInput, also?: AlsoInSave): Promise<SaveResult>;
+  // La compra guardada de la que este ticket es repetido (03 · R5.1), sin contar la que reemplaza.
+  findDuplicate(read: DuplicateQuery, except?: string | null): Promise<string | undefined>;
   detail(id: string): Promise<PurchaseDetail | undefined>;
   // La cadena y el total de cada compra (lo que muestran las lecturas, 08 · R3.3).
   summaries(ids: readonly string[]): Promise<Map<string, PurchaseSummary>>;
   hasAny(): Promise<boolean>;
 };
+
+export type DuplicateQuery = Pick<
+  ReadPurchase,
+  'store' | 'receiptNumber' | 'date' | 'time' | 'totalCents'
+>;
 
 export type PurchaseSummary = { storeName: string; totalCents: number };
 
@@ -50,12 +58,13 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     async save(input, also) {
       try {
         const saved = await deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
-          const done = await writePurchase(trx, input, { ...deps, clock });
+          const { replaced, ...done } = await writePurchase(trx, input, { ...deps, clock });
           await also?.(trx, done);
           await publish('purchase-saved', {
             purchaseId: done.purchaseId,
             readingId: input.readingId,
           });
+          if (replaced !== null) await publish('purchase-deleted', { purchaseId: replaced });
           return done;
         });
         return { saved: true, ...saved };
@@ -63,6 +72,22 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
         if (error instanceof Duplicate) return { saved: false, duplicateOf: error.purchaseId };
         throw error;
       }
+    },
+    async findDuplicate(read, except = null) {
+      const { taxId, tradeName } = read.store;
+      const storeId = await deps.stores.find(taxId, tradeName);
+      if (storeId === null) return undefined;
+      // Sin número, hacen falta la fecha y el total.
+      if (read.receiptNumber === null && (read.date === null || read.totalCents === null))
+        return undefined;
+      return findDuplicate(db, {
+        storeId,
+        except,
+        receiptNumber: read.receiptNumber,
+        date: read.date as string,
+        time: read.time,
+        totalCents: read.totalCents as number,
+      });
     },
     detail: (id) => loadDetail(db, deps, id),
     summaries: (ids) => summariesOf(db, deps.stores, ids),
@@ -77,6 +102,7 @@ export function purchasesModule(deps: PurchasesDeps) {
   const ready = () => registered as Purchases;
   const purchases: Purchases = {
     save: (input, also) => ready().save(input, also),
+    findDuplicate: (read, except) => ready().findDuplicate(read, except),
     detail: (id) => ready().detail(id),
     summaries: (ids) => ready().summaries(ids),
     hasAny: () => ready().hasAny(),

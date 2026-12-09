@@ -19,6 +19,7 @@ export const receipt = (change: Partial<PendingReceipt> = {}): PendingReceipt =>
   totalCents: null,
   reason: null,
   canComplete: false,
+  duplicate: null,
   ...change,
 });
 

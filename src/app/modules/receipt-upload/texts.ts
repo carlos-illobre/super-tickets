@@ -1,5 +1,5 @@
 // Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import type { Notice, PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
 import { formatListDate, formatMoney } from '@supermercado/shared/format';
 import type { ReviewReason, ReviewReasonCode } from '@supermercado/shared/receipt';
 
@@ -98,5 +98,10 @@ export const texts = {
         : `No cierra por ${formatMoney(summary.notBalancedByCents)}`,
     ].join(' · '),
   savedMany: (count: number) => `Se guardaron ${count} tickets`,
+  // Uno repetido (R5): la compra guardada; si ya no está, solo «Repetido».
+  duplicate: (previous: PendingReceipt['duplicate'], today: string) =>
+    previous === null
+      ? 'Repetido'
+      : `Repetido: ${previous.store} · ${formatListDate(previous.date, today)} · ${formatMoney(previous.totalCents)}`,
   see: 'Ver',
 };

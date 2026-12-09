@@ -11,7 +11,7 @@ export type StepState = 'done' | 'now' | 'next';
 export type Card = {
   // `local-…` si todavía no llegó entero al servidor desde este celular; si no, su id.
   key: string;
-  look: 'reading' | 'review' | 'failed';
+  look: 'reading' | 'review' | 'duplicate' | 'failed';
   title: string;
   // El comercio y el total de uno para revisar.
   detail: string | null;
@@ -104,6 +104,16 @@ function serverCard(receipt: PendingReceipt, now: Date): Card {
       texts.readFailed[receipt.failure ?? 'invalid'],
       failedActions(receipt),
     );
+  if (receipt.state === 'duplicate')
+    return {
+      key: receipt.id,
+      look: 'duplicate',
+      title: texts.duplicate(receipt.duplicate, localDate(now)),
+      detail: null,
+      meta,
+      steps: null,
+      actions: [],
+    };
   const parts = [
     receipt.store,
     receipt.totalCents === null ? null : formatMoney(receipt.totalCents),
