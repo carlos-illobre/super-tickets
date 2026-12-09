@@ -1,6 +1,7 @@
 // Los modelos de de dónde sale la inflación (07 · pantalla 2; diseño de analysis, «2 · De dónde sale la
 // inflación»): la de un mes, que pasa al anterior o al siguiente sin dejar el paso en el historial, y
-// la acumulada, que abre cada mes con número. Se traen como Gastos (useLoaded).
+// la acumulada, que abre cada mes con número. Se traen como Gastos (useLoaded). Cada producto de un mes
+// abre su evolución del precio (06 · pantalla 2).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import { nextMonth, previousMonth } from '@supermercado/shared/time';
 import { useLoaded } from '../../platform/loaded.ts';
@@ -21,6 +22,7 @@ export type InflationSourceModel = {
   previous(): void;
   next(): void;
   retry(): void;
+  openProduct(id: string): void;
 };
 
 const goToMonth = (month: string) => router.navigate(paths.inflation(month), { replace: true });
@@ -36,6 +38,7 @@ export function useInflationSource(): InflationSourceModel {
     previous: () => goToMonth(previousMonth(month)),
     next: () => goToMonth(nextMonth(month)),
     retry,
+    openProduct: (id) => router.navigate(paths.product(id)),
   };
 }
 

@@ -1,7 +1,7 @@
 // De dónde sale la inflación de un mes (07 · pantalla 2, R2.8; maqueta 3): el mes con sus flechas y
 // contra cuál se compara, la inflación en grande con su cobertura y los productos que entraron, primero
 // el que más aportó, con su precio en los dos meses y su variación. Sin productos para comparar, lo
-// dice. Los productos todavía no se abren: su evolución llega con Productos (E9).
+// dice. Tocar un producto abre su evolución del precio (06 · pantalla 2).
 
 import {
   type InflationSourceModel,
@@ -13,7 +13,7 @@ import type { ShellModel } from '../../../modules/app/model.ts';
 import { MonthNav } from '../ui/MonthNav.tsx';
 import { SubScreen } from './SubScreen.tsx';
 
-const Products = ({ view }: { view: InflationSourceView }) => (
+const Products = ({ view, model }: { view: InflationSourceView; model: InflationSourceModel }) => (
   <>
     <div class="card spend">
       <div class="amt num">{view.value}</div>
@@ -26,7 +26,12 @@ const Products = ({ view }: { view: InflationSourceView }) => (
     <h2 class="sec">{texts.products}</h2>
     <div class="list">
       {view.products.map((product) => (
-        <div key={product.id} class="row">
+        <button
+          key={product.id}
+          type="button"
+          class="row"
+          onClick={() => model.openProduct(product.id)}
+        >
           <span class="main">
             <b>{product.name}</b>
             <small class="num">{product.prices}</small>
@@ -34,7 +39,7 @@ const Products = ({ view }: { view: InflationSourceView }) => (
           <span class="end">
             <b class="num">{product.change}</b>
           </span>
-        </div>
+        </button>
       ))}
     </div>
   </>
@@ -44,7 +49,7 @@ const Month = ({ view, model }: { view: InflationSourceView; model: InflationSou
   <>
     <MonthNav {...view} previous={model.previous} next={model.next} />
     {view.empty === null ? (
-      <Products view={view} />
+      <Products view={view} model={model} />
     ) : (
       <div class="empty">
         <p>{view.empty}</p>

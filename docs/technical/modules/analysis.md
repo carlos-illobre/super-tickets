@@ -34,8 +34,8 @@ Ninguno.
   (a Compras, R1.4), `openInflation(month)`, `openAccumulated()`.
 - **2 · De dónde sale la inflación (`useInflationSource`, `/spending/inflation/:month`):** el mes con
   «anterior» y «siguiente» (desde el siguiente a la primera compra hasta el en curso), la inflación con
-  su cobertura y la lista por aporte. Los productos se abren en su evolución cuando exista Productos
-  (E9); hasta entonces, no se tocan. **La acumulada (`useAccumulated`, `/spending/inflation`):** los 12
+  su cobertura y la lista por aporte; `openProduct(id)` abre la evolución del producto (06 · pantalla
+  2), con Gastos marcado en el menú. **La acumulada (`useAccumulated`, `/spending/inflation`):** los 12
   meses, el más nuevo arriba; `open(month)` en los que tienen número.
 
 ## Cuentas (en `src/shared/analysis/`, puras)

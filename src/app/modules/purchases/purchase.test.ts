@@ -1,13 +1,15 @@
-// El detalle de una compra (04 · pantalla 2, R3.1, R3.2; E02–E04): los datos del ticket, cada ítem
-// con su producto, lo pagado, los descuentos, el total, el ahorro y la marca «no cierra», y «Ver
-// ticket» con las copias chicas. Corregir está en purchase-edit.test.ts.
+// El detalle de una compra (04 · pantalla 2, R3.1–R3.3; E02–E04): los datos del ticket, cada ítem
+// con su producto, que lleva a él, lo pagado, los descuentos, el total, el ahorro y la marca «no
+// cierra», y «Ver ticket» con las copias chicas. Corregir está en purchase-edit.test.ts.
 import { act, waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';
+import { milkDetail } from '../../testing/products.ts';
 import { diarcoPurchase, purchaseItem } from '../../testing/purchases.ts';
 import { homeWith, savedNotice } from '../../testing/receipts.ts';
 import { fakeServer, type Routes } from '../../testing/server.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
+import { productKit } from '../../views/standard/products/product-kit.ts';
 import { purchaseKit } from '../../views/standard/purchases/purchase-kit.ts';
 
 const copy = () =>
@@ -71,6 +73,17 @@ describe('el detalle de una compra', () => {
       ['Total', '$ 62.682,88'],
     ]);
     expect(purchaseKit.notBalanced()).toBeNull();
+  });
+
+  it('R3.3: tocar el nombre del producto de un ítem lleva a su producto, y vuelve', async () => {
+    await openPurchase({ 'GET /api/products/pr1': [200, milkDetail()] });
+    await waitFor(() => expect(purchaseKit.itemsTitle()).toBe('2 productos'));
+    await purchaseKit.openProduct('Cacao en polvo Nesquik 800 g');
+    await waitFor(() => expect(productKit.facts()).toHaveLength(3));
+    expect(location.pathname).toBe('/products/pr1');
+    expect(frameKit.tabs().find((tab) => tab.current)?.name).toBe('Inicio');
+    await purchaseKit.back();
+    await waitFor(() => expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12'));
   });
 
   it('purchases-E04: los descuentos sobre la compra entera; una compra que no cierra lleva su marca y el renglón que no da, resaltado', async () => {

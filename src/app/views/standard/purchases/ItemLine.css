@@ -1,0 +1,34 @@
+/* Un ítem: en el detalle de una compra, el nombre del producto lleva al producto (04 · R3.3; maqueta
+   3): violeta, con el subrayado de puntos y la flecha. */
+@layer screens {
+  .purchase .item button.nm {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 44px;
+    margin: -8px 0 -6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--accent-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .purchase .item button.nm span {
+    flex: 1;
+    min-width: 0;
+    text-decoration: underline dotted color-mix(in srgb, var(--accent-ink) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .purchase .item button.nm .chev {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+}

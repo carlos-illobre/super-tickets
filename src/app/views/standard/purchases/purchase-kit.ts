@@ -35,6 +35,8 @@ export const purchaseKit = {
   notBalanced: () => main().querySelector('.totals .tag')?.textContent ?? null,
   message: () => main().querySelector('.purchase-empty p')?.textContent ?? null,
   retry: () => userEvent.click(screen.getByRole('button', { name: 'Reintentar' })),
+  // Toca el nombre del producto de un ítem, que lleva a su producto.
+  openProduct: (name: string) => userEvent.click(within(main()).getByRole('button', { name })),
   back: () => userEvent.click(screen.getByRole('button', { name: 'Volver' })),
   canSeeReceipt: () => screen.queryByRole('button', { name: 'Ver ticket' }) !== null,
   seeReceipt: () => userEvent.click(screen.getByRole('button', { name: 'Ver ticket' })),

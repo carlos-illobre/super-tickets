@@ -4,9 +4,11 @@
 import { act, waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { accumulatedOf, inflationOf, openSpending, sourceOf } from '../../testing/analysis.ts';
+import { milkDetail } from '../../testing/products.ts';
 import { inflationKit } from '../../views/standard/analysis/inflation-kit.ts';
 import { spendingKit } from '../../views/standard/analysis/spending-kit.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
+import { productKit } from '../../views/standard/products/product-kit.ts';
 
 // Ir a una dirección, con el router de la aplicación abierta (cada prueba la abre de nuevo).
 type Router = typeof import('../../platform/router.ts');
@@ -42,16 +44,20 @@ describe('De dónde sale la inflación', () => {
       'Calculada con productos que suman el 55 % de lo que compraste. Cada precio es antes de los descuentos.',
     );
     expect(inflationKit.rows()).toEqual([
-      ['Cacao en polvo Nesquik 800 g', 'nov. $ 12.000,00 → dic. $ 13.158,75', '+9,7 %', false],
-      [
-        'Leche La Serenísima entera ultra 1 L',
-        'nov. $ 2.400,00 → dic. $ 2.597,87',
-        '+8,2 %',
-        false,
-      ],
+      ['Cacao en polvo Nesquik 800 g', 'nov. $ 12.000,00 → dic. $ 13.158,75', '+9,7 %', true],
+      ['Leche La Serenísima entera ultra 1 L', 'nov. $ 2.400,00 → dic. $ 2.597,87', '+8,2 %', true],
     ]);
     await inflationKit.back();
     await waitFor(() => expect(location.pathname).toBe('/spending'));
+  });
+
+  it('cada producto abre su evolución del precio, y Gastos sigue marcado en el menú', async () => {
+    await openDecember({ 'GET /api/products/milk': [200, milkDetail()] });
+    await waitFor(() => expect(inflationKit.rows()).toHaveLength(2));
+    await inflationKit.open(/^Leche La Serenísima/);
+    await waitFor(() => expect(productKit.facts()).toHaveLength(3));
+    expect(location.pathname).toBe('/products/milk');
+    expect(frameKit.tabs().find((tab) => tab.current)?.name).toBe('Gastos');
   });
 
   it('analysis-E11: el mes anterior, sin productos para comparar, lo dice; del mes siguiente a la primera compra no se va más atrás', async () => {

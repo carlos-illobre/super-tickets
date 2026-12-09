@@ -4,9 +4,9 @@
 import {
   type FieldName,
   type FormKind,
-  type LineView,
   reviewTexts as texts,
 } from '../../../modules/receipt-upload/model.ts';
+import { ItemLine, type Line } from '../purchases/ItemLine.tsx';
 import { Icon } from '../ui/Icon.tsx';
 
 // Cada dato suelto, con su marca y su etiqueta si la tiene.
@@ -44,41 +44,6 @@ const Facts = (props: Editing & { facts: FactLike[]; edit(field: string): void }
   </div>
 );
 
-type Line = Omit<LineView, 'unread'> & { unread?: boolean };
-
-const Line = (props: Editing & { line: Line; edit(): void }) => {
-  const { line } = props;
-  return (
-    <li id={line.target} class={line.flagged ? 'item flag' : 'item'}>
-      <b class="nm">{line.name}</b>
-      <button type="button" class="body" disabled={!props.canEdit} onClick={props.edit}>
-        <div class="mono">{line.detail}</div>
-        <div class="ln main">
-          <span class="l num">{line.line}</span>
-          <span class="num">{line.amount}</span>
-        </div>
-        {line.discounts.map((discount) => (
-          <div key={discount.name} class="ln">
-            <span class="l">{discount.name}</span>
-            <span class="num">{discount.amount}</span>
-          </div>
-        ))}
-        {line.mismatch || line.unread ? (
-          <p class={line.mismatch ? 'err' : 'err warning'}>
-            <Icon name="alert" />
-            <span>{line.mismatch ?? texts.lineUnread}</span>
-          </p>
-        ) : (
-          <div class="ln paid">
-            <span class="l">{texts.paid}</span>
-            <span class="num">{line.paid}</span>
-          </div>
-        )}
-      </button>
-    </li>
-  );
-};
-
 const SectionTitle = (
   props: Editing & { id: string; title: string; add: string; onAdd(): void },
 ) => (
@@ -99,6 +64,7 @@ type LinesProps = Editing & {
   none: string;
   lines: Line[];
   edit(index: number | null): void;
+  open?: ((index: number) => void) | undefined;
 };
 
 const Lines = (props: LinesProps) => (
@@ -115,11 +81,12 @@ const Lines = (props: LinesProps) => (
     ) : (
       <ul class="list items" aria-label={props.title}>
         {props.lines.map((line, index) => (
-          <Line
+          <ItemLine
             key={line.target}
             line={line}
             canEdit={props.canEdit}
             edit={() => props.edit(index)}
+            open={props.open && (() => (props.open as (index: number) => void)(index))}
           />
         ))}
       </ul>
@@ -204,7 +171,13 @@ const Totals = (props: TotalsProps) => (
   </div>
 );
 
-type EditingModel = { canEdit: boolean; edit(kind: FormKind): void; pickStore(): void };
+type EditingModel = {
+  canEdit: boolean;
+  edit(kind: FormKind): void;
+  pickStore(): void;
+  // Solo en el detalle de una compra: el nombre de un ítem lleva a su producto.
+  openProduct?: (index: number) => void;
+};
 
 type EditableProps = {
   facts: FactLike[];
@@ -230,6 +203,7 @@ export const Editable = ({ facts, lines, discounts, totals, model }: EditablePro
       {...lines}
       canEdit={model.canEdit}
       edit={(index) => model.edit({ kind: 'line', index })}
+      open={model.openProduct}
     />
     <Discounts
       discounts={discounts}

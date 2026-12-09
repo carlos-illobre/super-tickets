@@ -23,6 +23,8 @@ export type ItemView = {
   // Adónde lleva el renglón, como en la revisión.
   target: string;
   name: string;
+  // Tocar el nombre lleva al producto (R3.3).
+  productId: string;
   // «Cacao Nesquik 800 Gr · 8445291121904».
   detail: string;
   // «1 un. × $ 13.158,75».
@@ -67,6 +69,7 @@ function itemView(item: PurchaseItem, index: number): ItemView {
   return {
     target: `it-${index}`,
     name: item.productName,
+    productId: item.productId,
     detail: [item.description, item.code ?? texts.noCode]
       .filter((part) => part !== null)
       .join(' · '),

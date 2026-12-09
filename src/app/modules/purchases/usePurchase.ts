@@ -1,8 +1,9 @@
 // El modelo del detalle de una compra (04 · pantalla 2; diseño de purchases, «2 · El detalle»): se
 // trae al abrirse y al volver la conexión. Tocar un dato, un ítem o un descuento abre la hoja para
-// corregirlo, la misma de la revisión, y tocar el comercio, la lista para elegir otro; al tocar «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y
-// aparece «Deshacer» (00 · R3.5). «Borrar compra» pide confirmación (R5.1). Sin conexión se mira
-// pero no se corrige ni se borra (R4.5).
+// corregirlo, la misma de la revisión, y tocar el comercio, la lista para elegir otro; al tocar
+// «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y aparece «Deshacer»
+// (00 · R3.5). «Borrar compra» pide confirmación (R5.1). Sin conexión se mira pero no se corrige ni
+// se borra (R4.5). Tocar el nombre del producto de un ítem lleva a su producto (R3.3).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
@@ -11,7 +12,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { lastSeen } from '../../platform/last-seen.ts';
 import { notices } from '../../platform/notices.ts';
-import { purchaseIdOf, router } from '../../platform/router.ts';
+import { paths, purchaseIdOf, router } from '../../platform/router.ts';
 import {
   type Form,
   type FormKind,
@@ -42,6 +43,8 @@ export type PurchaseModel = {
   pickStore(): void;
   stores: StorePickerModel | null;
   remove: RemoveModel;
+  // Tocar el nombre del producto de un ítem lleva a su producto (R3.3).
+  openProduct(index: number): void;
 };
 
 // «Borrar compra» (R5): pide confirmación, porque no se recupera; borrada, vuelve a donde estaba.
@@ -147,5 +150,7 @@ export function usePurchase(): PurchaseModel {
     pickStore: stores.open,
     stores: stores.picker,
     remove: useRemove(id, version, load),
+    openProduct: (index) =>
+      router.navigate(paths.product((detail as PurchaseDetail).items[index]?.productId as string)),
   };
 }

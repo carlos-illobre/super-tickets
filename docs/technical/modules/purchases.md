@@ -100,7 +100,7 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
   marcas calculadas de nuevo. Si queda vacío un dato obligatorio, la hoja dice «Falta la fecha. Sigue
   la de antes.» y no manda nada (R4.7). Cada cambio muestra «Deshacer»
   (`platform/notices`), que manda `undo`. `showReceipt()` abre las copias a pantalla completa con
-  zoom (R3.2; `useReceipt` trae cada copia con `api.file` y suelta sus URL al cerrar); `openProduct(id)` (R3.3); `delete()` con la confirmación de R5.1. Sin conexión, todo
+  zoom (R3.2; `useReceipt` trae cada copia con `api.file` y suelta sus URL al cerrar); `openProduct(index)`: el nombre del producto de un ítem lleva a su producto (R3.3; la vista es `ItemLine`, la misma de la revisión, donde el nombre no se toca); `delete()` con la confirmación de R5.1. Sin conexión, todo
   apagado (R4.5) y se ve la última vista (00 · R3.2, `platform/last-seen.ts`, de `app-kit`); la
   lista hace lo mismo con cada mes. Lo que no se vio dice que no se pudo traer.
 
