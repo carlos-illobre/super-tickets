@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@carlos-illobre/app-kit": "workspace:*",
+    "@carlos-illobre/sign-in": "workspace:*",
     "@carlos-illobre/theme": "workspace:*",
     "@supermercado/shared": "workspace:*",
     "preact": "11.0.2",

@@ -20,6 +20,17 @@ Hono con su propia base. El paquete no guarda nada por su cuenta: quien lo usa l
   un tope de vivos.
 - `createAttempts`: el tope de intentos por clave (dirección, dispositivo), con 429 y `Retry-After`.
 
+## Entrada `./browser`
+
+- `startGoogleFrame`: la página del marco del botón de Google. Espera qué dibujar, baja el script de
+  Google recién entonces, dibuja el botón y le pasa a la aplicación si quedó dibujado (o no, sin
+  conexión) y el pase.
+- `connectGoogleFrame`: la aplicación del lado del marco. Las dos puntas solo escuchan mensajes del
+  mismo origen y de la otra.
+- `createPasskey`, `signWithPasskey`: la huella con lo que traen los navegadores
+  (`parse…FromJSON`, `toJSON`); si se cancela, nada. `canUsePasskey`: si el aparato tiene una huella
+  que el navegador puede usar.
+
 ## Entrada `./testing`
 
 `createTestGoogle` (un Google que firma pases con llaves de cada corrida) y `createAuthenticator` (una
@@ -31,8 +42,9 @@ Depende de `@carlos-illobre/server-kit` (el reloj, el límite de pedidos y los e
 
 De `src/server/modules/sign-in/` de Ferrebress, en el commit `b278702` (`google/verify.ts`,
 `passkeys/webauthn.ts`, `sessions/cookie.ts`, `sessions/store.ts`, `sessions/rules.ts`) y de sus
-dobles de prueba (`src/server/testing/sign-in/google.ts` y `authenticator.ts`); sus ADR-006 y
-ADR-015. Qué cambió:
+dobles de prueba (`src/server/testing/sign-in/google.ts` y `authenticator.ts`); del navegador, de
+`src/app/modules/sign-in/google/` (`messages.ts`, `connect.ts`, `page/frame.ts`, `page/button.ts`) y
+`passkeys/webauthn.ts`; sus ADR-006 y ADR-015. Qué cambió:
 
 - Sin personas, roles ni permisos: qué cuenta entra lo decide quien lo usa. Para que Ferrebress lo
   adopte, su tabla de personas responde esa pregunta en lugar de la cuenta única de Supermercado.
@@ -40,6 +52,9 @@ ADR-015. Qué cambió:
 - Las sesiones y lo de un solo uso no saben dónde se guardan: reciben las consultas.
 - Los vencimientos de la sesión son dos números que se pasan al armarla (en Ferrebress los fija
   Administración).
+- El marco avisa también cuando no pudo dibujar el botón, y «olvidar la cuenta elegida» después de
+  «Salir» llega en el mensaje en lugar de leerse del almacenamiento del dispositivo. La dirección
+  del script de Google es fija (las pruebas de punta a punta la interceptan).
 
 ## Qué lo ata todavía a un proyecto
 

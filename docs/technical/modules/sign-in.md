@@ -72,8 +72,10 @@ Ninguna del negocio.
 - **`google-button.html`** tiene su propia política de contenido, la única que nombra a Google:
   `script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/;
   connect-src 'self' https://accounts.google.com/gsi/; style-src 'self'
-  https://accounts.google.com/gsi/style; frame-ancestors 'self'`. Le pasa el pase a la aplicación con
-  `postMessage`, y la aplicación solo acepta mensajes de su mismo origen.
+  https://accounts.google.com/gsi/style; frame-ancestors 'self'`, con `default-src 'none'` para todo
+  lo demás, `X-Frame-Options SAMEORIGIN` y `Referrer-Policy strict-origin-when-cross-origin` (Google
+  mira de qué sitio viene el botón; la aplicación sigue con `no-referrer`). Le pasa el pase a la
+  aplicación con `postMessage`, y la aplicación solo acepta mensajes de su mismo origen.
 - **Secretos:** `GOOGLE_CLIENT_ID` (público), `OWNER_GOOGLE_EMAIL`. La cookie es `__Host-`,
   `HttpOnly`, `Secure`, `SameSite=Strict`; la base guarda solo la huella del pase. Topes del servidor:
   12 horas sin pedidos, 24 horas desde la entrada. Cada entrada, rechazo y cambio de huella va a la

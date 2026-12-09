@@ -81,6 +81,10 @@ importers:
       jose:
         specifier: 6.2.13
         version: 6.2.13
+    devDependencies:
+      happy-dom:
+        specifier: 21.0.4
+        version: 21.0.4
 
   packages/storage:
     dependencies:
@@ -111,6 +115,9 @@ importers:
       '@carlos-illobre/app-kit':
         specifier: workspace:*
         version: link:../../packages/app-kit
+      '@carlos-illobre/sign-in':
+        specifier: workspace:*
+        version: link:../../packages/sign-in
       '@carlos-illobre/theme':
         specifier: workspace:*
         version: link:../../packages/theme

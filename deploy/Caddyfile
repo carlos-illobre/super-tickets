@@ -23,8 +23,9 @@
 	header -Server
 
 	# Lo que solo sirve en una página. Las respuestas de /api, que son JSON y no se dibujan, llevan
-	# solo su política mínima: cada pedido viaja más liviano.
-	@page not path /api/*
+	# solo su política mínima: cada pedido viaja más liviano. La página del botón de Google lleva la
+	# suya, más abajo.
+	@page not path /api/* /google-button.html
 	header @page {
 		Referrer-Policy no-referrer
 		Permissions-Policy "camera=(self), geolocation=(), microphone=()"
@@ -33,6 +34,15 @@
 	}
 	@api path /api/*
 	header @api Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+
+	# El botón de Google (ADR-012): la única página que nombra a Google, y solo la aplicación la puede
+	# enmarcar. Google necesita ver de qué sitio viene el pedido del botón: a Google va solo el origen.
+	@googleButton path /google-button.html
+	header @googleButton {
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+		X-Frame-Options SAMEORIGIN
+	}
 
 	handle /api/* {
 		# El servidor corta antes, con su propio tope (ADR-003); este es el de la puerta.

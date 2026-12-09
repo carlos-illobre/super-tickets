@@ -35,6 +35,8 @@ export default defineConfig({
         // El service worker: lo corre el navegador, no happy-dom. Lo que decide está en
         // packages/app-kit/src/service-worker, con pruebas.
         'src/app/sw.ts',
+        // Solo arranca el marco del botón de Google; lo que hace está en packages/sign-in, con pruebas.
+        'src/app/google-button.ts',
         // Solo elige el control de pnpm check y sale con su resultado; los controles se prueban.
         'tools/cli.ts',
         '**/*.config.ts',

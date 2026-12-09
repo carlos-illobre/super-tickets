@@ -1,0 +1,12 @@
+/* El marco del botón de Google: sin márgenes ni fondo, así el botón se ve sobre la pantalla de
+   entrar. */
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+#google-button {
+  display: flex;
+  justify-content: center;
+}

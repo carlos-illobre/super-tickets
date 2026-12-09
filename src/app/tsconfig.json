@@ -11,8 +11,17 @@
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "dist", "vite.config.ts"],
   "references": [
-    { "path": "../shared" },
-    { "path": "../../packages/theme" },
-    { "path": "../../packages/app-kit" }
+    {
+      "path": "../shared"
+    },
+    {
+      "path": "../../packages/theme"
+    },
+    {
+      "path": "../../packages/app-kit"
+    },
+    {
+      "path": "../../packages/sign-in"
+    }
   ]
 }

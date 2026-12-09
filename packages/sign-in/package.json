@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./browser": "./src/browser/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/server/testing/index.ts"
   },
@@ -11,5 +12,8 @@
     "@simplewebauthn/server": "14.0.3",
     "hono": "4.13.18",
     "jose": "6.2.13"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4"
   }
 }
