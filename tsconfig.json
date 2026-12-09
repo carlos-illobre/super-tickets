@@ -6,6 +6,7 @@
     { "path": "packages/audit" },
     { "path": "packages/server-kit" },
     { "path": "packages/storage" },
+    { "path": "packages/sign-in" },
     { "path": "packages/theme" },
     { "path": "packages/app-kit" },
     { "path": "src/server" },
