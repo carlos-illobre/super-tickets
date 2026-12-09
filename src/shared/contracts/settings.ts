@@ -7,6 +7,19 @@ import * as z from 'zod/mini';
 export const startingToleranceCents = 10_000;
 export const maxTolerancePesos = 100_000;
 
+// PUT /tolerance: el valor nuevo, en centavos de pesos enteros, y la versión que se cambia.
+export const toleranceBody = z.object({
+  balanceToleranceCents: z
+    .int()
+    .check(z.minimum(0), z.maximum(maxTolerancePesos * 100), z.multipleOf(100)),
+  version: z.int(),
+});
+export const toleranceResponse = z.object({
+  balanceToleranceCents: z.number(),
+  undo: z.object({ balanceToleranceCents: z.number(), version: z.number() }),
+});
+export type ToleranceResponse = z.infer<typeof toleranceResponse>;
+
 // Un mes, `YYYY-MM`.
 export const monthText = z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/));
 

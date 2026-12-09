@@ -15,10 +15,11 @@ export type ModulesOptions = {
 
 export function createModules(options: ModulesOptions): ServerModule[] {
   const reading = receiptReaderModule({ reader: options.receiptReader });
+  const settings = settingsModule(reading.reading);
   const upload = receiptUploadModule(reading.reading);
   return [
     signInModule(options.signIn),
-    settingsModule(reading.reading),
+    settings.module,
     reading.module,
     upload.module,
     appModule(upload.upload),

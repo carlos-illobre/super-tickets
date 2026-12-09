@@ -1,14 +1,34 @@
-// La fachada del módulo settings del servidor (diseño de settings). Por ahora, sin tablas: lo que
-// cuesta leer tickets (08 · R3), que lee por su puerto `ReadingCosts` y modules.ts conecta con la
-// fachada de receipt-reader (así no se cierra un ciclo; arquitectura, «Los módulos»). La tolerancia
-// y el lector elegido llegan con sus tareas.
-import type { ServerModule } from '../../platform/modules.ts';
+// La fachada del módulo settings del servidor (diseño de settings): la tolerancia (08 · R2.1), que
+// los demás leen de la copia en memoria, y lo que cuesta leer tickets (08 · R3), que lee por su
+// puerto `ReadingCosts` y modules.ts conecta con la fachada de receipt-reader (así no se cierra un
+// ciclo; arquitectura, «Los módulos»).
+import type { Platform, ServerModule } from '../../platform/modules.ts';
+import { type Db, readSetting } from './data.ts';
 import type { ReadingCosts } from './ports.ts';
-import { addCostsRoute } from './routes.ts';
+import { addCostsRoute, addToleranceRoute } from './routes.ts';
+import { settingsSchema } from './schema.ts';
 
 export type { ReadingCosts } from './ports.ts';
 
-export const settingsModule = (costs: ReadingCosts): ServerModule => ({
-  name: 'settings',
-  register: (platform) => addCostsRoute(platform, costs),
-});
+export type Settings = { balanceToleranceCents(): number };
+
+export const toleranceKey = 'balance-tolerance-cents';
+
+export function settingsModule(costs: ReadingCosts) {
+  // La copia en memoria: se lee al registrarse y se renueva con cada cambio.
+  const memory = { toleranceCents: 0 };
+  const settings: Settings = { balanceToleranceCents: () => memory.toleranceCents };
+  const module: ServerModule = {
+    name: 'settings',
+    schema: settingsSchema,
+    async register(platform: Platform) {
+      const db = platform.db as Db;
+      memory.toleranceCents = (await readSetting(db, toleranceKey)).value as number;
+      addCostsRoute(platform, costs);
+      addToleranceRoute(platform, db, (cents) => {
+        memory.toleranceCents = cents;
+      });
+    },
+  };
+  return { module, settings };
+}
