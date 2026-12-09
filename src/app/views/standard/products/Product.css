@@ -111,3 +111,23 @@
     gap: 2px;
   }
 }
+
+/* «Unir con otro», debajo de las compras, con lo que dice para cuándo sirve. */
+@layer screens {
+  .product .merge {
+    margin-top: 20px;
+  }
+
+  .product .merge .hint {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 8px 2px 0;
+  }
+}
+
+/* «Unir con otro»: qué elegir, arriba de la caja para buscar. */
+@layer screens {
+  .product .intro {
+    margin: 0 2px 12px;
+  }
+}

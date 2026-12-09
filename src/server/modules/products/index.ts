@@ -1,8 +1,8 @@
 // La fachada de los productos (diseño de products): une cada ítem de una compra con su producto, o lo
 // crea, con la transacción de quien guarda (06 · R1.1–R1.4, R2), y da el nombre y la unidad para
-// mostrarlos en otras pantallas. Registra las rutas de Productos (R4, R5): lo que lee de las compras
-// llega por su puerto (`PurchaseFacts`).
-import { type Clock, newId } from '@carlos-illobre/server-kit';
+// mostrarlos en otras pantallas. Registra las rutas de Productos (R2.1, R3, R4, R5): lo que lee de
+// las compras llega por su puerto (`PurchaseFacts`), y unir publica «productos unidos».
+import { type Clock, type Events, newId } from '@carlos-illobre/server-kit';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { Stores } from '../stores/index.ts';
@@ -16,6 +16,7 @@ import {
   purgeOrphans,
   setOrphaned,
 } from './data.ts';
+import type { ProductEvents } from './events.ts';
 import type { PurchaseFacts } from './facts.ts';
 import { addRoutes } from './routes.ts';
 import {
@@ -29,10 +30,15 @@ import {
 } from './rules.ts';
 import { productsSchema } from './schema.ts';
 
+export type { ProductEvents } from './events.ts';
 export type { ProductItem, ProductStats, PurchaseFacts } from './facts.ts';
 export type { ProductInput } from './rules.ts';
 
-export type ProductsDeps = { facts: PurchaseFacts; stores: Stores };
+export type ProductsDeps = {
+  facts: PurchaseFacts;
+  stores: Stores;
+  events: Events<ProductEvents>;
+};
 
 export type ProductSummary = { name: string; unit: 'unit' | 'kg' };
 

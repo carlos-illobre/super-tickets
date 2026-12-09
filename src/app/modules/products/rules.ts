@@ -1,8 +1,8 @@
 // Cómo se ve la lista de productos (06 · R4.3; maqueta 3), sin tecnología: cada uno con su comercio
 // (o «varios comercios») y cuántas veces se compró, y su último precio por unidad o por kilo. Y la
 // búsqueda en lo último visto, sin conexión: las mismas palabras empezadas que busca el servidor
-// (R4.1).
-import type { ProductRow } from '@supermercado/shared/contracts/products';
+// (R4.1). Y lo que se ve al unir con otro (R3).
+import type { Product, ProductRow } from '@supermercado/shared/contracts/products';
 import { formatMoney } from '@supermercado/shared/format';
 import { normalizeText } from '@supermercado/shared/text';
 import { texts } from './texts.ts';
@@ -31,4 +31,35 @@ export function matches(row: ProductRow, query: string) {
   return normalizeText(query)
     .split(' ')
     .every((wanted) => words.some((word) => word.startsWith(wanted)));
+}
+
+export type MergeView = {
+  intro: string;
+  searchPlaceholder: string;
+  rows: ProductRowView[];
+  empty: string | null;
+  asking: { question: string; detail: string } | null;
+};
+
+// Unir con otro (R3): los que encuentra lo buscado y, con uno elegido, la confirmación (R3.4).
+export function mergeView(
+  kept: Product,
+  candidates: ProductRow[],
+  query: string,
+  chosen: string | null,
+): MergeView {
+  const store = kept.storeName as string;
+  const wanted = query.trim();
+  const found = candidates.filter((row) => matches(row, wanted));
+  const removed = candidates.find((row) => row.id === chosen);
+  const none = wanted === '' ? texts.mergeNone(store) : texts.noResults(wanted);
+  return {
+    intro: texts.mergeIntro(store, kept.name),
+    searchPlaceholder: texts.mergeSearch(store),
+    rows: found.map(productRowView),
+    empty: found.length > 0 ? null : none,
+    asking: removed
+      ? { question: texts.mergeQuestion, detail: texts.mergeDetail(removed.name, kept.name) }
+      : null,
+  };
 }

@@ -1,11 +1,12 @@
 // Cada ítem se une con su producto al guardar la compra, o lo crea (06 · R1.1–R1.4, R2): por código de
 // barras en cualquier comercio, por código interno o descripción dentro del comercio, con el nombre
 // limpio que propuso el lector en la primera compra.
+import { createEvents } from '@carlos-illobre/server-kit';
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../../testing/server.ts';
 import { storesModule } from '../stores/index.ts';
-import { type ProductInput, productsModule } from './index.ts';
+import { type ProductEvents, type ProductInput, productsModule } from './index.ts';
 import type { DB } from './tables.generated.ts';
 
 const diarco = '018f0000-0000-7000-8000-000000000001';
@@ -28,6 +29,7 @@ async function setup() {
   const { module, products } = productsModule({
     stores: storesModule().stores,
     facts: { productStats: async () => [], itemsOfProduct: async () => [] },
+    events: createEvents<ProductEvents>(),
   });
   const server = await testServer([module]);
   const db = server.platform.db as Kysely<DB>;

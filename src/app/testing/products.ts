@@ -91,3 +91,50 @@ export async function openMilk(routes: Routes = {}) {
   await productsKit.open('Leche La Serenísima entera ultra 1 L');
   return server;
 }
+
+// El pan de la panadería con el 210 (06 · E09), que se une con el del 120.
+export const breadRow = (code: string): ProductRow => ({
+  id: `bread${code}`,
+  name: `Pan francés x kg (${code})`,
+  unit: 'kg',
+  storeName: 'Panadería La Espiga',
+  lastUnitPriceCents: 220_000,
+  purchaseCount: 1,
+  searchText: `pan frances x kg ${code}`,
+});
+
+export const breadDetail = (): ProductDetail => ({
+  ...milkDetail(),
+  product: {
+    id: 'bread210',
+    name: 'Pan francés x kg (210)',
+    unit: 'kg',
+    code: '210',
+    codeKind: 'internal-code',
+    storeName: 'Panadería La Espiga',
+    version: 1,
+  },
+});
+
+// Abre el pan del 210 desde Productos, con lo que contesta el servidor de con qué se puede unir.
+export async function openBread(routes: Routes = {}) {
+  const server = await openProducts({
+    'GET /api/products': [200, { products: [breadRow('210'), breadRow('120')] }],
+    'GET /api/products/bread210': [200, breadDetail()],
+    'GET /api/products/bread210/merge-candidates': [
+      200,
+      {
+        products: [
+          breadRow('120'),
+          { ...breadRow('99'), name: 'Medialunas', searchText: 'medialunas 99' },
+        ],
+      },
+    ],
+    ...routes,
+  });
+  const { productsKit } = await import('../views/standard/products/products-kit.ts');
+  const { waitFor } = await import('@testing-library/preact');
+  await waitFor(() => expect(productsKit.rows()).toHaveLength(2));
+  await productsKit.open('Pan francés x kg (210)');
+  return server;
+}

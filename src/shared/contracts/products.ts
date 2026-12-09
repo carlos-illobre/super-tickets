@@ -1,6 +1,6 @@
 // La forma de lo que entra y sale por /api/products (diseño de products): la lista y el buscador
-// (06 · R4), el detalle con la evolución del precio (R5) y cambiar el nombre (R2.1). Lo valida la
-// aplicación al leer la respuesta y el servidor al recibir un cambio.
+// (06 · R4), el detalle con la evolución del precio (R5), cambiar el nombre (R2.1) y unir dos
+// productos (R3). Lo valida la aplicación al leer la respuesta y el servidor al recibir un cambio.
 import * as z from 'zod/mini';
 import { chain } from './purchases.ts';
 
@@ -86,3 +86,13 @@ export const renameBody = z.object({
 export type RenameBody = z.infer<typeof renameBody>;
 export const renameResult = z.object({ product, undo: renameBody });
 export type RenameResult = z.infer<typeof renameResult>;
+
+// GET /:id/merge-candidates: los productos del mismo comercio sin código de barras (R3.1), con la
+// forma de la lista.
+export const mergeCandidates = productList;
+
+// POST /merge: las compras de `removeId` pasan a `keepId`, que queda con su nombre (R3.4).
+export const mergeBody = z.object({ keepId: z.uuid(), removeId: z.uuid() });
+export type MergeBody = z.infer<typeof mergeBody>;
+export const mergeResult = z.object({ product });
+export type MergeResult = z.infer<typeof mergeResult>;

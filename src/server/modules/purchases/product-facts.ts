@@ -1,7 +1,8 @@
 // Lo que `products` lee de las compras por su puerto (diseño de purchases, «La fachada»; arquitectura,
 // «Lo que products y stores necesitan de las compras»): cuántas veces se compró cada producto, su
 // último precio, sus comercios y su última compra (06 · R4.2, R4.3), y las compras de un producto con
-// sus descuentos (R5). Cada uno en una o dos consultas, sin una por fila.
+// sus descuentos (R5), y al unir dos, sus ítems pasan al que queda (R3.4).
+// Cada uno en una o dos consultas, sin una por fila.
 import { sql } from 'kysely';
 import type { ProductItem, ProductStats } from '../products/index.ts';
 import type { Db } from './data.ts';
@@ -88,4 +89,13 @@ export async function itemsOfProduct(db: Db, productId: string): Promise<Product
       .filter((discount) => discount.item_id === item.id)
       .map((discount) => ({ name: discount.name, amountCents: discount.amount_cents })),
   }));
+}
+
+// Los ítems de un producto pasan a otro, al unirlos (06 · R3.4; evento `products-merged`).
+export async function moveItems(db: Db, fromProductId: string, toProductId: string) {
+  await db
+    .updateTable('purchases.items')
+    .set({ product_id: toProductId })
+    .where('product_id', '=', fromProductId)
+    .execute();
 }

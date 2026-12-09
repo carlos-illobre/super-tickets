@@ -6,7 +6,7 @@ import { userEvent } from '@testing-library/user-event';
 const main = () => screen.getByRole('main', { name: 'Producto' });
 const text = (root: Element | null | undefined, selector: string) =>
   root?.querySelector(selector)?.textContent ?? null;
-const purchases = () => [...main().querySelectorAll('.list:last-child .row')];
+const purchases = () => [...main().querySelectorAll('.list.bought .row')];
 
 export const productKit = {
   facts: () =>
@@ -39,6 +39,9 @@ export const productKit = {
     userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Listo' })),
   sheetError: () => screen.queryByRole('alert')?.textContent ?? null,
   closeSheet: () => userEvent.click(screen.getByRole('button', { name: 'Cerrar' })),
+  canMerge: () => within(main()).queryByRole('button', { name: 'Unir con otro' }) !== null,
+  mergeHint: () => text(main(), '.merge .hint'),
+  merge: () => userEvent.click(within(main()).getByRole('button', { name: 'Unir con otro' })),
   message: () => text(main(), '.purchase-empty p'),
   // Toca la franja de un mes del gráfico, por lo que dice su título: «Noviembre 2026: $ 2.400,00».
   choose: (title: string) =>

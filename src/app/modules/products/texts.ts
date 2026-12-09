@@ -39,4 +39,18 @@ export const texts = {
   renameFailed: 'No se pudo cambiar el nombre. Revisá la conexión.',
   changedElsewhere: 'El producto cambió en otro celular: se ve como quedó.',
   offline: 'Sin conexión se mira, pero no se cambia.',
+  merge: 'Unir con otro',
+  mergeHint: (store: string) =>
+    `Para cuando ${store} le cambió el código o la descripción y quedó como dos productos.`,
+  mergeIntro: (store: string, name: string) =>
+    `Elegí el producto de ${store} que es el mismo que «${name}».`,
+  mergeSearch: (store: string) => `Buscar en ${store}`,
+  mergeNone: (store: string) => `No hay otros productos sin código de barras en ${store}`,
+  mergeLoading: 'Cargando los productos para unir',
+  mergeQuestion: '¿Unir los dos productos?',
+  mergeDetail: (removed: string, kept: string) =>
+    `Las compras de «${removed}» pasan a «${kept}», que queda con su nombre. La evolución del precio se recalcula. No se pueden separar después.`,
+  mergeConfirm: 'Unir',
+  cancel: 'Cancelar',
+  mergeFailed: 'No se pudo unir. Revisá la conexión.',
 };

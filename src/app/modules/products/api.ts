@@ -1,5 +1,8 @@
 // Las llamadas de los productos al servidor (diseño de products, «API»), validadas con su contrato.
 import {
+  type MergeBody,
+  mergeCandidates,
+  mergeResult,
   productDetail,
   productList,
   type RenameBody,
@@ -18,4 +21,7 @@ export const productsApi = {
   // El nombre nuevo con la versión que se vio (R2.1).
   rename: (id: string, body: RenameBody) =>
     api.call(`${base}/${id}`, renameResult, { method: 'PATCH', body }),
+  // Con los que se puede unir: del mismo comercio, sin código de barras (R3.1).
+  candidates: (id: string) => api.call(`${base}/${id}/merge-candidates`, mergeCandidates),
+  merge: (body: MergeBody) => api.call(`${base}/merge`, mergeResult, { method: 'POST', body }),
 };

@@ -157,3 +157,27 @@ export const renameProduct = (
     .where('orphaned_at', 'is', null)
     .returning(['id', 'name', 'unit', 'barcode', 'store_id', 'search_text', 'version'])
     .executeTakeFirst();
+
+// Los del mismo comercio sin código de barras, salvo ese: con los que se puede unir (R3.1).
+export const sameStoreWithoutBarcode = (db: Db, storeId: string, exceptId: string) =>
+  shown(db)
+    .where('store_id', '=', storeId)
+    .where('barcode', 'is', null)
+    .where('id', '!=', exceptId)
+    .execute();
+
+// Unir (R3.4): las claves de `removeId` pasan a `keepId`, que encuentra también lo del otro, y
+// `removeId` se borra.
+export async function absorb(db: Db, keepId: string, removeId: string, searchText: string) {
+  await db
+    .updateTable('products.product_keys')
+    .set({ product_id: keepId })
+    .where('product_id', '=', removeId)
+    .execute();
+  await db
+    .updateTable('products.products')
+    .set({ search_text: searchText, version: sql`version + 1` })
+    .where('id', '=', keepId)
+    .execute();
+  await db.deleteFrom('products.products').where('id', '=', removeId).execute();
+}

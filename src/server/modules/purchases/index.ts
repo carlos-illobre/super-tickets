@@ -8,7 +8,7 @@ import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader
 import type { LocalDate, Month } from '@supermercado/shared/time';
 import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
-import type { ProductItem, ProductStats, Products } from '../products/index.ts';
+import type { ProductEvents, ProductItem, ProductStats, Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
 import { correctPurchase } from './correct.ts';
@@ -17,7 +17,7 @@ import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
 import { firstMonth, itemsBetween, totalsBetween } from './facts.ts';
 import { monthList } from './list.ts';
-import { itemsOfProduct, productStats } from './product-facts.ts';
+import { itemsOfProduct, moveItems, productStats } from './product-facts.ts';
 import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
@@ -69,6 +69,8 @@ export type PurchasesDeps = {
   events: Events<PurchaseEvents>;
   stores: Stores;
   products: Products;
+  // Al unir dos productos, sus ítems pasan al que queda (06 · R3.4).
+  productEvents: Events<ProductEvents>;
   settings: Settings;
 };
 
@@ -165,6 +167,10 @@ export function purchasesModule(deps: PurchasesDeps) {
     register(platform: Platform) {
       const db = platform.db as Db;
       registered = createPurchases(deps, db, platform.clock);
+      deps.productEvents.on('products-merged', async ({ keepId, removeId }, trx) => {
+        await moveItems(trx as Db, removeId, keepId);
+        return undefined;
+      });
       addRoutes(platform, db, {
         detail: purchases.detail,
         correct: purchases.correct,

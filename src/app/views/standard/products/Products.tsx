@@ -2,32 +2,15 @@
 // productos, cada uno con su comercio y cuántas veces se compró, y su último precio por unidad o por
 // kilo. Sin ninguno, «Cargar ticket»; sin resultados, lo dice.
 import { texts as appTexts } from '../../../modules/app/model.ts';
-import {
-  type ProductRowView,
-  type ProductsModel,
-  texts,
-  useProducts,
-} from '../../../modules/products/model.ts';
+import { type ProductsModel, texts, useProducts } from '../../../modules/products/model.ts';
 import { TicketArt } from '../app/TicketArt.tsx';
 import { UploadButton } from '../receipt-upload/UploadButton.tsx';
+import { ProductRow } from './ProductRow.tsx';
 import { SearchArt } from './SearchArt.tsx';
 import { SearchBox } from './SearchBox.tsx';
 import '../settings/Settings.css';
 import '../ui/List.css';
 import './Products.css';
-
-const Row = ({ row, open }: { row: ProductRowView; open: (id: string) => void }) => (
-  <button type="button" class="row" onClick={() => open(row.id)}>
-    <span class="main">
-      <b>{row.name}</b>
-      <small>{row.detail}</small>
-    </span>
-    <span class="end">
-      <b class="num">{row.price}</b>
-      <small>{row.per}</small>
-    </span>
-  </button>
-);
 
 function Results({ model }: { model: ProductsModel }) {
   if (model.state === 'loading')
@@ -51,7 +34,7 @@ function Results({ model }: { model: ProductsModel }) {
   return (
     <div class="list">
       {model.rows.map((row) => (
-        <Row key={row.id} row={row} open={model.open} />
+        <ProductRow key={row.id} row={row} open={model.open} />
       ))}
     </div>
   );

@@ -1,7 +1,8 @@
-// El detalle de un producto (06 · pantalla 2; maqueta 3): su nombre, su unidad, su código y, sin
-// código de barras, su comercio (el nombre se toca para cambiarlo); la evolución del precio en los últimos 12 meses, con el mes elegido
-// arriba, cuánto cambió y la tabla de cada mes; y sus compras, la más nueva arriba, que se abren.
-import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
+// El detalle de un producto (06 · pantalla 2; maqueta 3): su nombre, que se toca para cambiarlo, su
+// unidad, su código y, sin código de barras, su comercio; la evolución del precio en los últimos 12
+// meses, con el mes elegido arriba, cuánto cambió y la tabla de cada mes; sus compras, la más nueva
+// arriba, que se abren; y, sin código de barras, «Unir con otro».
+import type { ShellModel } from '../../../modules/app/model.ts';
 import {
   type ProductModel,
   type ProductView,
@@ -11,14 +12,9 @@ import {
 import { NameSheet } from '../app/NameSheet.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { PriceChart } from './PriceChart.tsx';
+import { ProductScreen } from './ProductScreen.tsx';
 import '../analysis/Spending.css';
-import '../purchases/Purchase.css';
 import '../purchases/Editing.css';
-import '../settings/Settings.css';
-import '../ui/List.css';
-import '../ui/Section.css';
-import './Products.css';
-import './Product.css';
 
 const Facts = ({ view, model }: { view: ProductView; model: ProductModel }) => (
   <div class="list facts">
@@ -90,7 +86,7 @@ function Evolution({ view, model }: { view: ProductView; model: ProductModel }) 
 const Purchases = ({ view, model }: { view: ProductView; model: ProductModel }) => (
   <>
     <h2 class="sec">{texts.itsPurchases}</h2>
-    <div class="list">
+    <div class="list bought">
       {view.purchases.map((purchase) => (
         <button
           key={purchase.id}
@@ -117,44 +113,41 @@ const Purchases = ({ view, model }: { view: ProductView; model: ProductModel }) 
   </>
 );
 
-function Content({ model }: { model: ProductModel }) {
-  if (model.state === 'loading')
-    return <div class="list purchase-skeleton" role="status" aria-label={texts.productLoading} />;
-  if (model.state === 'ready') {
-    const view = model.view as ProductView;
-    return (
-      <>
-        <Facts view={view} model={model} />
-        {!model.canEdit && <p class="hint">{texts.offline}</p>}
-        <Evolution view={view} model={model} />
-        <Purchases view={view} model={model} />
-      </>
-    );
-  }
-  return (
-    <div class="purchase-empty">
-      <p>{model.state === 'gone' ? texts.productGone : texts.productFailed}</p>
-      {model.state === 'failed' && (
-        <button type="button" class="btn" onClick={model.retry}>
-          {texts.retry}
+const Body = ({ view, model }: { view: ProductView; model: ProductModel }) => (
+  <>
+    <Facts view={view} model={model} />
+    {!model.canEdit && <p class="hint">{texts.offline}</p>}
+    <Evolution view={view} model={model} />
+    <Purchases view={view} model={model} />
+    {model.merge && (
+      <div class="merge">
+        <button
+          type="button"
+          class="btn block"
+          disabled={!model.canEdit}
+          onClick={model.merge.start}
+        >
+          <Icon name="link" />
+          {texts.merge}
         </button>
-      )}
-    </div>
-  );
-}
+        <p class="hint">{model.merge.hint}</p>
+      </div>
+    )}
+  </>
+);
 
 export function Product({ shell }: { shell: ShellModel }) {
   const model = useProduct();
   return (
-    <main aria-label={texts.product} class="purchase products product">
-      <header class="sub-header">
-        <button type="button" class="icon-button" aria-label={appTexts.back} onClick={shell.back}>
-          <Icon name="back" />
-        </button>
-        <h1>{texts.product}</h1>
-      </header>
-      <Content model={model} />
-      {model.sheet && <NameSheet sheet={model.sheet} />}
-    </main>
+    <ProductScreen
+      shell={shell}
+      title={texts.product}
+      loading={texts.productLoading}
+      state={model.state}
+      retry={model.retry}
+      after={model.sheet && <NameSheet sheet={model.sheet} />}
+    >
+      {() => <Body view={model.view as ProductView} model={model} />}
+    </ProductScreen>
   );
 }
