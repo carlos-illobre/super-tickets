@@ -10,6 +10,7 @@
     { "path": "packages/theme" },
     { "path": "packages/app-kit" },
     { "path": "packages/camera" },
+    { "path": "packages/images" },
     { "path": "src/server" },
     { "path": "src/app" },
     { "path": "tools" },

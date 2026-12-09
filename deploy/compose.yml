@@ -40,10 +40,43 @@ services:
       # Entrar (ADR-012): el cliente OAuth de Google y la única cuenta que entra.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
       OWNER_GOOGLE_EMAIL: ${OWNER_GOOGLE_EMAIL:?falta OWNER_GOOGLE_EMAIL}
-    volumes: [audit-data:/data/audit]
+      # Las fotos de los tickets en curso, en su volumen, y el contenedor que las abre (ADR-011).
+      FILES_PATH: /data/files
+      IMAGES_URL: http://images:3100
+    volumes: [audit-data:/data/audit, files-data:/data/files]
     depends_on:
       db: { condition: service_healthy }
-    networks: [internal]
+      images: { condition: service_healthy }
+    networks: [internal, photos]
+  # Abre las fotos y los PDF de los tickets, aparte del servidor (ADR-011): con su propia imagen (sharp
+  # y poppler, sin el código del servidor), sin el .env, sin llegar a la base ni a internet (solo a la
+  # red `photos`, la del servidor), sin privilegios, con el disco de solo lectura y sus topes de
+  # memoria, procesador y procesos. Si una imagen armada para atacar lo comprometiera, solo vería la
+  # foto que se está abriendo.
+  images:
+    image: ${IMAGES_IMAGE:?falta IMAGES_IMAGE}
+    restart: unless-stopped
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    # Lo recibido mientras se trabaja (un PDF de un mail, sus páginas) y nada más.
+    tmpfs: ["/tmp:size=200m,mode=1777"]
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 64
+    environment:
+      IMAGES_PORT: "3100"
+      # Lo más que pesa lo que llega (un mail entero, 25 MB) y cuántos esperan además del que se
+      # trabaja: dos lecturas a la vez y las partes que llegan.
+      IMAGES_MAX_BYTES: "26214400"
+      IMAGES_WAITING: "4"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks: [photos]
   db:
     image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
     restart: unless-stopped
@@ -63,7 +96,11 @@ services:
 volumes:
   db-data:
   audit-data:
+  files-data:
 networks:
+  # La de las fotos: solo el servidor y el contenedor que las abre, sin salida a internet.
+  photos:
+    internal: true
   internal:
     ipam:
       # Las direcciones automáticas van de .128 en adelante; .10 queda fija para el Caddy. Otra red

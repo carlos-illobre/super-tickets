@@ -1,0 +1,13 @@
+{
+  "name": "@carlos-illobre/images",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./local": "./src/local.ts"
+  },
+  "dependencies": {
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  }
+}

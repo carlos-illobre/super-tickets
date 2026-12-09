@@ -42,6 +42,9 @@ export default defineConfig({
         // Solo habla con la cámara (getUserMedia, ImageCapture) y el canvas. Leer el QR, el tamaño y
         // el orden de las partes se prueban aparte.
         'packages/camera/src/device.ts',
+        // La entrada del contenedor images: solo llama a sharp y poppler. Lo que decide (formatos,
+        // topes, calidad) se prueba aparte.
+        'packages/images/src/worker-entry.ts',
         // Solo elige el control de pnpm check y sale con su resultado; los controles se prueban.
         'tools/cli.ts',
         '**/*.config.ts',

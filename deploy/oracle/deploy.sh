@@ -40,7 +40,8 @@ current=$(running_version || true)
 
 web=$(digest_of "ghcr.io/$REPO-web:$sha" || true)
 server=$(digest_of "ghcr.io/$REPO-server:$sha" || true)
-if [ -z "$web" ] || [ -z "$server" ]; then
+images=$(digest_of "ghcr.io/$REPO-images:$sha" || true)
+if [ -z "$web" ] || [ -z "$server" ] || [ -z "$images" ]; then
     # Puede ser que GitHub todavía no las publicó; si no, el error dice por qué no se pudo leer.
     say "no pude leer las imágenes de $sha en GHCR: $(docker buildx imagetools inspect "ghcr.io/$REPO-server:$sha" 2>&1 | tail -1)"
     exit 0
@@ -51,6 +52,7 @@ cp "$DIR/compose.yml" "$DIR/compose.yml.previous" 2>/dev/null || true
 curl -sfo "$DIR/compose.yml" "https://raw.githubusercontent.com/$REPO/$sha/deploy/compose.yml"
 set_env WEB_IMAGE "ghcr.io/$REPO-web@$web"
 set_env SERVER_IMAGE "ghcr.io/$REPO-server@$server"
+set_env IMAGES_IMAGE "ghcr.io/$REPO-images@$images"
 
 healthy() {
     for _ in $(seq 1 30); do [ "$(running_version || true)" = "$1" ] && return 0; sleep 4; done

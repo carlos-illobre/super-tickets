@@ -1,5 +1,5 @@
 # Despliegue (ADR-001, copiado de Ferrebress): cuando el control de una subida a main termina bien,
-# arma las dos imágenes para ARM, las publica en GitHub Container Registry con el commit y manda un
+# arma las tres imágenes para ARM, las publica en GitHub Container Registry con el commit y manda un
 # aviso vacío a ntfy. La máquina no recibe nada más: le pregunta a GitHub qué desplegar. El canal de
 # ntfy es un secreto, así no aparece en los registros públicos; si todavía no está cargado, el
 # despliegue avisa y termina bien, y la versión se baja corriendo deploy.sh en la máquina.
@@ -23,7 +23,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        image: [server, web]
+        image: [server, web, images]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
