@@ -12,7 +12,9 @@ import {
 import { UploadButton } from '../receipt-upload/UploadButton.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { ChartArt } from './ChartArt.tsx';
+import { MonthLabel } from './MonthLabel.tsx';
 import { SpendingCard } from './SpendingCard.tsx';
+import { Status } from './Status.tsx';
 import '../ui/List.css';
 import '../ui/Section.css';
 import './Spending.css';
@@ -75,17 +77,25 @@ const Months = ({ view, model }: { view: SpendingView; model: SpendingModel }) =
   </div>
 );
 
-const Inflation = ({ row }: { row: InflationRow }) => (
-  <div class="row infl">
-    <span class="main">
-      <b>
-        {row.title} {row.current && <span class="tag">{texts.current}</span>}
-      </b>
-      <small>{row.detail}</small>
-    </span>
-    {row.value && <span class="v num">{row.value}</span>}
-  </div>
-);
+// Una inflación con número abre de dónde sale (R2.8); la acumulada, sus meses.
+const Inflation = ({ row, model }: { row: InflationRow; model: SpendingModel }) =>
+  row.value === null ? (
+    <div class="row infl">
+      <MonthLabel row={row} />
+    </div>
+  ) : (
+    <button
+      type="button"
+      class="row infl"
+      onClick={() =>
+        row.month === 'accumulated' ? model.openAccumulated() : model.openInflation(row.month)
+      }
+    >
+      <MonthLabel row={row} />
+      <span class="v num">{row.value}</span>
+      <Icon name="chev" class="chev" />
+    </button>
+  );
 
 const Ready = ({ view, model }: { view: SpendingView; model: SpendingModel }) => (
   <>
@@ -96,9 +106,9 @@ const Ready = ({ view, model }: { view: SpendingView; model: SpendingModel }) =>
     {view.inflation ? (
       <div class="list">
         {view.inflation.rows.map((row) => (
-          <Inflation key={row.month} row={row} />
+          <Inflation key={row.month} row={row} model={model} />
         ))}
-        {view.inflation.accumulated && <Inflation row={view.inflation.accumulated} />}
+        {view.inflation.accumulated && <Inflation row={view.inflation.accumulated} model={model} />}
       </div>
     ) : (
       <div class="card">
@@ -110,16 +120,14 @@ const Ready = ({ view, model }: { view: SpendingView; model: SpendingModel }) =>
 );
 
 function Content({ model }: { model: SpendingModel }) {
-  if (model.state === 'loading')
-    return <div class="card spending-skeleton" role="status" aria-label={texts.loading} />;
-  if (model.state === 'failed')
+  if (model.state === 'loading' || model.state === 'failed')
     return (
-      <div class="empty">
-        <p>{texts.failed}</p>
-        <button type="button" class="btn" onClick={model.retry}>
-          {texts.retry}
-        </button>
-      </div>
+      <Status
+        state={model.state}
+        loading={texts.loading}
+        failed={texts.failed}
+        retry={model.retry}
+      />
     );
   if (model.state === 'none')
     return (

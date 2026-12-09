@@ -41,7 +41,7 @@ export function wireModules(options: ModulesOptions) {
     settings: settings.settings,
     stores: stores.stores,
   });
-  const analysis = analysisModule({ purchases: purchases.purchases });
+  const analysis = analysisModule({ purchases: purchases.purchases, products: products.products });
   const modules: ServerModule[] = [
     signInModule(options.signIn),
     settings.module,

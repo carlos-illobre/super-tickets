@@ -6,11 +6,6 @@
     margin-top: 0;
   }
 
-  .spending-skeleton {
-    height: 280px;
-    animation: appear 0s 0.5s both;
-  }
-
   .barlab {
     display: flex;
     gap: 2px;

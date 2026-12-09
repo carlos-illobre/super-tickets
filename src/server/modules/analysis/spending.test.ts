@@ -2,29 +2,11 @@
 // primera compra, lo que va del mes, la inflación del mes en curso y del anterior y la acumulada.
 import type { SpendingResponse } from '@supermercado/shared/contracts/analysis';
 import { describe, expect, it } from 'vitest';
+import { novemberRead, type Tools } from '../../testing/analysis.ts';
 import { diarcoRead, editing, purchasesServer } from '../../testing/purchases.ts';
-
-type Tools = Awaited<ReturnType<typeof purchasesServer>>;
 
 const spending = async (tools: Tools) =>
   (await (await tools.get('/api/analysis/spending')).json()) as SpendingResponse;
-
-// Noviembre: solo el cacao a $ 12.000 y la leche a $ 7.200 por 3.
-const novemberRead = () => {
-  const read = diarcoRead();
-  const [cocoa, , , , milk] = read.lines;
-  return {
-    ...read,
-    date: '2026-11-06',
-    receiptNumber: '02809-00100000',
-    totalCents: 1_920_000,
-    lines: [
-      { ...cocoa, amountCents: 1_200_000, unitPriceCents: 1_200_000, discounts: [] },
-      { ...milk, amountCents: 720_000, unitPriceCents: 240_000, discounts: [] },
-    ],
-    footerDiscounts: [],
-  } as ReturnType<typeof diarcoRead>;
-};
 
 describe('GET /api/analysis/spending', () => {
   it('sin compras no hay meses ni inflación', async () => {

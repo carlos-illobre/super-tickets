@@ -1,0 +1,18 @@
+/* De dónde sale la inflación de la maqueta 3: la inflación en grande pegada arriba y, en cada
+   renglón, la variación a la derecha. */
+@layer screens {
+  .inflation .spend {
+    margin-top: 0;
+  }
+
+  .inflation .row .end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+  }
+
+  .inflation .row .end b {
+    font-size: 16px;
+  }
+}

@@ -12,8 +12,8 @@ Ninguna. Lee por las fachadas de `purchases` (totales e ítems por mes) y `produ
 | Ruta | Sale |
 |---|---|
 | `GET /spending` | `{ today, firstMonth, months: [{ month, spentCents, purchaseCount, isCurrent }]` (hasta 12, desde la primera compra), `soFar: { spentCents, lastMonthSoFarCents, changePercent }`, `inflation: [{ month, isCurrent, hasPrevious, percent \| null, coveragePercent \| null }]` (el mes anterior y el en curso), `accumulated: { percent \| null, monthsWithNumber } }` (siempre «de 12»); sin compras, `firstMonth` nulo y lo demás vacío |
-| `GET /inflation/:month` | los productos que entraron: `[{ productId, name, previousPriceCents, priceCents, changePercent, contribution }]`, por aporte (R2.8) |
-| `GET /inflation` | la acumulada abierta en sus meses, con inflación y cobertura (R2.8) |
+| `GET /inflation/:month` | la inflación del mes como en `/spending`, con `today`, `firstMonth` y los productos que entraron: `products: [{ productId, name, previousPriceCents, priceCents, changePercent, contribution }]`, por aporte (R2.8); un mes mal escrito o posterior al en curso, `422 bad-month` |
+| `GET /inflation` | la acumulada abierta en los 12 meses: `{ percent, monthsWithNumber, months: [{ month, isCurrent, hasPrevious, percent, coveragePercent }] }`, el en curso al final (R2.6, R2.8) |
 
 Con unas 120 compras por año, las cuentas se hacen en memoria con los ítems de 13 meses (unos
 1.300), en una consulta.
@@ -32,8 +32,11 @@ Ninguno.
   a esta altura del mes pasado llevabas … (+8,5 %)», la inflación del mes con su cobertura o el texto
   de R2.5, y la acumulada «+38,4 % en 12 meses (con 10 de 12 meses)». Acciones: `openMonth(month)`
   (a Compras, R1.4), `openInflation(month)`, `openAccumulated()`.
-- **2 · De dónde sale la inflación (`useInflationSource`):** la lista por aporte; `openProduct(id)`;
-  en la acumulada, `openMonth(month)`.
+- **2 · De dónde sale la inflación (`useInflationSource`, `/spending/inflation/:month`):** el mes con
+  «anterior» y «siguiente» (desde el siguiente a la primera compra hasta el en curso), la inflación con
+  su cobertura y la lista por aporte. Los productos se abren en su evolución cuando exista Productos
+  (E9); hasta entonces, no se tocan. **La acumulada (`useAccumulated`, `/spending/inflation`):** los 12
+  meses, el más nuevo arriba; `open(month)` en los que tienen número.
 
 ## Cuentas (en `src/shared/analysis/`, puras)
 

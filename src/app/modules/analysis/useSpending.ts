@@ -1,13 +1,11 @@
 // El modelo de Gastos (07 · pantalla 1; diseño de analysis, «1 · Gastos»): se trae al abrirse y al
-// volver la conexión; sin ella, se ve lo último visto (00 · R3.2). Tocar una barra elige su mes.
-import { useStore } from '@carlos-illobre/app-kit/store';
-import type { SpendingResponse } from '@supermercado/shared/contracts/analysis';
-import { useEffect, useState } from 'preact/hooks';
-import { api } from '../../platform/api.ts';
-import { lastSeen } from '../../platform/last-seen.ts';
+// volver la conexión; sin ella, se ve lo último visto (00 · R3.2). Tocar una barra elige su mes; una
+// inflación abre de dónde sale (pantalla 2).
+import { useState } from 'preact/hooks';
 import { paths, router } from '../../platform/router.ts';
 import { analysisApi } from './api.ts';
 import { type SelectedView, type SpendingView, selectedView, spendingView } from './spending.ts';
+import { useLoaded } from './useLoaded.ts';
 
 export type SpendingModel = {
   // `none`: todavía no hay ninguna compra.
@@ -18,29 +16,15 @@ export type SpendingModel = {
   // «Cargar ticket» anda solo con conexión (00 · R2.1).
   canUpload: boolean;
   upload(): void;
+  openInflation(month: string): void;
+  openAccumulated(): void;
   retry(): void;
 };
 
 export function useSpending(): SpendingModel {
-  const online = useStore(api.online);
-  const [data, setData] = useState<SpendingResponse | undefined>(undefined);
-  const [failed, setFailed] = useState(false);
+  const { shown, missing, online, retry } = useLoaded('spending', analysisApi.spending);
   const [month, select] = useState<string | null>(null);
-
-  async function load() {
-    setFailed(false);
-    const result = await analysisApi.spending();
-    if (result.ok) return setData(result.data);
-    setFailed(true);
-  }
-
-  useEffect(() => {
-    if (online) void load();
-  }, [online]);
-
-  const shown = lastSeen.useLastSeen('spending', data);
   const ready = shown && shown.firstMonth !== null ? shown : undefined;
-  const missing = failed || !online ? 'failed' : 'loading';
   return {
     state: shown ? (ready ? 'ready' : 'none') : missing,
     view: ready && spendingView(ready),
@@ -48,6 +32,8 @@ export function useSpending(): SpendingModel {
     select,
     canUpload: online,
     upload: () => router.navigate(paths.camera),
-    retry: () => void load(),
+    openInflation: (inflation) => router.navigate(paths.inflation(inflation)),
+    openAccumulated: () => router.navigate(paths.accumulated),
+    retry,
   };
 }

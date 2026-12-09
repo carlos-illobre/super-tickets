@@ -1,9 +1,11 @@
 // La fachada del análisis (diseño de analysis): sin tablas; lee las compras por la fachada de
 // `purchases` y hace las cuentas de `src/shared/analysis` con lo que están hoy (07 · R2.9). Inicio
-// pide el gasto del mes (00 · R2.2); Gastos, sus rutas.
+// pide el gasto del mes (00 · R2.2); Gastos y de dónde sale la inflación, sus rutas (con los nombres
+// de `products`).
 import { soFar } from '@supermercado/shared/analysis';
 import { type LocalDate, monthOf, sameDayLastMonth } from '@supermercado/shared/time';
 import type { ServerModule } from '../../platform/modules.ts';
+import type { Products } from '../products/index.ts';
 import type { Purchases } from '../purchases/index.ts';
 import { addRoutes } from './routes.ts';
 
@@ -20,9 +22,10 @@ export type Analysis = {
   monthlySpending(today: LocalDate): Promise<MonthlySpending | null>;
 };
 
-export type AnalysisDeps = { purchases: Purchases };
+export type AnalysisDeps = { purchases: Purchases; products: Products };
 
-export function analysisModule({ purchases }: AnalysisDeps) {
+export function analysisModule(deps: AnalysisDeps) {
+  const { purchases } = deps;
   const analysis: Analysis = {
     async monthlySpending(today) {
       const first = await purchases.firstMonth();
@@ -34,7 +37,7 @@ export function analysisModule({ purchases }: AnalysisDeps) {
   };
   const module: ServerModule = {
     name: 'analysis',
-    register: (platform) => addRoutes(platform, purchases),
+    register: (platform) => addRoutes(platform, deps),
   };
   return { module, analysis };
 }

@@ -1,6 +1,11 @@
 // Gastos en las pruebas de la aplicación: lo que contesta el servidor, de agosto a diciembre de 2026,
 // con la inflación de diciembre y de noviembre y la acumulada (07; E03, E04, E06, E08, E12, E14).
-import type { InflationMonth, SpendingResponse } from '@supermercado/shared/contracts/analysis';
+import type {
+  AccumulatedSource,
+  InflationMonth,
+  InflationSource,
+  SpendingResponse,
+} from '@supermercado/shared/contracts/analysis';
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';
 
@@ -37,6 +42,52 @@ export const spendingOf = (change: Partial<SpendingResponse> = {}): SpendingResp
   ],
   accumulated: { percent: 5.06, monthsWithNumber: 2 },
   ...change,
+});
+
+// De dónde sale diciembre: el cacao aportó más que la leche (E08).
+export const sourceOf = (change: Partial<InflationSource> = {}): InflationSource => ({
+  ...inflationOf(),
+  today: '2026-12-08',
+  firstMonth: '2026-08',
+  products: [
+    {
+      productId: 'cocoa',
+      name: 'Cacao en polvo Nesquik 800 g',
+      previousPriceCents: 1_200_000,
+      priceCents: 1_315_875,
+      changePercent: 9.656,
+      contribution: 5.9,
+    },
+    {
+      productId: 'milk',
+      name: 'Leche La Serenísima entera ultra 1 L',
+      previousPriceCents: 240_000,
+      priceCents: 259_787.33,
+      changePercent: 8.244,
+      contribution: 3.2,
+    },
+  ],
+  ...change,
+});
+
+// Los 12 meses de la acumulada: hasta julio sin mes anterior, agosto el primero, septiembre con
+// número, octubre y noviembre sin productos para comparar y diciembre con número (E14).
+const numbers = { '2026-09': -3.7, '2026-12': 9.127 };
+
+export const accumulatedOf = (): AccumulatedSource => ({
+  percent: 5.06,
+  monthsWithNumber: 2,
+  months: Array.from({ length: 12 }, (_, index) => {
+    const month = `2026-${String(index + 1).padStart(2, '0')}`;
+    const percent = (numbers as Record<string, number>)[month] ?? null;
+    return inflationOf({
+      month,
+      isCurrent: month === '2026-12',
+      hasPrevious: month > '2026-08',
+      percent,
+      coveragePercent: percent === null ? null : 40,
+    });
+  }),
 });
 
 export async function openSpending(routes: Routes = {}) {

@@ -12,6 +12,9 @@ export const paths = {
   purchasesOf: (month: string) => `/purchases/month/${month}`,
   purchase: (id: string) => `/purchases/${id}`,
   spending: '/spending',
+  // De dónde sale la inflación de un mes, y la acumulada abierta en sus meses (07 · pantalla 2).
+  inflation: (month: string) => `/spending/inflation/${month}`,
+  accumulated: '/spending/inflation',
   review: (id: string) => `/review/${id}`,
   duplicate: (id: string) => `/duplicate/${id}`,
 } as const;
@@ -19,6 +22,9 @@ export const paths = {
 // El mes de `/purchases/month/:month`; en `/purchases`, ninguno: el en curso.
 export const monthOfPath = (path: string) =>
   path.startsWith(paths.purchasesOf('')) ? path.slice(paths.purchasesOf('').length) : null;
+
+// El mes de `/spending/inflation/:month`.
+export const inflationMonthOf = (path: string) => path.slice(paths.inflation('').length);
 
 // El id de la compra de `/purchases/:id`.
 export const purchaseIdOf = (path: string) => path.slice(paths.purchase('').length);

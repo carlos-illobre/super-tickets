@@ -1,0 +1,7 @@
+/* Dónde va a aparecer una pantalla del análisis mientras se trae: aparece recién al medio segundo. */
+@layer screens {
+  .analysis-skeleton {
+    height: 280px;
+    animation: appear 0s 0.5s both;
+  }
+}

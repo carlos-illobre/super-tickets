@@ -30,6 +30,12 @@ const screens = {
   spending: lazy('spending', () =>
     import('./analysis/Spending.tsx').then((loaded) => loaded.Spending),
   ),
+  inflation: lazy('inflation', () =>
+    import('./analysis/InflationSource.tsx').then((loaded) => loaded.InflationSource),
+  ),
+  accumulated: lazy('accumulated', () =>
+    import('./analysis/Accumulated.tsx').then((loaded) => loaded.Accumulated),
+  ),
   more: () => <More />,
   settings: lazy('settings', () =>
     import('./settings/Settings.tsx').then((loaded) => loaded.Settings),

@@ -43,5 +43,5 @@ export const spendingKit = {
     ]),
   oneMoreMonth: () => text(main(), '.card .strong'),
   message: () => text(main(), '.empty p'),
-  press: (name: string) => userEvent.click(within(main()).getByRole('button', { name })),
+  press: (name: string | RegExp) => userEvent.click(within(main()).getByRole('button', { name })),
 };

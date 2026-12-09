@@ -26,6 +26,26 @@ export const texts = {
     `No hay productos comprados en ${previous} y en ${month} para comparar`,
   accumulated: 'En 12 meses',
   accumulatedDetail: (count: number) => `Acumulada, con ${count} de 12 meses`,
+  // De dónde sale la inflación (pantalla 2, R2.8).
+  inflationLoading: 'Cargando de dónde sale la inflación',
+  inflationFailed: 'No se pudo traer la inflación. Revisá la conexión.',
+  against: (month: string) => `contra ${month}`,
+  sourceCoverage: [
+    'Calculada con productos que suman el ',
+    ' de lo que compraste. Cada precio es antes de los descuentos.',
+  ],
+  products: 'De dónde sale · primero lo que más aportó',
+  prices: (before: string, previous: string, now: string, price: string) =>
+    `${before}. ${previous} → ${now}. ${price}`,
+  // La acumulada abierta en sus meses (R2.6, R2.8).
+  accumulatedScreen: 'Inflación en 12 meses',
+  chained: ['Encadena los meses que tienen número: ', '.'],
+  ofTwelve: (count: number) => `${count} de 12`,
+  monthsInside: 'Los meses que la forman',
+  noPreviousMonth: 'Sin mes anterior para comparar',
+  noProducts: 'Sin productos para comparar',
+  monthCoverage: (percent: string) => `Cobertura: ${percent} de lo comprado`,
+  noNumber: '—',
   // El gasto del mes (R1.3).
   soFar: 'A esta altura del mes pasado llevabas',
   firstMonth: 'Es tu primer mes: todavía no hay con qué comparar.',
