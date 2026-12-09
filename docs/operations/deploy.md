@@ -206,7 +206,13 @@ cuesta).
 ### Probar
 
 1. En el celular, tocar «Cargar ticket», sacarle una foto a un ticket y tocar «Leer ticket».
-2. En Inicio aparece «Leyendo…» con sus tres pasos, que se van tildando.
+2. En Inicio aparece «Leyendo…» con sus tres pasos, que se van tildando, y al terminar «Para
+   revisar» con el comercio y el total (guardarlo solo llega con la entrega 4).
+3. En Más, Configuración: «Lo que cuesta leer tickets» dice el gasto del mes; tocándolo, cada
+   lectura con su costo.
+4. Sin conexión (modo avión), «Cargar ticket» se apaga y dice por qué.
+5. Sin saldo: con la clave de un saldo en cero, el ticket queda «No se pudo leer: la cuenta de la IA
+   no tiene saldo…» con «Reintentar»; después de cargar saldo, «Reintentar» lo lee.
 
 ## Si algo no anda
 
