@@ -1,0 +1,9 @@
+{
+  "name": "@carlos-illobre/theme",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./boot": "./src/boot.ts"
+  }
+}

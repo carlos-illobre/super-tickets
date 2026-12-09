@@ -1,0 +1,21 @@
+/* El encabezado de Inicio, como la marca de la maqueta 2. */
+@layer screens {
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 2px 14px;
+  }
+
+  .brand .logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand h1 {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+}

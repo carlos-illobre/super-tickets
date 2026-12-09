@@ -1,0 +1,20 @@
+// El conductor de Inicio para las pruebas (ADR-005): sabe cómo está armada la vista, así las pruebas
+// tocan como la persona. El selector de día y noche guarda su botón en su propia raíz (Shadow DOM),
+// donde las búsquedas por rol no llegan.
+import { userEvent } from '@testing-library/user-event';
+
+const switchButton = () => {
+  const selector = document.querySelector('selector-nocturno');
+  const button = selector?.shadowRoot?.querySelector<HTMLButtonElement>('button[role="switch"]');
+  if (!button) throw new Error('No está el selector de día y noche');
+  return button;
+};
+
+export const homeKit = {
+  // Si el selector se ve de noche, y su nombre para los lectores de pantalla.
+  themeSwitch: () => ({
+    dark: switchButton().getAttribute('aria-checked') === 'true',
+    label: switchButton().getAttribute('aria-label'),
+  }),
+  toggleTheme: () => userEvent.click(switchButton()),
+};

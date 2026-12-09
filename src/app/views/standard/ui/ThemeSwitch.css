@@ -1,0 +1,14 @@
+/* El selector de día y noche, como en la maqueta 2: chico (110 × 44 px), con el foco del color de
+   marca y el borde más suave sobre el fondo oscuro. */
+@layer pieces {
+  selector-nocturno {
+    font-size: 10px;
+    flex: none;
+    --sn-foco: var(--accent);
+  }
+
+  [data-theme="dark"] selector-nocturno {
+    --sn-borde-luz: rgba(255, 255, 255, 0.1);
+    --sn-borde-sombra: rgba(0, 0, 0, 0.5);
+  }
+}

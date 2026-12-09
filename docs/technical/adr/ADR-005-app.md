@@ -16,7 +16,8 @@ los componentes (XII). La maqueta aprobada es la 2, en un solo archivo HTML.
 | | React (como Cocinadas) | El más usado | Más peso; `app-kit` tendría que servir a dos bibliotecas |
 | | Sin biblioteca | Lo más liviano | Hay que inventar cómo actualizar la pantalla |
 | Armado | **Vite** | Rápido; parte el código por módulo y lo baja recién al abrirlo | — |
-| Instalable | **PWA con `vite-plugin-pwa`** | Se instala sin tienda; la versión nueva se toma al abrir de nuevo (00 · R1.5) | — |
+| Instalable | **PWA con un service worker propio** (`sw.ts` con `packages/app-kit`), como Ferrebress | Se instala sin tienda; la versión nueva se toma al abrir de nuevo (00 · R1.5); guarda solo el armazón, que es lo que se decidió abajo | Hay que mantenerlo (unas 100 líneas, probadas) |
+| | `vite-plugin-pwa` (Workbox) | Hecho | Por defecto guarda de antemano todos los pedazos; ajustarlo a «solo el armazón» y a «la versión nueva espera hasta que la aplicación la pide» es configurar casi lo mismo que escribirlo |
 | Estilos | **CSS común con variables y `@layer`** | Los tokens de la maqueta 2 pasan tal cual; cambiar la estética es tocar CSS | Cuidar los nombres de clase |
 | Piezas | **Propias**, copiadas de la maqueta 2 | Tienen el aspecto aprobado | Las difíciles (hojas que suben, zoom) se hacen siguiendo las guías WAI-ARIA |
 

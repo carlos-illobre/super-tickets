@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/types/app-kit",
+    "rootDir": ".",
+    "lib": ["es2024", "dom", "dom.iterable", "webworker"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

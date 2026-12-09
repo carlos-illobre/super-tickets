@@ -1,0 +1,9 @@
+{
+  "name": "@carlos-illobre/app-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./service-worker": "./src/service-worker/index.ts",
+    "./update": "./src/update.ts"
+  }
+}

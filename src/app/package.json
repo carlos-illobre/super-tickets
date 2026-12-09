@@ -1,0 +1,24 @@
+{
+  "name": "@supermercado/app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@carlos-illobre/app-kit": "workspace:*",
+    "@carlos-illobre/theme": "workspace:*",
+    "@supermercado/shared": "workspace:*",
+    "preact": "11.0.2",
+    "selector-nocturno": "git+https://github.com/carlos-illobre/selector-nocturno.git#8f0aad90da8a6345b6d37147cbc30ae4273de8d5"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@testing-library/preact": "3.2.6",
+    "@testing-library/user-event": "14.6.8",
+    "happy-dom": "21.0.4",
+    "vite": "8.3.5"
+  }
+}
