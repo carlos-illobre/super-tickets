@@ -26,4 +26,10 @@ export const texts = {
   // Las flechas de los meses (Compras, Gastos y lo que cuesta leer tickets).
   previousMonth: 'Mes anterior',
   nextMonth: 'Mes siguiente',
+  // La hoja para cambiar un nombre (un producto, un comercio, una sucursal).
+  emptyName: 'El nombre no puede quedar vacío',
+  done: 'Listo',
+  close: 'Cerrar',
+  nameChanged: 'Nombre cambiado',
+  undo: 'Deshacer',
 };

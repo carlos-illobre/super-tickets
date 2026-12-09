@@ -138,3 +138,22 @@ export const internalCodesOf = async (db: Db, id: string) =>
       .orderBy('key')
       .execute()
   ).map((row) => row.key);
+
+// El nombre nuevo, con la versión que se vio; nada si no coincide (R2.1).
+export const renameProduct = (
+  db: Db,
+  {
+    id,
+    version,
+    name,
+    searchText,
+  }: { id: string; version: number; name: string; searchText: string },
+) =>
+  db
+    .updateTable('products.products')
+    .set({ name, search_text: searchText, version: sql`version + 1` })
+    .where('id', '=', id)
+    .where('version', '=', version)
+    .where('orphaned_at', 'is', null)
+    .returning(['id', 'name', 'unit', 'barcode', 'store_id', 'search_text', 'version'])
+    .executeTakeFirst();

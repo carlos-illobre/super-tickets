@@ -7,8 +7,8 @@ import {
   reviewTexts as texts,
 } from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { EditSheet } from '../ui/Sheet.tsx';
 import '../ui/Button.css';
-import '../ui/Sheet.css';
 import './ReviewSheet.css';
 
 const Field = ({ input, sheet }: { input: SheetInput; sheet: SheetModel }) => (
@@ -95,36 +95,24 @@ const Discounts = ({ sheet }: { sheet: SheetModel }) => (
 );
 
 export const ReviewSheet = ({ sheet }: { sheet: SheetModel }) => (
-  <div class="sheet">
-    <button
-      type="button"
-      class="scrim"
-      tabIndex={-1}
-      aria-label={texts.close}
-      onClick={sheet.close}
-    />
-    <div class="panel" role="dialog" aria-modal="true" aria-label={sheet.title}>
-      <h3>{sheet.title}</h3>
-      {sheet.note && <p class="q">{sheet.note}</p>}
-      <Fields sheet={sheet} />
-      {sheet.discounts && <Discounts sheet={sheet} />}
-      {sheet.error && (
-        <p class="err" role="alert">
-          <Icon name="alert" />
-          <span>{sheet.error}</span>
-        </p>
-      )}
-      <div class="stack">
-        <button type="button" class="btn primary block" onClick={sheet.done}>
-          {texts.done}
+  <EditSheet
+    title={sheet.title}
+    error={sheet.error}
+    done={texts.done}
+    close={texts.close}
+    onDone={sheet.done}
+    onClose={sheet.close}
+    after={
+      sheet.removeLabel && (
+        <button type="button" class="link-btn danger" onClick={sheet.remove}>
+          <Icon name="trash" />
+          {sheet.removeLabel}
         </button>
-        {sheet.removeLabel && (
-          <button type="button" class="link-btn danger" onClick={sheet.remove}>
-            <Icon name="trash" />
-            {sheet.removeLabel}
-          </button>
-        )}
-      </div>
-    </div>
-  </div>
+      )
+    }
+  >
+    {sheet.note && <p class="q">{sheet.note}</p>}
+    <Fields sheet={sheet} />
+    {sheet.discounts && <Discounts sheet={sheet} />}
+  </EditSheet>
 );

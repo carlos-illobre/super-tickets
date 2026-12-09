@@ -34,4 +34,9 @@ export const texts = {
   itsPurchases: 'Sus compras',
   unread: 'sin leer',
   discount: 'Descuento',
+  renameTitle: 'Nombre del producto',
+  renameLabel: 'Cómo querés verlo',
+  renameFailed: 'No se pudo cambiar el nombre. Revisá la conexión.',
+  changedElsewhere: 'El producto cambió en otro celular: se ve como quedó.',
+  offline: 'Sin conexión se mira, pero no se cambia.',
 };

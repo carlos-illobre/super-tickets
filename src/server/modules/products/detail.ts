@@ -13,9 +13,12 @@ import type { ListDeps } from './list.ts';
 export async function productOf(
   deps: ListDeps,
   record: ProductRecord,
-  stores: Map<string, StoreSummary>,
+  storeNames?: Map<string, StoreSummary>,
 ): Promise<Product> {
   const codes = record.barcode === null ? await internalCodesOf(deps.db, record.id) : [];
+  const stores =
+    storeNames ??
+    (record.store_id === null ? new Map() : await deps.stores.summaries([record.store_id]));
   return {
     id: record.id,
     name: record.name,

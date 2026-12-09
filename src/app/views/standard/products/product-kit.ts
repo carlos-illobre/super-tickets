@@ -25,6 +25,20 @@ export const productKit = {
     purchases().map((row) =>
       [...row.querySelectorAll('b, small')].map((part) => String(part.textContent)),
     ),
+  // La hoja del nombre: escribir, «Listo», el error y tocar afuera.
+  rename: () => userEvent.click(within(main()).getByRole('button', { name: /^Nombre/ })),
+  canRename: () =>
+    !(within(main()).getByRole('button', { name: /^Nombre/ }) as HTMLButtonElement).disabled,
+  sheet: () => screen.queryByRole('dialog', { name: 'Nombre del producto' }),
+  typeName: async (name: string) => {
+    const input = within(screen.getByRole('dialog')).getByLabelText('Cómo querés verlo');
+    await userEvent.clear(input);
+    await userEvent.type(input, name);
+  },
+  done: () =>
+    userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Listo' })),
+  sheetError: () => screen.queryByRole('alert')?.textContent ?? null,
+  closeSheet: () => userEvent.click(screen.getByRole('button', { name: 'Cerrar' })),
   message: () => text(main(), '.purchase-empty p'),
   // Toca la franja de un mes del gráfico, por lo que dice su título: «Noviembre 2026: $ 2.400,00».
   choose: (title: string) =>

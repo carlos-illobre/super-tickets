@@ -32,7 +32,7 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 |---|---|---|
 | `GET /?q=texto` | — | `{ products }`: hasta 50 `{ id, name, unit, storeName, lastUnitPriceCents, purchaseCount, searchText }`, del comprado más recientemente al más viejo (R4.2). `storeName` es nulo si tiene código de barras y se compró en más de un comercio («varios comercios», R4.3); `searchText` es lo que encuentra la búsqueda, para buscar sin conexión en lo último visto. `q` de más de 100 caracteres: `422 bad-query`. Tres consultas: los productos (o, sin `q`, las compras primero), las compras y los comercios |
 | `GET /:id` | — | `{ today, product, months, lastChange, yearChangePercent, purchases }`: el producto (`code` y `codeKind`: el de barras, los internos o ninguno; `storeName` solo sin código de barras), el precio de cada mes con compras de los últimos 12 con su cambio contra el anterior, el último cambio y el de 12 meses (R5.3), y sus compras, la más nueva arriba, con la cadena impresa en su ticket (R5.4; 05 · R1.7). Uno marcado sin compras, o que no existe: `404 not-found` |
-| `PATCH /:id` | `{ name, version }` | `{ product, undo }` (R2.1) |
+| `PATCH /:id` | `{ name, version }` | `{ product, undo }` (R2.1): el nombre sin espacios de más, de 1 a 120 caracteres (si no, `400`); `search_text` suma el nombre nuevo, así lo de antes se sigue encontrando; `undo` es el nombre de antes con la versión nueva. Otra versión: `409 stale`; uno que no existe: `404 not-found` |
 | `GET /:id/merge-candidates` | — | los productos del mismo comercio sin código de barras (R3.1) |
 | `POST /merge` | `{ keepId, removeId }` | el producto unido; `422 not-mergeable` si alguno tiene código de barras o son de comercios distintos (R3.2, R3.3) |
 

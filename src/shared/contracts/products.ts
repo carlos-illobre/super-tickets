@@ -1,5 +1,6 @@
-// La forma de lo que sale por /api/products (diseño de products): la lista y el buscador (06 · R4) y
-// el detalle con la evolución del precio (R5). Lo valida la aplicación al leer la respuesta.
+// La forma de lo que entra y sale por /api/products (diseño de products): la lista y el buscador
+// (06 · R4), el detalle con la evolución del precio (R5) y cambiar el nombre (R2.1). Lo valida la
+// aplicación al leer la respuesta y el servidor al recibir un cambio.
 import * as z from 'zod/mini';
 import { chain } from './purchases.ts';
 
@@ -74,3 +75,14 @@ export const productDetail = z.object({
   purchases: z.array(productPurchase),
 });
 export type ProductDetail = z.infer<typeof productDetail>;
+
+// PATCH /:id: el nombre nuevo, con la versión que se vio (R2.1). Devuelve el producto como quedó y
+// el cambio inverso, listo para mandar con «Deshacer».
+export const maxNameLength = 120;
+export const renameBody = z.object({
+  name: z.string().check(z.trim(), z.minLength(1), z.maxLength(maxNameLength)),
+  version: z.int(),
+});
+export type RenameBody = z.infer<typeof renameBody>;
+export const renameResult = z.object({ product, undo: renameBody });
+export type RenameResult = z.infer<typeof renameResult>;
