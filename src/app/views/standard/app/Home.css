@@ -62,4 +62,17 @@
     width: 64px;
     height: 64px;
   }
+
+  /* «También podés reenviar un ticket por mail», con «Ver cómo» (maqueta 3). */
+  .first-mail {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .first-mail p {
+    flex: 1;
+    font-size: 14px;
+  }
 }

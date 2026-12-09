@@ -59,7 +59,9 @@
     color: var(--ink-2);
   }
 
-  .row .lead {
+  /* También fuera de una fila, como en Inicio la primera vez. */
+  .row .lead,
+  .lead.alone {
     width: 40px;
     height: 40px;
     border-radius: var(--r-sm);

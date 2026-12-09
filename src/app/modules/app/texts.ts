@@ -16,6 +16,8 @@ export const texts = {
   homeFailed: 'No se pudo traer Inicio. Revisá la conexión.',
   retry: 'Reintentar',
   firstTicket: 'Sacale una foto a tu primer ticket',
+  byMail: 'También podés reenviar un ticket por mail.',
+  seeHow: 'Ver cómo',
   more: 'Más',
   stores: 'Comercios',
   storesSummary: 'Dónde comprás y sus sucursales',

@@ -34,7 +34,6 @@ function Images({ model, texts }: { model: Viewer; texts: ViewerTexts }) {
   return (
     <>
       {model.images.map((image, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: la lista no cambia mientras se ve.
         <figure key={index}>
           {image.url === null ? (
             <pre class="text-copy">{image.text}</pre>

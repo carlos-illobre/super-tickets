@@ -18,6 +18,10 @@ export type HomeModel = {
   upload(): void;
   // Sin ninguna compra todavía (00 · R2.4).
   firstTime: boolean;
+  // La primera vez, si el servidor tiene buzón: «También podés reenviar un ticket por mail», con
+  // «Ver cómo», que lleva a la dirección en Configuración (R2.4; 08 · R5.1).
+  byMail: boolean;
+  seeMail(): void;
   // El gasto del mes, con lo del mes pasado a esta altura (R2.2); sin compras, nada.
   spending: SpendingCardView | null;
   // Tocar el gasto del mes lleva a Gastos (00 · R2.2).
@@ -58,6 +62,8 @@ export function useHome(): HomeModel {
     canUpload: online,
     upload: () => router.navigate(paths.camera),
     firstTime: home ? !home.hasPurchases : false,
+    byMail: home ? !home.hasPurchases && home.receiptsAddress !== null : false,
+    seeMail: () => router.navigate(paths.settings),
     spending: home?.monthlySpending ? spendingCard(home.monthlySpending, home.today) : null,
     openSpending: () => router.navigate(paths.spending),
     retry: () => void load(),

@@ -81,6 +81,7 @@ export function wireModules(options: ModulesOptions) {
       upload: upload.upload,
       purchases: purchases.purchases,
       analysis: analysis.analysis,
+      settings: settings.settings,
     }),
   ];
   return { modules, purchases: purchases.purchases };

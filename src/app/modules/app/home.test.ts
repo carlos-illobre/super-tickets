@@ -22,11 +22,26 @@ describe('Inicio', () => {
     await waitFor(() => expect(homeKit.firstTime()).toBe(true));
   });
 
+  it('app-E19: con el buzón en el servidor, también «También podés reenviar un ticket por mail», y «Ver cómo» lleva a Configuración (R2.4)', async () => {
+    fakeServer({ 'GET /api/home': [200, { ...homeData, receiptsAddress: 'tickets@example.net' }] });
+    await openSignedIn();
+    await waitFor(() => expect(homeKit.byMail()).toBe(true));
+    await homeKit.seeMail();
+    expect(location.pathname).toBe('/settings');
+  });
+
+  it('sin buzón en el servidor, no lo ofrece', async () => {
+    await openSignedIn();
+    await waitFor(() => expect(homeKit.firstTime()).toBe(true));
+    expect(homeKit.byMail()).toBe(false);
+  });
+
   it('con compras, no lo dice', async () => {
     fakeServer({ 'GET /api/home': [200, { ...homeData, hasPurchases: true }] });
     await openSignedIn();
     await waitFor(() => expect(homeKit.loading()).toBe(false));
     expect(homeKit.firstTime()).toBe(false);
+    expect(homeKit.byMail()).toBe(false);
   });
 
   it('app-E01: con compras, el gasto del mes debajo de «Cargar ticket», con lo del mes pasado a esta altura; tocarlo lleva a Gastos', async () => {

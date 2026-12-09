@@ -1,5 +1,6 @@
 // Inicio desde el servidor (00 · pantalla 1; diseño de app): un solo pedido, con sesión.
 import { describe, expect, it } from 'vitest';
+import { mailServer, receiptsAddress } from '../../testing/mail.ts';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
 import { signInServer, signInWithGoogle } from '../../testing/sign-in.ts';
 
@@ -17,6 +18,12 @@ describe('GET /api/home', () => {
       pending: { receipts: [], notices: [] },
     });
     await server.close();
+  });
+
+  it('app-E19: con el buzón configurado, trae la dirección para reenviar los tickets (R2.4)', async () => {
+    const mail = await mailServer();
+    const home = await (await mail.json('GET', '/api/home')).json();
+    expect(home.receiptsAddress).toBe(receiptsAddress);
   });
 
   it('app-E01: con compras, trae el gasto del mes y lo del mes pasado a esta altura', async () => {

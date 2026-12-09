@@ -19,6 +19,8 @@ export const homeKit = {
   }),
   toggleTheme: () => userEvent.click(switchButton()),
   firstTime: () => screen.queryByText('Sacale una foto a tu primer ticket') !== null,
+  byMail: () => screen.queryByText('También podés reenviar un ticket por mail.') !== null,
+  seeMail: () => userEvent.click(screen.getByRole('button', { name: 'Ver cómo' })),
   loading: () => screen.queryByLabelText('Cargando Inicio') !== null,
   failed: () => screen.queryByText(/^No se pudo traer Inicio/) !== null,
   retry: () => userEvent.click(screen.getByRole('button', { name: 'Reintentar' })),
