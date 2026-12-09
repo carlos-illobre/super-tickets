@@ -13,7 +13,7 @@ correr código en línea en la página (`script-src 'self'`).
 ## Decisión
 
 - **`selector-nocturno` como dependencia,** desde GitHub y fijado al commit
-  `8f0aad90da8a6345b6d37147cbc30ae4273de8d5` (licencia 0BSD). Se carga con la vista (es un componente
+  `b0a390dfb9ec7af831e0708a54888fbcd5b472da` (licencia 0BSD), la primera versión que no usa estilos en línea y anda con `style-src 'self'`. Se carga con la vista (es un componente
   web: Preact lo usa como cualquier etiqueta); su evento `change` avisa al modelo.
 - **`packages/theme`** hace lo que no es del negocio:
   - `theme-boot.js`, un archivo chico que el `index.html` carga **sin `defer`, en el `<head>`, antes

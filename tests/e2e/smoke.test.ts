@@ -43,7 +43,6 @@ test('abre con el tema del sistema y el selector lo cambia', async ({ page }) =>
 });
 
 test('la política de contenido no bloquea nada', async ({ page }) => {
-  test.fail(true, 'el selector nocturno ubica estrellas y cráteres con estilos en línea');
   const blocked: string[] = [];
   page.on('console', (message) => {
     if (/Content Security Policy/i.test(message.text())) blocked.push(message.text());

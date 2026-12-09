@@ -12,7 +12,7 @@
     "@carlos-illobre/theme": "workspace:*",
     "@supermercado/shared": "workspace:*",
     "preact": "11.0.2",
-    "selector-nocturno": "git+https://github.com/carlos-illobre/selector-nocturno.git#8f0aad90da8a6345b6d37147cbc30ae4273de8d5"
+    "selector-nocturno": "git+https://github.com/carlos-illobre/selector-nocturno.git#b0a390dfb9ec7af831e0708a54888fbcd5b472da"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
