@@ -48,4 +48,43 @@ export function productsAndStores() {
       'Leche entera Serenísima 1 L',
     );
   });
+
+  test('stores-E01, E03, E17: Más → Comercios muestra Diarco Barrio con su logo, su CUIT y su sucursal; se le cambia el nombre y «Deshacer» lo vuelve', async ({
+    context,
+    page,
+  }) => {
+    await prepare(context);
+    await signIn(page);
+    await page
+      .getByRole('navigation', { name: 'Menú' })
+      .getByRole('button', { name: 'Más' })
+      .click();
+    await page.getByRole('button', { name: /^Comercios/ }).click();
+    const stores = page.getByRole('main', { name: 'Comercios' });
+    const row = stores.locator('.list .row');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.main b')).toHaveText('Diarco Barrio');
+    // El logo de Diarco se baja y se ve (R1.6).
+    const logo = row.locator('.store-mark.logo img');
+    await expect(logo).toBeVisible();
+    await expect
+      .poll(() => logo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+    await row.click();
+
+    const store = page.getByRole('main', { name: 'Diarco Barrio' });
+    await expect(store.locator('.facts .v.num')).toHaveText('30-60737179-9');
+    await expect(store.locator('.branches .row b')).toHaveText('383 · Av. San Martin 546');
+
+    // stores-E03: «Diarco», con «Deshacer»; el logo sigue (E17).
+    await store.getByRole('button', { name: /^Nombre/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Nombre del comercio' });
+    await sheet.getByRole('textbox').fill('Diarco');
+    await sheet.getByRole('button', { name: 'Listo' }).click();
+    const renamed = page.getByRole('main', { name: 'Diarco' });
+    await expect(renamed.locator('.named .name > span')).toHaveText('Diarco');
+    await expect(renamed.locator('.named .store-mark.logo img')).toBeVisible();
+    await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click();
+    await expect(page.getByRole('main', { name: 'Diarco Barrio' })).toBeVisible();
+  });
 }
