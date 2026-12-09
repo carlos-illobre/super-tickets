@@ -1,0 +1,11 @@
+{
+  "name": "@carlos-illobre/spreadsheet",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "xlsx": "file:vendor/xlsx-0.20.3.tgz"
+  }
+}

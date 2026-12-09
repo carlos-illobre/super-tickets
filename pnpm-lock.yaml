@@ -136,6 +136,12 @@ importers:
         specifier: 21.0.4
         version: 21.0.4
 
+  packages/spreadsheet:
+    dependencies:
+      xlsx:
+        specifier: file:vendor/xlsx-0.20.3.tgz
+        version: file:packages/spreadsheet/vendor/xlsx-0.20.3.tgz
+
   packages/storage:
     dependencies:
       kysely:
@@ -2351,6 +2357,12 @@ packages:
       utf-8-validate:
         optional: true
 
+  xlsx@file:packages/spreadsheet/vendor/xlsx-0.20.3.tgz:
+    resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: file:packages/spreadsheet/vendor/xlsx-0.20.3.tgz}
+    version: 0.20.3
+    engines: {node: '>=0.8'}
+    hasBin: true
+
   xml-naming@0.3.1:
     resolution: {integrity: sha512-EJ9yNAfjrIz2z7chbVlj4CD3HkPxXNPD6U6LzhKEfIFlRmEHtl7CN6C0qdPGL4hplTuj2wePPgIZN8aklE/2Og==}
     engines: {node: '>=16.0.0'}
@@ -4366,6 +4378,8 @@ snapshots:
   why-is-node-running@3.2.1: {}
 
   ws@8.23.1: {}
+
+  xlsx@file:packages/spreadsheet/vendor/xlsx-0.20.3.tgz: {}
 
   xml-naming@0.3.1: {}
 
