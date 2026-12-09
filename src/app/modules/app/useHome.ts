@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { paths, router } from '../../platform/router.ts';
 import { signedIn } from '../../shell/session.ts';
+import { type SpendingCardView, spendingCard } from '../analysis/index.ts';
 import { showPending } from '../receipt-upload/index.ts';
 
 export type HomeModel = {
@@ -17,6 +18,8 @@ export type HomeModel = {
   upload(): void;
   // Sin ninguna compra todavía (00 · R2.4).
   firstTime: boolean;
+  // El gasto del mes, con lo del mes pasado a esta altura (R2.2); sin compras, nada.
+  spending: SpendingCardView | null;
   retry(): void;
 };
 
@@ -53,6 +56,7 @@ export function useHome(): HomeModel {
     canUpload: online,
     upload: () => router.navigate(paths.camera),
     firstTime: home ? !home.hasPurchases : false,
+    spending: home?.monthlySpending ? spendingCard(home.monthlySpending, home.today) : null,
     retry: () => void load(),
   };
 }

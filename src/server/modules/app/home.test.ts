@@ -1,5 +1,6 @@
 // Inicio desde el servidor (00 · pantalla 1; diseño de app): un solo pedido, con sesión.
 import { describe, expect, it } from 'vitest';
+import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
 import { signInServer, signInWithGoogle } from '../../testing/sign-in.ts';
 
 describe('GET /api/home', () => {
@@ -16,6 +17,28 @@ describe('GET /api/home', () => {
       pending: { receipts: [], notices: [] },
     });
     await server.close();
+  });
+
+  it('app-E01: con compras, trae el gasto del mes y lo del mes pasado a esta altura', async () => {
+    const tools = await purchasesServer();
+    const home = async () =>
+      (await (await tools.get('/api/home')).json()).monthlySpending as Record<string, unknown>;
+    await tools.save(diarcoRead());
+    // El primer mes: no hay con qué comparar.
+    expect(await home()).toEqual({
+      spentCents: 7_708_215,
+      lastMonthSoFarCents: 0,
+      changePercent: null,
+      isFirstMonth: true,
+    });
+    // Del 1 al 8 de noviembre cuenta; el 9, no.
+    const november = (date: string, receiptNumber: string, totalCents: number) =>
+      tools.save({ ...diarcoRead(), date, receiptNumber, totalCents, lines: [] });
+    await november('2026-11-08', '1-1', 5_000_000);
+    await november('2026-11-09', '1-2', 1_000_000);
+    const spending = await home();
+    expect(spending).toMatchObject({ lastMonthSoFarCents: 5_000_000, isFirstMonth: false });
+    expect(spending.changePercent).toBeCloseTo(54.16, 2);
   });
 
   it('sin entrar, contesta session-closed', async () => {

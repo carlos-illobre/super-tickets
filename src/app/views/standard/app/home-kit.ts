@@ -25,5 +25,16 @@ export const homeKit = {
   upload: () => userEvent.click(screen.getByRole('button', { name: 'Cargar ticket' })),
   canUpload: () => !screen.getByRole('button', { name: 'Cargar ticket' }).hasAttribute('disabled'),
   uploadHint: () => screen.queryByText(/^Hace falta conexión/)?.textContent ?? null,
+  // El gasto del mes: el mes, el importe y lo del mes pasado, como se leen.
+  spending: () => {
+    const card = document.querySelector('main .spend');
+    return (
+      card && [
+        card.querySelector('.lab')?.textContent,
+        card.querySelector('.amt')?.textContent,
+        card.querySelector('p')?.textContent,
+      ]
+    );
+  },
   isOpen: () => screen.queryByRole('main', { name: 'Inicio' }) !== null,
 };

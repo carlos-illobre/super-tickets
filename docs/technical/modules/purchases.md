@@ -43,8 +43,10 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
   corregida»; devuelve el cambio inverso (`correct.ts`).
 - `remove(id, version)`: borra con la versión que se vio (`404`, `409 stale`); el reemplazo (03 ·
   R5.4) usa lo mismo sin versión, dentro de su transacción (`remove.ts`).
-- Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
-  to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
+- Para `analysis` (`facts.ts`): `firstMonth()`, `totals(from, to)` (fecha y total impreso de las
+  compras de un tramo de días) e `items(from, to)` (producto, mes, importe antes de los descuentos y
+  cantidad de los ítems de un tramo de meses), cada uno en una consulta.
+- Para `export` y, por su `PurchaseFacts`, `products` y `stores`: `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
   último precio, comercios, última compra), `storeStats(storeId)` (compras por sucursal y sin
   sucursal, con la última fecha), `allForExport()`: todo en lote, sin una consulta por fila.
 - **Lo que queda sin compras:** al guardar, corregir y borrar, calcula qué productos, comercios y

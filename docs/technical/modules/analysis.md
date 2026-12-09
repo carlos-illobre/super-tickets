@@ -18,6 +18,10 @@ Ninguna. Lee por las fachadas de `purchases` (totales e ítems por mes) y `produ
 Con unas 120 compras por año, las cuentas se hacen en memoria con los ítems de 13 meses (unos
 1.300), en una consulta.
 
+La fachada da `monthlySpending(today)` para Inicio (00 · R2.2): lo de `soFar` y si el mes en curso es
+el de la primera compra (`isFirstMonth`: «Es tu primer mes: todavía no hay con qué comparar.»); sin
+compras, `null`.
+
 ## Eventos
 
 Ninguno.

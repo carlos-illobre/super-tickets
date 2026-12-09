@@ -2,7 +2,13 @@
 // mes con cuántas compras y su total, si se puede ir al anterior o al siguiente, y cada compra con su
 // cadena, su sucursal, la marca «no cierra», el total y cuándo.
 import type { PurchasesMonth } from '@supermercado/shared/contracts/purchases';
-import { formatListDate, formatMoney, formatMonth, formatTime } from '@supermercado/shared/format';
+import {
+  formatListDate,
+  formatMoney,
+  formatMonth,
+  formatMonthTitle,
+  formatTime,
+} from '@supermercado/shared/format';
 import { texts } from './texts.ts';
 
 export type PurchaseRowView = {
@@ -30,12 +36,10 @@ export type MonthView = {
   empty: string | null;
 };
 
-const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 export function monthView(data: PurchasesMonth): MonthView {
   const month = formatMonth(data.month);
   return {
-    title: capitalized(month),
+    title: formatMonthTitle(data.month),
     summary: `${texts.purchaseCount(data.count)} · ${formatMoney(data.totalCents)}`,
     canGoPrevious: data.firstMonth !== null && data.month > data.firstMonth,
     canGoNext: !data.isCurrent,

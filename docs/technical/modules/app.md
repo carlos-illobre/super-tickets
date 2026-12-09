@@ -15,7 +15,7 @@ Ninguna.
 | Ruta | Qué devuelve |
 |---|---|
 | `GET /api/health` | `{ ok: true, version }`, sin sesión. Lo usa el despliegue |
-| `GET /api/home` | Lo que pinta Inicio de una vez: `{ today, monthlySpending: { spentCents, lastMonthSoFarCents, changePercent } \| null, hasPurchases, receiptsAddress, pending: { receipts, notices } }`. Arma la respuesta con las fachadas de `analysis`, `purchases`, `settings` y `receipt-upload` (`pending` es lo mismo que `GET /api/receipt-upload/pending`) |
+| `GET /api/home` | Lo que pinta Inicio de una vez: `{ today, monthlySpending: { spentCents, lastMonthSoFarCents, changePercent, isFirstMonth } \| null, hasPurchases, receiptsAddress, pending: { receipts, notices } }`. Arma la respuesta con las fachadas de `analysis`, `purchases`, `settings` y `receipt-upload` (`pending` es lo mismo que `GET /api/receipt-upload/pending`) |
 
 Fuera de Inicio, el marco pide solo los tickets en curso y los avisos sin ver
 (`GET /api/receipt-upload/pending`), en los casos de ADR-017.

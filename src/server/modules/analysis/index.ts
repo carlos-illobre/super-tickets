@@ -1,0 +1,36 @@
+// La fachada del análisis (diseño de analysis): sin tablas; lee las compras por la fachada de
+// `purchases` y hace las cuentas de `src/shared/analysis` con lo que están hoy (07 · R2.9). Inicio
+// pide el gasto del mes (00 · R2.2).
+import { soFar } from '@supermercado/shared/analysis';
+import { type LocalDate, monthOf, sameDayLastMonth } from '@supermercado/shared/time';
+import type { ServerModule } from '../../platform/modules.ts';
+import type { Purchases } from '../purchases/index.ts';
+
+export type MonthlySpending = {
+  spentCents: number;
+  lastMonthSoFarCents: number;
+  changePercent: number | null;
+  // El mes en curso es el de la primera compra: no hay con qué comparar.
+  isFirstMonth: boolean;
+};
+
+export type Analysis = {
+  // Lo que va del mes y lo del mes pasado a esta altura (07 · R1.3); sin compras, nada.
+  monthlySpending(today: LocalDate): Promise<MonthlySpending | null>;
+};
+
+export type AnalysisDeps = { purchases: Purchases };
+
+export function analysisModule({ purchases }: AnalysisDeps) {
+  const analysis: Analysis = {
+    async monthlySpending(today) {
+      const first = await purchases.firstMonth();
+      if (first === null) return null;
+      const from = `${monthOf(sameDayLastMonth(today))}-01`;
+      const totals = await purchases.totals(from, today);
+      return { ...soFar(totals, today), isFirstMonth: first === monthOf(today) };
+    },
+  };
+  const module: ServerModule = { name: 'analysis', register: () => undefined };
+  return { module, analysis };
+}

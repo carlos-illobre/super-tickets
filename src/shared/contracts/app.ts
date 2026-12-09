@@ -12,6 +12,8 @@ export const homeResponse = z.object({
       spentCents: z.number(),
       lastMonthSoFarCents: z.number(),
       changePercent: z.nullable(z.number()),
+      // El mes en curso es el de la primera compra: todavía no hay con qué comparar.
+      isFirstMonth: z.boolean(),
     }),
   ),
   hasPurchases: z.boolean(),

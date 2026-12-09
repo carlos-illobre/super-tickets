@@ -1,0 +1,47 @@
+/* El gasto del mes de la maqueta 3: la tarjeta con el fondo de color, el mes en mayúsculas chicas y
+   el importe en grande, con los centavos más chicos. */
+@layer screens {
+  .spend {
+    display: block;
+    width: 100%;
+    padding: 18px 16px;
+    background: var(--hero);
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .spend .lab {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .spend .amt {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 4px 0;
+    line-height: 1.15;
+  }
+
+  .spend .amt small {
+    font-size: 0.55em;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .spend p {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .spend p b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+}

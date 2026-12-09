@@ -4,6 +4,7 @@
 // Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`) y el bus
 // de los eventos de las compras, que publica purchases y escucha receipt-reader.
 import { createEvents } from '@carlos-illobre/server-kit';
+import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
 import { productsModule } from './modules/products/index.ts';
 import { type PurchaseEvents, purchasesModule } from './modules/purchases/index.ts';
@@ -40,6 +41,7 @@ export function wireModules(options: ModulesOptions) {
     settings: settings.settings,
     stores: stores.stores,
   });
+  const analysis = analysisModule({ purchases: purchases.purchases });
   const modules: ServerModule[] = [
     signInModule(options.signIn),
     settings.module,
@@ -48,7 +50,12 @@ export function wireModules(options: ModulesOptions) {
     products.module,
     purchases.module,
     upload.module,
-    appModule(upload.upload, purchases.purchases),
+    analysis.module,
+    appModule({
+      upload: upload.upload,
+      purchases: purchases.purchases,
+      analysis: analysis.analysis,
+    }),
   ];
   return { modules, purchases: purchases.purchases };
 }

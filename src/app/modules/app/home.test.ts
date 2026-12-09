@@ -29,6 +29,42 @@ describe('Inicio', () => {
     expect(homeKit.firstTime()).toBe(false);
   });
 
+  it('app-E01: con compras, el gasto del mes debajo de «Cargar ticket», con lo del mes pasado a esta altura', async () => {
+    const spending = {
+      spentCents: 41_230_000,
+      lastMonthSoFarCents: 38_015_020,
+      changePercent: 8.456,
+      isFirstMonth: false,
+    };
+    const server = fakeServer({
+      'GET /api/home': [200, { ...homeData, hasPurchases: true, monthlySpending: spending }],
+    });
+    await openSignedIn();
+    await waitFor(() =>
+      expect(homeKit.spending()).toEqual([
+        'Diciembre',
+        '$ 412.300,00',
+        'A esta altura del mes pasado llevabas $ 380.150,20 (+8,5 %)',
+      ]),
+    );
+    expect(homeKit.firstTime()).toBe(false);
+    // Sin nada el mes pasado a esta altura, sin cambio; el primer mes, lo dice.
+    const home = (monthlySpending: object): [number, object] => [
+      200,
+      { ...homeData, hasPurchases: true, monthlySpending },
+    ];
+    server.set('GET /api/home', home({ ...spending, lastMonthSoFarCents: 0, changePercent: null }));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() =>
+      expect(homeKit.spending()?.[2]).toBe('A esta altura del mes pasado llevabas $ 0,00'),
+    );
+    server.set('GET /api/home', home({ ...spending, isFirstMonth: true }));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() =>
+      expect(homeKit.spending()?.[2]).toBe('Es tu primer mes: todavía no hay con qué comparar.'),
+    );
+  });
+
   it('app-E10: abierta en Inicio y sin tocarla, en una hora no le pide nada al servidor', async () => {
     const server = fakeServer();
     await openSignedIn();

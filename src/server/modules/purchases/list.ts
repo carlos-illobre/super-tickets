@@ -9,6 +9,7 @@ import { sql } from 'kysely';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';
 import type { Db } from './data.ts';
+import { firstMonth } from './facts.ts';
 import { notBalancedBy } from './rules.ts';
 
 // Las compras de un mes (`YYYY-MM`), la más nueva arriba (04 · R2.1), con lo guardado para saber si
@@ -33,15 +34,6 @@ const purchasesOfMonth = (db: Db, month: string) =>
     .orderBy(sql`time desc nulls last`)
     .orderBy('created_at', 'desc')
     .execute();
-
-// El mes de la primera compra, o nada si no hay ninguna.
-async function firstMonth(db: Db): Promise<string | null> {
-  const row = await db
-    .selectFrom('purchases.purchases')
-    .select(sql<string | null>`to_char(min(date), 'YYYY-MM')`.as('month'))
-    .executeTakeFirstOrThrow();
-  return row.month;
-}
 
 type Deps = { stores: Stores; settings: Settings };
 

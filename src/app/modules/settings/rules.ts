@@ -4,7 +4,7 @@ import type { ReadingCostsResponse, ReadingRow } from '@supermercado/shared/cont
 import {
   formatDollars,
   formatMoney,
-  formatMonth,
+  formatMonthTitle,
   formatReadingCost,
 } from '@supermercado/shared/format';
 import { localDate, localTime, type Month } from '@supermercado/shared/time';
@@ -22,13 +22,11 @@ export type CostRow = {
   cost: string;
 };
 
-const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
 // «Diciembre 2026».
-export const monthTitle = (month: Month) => capitalized(formatMonth(month));
+export const monthTitle = (month: Month) => formatMonthTitle(month);
 
 // «Diciembre».
-export const monthName = (month: Month) => monthTitle(month).split(' ')[0] as string;
+export const monthName = (month: Month) => formatMonthTitle(month, { year: false });
 
 export function costRow(reading: ReadingRow): CostRow {
   const at = new Date(reading.startedAt);

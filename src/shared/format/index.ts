@@ -41,9 +41,19 @@ const monthNames = [
   ...['septiembre', 'octubre', 'noviembre', 'diciembre'],
 ];
 
+// «diciembre».
+export const formatMonthName = (month: Month): string =>
+  monthNames[Number(month.slice(5, 7)) - 1] as string;
+
 // «diciembre 2026».
 export const formatMonth = (month: Month): string =>
-  `${monthNames[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
+  `${formatMonthName(month)} ${month.slice(0, 4)}`;
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// Como título: «Diciembre 2026»; sin el año, «Diciembre».
+export const formatMonthTitle = (month: Month, { year = true } = {}): string =>
+  capitalized(year ? formatMonth(month) : formatMonthName(month));
 
 // Las unidades enteras («3 un.»); el peso en kilos con tres decimales («1,095 kg»).
 export const formatQuantity = (thousandths: number, unit: 'unit' | 'kg'): string =>

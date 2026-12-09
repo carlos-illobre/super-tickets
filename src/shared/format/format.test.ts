@@ -7,6 +7,8 @@ import {
   formatListDate,
   formatMoney,
   formatMonth,
+  formatMonthName,
+  formatMonthTitle,
   formatPercent,
   formatQuantity,
   formatReadingCost,
@@ -46,6 +48,9 @@ describe('las fechas y las horas (00 · R4.2)', () => {
     expect(formatTime('18:54:54')).toBe('18:54');
     expect(formatMonth('2026-12')).toBe('diciembre 2026');
     expect(formatMonth('2027-01')).toBe('enero 2027');
+    expect(formatMonthName('2027-01')).toBe('enero');
+    expect(formatMonthTitle('2026-12')).toBe('Diciembre 2026');
+    expect(formatMonthTitle('2026-12', { year: false })).toBe('Diciembre');
   });
 });
 

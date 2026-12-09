@@ -1,8 +1,9 @@
 // Inicio (00 · pantalla 1; maqueta 3): el logo, el nombre y el selector de día y noche arriba;
 // «Cargar ticket», grande, apagado sin conexión (R2.1); la primera vez, «Sacale una foto a tu primer
-// ticket»; debajo, los tickets en curso (03 · pantalla 2). El gasto del mes y la dirección para
-// reenviarlos por mail llegan con sus entregas.
+// ticket» y, con compras, el gasto del mes (R2.2); debajo, los tickets en curso (03 · pantalla 2). La
+// dirección para reenviarlos por mail llega con su entrega.
 import { type HomeModel, texts, useHome, useTheme } from '../../../modules/app/model.ts';
+import { SpendingCard } from '../analysis/SpendingCard.tsx';
 import { PendingReceipts } from '../receipt-upload/PendingReceipts.tsx';
 import { UploadButton } from '../receipt-upload/UploadButton.tsx';
 import { Logo } from '../ui/Logo.tsx';
@@ -22,6 +23,7 @@ function HomeBody({ home }: { home: HomeModel }) {
         </button>
       </div>
     );
+  if (home.spending) return <SpendingCard view={home.spending} />;
   return home.firstTime ? (
     <div class="card first-ticket">
       <TicketArt />
