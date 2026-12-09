@@ -189,7 +189,8 @@ test('purchases-E05, E09, E13: Compras muestra el mes con las dos; se corrige el
 }) => {
   await prepare(context);
   await signIn(page);
-  // Compras abre en el mes en curso: la prueba corre en diciembre de 2026, el mes de los tickets.
+  // Compras abre en el mes en curso: las pruebas corren en diciembre de 2026 (now.ts), el mes de
+  // los tickets.
   await page
     .getByRole('navigation', { name: 'Menú' })
     .getByRole('button', { name: 'Compras' })

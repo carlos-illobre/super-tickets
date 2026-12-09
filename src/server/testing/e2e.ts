@@ -1,7 +1,9 @@
 // El servidor de las pruebas de punta a punta (ADR-006): el de verdad, con la base en memoria y un
 // Google de prueba en lugar del de verdad. Al lado, en otro puerto, ese Google firma el pase de la
 // cuenta y el nonce que la prueba le pida, como lo haría el botón de Google. Queda fuera de la
-// cobertura: solo arranca; lo que arma se prueba con el servidor de prueba.
+// cobertura: solo arranca; lo que arma se prueba con el servidor de prueba. Su reloj arranca en el
+// momento que fijan las pruebas (E2E_NOW, tests/e2e/now.ts) y corre desde ahí: no depende de la fecha
+// de la máquina.
 
 import { join } from 'node:path';
 import { replayFetch } from '@carlos-illobre/ai-extract';
@@ -62,11 +64,17 @@ const e2eReader: ReceiptReader = {
       : result;
   },
 };
+// La hora de las pruebas: la de E2E_NOW más lo que pasó desde que arrancó el servidor.
+const startedAt = Date.now();
+const e2eStart = new Date(process.env.E2E_NOW ?? '').getTime();
+if (Number.isNaN(e2eStart)) throw new Error('Falta E2E_NOW, el momento de las pruebas');
+const clock = { now: () => new Date(e2eStart + Date.now() - startedAt) };
+
 const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
 const { http, jobs } = await createServer(
   e2eConfig,
   createModules({ receiptReader: e2eReader, signIn: { googleKeys: google.keys } }),
-  { files: memoryFiles(), images: localImages() },
+  { clock, files: memoryFiles(), images: localImages() },
 );
 jobs.start();
 serve({ fetch: http.fetch, port: e2eConfig.PORT, hostname: '127.0.0.1' });

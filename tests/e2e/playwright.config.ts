@@ -3,6 +3,7 @@
 // servidor de verdad y un Google de prueba. El navegador puede venir de la instalación de Playwright o de PLAYWRIGHT_CHROMIUM
 // (las máquinas que ya tienen uno).
 import { defineConfig, devices } from '@playwright/test';
+import { e2eNow } from './now.ts';
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM;
 
@@ -17,7 +18,7 @@ export default defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   // La aplicación armada, que manda /api al servidor (vite.config.ts), y el servidor de las pruebas de
-  // punta a punta, con su Google de prueba.
+  // punta a punta, con su Google de prueba y su reloj desde `e2eNow`.
   webServer: [
     {
       command:
@@ -28,6 +29,7 @@ export default defineConfig({
     },
     {
       command: 'node src/server/testing/e2e.ts',
+      env: { E2E_NOW: e2eNow },
       url: 'http://127.0.0.1:3000/api/health',
       reuseExistingServer: false,
       cwd: '../..',

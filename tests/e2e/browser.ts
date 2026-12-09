@@ -2,9 +2,11 @@
 // (deploy/Caddyfile), un Google de prueba en lugar del script de Google y la cuenta que elige la
 // persona, cuyo pase firma el servidor de las pruebas (src/server/testing/e2e.ts). Cada prueba llega
 // desde su propia dirección (X-Real-IP, que el servidor le cree al proxy), así los topes de intentos
-// por dirección no se mezclan entre pruebas.
+// por dirección no se mezclan entre pruebas. El reloj del navegador arranca en `e2eNow`, como el del
+// servidor.
 import { readFileSync } from 'node:fs';
 import { type BrowserContext, expect } from '@playwright/test';
+import { e2eNow } from './now.ts';
 
 const caddyfile = readFileSync(new URL('../../deploy/Caddyfile', import.meta.url), 'utf8');
 export const pagePolicy = /Content-Security-Policy "(default-src 'self'[^"]*)"/.exec(
@@ -36,6 +38,7 @@ export async function prepare(context: BrowserContext, email = 'carlos@example.c
   expect(pagePolicy).toBeDefined();
   expect(googlePolicy).toBeDefined();
   lastAddress += 1;
+  await context.clock.install({ time: new Date(e2eNow) });
   await context.setExtraHTTPHeaders({ 'X-Real-IP': `10.0.${process.pid % 250}.${lastAddress}` });
   await context.route('https://accounts.google.com/gsi/client', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: fakeGoogle }),
