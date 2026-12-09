@@ -22,7 +22,8 @@ Se abre desde «Cargar ticket» (R1.1). Ocupa toda la pantalla, sin el menú.
   «Repetir» y «Borrar»; abajo, «Agregar otra parte» y «Leer ticket · N fotos».
 - «Leer ticket» vuelve a Inicio (R2.1).
 
-**Errores:** sin permiso para usar la cámara, dice cómo darlo en el celular.
+**Errores:** sin permiso para usar la cámara, dice cómo darlo en el celular. Con 20 fotos, «Agregar otra parte» se
+apaga y dice el tope (R1.3).
 
 ## 2. Los tickets en curso
 
@@ -34,6 +35,8 @@ En Inicio, debajo del gasto del mes (00 · R2.3).
   y «Comprobar el total», sin porcentaje (R2.9).
 - «Para revisar: <motivo>» (R4.1), con el comercio y el total si se leyeron.
 - «Repetido: Diarco Barrio · 06/12 · $ 77.082,15» (R5).
+- «Se cerró la aplicación antes de mandar las fotos: sacá las fotos de nuevo», solo con «Descartar»
+  (R1.8).
 - «No se pudo leer: <motivo>» o «No se pudo mandar el ticket», con sus opciones: «Reintentar»,
   «Sacar otra», «Completar a mano», «Descartar» (02 · R5; R1.4).
 

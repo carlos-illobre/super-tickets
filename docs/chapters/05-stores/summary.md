@@ -31,4 +31,7 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo que falta decidir
 
-Nada.
+- **Jumbo, Disco y Vea comparten CUIT** (Jumbo Retail Argentina S.A., 30-70877296-4): como un comercio
+  es su CUIT (R1.1), serían un solo comercio, y el logo de Disco saldría también en Jumbo y Vea. Los
+  CUIT de los logos: Carrefour (INC S.A.) 30-68731043-4, Disco 30-70877296-4, Diarco 30-60737179-9.
+  Pregunta abierta a Carlos.

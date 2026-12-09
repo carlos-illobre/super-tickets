@@ -8,6 +8,7 @@ avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](
 
 ## Lo confirmado
 
+- **Oculta no pide nada,** salvo terminar un envío de fotos ya empezado (R3.7).
 - **Tema claro y oscuro,** con un selector de día y noche a la vista; la primera vez, el del sistema;
   después, el que eligió Carlos, en ese dispositivo (R1.6).
 - **Sin conexión con la aplicación abierta,** dice de cuándo son los datos (R3.2).

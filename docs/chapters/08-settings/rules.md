@@ -8,7 +8,8 @@ tickets por mail.
 
 - **La clave de la IA no se ve ni se cambia desde la aplicación:** se carga en el servidor. Es lo
   único que, si se filtra, cuesta plata.
-- **No hay tope para el gasto en la IA:** solo se muestra (constitución, VII).
+- **No hay tope para el gasto en la IA en la aplicación:** solo se muestra (constitución, VII). El
+  límite de gasto se pone en la cuenta de Anthropic, que es donde se paga.
 - **El gasto en la IA no se pasa a pesos:** habría que traer una cotización de afuera todos los días,
   para unos pocos dólares por mes.
 - **La cuenta de Google que entra y la dirección de Carlos para los mails** se fijan en el servidor,

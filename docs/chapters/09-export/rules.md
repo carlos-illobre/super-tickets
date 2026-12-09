@@ -7,8 +7,7 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
 
 - **No van las copias del ticket:** la planilla es para hacer cuentas, y las imágenes la harían
   pesada (03 · R6.4).
-- **No hay archivo para restaurar ni copias que se manden solas:** las copias de seguridad para no
-  perder datos las resuelve el diseño técnico.
+- **No hay copias automáticas ni archivo para restaurar:** la planilla es la forma de llevarse todo.
 - **No se importa nada:** la cuenta empieza cuando la aplicación está en uso.
 
 ## 1. La planilla

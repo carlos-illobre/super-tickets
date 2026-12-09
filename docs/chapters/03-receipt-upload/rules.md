@@ -22,17 +22,23 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **R1.2** **Después de la primera foto:** se ve la foto con «Leer ticket · 1 foto», «Agregar otra
   parte» (para un ticket largo), «Volver a sacar» y «Cancelar» (descarta todo, sin confirmación: no
   se leyó nada). Con una sola foto no se pasa por la lista de partes.
-- **R1.3** **Las fotos van en orden** y no tienen límite: las que hagan falta. Cada foto de más cuesta
-  un poco más de lectura.
+- **R1.3** **Las fotos van en orden,** hasta 20 por ticket. Cada foto de más cuesta un poco más de
+  lectura. Con 20 fotos, «Agregar otra parte» se apaga y dice «Llegaste al tope de 20 fotos por
+  ticket: leé este y cargá el resto como otro ticket».
 - **R1.4** **Sin conexión, no se carga:** «Cargar ticket» está apagado (00 · R2.1). Si la conexión se
   corta mientras se mandan las fotos: «No se pudo mandar el ticket», con «Reintentar» y «Descartar»;
-  las fotos se conservan hasta entonces.
+  las fotos se conservan hasta entonces, mientras la aplicación siga abierta (R1.8).
 - **R1.5** **Las fotos se mandan achicadas,** lo justo para que se lean bien, y sin los datos que el
   celular les agrega (ubicación, modelo).
 - **R1.6** **La lista de partes:** desde la segunda foto, cada parte aparece en una lista, en orden,
   con su número y su miniatura, y con «Repetir» (saca de nuevo solo esa parte, que queda en su lugar)
   y «Borrar» (la quita, sin confirmación, y las siguientes se renumeran). Abajo, «Agregar otra parte»
   y «Leer ticket · N fotos». Si se borran todas menos una, se sigue como con una sola foto (R1.2).
+- **R1.7** **Oculta:** un envío de fotos ya empezado termina aunque la aplicación se oculte; mientras
+  está oculta no se empieza a mandar ninguna parte nueva, y el envío sigue al volver (00 · R3.7).
+- **R1.8** **Si la aplicación se cierra a mitad del envío,** las fotos que no se mandaron se pierden:
+  viven solo mientras la aplicación está abierta. Al volver a abrirla, ese ticket dice «Se cerró la
+  aplicación antes de mandar las fotos: sacá las fotos de nuevo» y ofrece solo «Descartar».
 
 ## 2. Leer y guardar
 
@@ -65,7 +71,7 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **R3.2** **Solo se aceptan los mails que reenvía Carlos desde su dirección,** que se fija en el
   servidor. Los demás se descartan sin leerlos (no se paga la lectura) y sin avisar.
 - **R3.3** **Qué es un ticket en un mail:** si el mail trae algún PDF, cada PDF es un ticket (uno de
-  varias páginas es un ticket en varias páginas) y las imágenes adjuntas no cuentan: suelen ser logos
+  varias páginas es un ticket en varias páginas, hasta 20) y las imágenes adjuntas no cuentan: suelen ser logos
   o firmas. Sin ningún PDF, cada imagen adjunta es un ticket. Sin adjuntos, el ticket es el texto del
   mail.
 - **R3.4** **Se trata igual que uno de la cámara:** se lee, se controla, se guarda solo si cierra o
@@ -74,6 +80,8 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **R3.5** **La fecha de la compra es la del ticket,** no la del mail.
 - **R3.6** **Un mail de Carlos que no es un ticket** queda «No se pudo leer», con «Descartar» (no hay
   «Sacar otra»).
+- **R3.7** **Un PDF de más de 20 páginas** no se lee (no se paga): queda «No se pudo leer: el PDF
+  tiene más de 20 páginas; mandá solo las páginas del ticket», con «Descartar».
 
 ## 4. Revisar
 
@@ -266,3 +274,17 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 - **E48** **Dado** un ticket repetido, **cuando** aparece el aviso, **entonces** se ven lado a lado la
   compra guardada y el ticket nuevo, con su comercio, sucursal, fecha, número de comprobante y total,
   antes de elegir «Reemplazar» o «Descartar el nuevo».
+
+### Lo que agregó el diseño técnico
+
+- **E49** **Dado** un ticket con 20 fotos, **cuando** Carlos quiere agregar otra parte, **entonces**
+  «Agregar otra parte» está apagado y dice el tope y qué hacer.
+- **E50** **Dado** un mail de Carlos con un PDF de 25 páginas, **cuando** llega, **entonces** no se lee,
+  no cuesta nada y queda «No se pudo leer: el PDF tiene más de 20 páginas; mandá solo las páginas del
+  ticket».
+- **E51** **Dado** un ticket de tres fotos que empezó a mandarse, **cuando** Carlos oculta la
+  aplicación, **entonces** el envío ya empezado termina; si quedaba una parte sin empezar, sale al
+  volver.
+- **E52** **Dado** un ticket mandándose, **cuando** la aplicación se cierra (el sistema la cierra o
+  Carlos la cierra) antes de terminar, **entonces** al volver a abrirla ese ticket dice «Se cerró la
+  aplicación antes de mandar las fotos: sacá las fotos de nuevo» y solo ofrece «Descartar».

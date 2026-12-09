@@ -25,8 +25,8 @@ resumen.
 | 10 · Comparar lectores ([`10-reader-comparison`](10-reader-comparison/summary.md)) | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
 
 **Lo que no está, y por qué:** no hay categorías, presupuesto ni alertas, ni carga a mano de compras
-sin ticket: Carlos no los necesita. Entra cualquier compra con ticket, no solo de supermercados. Las copias de seguridad no son un capítulo: las resuelve el
-diseño técnico (constitución, VI).
+sin ticket: Carlos no los necesita. Entra cualquier compra con ticket, no solo de supermercados. No hay copias automáticas: la planilla (09) es la forma de
+llevarse todo.
 
 Los requerimientos no funcionales generales (un solo usuario, el celular primero, el costo cero,
 los datos de Carlos) están en la [constitución](../project/constitution.md).

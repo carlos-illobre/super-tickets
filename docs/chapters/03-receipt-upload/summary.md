@@ -7,6 +7,11 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 
 ## Lo confirmado
 
+- **Topes:** hasta 20 fotos por ticket y un PDF de hasta 20 páginas; al pasarse, se dice el tope y
+  qué hacer (R1.3, R3.7).
+- **Oculta,** un envío de fotos ya empezado termina; no empieza ninguno nuevo (R1.7).
+- **Si la aplicación se cierra a mitad del envío,** las fotos se pierden: el ticket ofrece solo
+  «Descartar» y pide sacarlas de nuevo (R1.8).
 - **Varias fotos:** desde la segunda, una lista de partes en orden, con miniatura, «Repetir» y
   «Borrar»; abajo, «Agregar otra parte» y «Leer ticket · N fotos» (R1.6).
 - **Mientras se lee,** tres pasos que se tildan, sin porcentaje (R2.9).

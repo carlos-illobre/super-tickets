@@ -63,7 +63,9 @@ nombra estas reglas por su número (00 · R3.2) en lugar de repetirlas.
   (05 · R2.5). Nada más pide confirmación.
 - **R3.7** **Abierta y sin usarse, no le pide nada al servidor;** oculta, no pide nada nunca
   (constitución, III). Un ticket que se está leyendo sigue leyéndose aunque la aplicación se oculte;
-  al volver, se ve cómo terminó.
+  al volver, se ve cómo terminó. **La única excepción:** un envío de fotos ya empezado termina aunque
+  la aplicación se oculte; mientras está oculta no se empieza a mandar ninguna parte nueva
+  (03 · R1.7).
 - **R3.8** **El aviso de un ticket guardado solo** dice que las cuentas cierran (03 · R2.3).
 
 ## 4. Cómo se escriben los números y las fechas
@@ -126,3 +128,5 @@ nombra estas reglas por su número (00 · R3.2) en lugar de repetirlas.
   mira, **entonces** arriba dice «Sin conexión · Última actualización: hoy 10:45».
 - **E19** **Dado** que no hay ninguna compra, **cuando** Carlos mira Inicio, **entonces** ve «Sacale una
   foto a tu primer ticket» y «También podés reenviar un ticket por mail», que lleva a la dirección.
+- **E20** **Dado** un ticket de tres fotos que empezó a mandarse, **cuando** Carlos pasa a otra
+  aplicación, **entonces** el envío termina igual, y la aplicación oculta no pide nada más.

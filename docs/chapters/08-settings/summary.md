@@ -20,6 +20,11 @@ dirección para los tickets por mail. [Reglas](rules.md) · [pantallas](screens.
 - La lista de lecturas del mes muestra también las fallidas y las descartadas (R3.2).
 - Acá están los celulares con la huella y la dirección para reenviar tickets (R4, R5).
 
+## Lo que no se hace y por qué
+
+- **No hay tope para el gasto en la IA en la aplicación:** el límite se pone en la cuenta de
+  Anthropic, que es donde se paga.
+
 ## Lo que falta decidir
 
 Nada.
