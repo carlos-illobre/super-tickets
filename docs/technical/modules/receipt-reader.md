@@ -25,7 +25,6 @@ read(input: ReceiptInput, options: {
   qr: FiscalQr | null;
   pendingReceiptId: string;
 }): Promise<ReadingOutcome>;
-check(purchase: DraftPurchase, balanceToleranceCents: number): CheckResult;   // la revisión y 04 · R4.2
 setEnding(readingId, ending, purchaseId?): Promise<void>;
 monthCosts(month): Promise<{ totalMicroUsd: number; readings: ReadingRow[] }>;
 monthlyTotals(): Promise<{ month: string; totalMicroUsd: number }[]>;
@@ -59,6 +58,10 @@ corregida» para volver a comparar (10 · R4.3). De `receipt-upload` recibe por 
 `setEnding` al quedar para revisar, al fallar y al descartar.
 
 ## Cuentas (en `src/shared/receipt/`, puras y con sus pruebas)
+
+`checkPurchase(read, { toleranceCents, today })` las corre todas sobre una compra leída y devuelve lo
+marcado, los ítems ya juntados, los descuentos sobre la compra entera, la cuenta del cierre y si
+cierra (R3.7). La usan receipt-upload al terminar de leer, la revisión y el detalle de la compra.
 
 - **`parseAmount`, `parseQuantity`:** «27.921,41» → 2792141 centavos; «1,095» → 1095 milésimas; lo que
   no se entiende queda nulo y marcado `unread` (R1.3).

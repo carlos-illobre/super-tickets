@@ -82,11 +82,14 @@ type Transcript = {
 };
 ```
 
-**La compra leída** (`ReadPurchase`) es lo que arma el módulo con la transcripción, el QR y los
-controles: los valores ya convertidos (centavos, milésimas, fechas), los ítems ya juntados, los
-descuentos ya separados y la lista de lo marcado (`flags`, cada uno con el lugar del dato y su
-motivo: `unread`, `line-mismatch`, `unit-count`, `footer-discount`, `per-qr`, `doubtful-date`,
-`missing`, `not-balanced`). Es lo que usan la carga (03), la revisión y la comparación (10).
+**La compra leída** (`ReadPurchase`) es lo que arma el módulo con la transcripción y el QR: los
+valores ya convertidos (centavos, milésimas, fechas), los renglones en el orden del ticket y lo
+marcado al leer (`flags`, cada uno con el lugar del dato y su motivo: `unread` y `per-qr`). Los
+controles (`checkPurchase`, en `src/shared/receipt/`) le suman lo que no pasa (`line-mismatch`,
+`unit-count`, `footer-discount`, `doubtful-date`, `missing`, `not-balanced`), separan los descuentos
+del pie y juntan los renglones en ítems (02 · R4.1: los controles de renglón y de unidades van antes
+de juntar). Como se calculan de nuevo con cada corrección y con la tolerancia vigente, no se
+guardan. Es lo que usan la carga (03), la revisión y la comparación (10).
 
 ### El lector elegido
 

@@ -86,10 +86,10 @@ type Row = { label: string; result: ReaderResult; ms: number; comparison: Compar
 function rowText({ label, result, ms, comparison }: Row): string[] {
   const cost = formatReadingCost(result.costMicroUsd);
   if (comparison === null) return [`${label}: ${outcome(result)} · ${ms} ms · ${cost}`];
-  const { right, total, unread, errors } = comparison;
+  const { right, total, unread, errors, afterErrors } = comparison;
   return [
     `${label}: ${right}/${total} datos · ${unread} sin leer · ${ms} ms · ${cost}`,
-    ...errors.map(
+    ...[...errors, ...afterErrors].map(
       (e) =>
         `  ${e.field}: se esperaba ${JSON.stringify(e.expected)}, se leyó ${JSON.stringify(e.read)}`,
     ),
@@ -104,7 +104,7 @@ function summary(rows: readonly Row[]): string[] {
   const fields = compared.reduce((sum, c) => sum + c.total, 0);
   const right = compared.reduce((sum, c) => sum + c.right, 0);
   const unread = compared.reduce((sum, c) => sum + c.unread, 0);
-  const perfect = compared.filter((c) => c.errors.length === 0).length;
+  const perfect = compared.filter((c) => c.errors.length + c.afterErrors.length === 0).length;
   const cost = rows.reduce((sum, row) => sum + row.result.costMicroUsd, 0);
   const ms = Math.max(0, ...rows.map((row) => row.ms));
   return [
@@ -122,9 +122,7 @@ async function compareInput(ticket: Ticket, input: TicketInput, options: Compare
   // Lo grabado no sale a la red: no hace falta la clave.
   const apiKey = options.live ? options.apiKey : 'no-se-usa';
   const { result, ms } = await read(ticket, input, { ...options, apiKey }, fetch);
-  const comparison = result.ok
-    ? compareReading(ticket.expected, toReadPurchase(result.transcript))
-    : null;
+  const comparison = result.ok ? compareReading(ticket, toReadPurchase(result.transcript)) : null;
   return { label: `${ticket.name}/${input.name}`, result, ms, comparison };
 }
 

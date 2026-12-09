@@ -121,6 +121,19 @@ describe('comparar', () => {
     expect(report).toContain('Tickets sin error: 0 % (0/2)');
   });
 
+  it('lo que queda después de los controles también cuenta: un ticket que no cierra tiene un error', async () => {
+    const root = await testSet();
+    const read = ai({ ...diarcoTranscript, total: '77.582,15' });
+    const report = await compareTickets({ ...options(root, read.fetch), live: true });
+    expect(report.slice(0, 4)).toEqual([
+      expect.stringMatching(new RegExp(`^${ticket}/full: 35/36 datos · 0 sin leer · `)),
+      '  totalCents: se esperaba 7708215, se leyó 7758215',
+      '  after.isBalanced: se esperaba true, se leyó false',
+      '  after.flags: se esperaba [], se leyó ["totalCents not-balanced"]',
+    ]);
+    expect(report).toContain('Tickets sin error: 0 % (0/2)');
+  });
+
   it('una entrada sin grabación para ese modelo falla sin llamar a la IA', async () => {
     const root = await testSet();
     const report = await compareTickets({

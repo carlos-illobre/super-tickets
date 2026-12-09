@@ -27,6 +27,8 @@ describe('el juego de prueba', () => {
     expect(qr).toBeNull();
   });
 
+  // Sin renglones de error: también lo de después de los controles (`after`: 5 ítems, cierra, sin
+  // marcas; 02 · E08, E16).
   it('receipt-reader-E02: con las grabaciones, cada entrada de cada ticket da lo esperado', async () => {
     const report = await compareTickets({
       root: testSet,

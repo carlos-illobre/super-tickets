@@ -29,8 +29,9 @@ dirección fiscal, que no se guarda, es Maipú 510.
 
 `expected.json` lo arma a mano quien mira las fotos: las cuentas cierran (los renglones menos sus
 descuentos dan el total; el bloque «Descuentos» del pie resume los de los renglones). El QR está
-cortado en las tres fotos, así que `qr` es `null`. Lo de `after` (5 ítems, cierra, sin marcas) se
-comprueba cuando estén los controles del lector (02 · R3).
+cortado en las tres fotos, así que `qr` es `null`. Lo de `after` (5 ítems, cierra, sin marcas) es
+lo que queda después de los controles (02 · R3), con la tolerancia con que arranca la aplicación;
+`pnpm receipts:compare` lo compara también.
 
 `recorded/claude-haiku-5-5/` tiene las respuestas de la IA para `full` y `top+bottom`. **Las de
 ahora están armadas a mano** (`"handMade": true`): la transcripción leída de las fotos, con el formato

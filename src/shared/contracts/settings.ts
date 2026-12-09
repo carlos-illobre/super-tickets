@@ -2,6 +2,11 @@
 // tickets (08 · R3). Lo valida la aplicación al leer la respuesta.
 import * as z from 'zod/mini';
 
+// La tolerancia (08 · R2.1): un monto entero en pesos, de $ 0 a $ 100.000, que arranca en $ 100. Se
+// guarda en centavos.
+export const startingToleranceCents = 10_000;
+export const maxTolerancePesos = 100_000;
+
 // Un mes, `YYYY-MM`.
 export const monthText = z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/));
 
