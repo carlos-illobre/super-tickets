@@ -81,8 +81,8 @@ Allí:
   (la IA la achica igual a 2.576 px).
 - **Armar la copia chica en el celular:** ahorra un paso en el servidor, pero los tickets del mail
   (PDF) no pasan por el celular, y habría dos caminos para lo mismo.
-- **Guardar las copias en el almacén de archivos:** habría que coordinar el borrado con la base y
-  sumarlas aparte a las copias de seguridad; en la base, unos 5 MB por año, van juntas.
+- **Guardar las copias en el almacén de archivos:** habría que coordinar el borrado con la base; en
+  la base, unos 5 MB por año, se borran en la misma transacción que su compra.
 - **pdf.js en Node, o MuPDF:** pdf.js necesita un canvas nativo; MuPDF tiene licencia AGPL. poppler es
   un programa aparte, dentro del contenedor aislado.
 

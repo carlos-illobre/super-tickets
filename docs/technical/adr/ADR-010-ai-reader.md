@@ -1,6 +1,6 @@
 # ADR-010: El lector con IA
 
-**Estado:** aceptado, salvo el modelo, que confirma Carlos (ver «Lo que decide Carlos»).
+**Estado:** aceptado. El modelo, Claude Haiku 5.5, lo eligió Carlos.
 
 ## Contexto
 
@@ -17,12 +17,22 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
 - **La API de Anthropic, con su SDK oficial de TypeScript** (`@anthropic-ai/sdk`), desde
   `packages/ai-extract`. La clave va en `ANTHROPIC_API_KEY`, solo en el `.env` del servidor.
 - **El modelo es una variable del `.env`** (`RECEIPT_READER_MODEL`), así cambiarlo no toca el código.
-  **Arranca en `claude-opus-5-5`**, el modelo actual recomendado, con el esfuerzo en `low`
-  (`output_config.effort`): transcribir un ticket no necesita pensar mucho, y el esfuerzo bajo acorta
-  el tiempo y el costo. El pensamiento no se puede apagar en este modelo; se deja adaptativo.
-- **Alternativas medidas con el juego de prueba** antes de cambiar: `claude-sonnet-5-5` (la mitad del
-  precio) y `claude-haiku-5-5` (unas cuarenta veces más barato). `pnpm receipts:compare --live` da
-  los aciertos, el tiempo y el costo de cada uno con los mismos tickets.
+  **Arranca en `claude-haiku-5-5`** (Claude Haiku 5.5), el modelo chico y rápido de la familia
+  actual, hecho para extraer datos en volumen, con el esfuerzo en `low` (`output_config.effort`; en
+  este modelo el valor por omisión es `medium`, por eso se manda siempre): transcribir un ticket no
+  necesita pensar mucho. El pensamiento se deja adaptativo (no se manda `thinking`), que es lo que
+  el modelo hace por omisión y lo que le permite pensar más en un ticket difícil. No se mandan
+  `temperature`, `top_p` ni `top_k`: en este modelo un valor distinto del de omisión es un error 400.
+  Ve las imágenes en alta resolución, como los modelos grandes: hasta 2.576 px de lado y 4.784
+  tokens por imagen (ADR-011).
+- **Si lee mal, se cambia con la variable,** sin tocar código: `RECEIPT_READER_MODEL=claude-sonnet-5-5`
+  (Claude Sonnet 5.5, unas veinte veces más caro) o `claude-opus-5-5` (Claude Opus 5.5, unas cuarenta
+  veces). Antes de cambiar se mide con el juego de prueba (ADR-009): `pnpm receipts:compare --live
+  --model <modelo>` lee de verdad cada ticket de `tests/receipts/` con ese modelo (y cuesta) y da, por
+  modelo, el porcentaje de datos acertados, el de tickets sin error, los no leídos aparte, el tiempo
+  y el costo, con los mismos números de 10 · R2. Se cambia si Haiku 5.5 deja tickets sin cerrar o
+  con datos errados que otro lee bien; después se graban de nuevo las respuestas
+  (`pnpm receipts:record`).
 
 ### Cómo se le pide
 
@@ -37,10 +47,10 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
   separados, pagaría más de lo que ahorra. Si un día se cargan tickets en tandas, se mide con el uso
   que devuelve la respuesta antes de prenderla.
 - **Topes del pedido:** `max_tokens` en 16.000 (un ticket de 300 renglones entra; una respuesta que
-  se va de largo, por un error o por algo escrito en el ticket, no cuesta más de unos US$ 0,32 con
-  Opus 5.5); el pedido entero, menos de 32 MB, el tope de la API (las fotos van en base64, que pesa un
-  tercio más: por eso `receipt-upload` limita a 20 MB las partes de un ticket, y `mail-in` los PDF a
-  20 MB); un PDF, hasta 20 páginas.
+  se va de largo, por un error o por algo escrito en el ticket, no cuesta más de un centavo de dólar
+  con Haiku 5.5, ni de unos US$ 0,32 con Opus 5.5); el pedido entero, menos de 32 MB, el tope de la
+  API (las fotos van en base64, que pesa un tercio más: por eso un ticket tiene hasta 20 fotos y 20 MB,
+  y un PDF hasta 20 páginas y 20 MB, 03 · R1.3).
 - **Salida estructurada** (`output_config.format` con un esquema JSON): la respuesta es siempre un JSON
   válido con la forma de la transcripción. El esquema sale del contrato de `src/shared/contracts/`
   (Zod 4, `toJSONSchema`), con todos los objetos cerrados (`additionalProperties: false`). Al llegar,
@@ -54,12 +64,13 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
   juntos al terminar (02 · E28): nunca se tilda un paso que no pasó. Esto lo hace
   `packages/ai-extract` con cualquier esquema: avisa cada clave de primer nivel la primera vez que
   aparece.
-- **Respaldo ante un rechazo:** el pedido lleva `fallbacks: "default"` (con la cabecera beta
-  `server-side-fallback-2026-07-01`) en los modelos que lo aceptan (Opus 5.5 y Sonnet 5.5; Haiku 5.5
-  no tiene respaldo del lado del servidor: `prices.ts` dice, por modelo, si se manda): si el modelo se
-  niega por un clasificador de seguridad, la API repite el pedido con otro modelo dentro de la misma
-  llamada. Con un ticket no debería pasar nunca;
-  si pasa igual (`stop_reason: "refusal"`), la lectura falla como «no se pudo leer».
+- **Sin respaldo ante un rechazo con Haiku 5.5:** este modelo no tiene respaldo del lado del servidor:
+  con `fallbacks` una lista de modelos es un error 400 y `"default"` no cambia nada, así que **no se
+  manda**. Si el modelo se niega por un clasificador de seguridad (`stop_reason: "refusal"`, que se
+  mira antes de leer la respuesta), la lectura falla como «no se pudo leer», con «Reintentar» y
+  «Completar a mano». Con un ticket no debería pasar nunca. Si el modelo pasa a Sonnet 5.5 u Opus 5.5,
+  que sí lo aceptan, el pedido lleva `fallbacks: "default"` (con la cabecera beta
+  `server-side-fallback-2026-07-01`): `prices.ts` dice, por modelo, si se manda.
 
 ### El costo
 
@@ -69,16 +80,18 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
   con el precio de su modelo.
 - **Los precios están en el código** (`adapters/receipt-readers/claude/prices.ts`), por modelo, en
   millonésimas de dólar. Un modelo sin precio conocido no arranca el servidor: así nunca se muestra
-  un costo inventado. Hoy: Opus 5.5, US$ 4 la entrada y US$ 20 la salida por millón; Sonnet 5.5,
-  US$ 2 y US$ 10; Haiku 5.5, US$ 0,10 y US$ 0,50 (hasta 100.000 tokens de entrada; más, US$ 0,50 y
-  US$ 2,50). La caché, si se prende: escribir 1,25 veces la entrada; leer, el precio de lectura de
-  cada modelo (US$ 0,20 en Opus 5.5 y US$ 0,10 en Sonnet 5.5: la vigésima parte de la entrada).
+  un costo inventado. Hoy: Haiku 5.5, US$ 0,10 la entrada y US$ 0,50 la salida por millón cuando el
+  pedido tiene hasta 100.000 tokens de entrada, y US$ 0,50 y US$ 2,50 si tiene más (un ticket nunca
+  llega: `prices.ts` tiene los dos tramos igual); Sonnet 5.5, US$ 2 y US$ 10; Opus 5.5, US$ 4 y
+  US$ 20. La caché, si se prende: escribir 1,25 veces la entrada; leer, el precio de lectura de cada
+  modelo (en Haiku 5.5, la décima parte de la entrada; US$ 0,10 en Sonnet 5.5 y US$ 0,20 en Opus 5.5).
 - **Cuánto cuesta un ticket, estimado:** una foto de ticket de hasta 2.576 px de lado son hasta unos
   4.800 tokens; con dos partes, la instrucción y el esquema, unos 11.000 tokens de entrada, sin
   caché; la salida,
-  con seis renglones y el pensamiento corto, unos 2.000. Con Opus 5.5: unos US$ 0,08 por ticket, unos
-  US$ 0,80 por mes con diez tickets. Con Sonnet 5.5, la mitad; con Haiku 5.5, menos de US$ 0,01. El
-  número real lo da la primera grabación.
+  con seis renglones y el pensamiento corto, unos 2.000. Con Haiku 5.5: unos US$ 0,0011 de entrada y US$ 0,001 de
+  salida, **unos US$ 0,002 por ticket y unos US$ 0,02 por mes** con diez tickets; aunque el ticket
+  piense mucho, menos de un centavo. Con Sonnet 5.5 serían unos US$ 0,04 por ticket, y con Opus 5.5
+  unos US$ 0,08. El número real lo da la primera grabación.
 - **Una lectura fallida cuesta lo que se cobró** (02 · R5.4): si la respuesta llegó, su uso; si se
   cortó antes de empezar (sin saldo, sin conexión), cero.
 
@@ -104,21 +117,27 @@ para entrenar.
 
 ## Opciones descartadas
 
-- **Pedir el JSON con una herramienta forzada** (`tool_choice`): Opus 5.5 rechaza forzar una
-  herramienta; la salida estructurada es la forma prevista.
+- **Pedir el JSON con una herramienta forzada** (`tool_choice`): Sonnet 5.5 y Opus 5.5 rechazan
+  forzar una herramienta, y en Haiku 5.5 forzarla saltea el pensamiento; la salida estructurada es la
+  forma prevista y anda igual en los tres.
+- **Arrancar con Opus 5.5:** lo más preciso, pero unas cuarenta veces más caro. Carlos eligió
+  arrancar con Haiku 5.5 y cambiar solo si el juego de prueba muestra que lee mal.
 - **Partes en pedidos separados** (uno por foto) y juntar después: pierde el contexto para no contar
   dos veces lo que se pisa (02 · R1.4) y cuesta más instrucción repetida.
 - **Lotes con descuento** (Batches API, la mitad del precio): tardan hasta horas; la regla quiere ver
   el ticket guardado enseguida.
 - **Pasar las fotos por OCR antes de la IA:** es la versión 2, como otro lector, no una mezcla.
 
-## Lo que decide Carlos
+### El límite del gasto
 
-El modelo: arrancar con Opus 5.5 (lo más preciso, unos US$ 0,08 por ticket) o con uno más barato. La
-recomendación: arrancar con Opus 5.5 y, cuando el juego de prueba tenga cinco o más tickets, medir
-Sonnet 5.5 y Haiku 5.5 con `pnpm receipts:compare --live` y pasar al más barato que acierte igual.
+La aplicación no pone tope al gasto en la IA: solo lo muestra (08, «Lo que no está acá»). El límite
+está en la cuenta de Anthropic: **saldo prepago sin recarga automática y un límite de gasto mensual**
+en su consola. Si se acaba, la lectura falla con «La cuenta de la IA no tiene saldo» (02 · R5.2). Lo
+configura Carlos a mano, en la entrega que carga la clave.
 
 ## Consecuencias
 
-- Cambiar el modelo es cambiar el `.env` y grabar de nuevo las respuestas del juego de prueba (ADR-006).
+- Cambiar el modelo es cambiar `RECEIPT_READER_MODEL` en el `.env`, medirlo antes con
+  `pnpm receipts:compare --live --model <modelo>` y grabar de nuevo las respuestas del juego de prueba
+  (ADR-006).
 - Si cambian los precios de la API, se cambia `prices.ts`; las lecturas ya hechas guardan su costo.

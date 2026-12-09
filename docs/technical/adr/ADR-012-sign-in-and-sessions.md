@@ -33,7 +33,7 @@ celulares con la huella se ven y se quitan, con «Deshacer» (R4).
 - **La huella (WebAuthn, passkey):** con `@simplewebauthn/server` y su par del navegador. Se habilita
   después de entrar con Google en un celular que puede (R2.3): la verificación del usuario es
   obligatoria (`userVerification: 'required'`), ES256, credencial residente. El identificador del sitio
-  es el dominio del ambiente. Cada huella se guarda con el dispositivo que la creó y su nombre (el que
+  es el dominio de la aplicación. Cada huella se guarda con el dispositivo que la creó y su nombre (el que
   da el celular, R4.1).
 - **Qué ofrece la pantalla:** si el dispositivo tiene una huella habilitada en este celular (su
   identificador local está en la lista del servidor), pide la huella enseguida (R2.1). «Es un

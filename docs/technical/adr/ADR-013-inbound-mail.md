@@ -1,6 +1,6 @@
 # ADR-013: Los tickets por mail
 
-**Estado:** propuesto. Depende del ADR-001 y de la dirección que elija Carlos.
+**Estado:** aceptado.
 
 ## Contexto
 
@@ -15,15 +15,15 @@ compartida (ADR-001).
 
 | | **Un buzón gratuito propio, leído por IMAP** | Un servidor SMTP propio en la VM | Cloudflare Email Routing con un Email Worker |
 |---|---|---|---|
-| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@supermercado-pruebas.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
+| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@supermercado.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
 | Costo | Cero | Cero | El dominio, unos US$ 10 por año, salvo que Carlos ya tenga uno |
 | Qué hay que abrir | Nada: el servidor se conecta hacia afuera | El puerto 25 de la VM hacia adentro, con su certificado; recibe a todos los robots de spam | Nada en la VM: el Worker le manda el mail al servidor por HTTPS, firmado |
 | Verificar que es de Carlos | DKIM del mail, verificado por el servidor; Gmail además deja su resultado de SPF, DKIM y DMARC | DKIM, SPF y DMARC, verificados por el servidor | Cloudflare verifica SPF y DKIM; el servidor vuelve a verificar DKIM |
 | Riesgo | Google podría dejar de dar contraseñas de aplicación para IMAP | Un servicio más expuesto a internet; Gmail podría no entregar a un dominio sin MX | Otro proveedor más |
 
-## Decisión (propuesta)
+## Decisión
 
-**Un buzón de Gmail propio de Supermercado, uno por ambiente, leído por IMAP**, con
+**Un buzón de Gmail propio de Supermercado, dedicado a esto, leído por IMAP**, con
 `packages/mail-in`:
 
 - **La conexión:** el servidor mantiene abierta una conexión IMAP a `imap.gmail.com` con IDLE (`imapflow`):
@@ -76,10 +76,11 @@ compartida (ADR-001).
 
 ## Consecuencias
 
-- Carlos crea una cuenta de Gmail por ambiente, le activa la verificación en dos pasos y genera una
+- Carlos crea la cuenta de Gmail, le activa la verificación en dos pasos y genera una
   contraseña de aplicación (está en las tareas de la entrega de los mails). Esa contraseña solo abre
   ese buzón, que no tiene nada más que tickets de paso.
 - Si Carlos manda desde una dirección que no firma con DKIM, el mail se descarta: hoy Gmail, Outlook
   y casi todos firman.
 - La dirección de tickets no es «de Supermercado» en el nombre del dominio: es una cuenta de Gmail.
-  Si Carlos quiere una dirección con dominio propio, hace falta el dominio: lo decide Carlos.
+  Si algún día Carlos compra un dominio, el buzón puede pasar a Cloudflare Email Routing sin tocar
+  el resto.

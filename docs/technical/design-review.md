@@ -4,8 +4,8 @@ La revisión de la etapa 3b (constitución, «Las etapas del proyecto»): el dis
 (`docs/technical/`, `.env.example` y las entregas del [plan](../project/roadmap.md#entregas)) leído
 contra la constitución, los capítulos y la maqueta 2, con tres miradas: el diseño, la seguridad y la
 performance con datos móviles. Cada hallazgo dice qué se encontró, dónde y qué se hizo: **corregido**
-(ya está en el documento que corresponde) o **para Carlos** (es una decisión; va al final, con las
-opciones y una recomendación).
+(ya está en el documento que corresponde) o **decidido por Carlos** (era una decisión; al final está
+qué se le preguntó y qué eligió, ya aplicado en el diseño).
 
 ## 1. Diseño
 
@@ -22,11 +22,11 @@ opciones y una recomendación).
 | D9 | **Los logos** se decían SVG, pero Diarco y Disco son PNG de 10 a 13 KB | `stores` | Corregido: WebP de 80 px, unos 2 KB |
 | D10 | **La versión nueva** esperaba «a que la aplicación se cierre», y una aplicación instalada en Android casi nunca se cierra del todo: 00 · R1.5 podía no cumplirse nunca. Tampoco había qué pasa si se despliega una API nueva con la aplicación vieja abierta | ADR-005, `modules/README` | Corregido: al abrir, antes de entrar, se activa la versión que espera; un contrato viejo recibe `426` y la aplicación se recarga |
 | D11 | **Un despliegue cortaba las lecturas** en curso y las hacía pagar de nuevo; y un ticket que tumba el servidor se volvía a leer (y pagar) en cada arranque | ADR-003, ADR-001, `receipt-upload` | Corregido: el servidor espera hasta 2,5 minutos al apagarse; hasta tres envíos por ticket |
-| D12 | **Un ticket «mandándose» huérfano:** si la aplicación se cierra a mitad del envío, el ticket quedaba `sending` para siempre | `receipt-upload` | Corregido en el servidor (pasa a `send-failed` a los 2 minutos). Qué ofrece si el celular ya no tiene las fotos: **para Carlos** (C3) |
-| D13 | **Las fotos sin límite** (03 · R1.3) contra el diseño, que pone 30 partes; y la API de la IA no acepta pedidos de más de 32 MB | `receipt-upload`, ADR-010 | Corregido el tope técnico de bytes (20 MB por ticket, 20 MB por PDF). Que la regla diga un tope: **para Carlos** (C1) |
-| D14 | **Las entregas:** T061 (un comercio) necesita las compras (T032) y no lo decía; varias tareas no nombraban lo que esta revisión agrega (el control de origen, el candado de guardar, los eventos de unir, la Papelera de Gmail) | Plan, «Entregas» | Corregido. Cuándo pasar a producción: **para Carlos** (C4) |
+| D12 | **Un ticket «mandándose» huérfano:** si la aplicación se cierra a mitad del envío, el ticket quedaba `sending` para siempre | `receipt-upload` | Corregido en el servidor (pasa a `send-failed` a los 2 minutos). Qué ofrece si el celular ya no tiene las fotos: **decidido por Carlos** (C3): solo «Descartar» |
+| D13 | **Las fotos sin límite** (03 · R1.3) contra el diseño, que pone 30 partes; y la API de la IA no acepta pedidos de más de 32 MB | `receipt-upload`, ADR-010 | Corregido el tope técnico de bytes (20 MB por ticket, 20 MB por PDF). Que la regla diga un tope: **decidido por Carlos** (C1): 20 fotos y 20 páginas |
+| D14 | **Las entregas:** T061 (un comercio) necesita las compras (T032) y no lo decía; varias tareas no nombraban lo que esta revisión agrega (el control de origen, el candado de guardar, los eventos de unir, la Papelera de Gmail) | Plan, «Entregas» | Corregido. Cuándo pasar a producción: **decidido por Carlos** (C4): un solo ambiente, producción, desde la primera entrega |
 | D15 | **Complejidad: 13 paquetes para una persona.** Se revisó uno por uno: todos son lo que la constitución (IX) pide sacar a `packages/` (la auditoría la nombra ella misma), cada uno nace en la entrega que lo usa y ninguno trae negocio. El más chico, `spreadsheet`, es casi solo SheetJS, pero Ferrebress ya la usa y sirve para probar escribir. No se posterga ninguno | ADR-008, arquitectura | Sin cambios |
-| D16 | **Cobertura del 100 %** con archivos excluidos (`main.ts`, `sw.ts`, la cámara, el canvas, la entrada de `images`): son líneas que ninguna prueba recorre, y la constitución dice que eso sobra | ADR-006 | **Para Carlos** (C5) |
+| D16 | **Cobertura del 100 %** con archivos excluidos (`main.ts`, `sw.ts`, la cámara, el canvas, la entrada de `images`): son líneas que ninguna prueba recorre, y la constitución dice que eso sobra | ADR-006 | **Decidido por Carlos** (C5): la lista corta, en ADR-006 |
 | D17 | Se buscaron reglas y escenarios sin diseño en los once capítulos: el resto está cubierto (los pasos, el aviso único, la tolerancia que no guarda sola lo que espera revisión, la lectura que sigue con «compra borrada», la planilla sin fórmulas, el tema en dos lugares) | Módulos | Sin cambios |
 
 ## 2. Seguridad
@@ -34,7 +34,7 @@ opciones y una recomendación).
 | # | Qué se encontró | Dónde | Qué se hizo |
 |---|---|---|---|
 | S1 | **Pedidos de otro sitio:** la barrera era `SameSite=Strict` más un encabezado propio. Ferrebress además exige `Origin` igual al de la aplicación y el `Content-Type` esperado | `modules/README` | Corregido: como Ferrebress (`server-kit`), sin CORS |
-| S2 | **Un pase robado o un error en un bucle** no tenían límite fuera de las rutas de entrar | `modules/README` | Corregido: 300 pedidos por minuto por sesión. El gasto en la IA: **para Carlos** (C2) |
+| S2 | **Un pase robado o un error en un bucle** no tenían límite fuera de las rutas de entrar | `modules/README` | Corregido: 300 pedidos por minuto por sesión. El gasto en la IA: **decidido por Carlos** (C2): el límite va en la cuenta de Anthropic |
 | S3 | **Los `nonce` de entrar** los pide cualquiera sin sesión y se guardan en la base, sin tope; y duraban 2 minutos, así la pantalla de entrar quieta obligaba a renovarlos con un temporizador o fallaba | ADR-012, `sign-in` | Corregido: hasta 100 vivos; el de Google vale 10 minutos y se renueva solo al volver a la vista o al tocar |
 | S4 | **La política de contenido** estaba incompleta: la cámara usa `blob:`, el marco de Google necesita `frame-src 'self'` y su propia política, el lector de QR en WebAssembly necesita `'wasm-unsafe-eval'`; faltaban HSTS, `Permissions-Policy` (cámara) y `Referrer-Policy` | `app`, `sign-in` | Corregido, con las dos políticas escritas |
 | S5 | **El correo con firma parcial:** una firma DKIM con `l=` firma solo los primeros bytes del cuerpo, y deja agregarle un adjunto a un mail verdadero de Carlos | ADR-013 | Corregido: no vale |
@@ -45,9 +45,9 @@ opciones y una recomendación).
 | S10 | **El texto de un mail sin adjuntos** (un boletín reenviado) no tenía tope y podía ser una lectura cara | ADR-013, `receipt-upload` | Corregido: 50.000 caracteres |
 | S11 | **SSRF:** el QR fiscal trae una dirección de la AFIP; nada decía que no se visita | Arquitectura, `receipt-upload` | Corregido: el servidor sale solo a lugares fijos en el código o el `.env`; la dirección del QR nunca se visita. El DNS (DKIM) faltaba en la lista |
 | S12 | **PDF armado para atacar:** poppler a 150 ppp con una página de tamaño absurdo da una imagen gigante | ADR-011 | Corregido: `-scale-to 2576` y `pdfinfo` antes; además, tope de procesador para `images` |
-| S13 | **Los secretos entre contenedores:** con el `.env` entero en cada contenedor (como Ferrebress, que no tiene contenedor de copias), el servidor tendría las llaves del bucket y `backup` la clave de la IA | ADR-001, `.env.example` | Corregido: cada contenedor, solo sus variables |
-| S14 | **Las copias de seguridad:** la llave «que solo puede escribir» no podía borrar las viejas, como pedía el paso 4; y si pudiera, quien entra a la VM borraría también las copias de afuera | ADR-015 | Corregido: la llave solo crea objetos; las borran las reglas de vida del bucket (`daily/` 14 días, `monthly/` 400) |
-| S15 | **Los avisos de ntfy** son de un canal público para quien sepa el nombre | ADR-015 | Corregido: el aviso no lleva datos |
+| S13 | **Los secretos entre contenedores:** con el `.env` entero en cada contenedor (como Ferrebress, que no tiene contenedor de copias), el servidor tendría las llaves del bucket y `backup` la clave de la IA | ADR-001, `.env.example` | Corregido: cada contenedor, solo sus variables. Sin copias (C6), ya no hay contenedor `backup` ni llaves del bucket |
+| S14 | **Las copias de seguridad:** la llave «que solo puede escribir» no podía borrar las viejas, como pedía el paso 4; y si pudiera, quien entra a la VM borraría también las copias de afuera | ADR-015 | Ya no aplica: Carlos decidió no tener copias (C6) |
+| S15 | **Los avisos de ntfy** son de un canal público para quien sepa el nombre | ADR-015 | Ya no aplica: no hay copias (C6) |
 | S16 | **El dominio de DuckDNS:** quien maneja la cuenta puede apuntar el dominio a otra máquina y usar ahí la huella y Google, atados al dominio | ADR-001 | Corregido: anotado, con la verificación en dos pasos de esa cuenta |
 | S17 | **La VM compartida:** faltaban el tope de registros (un disco lleno tumba las dos aplicaciones), las imágenes de terceros fijadas por huella y el tope de procesador de `images` | ADR-001 | Corregido |
 | S18 | **Dependencias:** nada decía que se instalan desde el lockfile y sin correr sus guiones de instalación | ADR-002 | Corregido |
@@ -74,56 +74,21 @@ opciones y una recomendación).
 | P12 | **Consultas por pedido:** todo en lote, las pruebas cuentan las consultas; el ciclo de D1 obligaba a leer por la fachada fila por fila, ya no | Módulos | Sin cambios (y D1) |
 | P13 | **Lo que la aplicación pide sola** no estaba en un solo lugar | Arquitectura | Corregido: la lista, y que un pedido automático nuevo se agrega ahí antes de programarlo |
 
-## Lo que decide Carlos
+## Lo que decidió Carlos
 
-**C1 · ¿Cuántas fotos puede tener un ticket?** La regla dice que las fotos no tienen límite (03 · R1.3),
-pero un pedido a la IA no puede pasar de 32 MB, y el diseño ya pone 30 partes y 20 MB. Lo mismo un
-PDF: hasta 20 páginas.
-- A. La regla dice el tope: «hasta 20 fotos por ticket», y al llegar, «Agregar otra parte» se apaga
-  con «Un ticket puede tener hasta 20 fotos»; un PDF de más de 20 páginas queda «No se pudo leer: el
-  PDF es demasiado largo».
-- B. Se deja la regla sin tope y el diseño pone uno que nunca se alcanza (30 partes), con un error
-  genérico si pasa.
-- **Recomendación: A**, con 20: ningún ticket de supermercado necesita más, y la regla no promete lo
-  que no se puede cumplir. Vuelve al analista (03 · R1.3, un escenario nuevo).
+Las preguntas de esta revisión y las que seguían abiertas del diseño, con lo que eligió Carlos. Todo
+está aplicado en los documentos que se nombran.
 
-**C2 · ¿Hay un tope para lo que se gasta en la IA?** La regla dice que no (08, «Lo que no está acá»).
-Pero con un pase robado o un error que relee en bucle, cada lectura cuesta (unos US$ 0,08 con Opus
-5.5).
-- A. Nada en la aplicación: la cuenta de Anthropic con saldo prepago **sin recarga automática** y un
-  límite de gasto mensual en su consola. La aplicación ya muestra «sin saldo» (02 · R5.2).
-- B. Además, un tope técnico en el servidor (por ejemplo, 50 lecturas por día), con su mensaje: cambia
-  la regla.
-- **Recomendación: A.** Ya hay un límite de 300 pedidos por minuto por sesión y tres envíos por
-  ticket; el saldo prepago sin recarga es el tope de verdad, sin tocar la regla.
-
-**C3 · ¿Qué pasa con un ticket a medio mandar si se cierra la aplicación?** La regla dice que las
-fotos se conservan para «Reintentar» (03 · R1.4), pero viven en la memoria del celular: si la
-aplicación se cierra, se pierden, y el ticket queda «No se pudo mandar el ticket» sin poder
-reintentarse.
-- A. Ese ticket muestra solo «Descartar» y dice «Sacá las fotos de nuevo».
-- B. Guardar las fotos en el celular (IndexedDB) hasta mandarlas, para poder reintentar después de
-  cerrarla. Contradice el espíritu de «la foto no queda esperando en el celular» (03).
-- **Recomendación: A**, con un escenario nuevo en 03.
-
-**C4 · ¿Cuándo nace producción?** Hoy es T036, en la entrega 4, cuando anda «guardar solo». Pero hasta
-la entrega 5 no hay revisión, hasta la 6 no hay repetidos y hasta la 7 no se corrige ni se borra: en
-uso real, un ticket que no cierra queda esperando sin salida y un ticket cargado dos veces queda
-duplicado.
-- A. Como está: producción al cerrar la entrega 4, sabiendo esos huecos.
-- B. Producción al cerrar la entrega 7 (Compras): T036 pasa a depender de T039, T043, T046 y T049.
-- **Recomendación: B.** Hasta entonces Carlos prueba en el ambiente de pruebas, que tiene su propia
-  base y sus copias. Es una prioridad, por eso no se cambió.
-
-**C5 · ¿El 100 % de cobertura admite excepciones?** El diseño deja fuera de la cobertura, cada uno con
-su comentario, los archivos que solo conectan con el proceso o el hardware (`main.ts`, `sw.ts`, la
-cámara, el dibujo del canvas, la entrada de `images`), con su lógica aparte y probada. La
-constitución (VIII) dice «100 % de líneas y ramas» sin excepciones.
-- A. Se suma a la constitución: «salvo los archivos que solo conectan con el proceso o el hardware,
-  cada uno con su porqué en la configuración; su lógica, aparte y probada». Es lo que hace Ferrebress.
-- B. Se cubren también esos, con las pruebas de punta a punta (que no van en `pnpm check`) o con
-  dobles del navegador.
-- **Recomendación: A.** B prueba la simulación del hardware más que el hardware.
-
-Siguen pendientes, de antes de esta revisión: el alojamiento (ADR-001), la dirección de los mails
-(ADR-013), el lugar de las copias (ADR-015) y el modelo de la IA (ADR-010).
+| # | La pregunta | Lo que eligió | Dónde quedó |
+|---|---|---|---|
+| C1 | ¿Cuántas fotos puede tener un ticket? | Hasta 20 fotos por ticket y PDF de hasta 20 páginas, con su mensaje: «Un ticket puede tener hasta 20 fotos» y «No se pudo leer: el PDF es demasiado largo». La regla de 03 la escribe el analista | `receipt-upload`, ADR-010, entregas (T019, T021, T065) |
+| C2 | ¿Hay un tope para lo que se gasta en la IA? | Sin tope en la aplicación. El límite va en la cuenta de Anthropic: saldo prepago sin recarga automática y un límite de gasto mensual, un paso manual de Carlos | ADR-010, `.env.example`, entregas (T024) |
+| C3 | ¿Qué pasa con un ticket a medio mandar si se cierra la aplicación? | Las fotos se pierden y ese ticket ofrece solo «Descartar» | `receipt-upload`, entregas (T021) |
+| C4 | ¿Cuándo nace producción? | Un solo ambiente, producción, desde la primera entrega; sin rama `production` ni ambiente de pruebas (constitución, VI) | ADR-001, `.env.example`, entregas (T007; la tarea que creaba producción ya no existe) |
+| C5 | ¿El 100 % de cobertura admite excepciones? | Sí: el arranque, `sw.ts`, la cámara y la entrada de `images`, en una lista corta con su porqué (constitución, VIII) | ADR-006 |
+| C6 | ¿Dónde van las copias de seguridad? | No hay copias automáticas: si se pierde la VM, se pierden los datos; la planilla sirve para llevarse todo (constitución, VI) | ADR-015 reescrito; sin contenedor `backup`, `age`, bucket ni variables `BACKUP_*` |
+| C7 | ¿Dónde corre? | La VM de Oracle, junto a Ferrebress | ADR-001, aceptado |
+| C8 | ¿Qué dirección reciben los mails? | Un Gmail dedicado, leído por IMAP, verificando DKIM | ADR-013, aceptado |
+| C9 | ¿Qué modelo lee los tickets? | Claude Haiku 5.5 (unos US$ 0,002 por ticket); se mide contra Sonnet 5.5 y Opus 5.5 con el juego de prueba y se cambia con `RECEIPT_READER_MODEL` si lee mal. Haiku 5.5 no acepta `fallbacks`: un rechazo es «no se pudo leer» | ADR-010, ADR-009, `.env.example` |
+| C10 | ¿Envío empezado con la aplicación oculta? | Termina; no empieza ninguna parte nueva mientras está oculta | ADR-017, `receipt-upload` |
+| C11 | ¿Los CUIT de los logos? | Carrefour (INC S.A.) 30-68731043-4; Disco (Jumbo Retail Argentina S.A.) 30-70877296-4; Diarco 30-60737179-9. El CUIT de Disco es también el de Jumbo y Vea: cómo se distinguen lo está viendo Carlos en 05, y la tarea de los logos espera esa regla | Entregas (T062) |

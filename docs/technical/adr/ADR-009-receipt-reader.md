@@ -169,7 +169,9 @@ achique que hace el celular.
 
 **`pnpm receipts:compare`** lee todos los tickets con las grabaciones (o, con `--live`, llamando de
 verdad) y muestra, por lector, los números del capítulo 10 (R2): datos acertados, tickets sin error,
-datos dejados vacíos, tiempo y costo. Es la base de la comparación de la versión 2.
+datos dejados vacíos, tiempo y costo. Con `--model <modelo>` lee con otro modelo de la IA, para
+decidir si conviene cambiar `RECEIPT_READER_MODEL` (ADR-010). Es la base de la comparación de la
+versión 2.
 
 ## Opciones descartadas
 

@@ -48,7 +48,10 @@ transacción.
    almacén. La dirección de la AFIP que trae el QR se lee como texto y **nunca se visita**. Un ticket
    que sigue `sending` 2 minutos después de su última parte recibida pasa a `send-failed` (R1.4).
 2. **Mail:** el adaptador del buzón entrega cada mail verificado (ADR-013); R3.3 decide los tickets
-   (cada PDF, o cada imagen, o el texto); cada uno es un ticket `source: 'mail'`.
+   (cada PDF, o cada imagen, o el texto); cada uno es un ticket `source: 'mail'`. **Un PDF de más de
+   20 páginas** (lo cuenta `pdfinfo` en el contenedor `images`, ADR-011) no se manda a leer: el
+   ticket queda `failed` con «No se pudo leer: el PDF es demasiado largo» y «Descartar» (03 · R1.3),
+   sin costo.
 3. **Leer** (tarea en segundo plano, una a la vez por ticket, hasta 2 lecturas en paralelo dentro de
    la cola de ADR-003): `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo
    (R2.2): la tarea no depende de la aplicación. Cada envío a leer suma `read_attempts`.
@@ -75,9 +78,15 @@ transacción.
   R1.2), `parts` (R1.6), `sending`, `denied` (sin permiso de cámara). Acciones: `take()`,
   `retake(position?)`, `addPart()`, `removePart(position)`, `read()`, `cancel()`. Al sacar, busca el
   QR y achica (`packages/camera`). `read()` vuelve a Inicio enseguida (R2.1) y manda las partes en
-  segundo plano, de a una; con la aplicación oculta no empieza ninguna parte nueva (00 · R3.7;
-  ADR-017). Si se corta, el ticket queda `send-failed` con las fotos en memoria (R1.4). Las
-  miniaturas de la lista de partes son de la memoria del celular, no se piden al servidor.
+  segundo plano, de a una; con la aplicación oculta la parte que ya salió termina y no empieza
+  ninguna nueva hasta volver a la vista (00 · R3.7; ADR-017). Si se corta, el ticket queda
+  `send-failed` con las fotos en memoria y ofrece «Reintentar» y «Descartar» (R1.4). **Si la
+  aplicación se cierra a mitad del envío, las fotos se pierden** (viven solo en la memoria: nunca se
+  guardan en el celular): al abrirla de nuevo, ese ticket `send-failed` ofrece solo «Descartar», con
+  «Sacá las fotos de nuevo». La aplicación sabe cuál es cuál porque guarda en memoria qué tickets
+  tienen sus fotos. **Hasta 20 fotos por ticket** (03 · R1.3): al llegar a 20, «Agregar otra parte»
+  se apaga y dice «Un ticket puede tener hasta 20 fotos». Las miniaturas de la lista de partes son de
+  la memoria del celular, no se piden al servidor.
 - **2 · Los tickets en curso (`usePendingReceipts`):** la lista de Inicio, el más nuevo arriba, con
   los tres pasos (R2.9) y las acciones de cada estado: `retry`, `takeAnother`, `completeManually`,
   `discard` (con la confirmación de 00 · R3.6), `review`, `openDuplicate`. Abre y cierra el canal según
@@ -108,8 +117,9 @@ transacción.
   descartar, 03 · R6.1) y lo leído.
 - **Quién:** todo con sesión, salvo el buzón, que es del servidor.
 - **Entrada de afuera:**
-  - **Fotos:** tope de 2 MB por parte, de 30 partes y de 20 MB normalizados por ticket (lo que entra
-    en un pedido a la IA, ADR-010); el tipo se mira por sus primeros bytes; nunca las abre el
+  - **Fotos:** tope de 2 MB por parte, de 20 partes (03 · R1.3) y de 20 MB normalizados por ticket
+    (lo que entra en un pedido a la IA, ADR-010); el servidor rechaza una parte 21 aunque la
+    aplicación ya no la deje sacar; el tipo se mira por sus primeros bytes; nunca las abre el
     servidor: van al contenedor `images` aislado (ADR-011). El texto del QR, hasta 512 caracteres, se
     vuelve a interpretar en el servidor y su dirección nunca se visita.
   - **Mails:** solo los que pasan la verificación de ADR-013 (DKIM alineado con la dirección de

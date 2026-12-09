@@ -33,17 +33,13 @@ reglas del negocio: esas están en los [capítulos](../chapters/README.md).
                          │ images (sharp y   │   chica en blanco y negro y pasa los PDF a imagen,
                          │ poppler, aislado) │   sin ver la base, las claves ni internet (ADR-011)
                          └───────────────────┘
-                         ┌───────────────────┐   pg_dump todas las noches, cifrado, a Object
-                         │ backup            │   Storage de Oracle (ADR-015)
-                         └───────────────────┘
 ```
 
-Cinco contenedores en un Docker Compose propio, como Ferrebress: `web`, `server`, `db`, `images` y
-`backup`. El código del servidor sale a internet solo a cuatro lugares, todos fijos en el código o
+Cuatro contenedores en un Docker Compose propio, como Ferrebress: `web`, `server`, `db` e `images`,
+en un solo ambiente, producción (ADR-001). No hay copias de seguridad (ADR-015). El código del servidor sale a internet solo a cuatro lugares, todos fijos en el código o
 en el `.env` y nunca tomados de lo que llega (ni del QR, ni de un mail, ni de lo que lee la IA): la
 API de la IA, el buzón de los tickets, Google (las llaves para verificar el pase) y el DNS (las
-llaves DKIM de los mails, ADR-013). `images` y `db` no tienen salida; `backup` sale solo al bucket y
-a ntfy. Cada contenedor recibe solo las variables del `.env` que usa (ADR-001). La clave de la IA
+llaves DKIM de los mails, ADR-013). `images` y `db` no tienen salida. Cada contenedor recibe solo las variables del `.env` que usa (ADR-001). La clave de la IA
 vive solo en el `.env` de la máquina: nunca llega al celular (08 · «Lo que no está acá»).
 
 **Lo que hace el celular:** saca las fotos con la cámara de la aplicación, lee el QR fiscal de la foto
@@ -223,10 +219,10 @@ con las mismas pruebas (ADR-005).
   en centavos (`bigint`), las cantidades en milésimas (`integer`), las fechas de las compras como
   fecha y hora locales de Argentina (`date` y `time`, sin zona: son las que imprime el ticket).
 - **Las copias chicas del ticket**, en la base (`bytea`, unos 20 KB cada una): se borran en la misma
-  transacción que su compra (03 · R6.3) y entran solas en las copias de seguridad (ADR-011).
+  transacción que su compra (03 · R6.3). Si se pierde la VM, se pierden con todo lo demás (ADR-015).
 - **Las fotos de los tickets en curso**, en un volumen de archivos (`FILES_PATH`), una vez por
   contenido (su SHA-256), detrás de `@carlos-illobre/storage/files`. Se borran al guardar o
-  descartar el ticket (03 · R6.1). No entran en las copias de seguridad: son de paso.
+  descartar el ticket (03 · R6.1). Son de paso.
 - **La auditoría**, en SQLite, un archivo por año (ADR-012): entradas, rechazos y mails descartados.
 - **En el celular**, solo lo que no es del negocio ni secreto, en `localStorage`: el identificador del
   dispositivo, el tema (00 · R1.6), si ya se contestó «¿Usar la huella?» (01 · R2.3). Nada de las
@@ -254,7 +250,7 @@ ninguno de los dos negocios; lo que es la forma de trabajar se copia a la config
 | `src/app/platform/camera/` (`detectors.ts`: BarcodeDetector con ZXing de respaldo, el permiso) y `src/app/platform/images/` (achicar en el celular) | `packages/camera` | Lee el QR de una foto fija (no de un video) y saca la foto entera de la cámara |
 | `src/app/platform/router.ts`, `lazy.ts`, `screens.ts`, `last-seen.ts`, `latest.ts`, `server/api.ts`, `view/notify.ts`, `view/save-choice.ts` | `packages/app-kit` | Sin el espejo ni el teclado; los avisos con «Deshacer» de 5 segundos (00 · R3.5) |
 | SheetJS 0.20.3 en el repositorio, con su suma (su ADR-021) | `packages/spreadsheet` | Escribe en lugar de leer |
-| `deploy/` (Caddyfile, compose, Dockerfiles, `oracle/`), `.github/workflows/check.yml` y `deploy.yml` | `deploy/`, `.github/workflows/` | Otro usuario de la VM, otro puerto, otro dominio, el contenedor de copias; no son paquetes: se copian |
+| `deploy/` (Caddyfile, compose, Dockerfiles, `oracle/`), `.github/workflows/check.yml` y `deploy.yml` | `deploy/`, `.github/workflows/` | Otro usuario de la VM, otro puerto, otro dominio, un solo ambiente; no son paquetes: se copian |
 | ADR-001, 005, 008, 009, 012, 013, 015, 016, 019 y 020 | Los ADR de acá | Se citan como origen; cada uno dice qué cambia |
 
 **No se toma:** el teclado (`packages/keyboard`: en el celular no hace falta), el trabajo sin conexión
@@ -291,8 +287,8 @@ por mail), `ai-extract` (leer una lista de precios fotografiada), `theme` y `spr
 ## Controles en `pnpm check`
 
 Los mismos que Ferrebress (ADR-007): tipos estrictos, formato y complejidad con Biome, qué puede
-importar a qué (dependency-cruiser), código repetido (jscpd), pruebas con cobertura del 100 %,
-secretos (secretlint), dependencias con fallas conocidas, tamaños de archivos y carpetas, el
+importar a qué (dependency-cruiser), código repetido (jscpd), pruebas con cobertura del 100 % (con la lista
+corta de excepciones de ADR-006), secretos (secretlint), dependencias con fallas conocidas, tamaños de archivos y carpetas, el
 comentario de cabecera, los enlaces de `docs/`, la lógica fuera de las vistas y el peso del arranque.
 
 ## Escala

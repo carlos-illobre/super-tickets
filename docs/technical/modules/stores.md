@@ -55,7 +55,11 @@ Publica `branches-merged { keepId, removeId }`, dentro de la transacción de uni
 - **El logo** (R1.6): un mapa fijo CUIT → logo en `src/app/modules/stores/logos.ts`, con los logos de
   Carrefour (SVG), Disco y Diarco en `views/standard/stores/logos/`. Los PNG originales de la maqueta
   (10 a 13 KB) se pasan a WebP de 80 px (el doble del círculo de 40 px), de unos 2 KB cada uno, y se
-  bajan con la pantalla que los muestra. Cambiar el nombre no cambia el logo.
+  bajan con la pantalla que los muestra. Cambiar el nombre no cambia el logo. Los CUIT del mapa:
+  Carrefour (INC S.A.) `30687310434`, Disco (Jumbo Retail Argentina S.A.) `30708772964` y Diarco
+  `30607371799`. El CUIT de Disco es también el de Jumbo y Vea: con el mapa por CUIT solo, los tres
+  saldrían con el logo de Disco. Cómo se distinguen es una regla que está definiendo Carlos (05); el
+  mapa toma la forma que diga esa regla.
 - **El color de la inicial:** uno de 8 colores de la paleta, elegido por un hash del `id` del
   comercio: siempre el mismo.
 

@@ -13,7 +13,7 @@ inflación (07), y se necesitan copias simples (constitución, VI). Los paquetes
 
 | Opción | A favor | En contra |
 |---|---|---|
-| **PostgreSQL 17** | El mismo motor y las mismas piezas que Ferrebress (`packages/storage`, sesiones); pruebas con PGlite sin Docker; `unaccent` y `pg_trgm` para buscar; `pg_dump` para las copias | Un contenedor más (unos 60 MB de memoria con el tope bajo) |
+| **PostgreSQL 17** | El mismo motor y las mismas piezas que Ferrebress (`packages/storage`, sesiones); pruebas con PGlite sin Docker; `unaccent` y `pg_trgm` para buscar | Un contenedor más (unos 60 MB de memoria con el tope bajo) |
 | SQLite | Un archivo; copias triviales; sin contenedor; de sobra para una persona | Los paquetes con tablas (las sesiones, la huella) tendrían que escribirse para dos motores para que Ferrebress los adopte; sin PGlite, las pruebas de los datos serían de otro motor que el de Ferrebress |
 | D1 o una base administrada gratuita | Sin mantener | Atan al proveedor (ADR-001) |
 

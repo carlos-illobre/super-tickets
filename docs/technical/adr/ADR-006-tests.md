@@ -25,14 +25,25 @@ punta.
   no termina) usan respuestas armadas a mano en `src/server/testing/readings/`.
 - **Pruebas que cuentan consultas:** cada pedido importante comprueba cuántas consultas hace, para
   que no aparezcan consultas dentro de un bucle (constitución, XII).
-- **Cobertura del 100 % de líneas y ramas** en `pnpm check`. Quedan fuera solo los archivos que
-  conectan con el proceso o el hardware (`main.ts`, `sw.ts`, el dibujo del canvas, la cámara, la
-  entrada del contenedor `images`), cada uno con su comentario de por qué; su lógica va aparte, con
-  unitarias.
+- **Cobertura del 100 % de líneas y ramas** en `pnpm check`. Las únicas excepciones son los archivos
+  que solo arrancan algo o solo hablan con el hardware o el sistema (constitución, VIII). Están en
+  una lista corta, en `vitest.config.ts`, cada uno con su porqué al lado; su lógica va en otro
+  archivo, con unitarias:
+
+  | Archivo | Por qué queda fuera |
+  |---|---|
+  | `src/server/main.ts` | Solo arranca: lee el `.env`, conecta los adaptadores y escucha. Lo que arma está probado en el servidor de prueba |
+  | `src/app/main.ts` | Solo monta la aplicación en la página |
+  | `src/app/sw.ts` | El service worker: lo corre el navegador, no happy-dom. Qué se guarda de antemano es una lista probada aparte |
+  | `packages/camera/src/device.ts` | Solo habla con la cámara (`getUserMedia`, `ImageCapture`) y el canvas. Leer el QR, el tamaño y el orden de las partes se prueban aparte |
+  | `packages/images/src/worker-entry.ts` | La entrada del contenedor `images`: solo llama a sharp y poppler. Lo que decide (formatos, topes, calidad) se prueba aparte |
+
+  Un archivo nuevo entra en la lista solo si cumple lo mismo, y lo revisa `pnpm check` (cada entrada
+  con su comentario).
 - **De punta a punta, con Playwright,** pocas, antes de cerrar cada entrega: entrar con Google
   simulado, cargar el ticket de Diarco con la cámara simulada (las fotos del juego de prueba) hasta
-  verlo guardado en Compras y en Gastos, y un mail reenviado. Corren contra el compose con un
-  servidor de Google y una IA de mentira; no van en `pnpm check`.
+  verlo guardado en Compras y en Gastos, y un mail reenviado. Corren contra el compose levantado en la
+  computadora, con un servidor de Google y una IA de mentira; no van en `pnpm check`.
 - **Meta:** todas las unitarias en menos de 30 segundos.
 
 ## Opciones descartadas
