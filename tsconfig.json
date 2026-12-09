@@ -11,6 +11,7 @@
     { "path": "packages/app-kit" },
     { "path": "packages/camera" },
     { "path": "packages/images" },
+    { "path": "packages/ai-extract" },
     { "path": "src/server" },
     { "path": "src/app" },
     { "path": "tools" },
