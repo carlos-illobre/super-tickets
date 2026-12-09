@@ -25,6 +25,8 @@
     "e2e": "playwright test -c tests/e2e/playwright.config.ts --trace off",
     "db:types": "node tools/cli.ts db-types --write",
     "db:types:check": "node tools/cli.ts db-types",
+    "receipts:record": "node src/server/tools/receipts/cli.ts record",
+    "receipts:compare": "node src/server/tools/receipts/cli.ts compare",
     "dev:server": "pnpm --filter @supermercado/server dev",
     "dev:app": "pnpm --filter @supermercado/app dev"
   },

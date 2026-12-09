@@ -28,6 +28,9 @@
     },
     {
       "path": "../../packages/images"
+    },
+    {
+      "path": "../../packages/checks"
     }
   ]
 }

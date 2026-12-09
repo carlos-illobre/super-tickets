@@ -16,4 +16,5 @@ export {
   recordingFetch,
   replayFetch,
   requestHash,
+  requestText,
 } from './recordings.ts';

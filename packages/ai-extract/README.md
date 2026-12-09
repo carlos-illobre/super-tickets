@@ -21,8 +21,9 @@ que contesta y lo que costó:
   precio de su modelo; uno sin precio, con el más caro de la tabla. Si el pedido se corta, cuesta
   lo que ya se había usado.
 - Las grabaciones (`recordings.ts`): `recordingFetch` graba cada respuesta (sin ningún encabezado
-  del pedido: la clave nunca se graba) y `replayFetch` la repite según la huella del cuerpo del
-  pedido. `testing.ts` arma respuestas a mano con el formato del flujo (eventos SSE).
+  del pedido: la clave nunca se graba), con la parte de texto del pedido (el cuerpo sin los archivos
+  en base64), y `replayFetch` la repite según la huella de esa parte de texto: otra foto del mismo
+  pedido usa la misma grabación; otro modelo, otra instrucción u otra cantidad de fotos, no. `testing.ts` arma respuestas a mano con el formato del flujo (eventos SSE).
 
 La dirección de la API va fija (`https://api.anthropic.com`), para que una variable del entorno no
 mande la clave a otro lado.

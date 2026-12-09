@@ -45,6 +45,9 @@ export default defineConfig({
         // La entrada del contenedor images: solo llama a sharp y poppler. Lo que decide (formatos,
         // topes, calidad) se prueba aparte.
         'packages/images/src/worker-entry.ts',
+        // Solo lee los argumentos de pnpm receipts:record y receipts:compare y escribe el informe; los
+        // comandos están en commands.ts, con pruebas.
+        'src/server/tools/receipts/cli.ts',
         // Solo elige el control de pnpm check y sale con su resultado; los controles se prueban.
         'tools/cli.ts',
         '**/*.config.ts',

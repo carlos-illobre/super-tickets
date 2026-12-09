@@ -47,10 +47,18 @@ module.exports = {
     },
     {
       // Solo main.ts conecta los adaptadores; los servidores de prueba (src/server/testing/) también,
-      // con las respuestas grabadas en lugar del proveedor.
+      // con las respuestas grabadas en lugar del proveedor, y los comandos del juego de prueba
+      // (src/server/tools/), que leen con el lector de verdad.
       name: 'nadie-importa-un-adaptador',
       severity: 'error',
-      from: { pathNot: ['^src/server/main\\.ts$', '^src/server/adapters/', '^src/server/testing/'] },
+      from: {
+        pathNot: [
+          '^src/server/main\\.ts$',
+          '^src/server/adapters/',
+          '^src/server/testing/',
+          '^src/server/tools/',
+        ],
+      },
       to: { path: '^src/server/adapters/' },
     },
     {

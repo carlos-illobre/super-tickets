@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createExtractor, type ExtractorOptions, type ExtractRequest } from './extractor.ts';
-import { type Recording, recordingFetch, replayFetch, requestHash } from './recordings.ts';
+import {
+  type Recording,
+  recordingFetch,
+  replayFetch,
+  requestHash,
+  requestText,
+} from './recordings.ts';
 import { sseBody } from './testing.ts';
 
 const body = sseBody({
@@ -54,6 +60,7 @@ describe('las grabaciones', () => {
       {
         handMade: false,
         requestHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+        request: expect.objectContaining({ model: 'small', system: 'Leé.' }),
         response: { status: 200, contentType: 'text/event-stream', body },
       },
     ]);
@@ -81,5 +88,18 @@ describe('las grabaciones', () => {
       requestHash: requestHash(''),
       response: { status: 202, contentType: '', body: '' },
     });
+  });
+
+  it('la huella no mira los archivos: otra foto del mismo pedido tiene la misma grabación', () => {
+    const photo = (data: string) => ({
+      type: 'image',
+      source: { type: 'base64', media_type: 'image/jpeg', data },
+    });
+    const body = (...photos: string[]) =>
+      JSON.stringify({ model: 'small', messages: [{ role: 'user', content: photos.map(photo) }] });
+    expect(requestHash(body('AAAA'))).toBe(requestHash(body('BBBB')));
+    expect(requestHash(body('AAAA'))).not.toBe(requestHash(body('AAAA', 'BBBB')));
+    expect(JSON.stringify(requestText(body('AAAA')))).not.toContain('AAAA');
+    expect(requestText('no es JSON')).toBe('no es JSON');
   });
 });

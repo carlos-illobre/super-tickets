@@ -1,0 +1,124 @@
+{
+  "inputs": [
+    [
+      "full.jpg"
+    ],
+    [
+      "top.jpg",
+      "bottom.jpg"
+    ]
+  ],
+  "qr": null,
+  "expected": {
+    "store": {
+      "tradeName": "Diarco Barrio",
+      "taxId": "30607371799"
+    },
+    "branch": {
+      "number": "383",
+      "address": "Av. San Martín 546"
+    },
+    "date": "2026-12-06",
+    "time": "18:54",
+    "receiptNumber": "02809-00202637",
+    "lines": [
+      {
+        "description": "Cacao Nesquik 800 Gr",
+        "code": "8445291121904",
+        "quantityMilli": 1000,
+        "unit": "unit",
+        "unitPriceCents": 1315875,
+        "amountCents": 1315875,
+        "discounts": [
+          {
+            "name": "15 % Billeteras Virtuales",
+            "amountCents": 197381
+          }
+        ]
+      },
+      {
+        "description": "Bife De Chorizo En Trozo x Kg",
+        "code": "17637",
+        "quantityMilli": 1095,
+        "unit": "kg",
+        "unitPriceCents": 2549900,
+        "amountCents": 2792141,
+        "discounts": [
+          {
+            "name": "15 % En Cortes de Carne Vacuna Seleccionada",
+            "amountCents": 418822
+          }
+        ]
+      },
+      {
+        "description": "Bife De Chorizo En Trozo x Kg",
+        "code": "17637",
+        "quantityMilli": 965,
+        "unit": "kg",
+        "unitPriceCents": 2549900,
+        "amountCents": 2460654,
+        "discounts": [
+          {
+            "name": "15 % En Cortes de Carne Vacuna Seleccionada",
+            "amountCents": 369098
+          }
+        ]
+      },
+      {
+        "description": "Gaseosa Coca Cola 2.25 Lt",
+        "code": "7790895000997",
+        "quantityMilli": 2000,
+        "unit": "unit",
+        "unitPriceCents": 449900,
+        "amountCents": 899800,
+        "discounts": []
+      },
+      {
+        "description": "Leche LS Ultra Entera Fortificada c/ vitaminas 3 Sachet 1L",
+        "code": "7790742348302",
+        "quantityMilli": 3000,
+        "unit": "unit",
+        "unitPriceCents": 259787,
+        "amountCents": 779361,
+        "discounts": [
+          {
+            "name": "15 % Billeteras Virtuales",
+            "amountCents": 116904
+          }
+        ]
+      },
+      {
+        "description": "Papel Higienico Okey Max 6x80 mts LP",
+        "code": "7798182430182",
+        "quantityMilli": 1000,
+        "unit": "unit",
+        "unitPriceCents": 661870,
+        "amountCents": 661870,
+        "discounts": [
+          {
+            "name": "15 % Billeteras Virtuales",
+            "amountCents": 99281
+          }
+        ]
+      }
+    ],
+    "footerDiscounts": [
+      {
+        "name": "15 % Billeteras Virtuales",
+        "amountCents": 413566
+      },
+      {
+        "name": "15 % En Cortes de Carne Vacuna Selecc",
+        "amountCents": 787920
+      }
+    ],
+    "subtotalCents": 8909700,
+    "totalCents": 7708215,
+    "unitCount": 9
+  },
+  "after": {
+    "itemCount": 5,
+    "isBalanced": true,
+    "flags": []
+  }
+}

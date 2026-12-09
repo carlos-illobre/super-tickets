@@ -111,7 +111,7 @@ tests/receipts/diarco-barrio-2026-12-06/
 ├── full.jpg, top.jpg, bottom.jpg   las fotos, sin datos internos (o mail.eml, o ticket.pdf)
 ├── expected.json                   lo que debería leerse
 └── recorded/
-    └── claude-<model>/
+    └── <modelo>/                   por ejemplo claude-haiku-5-5
         ├── full.http.json          la respuesta grabada de la IA para la entrada «full»
         └── top+bottom.http.json    la de la entrada «top» + «bottom»
 ```

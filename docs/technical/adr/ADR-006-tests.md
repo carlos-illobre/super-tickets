@@ -35,6 +35,7 @@ punta.
   | `src/server/main.ts` | Solo arranca: lee el `.env`, conecta los adaptadores y escucha. Lo que arma está probado en el servidor de prueba |
   | `src/app/main.ts` | Solo monta la aplicación en la página |
   | `tools/cli.ts` | Solo elige el control de `pnpm check` y lo llama con las carpetas de Supermercado; los controles se prueban en `packages/checks` y `packages/storage` |
+  | `src/server/tools/receipts/cli.ts` | Solo lee los argumentos de `pnpm receipts:record` y `receipts:compare` y escribe el informe; los comandos están en `commands.ts`, con pruebas |
   | `src/app/sw.ts` | El service worker: lo corre el navegador, no happy-dom. Qué se guarda de antemano es una lista probada aparte |
   | `src/app/google-button.ts` | Solo arranca el marco del botón de Google; lo que hace está en `packages/sign-in`, con pruebas |
   | `src/server/testing/e2e.ts` | Solo arranca el servidor de las pruebas de punta a punta, con la base en memoria y un Google de prueba que firma pases; lo que arma se prueba con el servidor de prueba |

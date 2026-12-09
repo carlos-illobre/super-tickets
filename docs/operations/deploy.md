@@ -144,6 +144,70 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
 3. Con otra cuenta de Google (si hay una a mano) tiene que decir «Esta cuenta no puede entrar a
    Supermercado».
 
+## 7. Leer tickets con la IA
+
+Los tickets los lee Claude, la IA de Anthropic ([ADR-010](../technical/adr/ADR-010-ai-reader.md)). La
+aplicación no pone tope al gasto: el tope está en la cuenta de Anthropic. Se hace una sola vez, con la
+cuenta de Carlos. Sin la clave, la aplicación anda igual, pero cada ticket queda «No se pudo leer:
+falta configurar la clave de la IA en el servidor».
+
+### La cuenta y el gasto
+
+1. Entrar a [console.anthropic.com](https://console.anthropic.com) (crear la cuenta si no está),
+   con la verificación en dos pasos.
+2. En **Billing**, cargar un **saldo prepago** (unos pocos dólares alcanzan para cientos de tickets:
+   cada lectura cuesta alrededor de US$ 0,001 a US$ 0,01).
+3. En **Billing**, dejar **apagada la recarga automática** (Auto reload). Así, si el saldo se acaba, la
+   lectura falla con «La cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar» y no se
+   cobra nada más.
+4. En **Limits**, poner un **límite de gasto mensual** (Spend limit) para la organización, por ejemplo
+   US$ 5.
+5. En **API keys**, **Create Key**. Nombre: `Supermercado`. Copiar la clave (empieza con `sk-ant-`):
+   se ve una sola vez.
+
+### La clave en la VM
+
+1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+
+   ```bash
+   nano ~/supermercado/.env
+   ```
+
+2. Completar la línea (si no está, agregarla al final):
+
+   ```text
+   ANTHROPIC_API_KEY=<la clave del paso 5>
+   ```
+
+   La clave va solo acá: nunca en el repositorio, ni en un mail, ni en un chat. Comprobar que esté
+   también `RECEIPT_READER_MODEL=claude-haiku-5-5` (lo pone `install.sh`; si falta, volver a correr
+   `install.sh` con el mismo `NTFY_TOPIC`, como se explica al final). Guardar con Ctrl+O, Enter, y
+   salir con Ctrl+X.
+3. Bajar la última versión: `./deploy.sh`.
+
+### Grabar las respuestas del juego de prueba
+
+Las pruebas repiten las respuestas de la IA al ticket de Diarco de `tests/receipts/`. Las de ahora
+están armadas a mano (dicen `"handMade": true`); hay que reemplazarlas por las de verdad. Llama dos
+veces a la IA y cuesta alrededor de US$ 0,01. En la computadora, con el repositorio al día y Node 24:
+
+```bash
+ANTHROPIC_API_KEY=<la clave> pnpm receipts:record diarco-barrio-2026-12-06
+pnpm receipts:compare
+```
+
+La clave se escribe en el comando, no en un archivo. `receipts:compare` tiene que decir «Datos
+acertados» y «Tickets sin error» con lo que leyó el modelo; si algo no coincide con lo esperado, lo
+lista. Después, subir los dos archivos de `tests/receipts/diarco-barrio-2026-12-06/recorded/` (lo
+puede hacer el agente). Para medir otro modelo antes de cambiar `RECEIPT_READER_MODEL`:
+`ANTHROPIC_API_KEY=<la clave> pnpm receipts:compare --live --model <modelo>` (llama de verdad y
+cuesta).
+
+### Probar
+
+1. En el celular, tocar «Cargar ticket», sacarle una foto a un ticket y tocar «Leer ticket».
+2. En Inicio aparece «Leyendo…» con sus tres pasos, que se van tildando.
+
 ## Si algo no anda
 
 Entrar como el usuario de Supermercado:

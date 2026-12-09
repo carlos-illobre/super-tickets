@@ -26,3 +26,13 @@ dirección fiscal, que no se guarda, es Maipú 510.
   **Ahorro total:** 12.014,86.
 - **Total:** 77.082,15 (subtotal menos descuentos da 77.082,14). **Pagado con:** Mercado Pago.
 - **IVA contenido:** 9.871,58. **Cantidad de unidades:** 9.
+
+`expected.json` lo arma a mano quien mira las fotos: las cuentas cierran (los renglones menos sus
+descuentos dan el total; el bloque «Descuentos» del pie resume los de los renglones). El QR está
+cortado en las tres fotos, así que `qr` es `null`. Lo de `after` (5 ítems, cierra, sin marcas) se
+comprueba cuando estén los controles del lector (02 · R3).
+
+`recorded/claude-haiku-5-5/` tiene las respuestas de la IA para `full` y `top+bottom`. **Las de
+ahora están armadas a mano** (`"handMade": true`): la transcripción leída de las fotos, con el formato
+exacto del flujo de la API y tokens estimados. Se reemplazan con `pnpm receipts:record
+diarco-barrio-2026-12-06`, que llama de verdad (ver docs/operations/deploy.md).
