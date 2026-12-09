@@ -4,6 +4,7 @@
 import * as z from 'zod/mini';
 import { maxQrTextLength } from '../fiscal-qr/index.ts';
 import { missingFields, reviewReasonCodes } from '../receipt/review.ts';
+import { limitedCents, limitedDiscount, limitedQuantity, limitedText } from './index.ts';
 import { flagReason, readingSteps } from './receipt-reader.ts';
 
 // Hasta 20 fotos por ticket, de hasta 2 MB cada una (03 · R1.3).
@@ -113,15 +114,14 @@ export type ReceiptChanged = z.infer<typeof receiptChanged>;
 
 // Lo corregido en la revisión (R4.3, R4.5): la compra leída, con los topes de una compra para que un
 // borrador no crezca sin límite (diseño de receipt-upload, «Seguridad»).
-const maxCents = 100_000_000_000;
-const text = (max = 200) => z.nullable(z.string().check(z.maxLength(max)));
-const cents = z.nullable(z.int().check(z.minimum(-maxCents), z.maximum(maxCents)));
-const draftDiscount = z.object({ name: text(), amountCents: cents });
+const text = limitedText;
+const cents = limitedCents;
+const draftDiscount = limitedDiscount;
 const draftLine = z.object({
   description: text(),
   code: text(),
   codeKind: z.nullable(z.enum(['barcode', 'internal'])),
-  quantityMilli: z.nullable(z.int().check(z.minimum(-1_000_000_000), z.maximum(1_000_000_000))),
+  quantityMilli: limitedQuantity,
   unit: z.enum(['unit', 'kg']),
   unitPriceCents: cents,
   amountCents: cents,

@@ -21,5 +21,8 @@ export async function purchasesServer() {
   const save = (read: ReadPurchase, copies: Uint8Array[] = []) =>
     wired.purchases.save({ read, readingId: null, copies, storeId: null, replaces: null });
   const get = async (path: string) => server.request(path, { headers: { Cookie: cookie } });
-  return { server, purchases: wired.purchases, save, get, cookie };
+  // Corregir o borrar por la API, con sesión.
+  const send = async (method: 'PATCH' | 'DELETE', path: string, body: unknown) =>
+    server.request(path, { method, body: JSON.stringify(body), headers: { Cookie: cookie } });
+  return { server, purchases: wired.purchases, save, get, send, cookie };
 }

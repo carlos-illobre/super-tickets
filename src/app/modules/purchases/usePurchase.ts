@@ -1,14 +1,26 @@
-// El modelo del detalle de una compra (04 · pantalla 2; diseño de purchases, «2 · El detalle»), por
-// ahora solo para mirar: corregir, borrar e ir al producto llegan con sus entregas. Se trae al
-// abrirse y al volver la conexión.
+// El modelo del detalle de una compra (04 · pantalla 2; diseño de purchases, «2 · El detalle»): se
+// trae al abrirse y al volver la conexión. Tocar un dato abre la hoja para corregirlo, la misma de la
+// revisión; al tocar «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y
+// aparece «Deshacer» (00 · R3.5). Sin conexión se mira pero no se corrige (R4.5).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import { localDate } from '@supermercado/shared/time';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
+import { notices } from '../../platform/notices.ts';
 import { purchaseIdOf, router } from '../../platform/router.ts';
+import {
+  type FieldName,
+  type Form,
+  openForm,
+  reviewTexts,
+  type SheetModel,
+  sheetModel,
+} from '../receipt-upload/index.ts';
 import { purchasesApi } from './api.ts';
+import { changeOf, draftOf, errorOf } from './edit.ts';
 import { type PurchaseView, purchaseView } from './rules.ts';
+import { texts } from './texts.ts';
 import { type ReceiptModel, useReceipt } from './useReceipt.ts';
 
 export type PurchaseModel = {
@@ -16,19 +28,28 @@ export type PurchaseModel = {
   view: PurchaseView | undefined;
   retry(): void;
   receipt: ReceiptModel;
+  // Con conexión se corrige; sin ella, solo se mira (R4.5).
+  canEdit: boolean;
+  edit(field: FieldName): void;
+  sheet: SheetModel | null;
 };
 
-export function usePurchase(): PurchaseModel {
-  const id = purchaseIdOf(useStore(router.route));
-  const online = useStore(api.online);
+// La compra y sus correcciones: cada una se manda con la versión que se ve; si otro celular la
+// cambió, se trae como quedó.
+function useDetail(id: string, online: boolean) {
   const [detail, setDetail] = useState<PurchaseDetail | undefined>(undefined);
   const [failure, setFailure] = useState<'failed' | 'missing' | undefined>(undefined);
-  const receipt = useReceipt(id, detail?.copyCount ?? 0);
+  const version = useRef(0);
+
+  function show(loaded: PurchaseDetail) {
+    version.current = loaded.version;
+    setDetail(loaded);
+  }
 
   async function load() {
     setFailure(undefined);
     const result = await purchasesApi.detail(id);
-    if (result.ok) return setDetail(result.data);
+    if (result.ok) return show(result.data);
     setFailure(result.error === 'not-found' ? 'missing' : 'failed');
   }
 
@@ -36,10 +57,50 @@ export function usePurchase(): PurchaseModel {
     if (online) void load();
   }, [online, id]);
 
+  async function send(change: PurchaseChange, notice: string) {
+    const result = await purchasesApi.correct(id, { version: version.current, change });
+    if (result.ok) {
+      show(result.data.purchase);
+      const { undo } = result.data;
+      return notices.notify(notice, {
+        label: reviewTexts.undo,
+        run: () => void send(undo, notice),
+      });
+    }
+    if (result.error === 'stale') {
+      notices.notify(texts.changedElsewhere);
+      return load();
+    }
+    notices.notify(reviewTexts.notSaved);
+  }
+
+  return { detail, failure, load, send };
+}
+
+export function usePurchase(): PurchaseModel {
+  const id = purchaseIdOf(useStore(router.route));
+  const online = useStore(api.online);
+  const { detail, failure, load, send } = useDetail(id, online);
+  const [form, setForm] = useState<Form | null>(null);
+  const receipt = useReceipt(id, detail?.copyCount ?? 0);
+  const draft = detail && draftOf(detail);
   return {
     state: failure ?? (detail ? 'ready' : 'loading'),
     view: detail && purchaseView(detail, localDate(new Date())),
     retry: () => void load(),
     receipt,
+    canEdit: online,
+    edit: (field) =>
+      setForm(openForm(draft as NonNullable<typeof draft>, { kind: 'field', field })),
+    sheet:
+      form && draft
+        ? sheetModel(
+            form,
+            draft,
+            setForm,
+            (next, notice) => void send(changeOf(form as Form & { kind: 'field' }, next), notice),
+            errorOf,
+          )
+        : null,
   };
 }

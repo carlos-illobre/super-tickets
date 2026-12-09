@@ -32,6 +32,12 @@ export const texts = {
   total: 'Total',
   notBalanced: (amount: string) => `no cierra por ${amount}`,
   seeReceipt: 'Ver ticket',
+  // Corregir (R4).
+  editHint: 'Tocá un dato para corregirlo. Se guarda solo.',
+  dateRequired: 'Falta la fecha. Sigue la de antes.',
+  totalRequired: 'Falta el total. Sigue el de antes.',
+  offline: 'Sin conexión se puede mirar, pero no corregir.',
+  changedElsewhere: 'La compra cambió en otro celular: se ve como quedó.',
   missing: 'Esta compra ya no existe',
   failed: 'No se pudo traer la compra. Revisá la conexión.',
   retry: 'Reintentar',

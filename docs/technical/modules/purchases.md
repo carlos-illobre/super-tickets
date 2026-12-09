@@ -39,6 +39,8 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
   comercio (su CUIT o, sin CUIT, el sin CUIT de ese nombre: `stores.find`) y el número; sin número,
   por la fecha, la hora y el total (sin fecha o sin total, no hay repetido). `except`: la compra que
   se reemplaza.
+- `correct(id, version, change)`: corrige en una transacción con el bus de eventos y publica «compra
+  corregida»; devuelve el cambio inverso (`correct.ts`).
 - `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
 - Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
   to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
@@ -56,11 +58,11 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 | `GET /?month=YYYY-MM` | — (sin mes, el en curso) | `{ today, month, isCurrent, firstMonth, count, totalCents, purchases: [{ id, store, branch, date, time, totalCents, notBalancedByCents }] }` (R2). `firstMonth` es el mes de la primera compra (nulo sin ninguna): hasta ahí llega «anterior». Un mes mal escrito o posterior al en curso: `422 bad-month` |
 | `GET /:id` | — | el detalle (R3.1, contrato `purchaseDetail`): la cadena con su inicial y su color (el logo llega con T062), sucursal, fecha, hora, número, ítems con su producto, lo pagado y si el renglón no da (`flagged`), los descuentos sobre la compra entera, importes, ahorro, total, `notBalancedByCents`, `copyCount`, `version` |
 | `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=31536000, immutable`: una copia nunca cambia (si la compra se reemplaza, la nueva tiene otro `id`), así volver a mirarla no gasta datos. Se pide recién con «Ver ticket» |
-| `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de: `field` (comercio, sucursal, fecha, hora, número, total), `item` (cambiar uno), `addItem`, `removeItem`, `itemDiscount`, `purchaseDiscount`. `undo` es el cambio inverso, listo para mandar |
+| `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de (contrato `purchaseChange`): `date`, `time`, `receiptNumber`, `total` (`{ value }`); `branch` (`{ number, address }`: la sucursal del comercio que coincide, o una nueva; vacía, «sin sucursal»); `store` (`{ storeId }`); `item` (`{ index, line }`: los descuentos del ítem van dentro de `line`), `addItem`, `removeItem`; `purchaseDiscount`, `addPurchaseDiscount`, `removePurchaseDiscount`. `undo` es el cambio inverso, listo para mandar: lleva los identificadores de lo de antes (`restoreBranch { branchId }`, `restoreStore { storeId, branchId, tradeName, productIds }`, `productId` en `item` y `addItem`) |
 | `DELETE /:id` | `{ version }` | `204` (R5) |
 
-Errores: `409 stale`, `422 required` (R4.7: comercio, fecha o total vacíos; el dato queda como
-estaba), `404`.
+Errores: `409 stale`, `422 required` (R4.7: fecha, total o un importe vacíos; el dato queda como
+estaba), `404`. La compra se traba (`for update`) mientras se corrige.
 
 ## Eventos
 
@@ -87,9 +89,12 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
   que se pasó o que tocó Gastos (R2.3). Pasar de mes reemplaza la dirección, sin dejar cada paso en el
   historial. No hay «siguiente» en el mes en curso ni «anterior» antes de la primera compra. Sin
   ninguna compra, «Cargar ticket». Acciones: `previous()`, `next()`, `open(id)`, `upload()`.
-- **2 · El detalle (`usePurchase`, con `state.ts`):** los datos listos para mostrar y, en cada campo,
-  su marca. Corregir es en el lugar: `edit(field, value)` guarda al confirmar el campo; si queda vacío
-  un dato obligatorio, dice qué falta y vuelve al anterior (R4.7). Cada cambio muestra «Deshacer»
+- **2 · El detalle (`usePurchase`, con `rules.ts` y `edit.ts`):** los datos listos para mostrar.
+  Corregir usa las mismas hojas que la revisión (la fachada de `receipt-upload` da `openForm` y
+  `sheetModel`): la compra se convierte en un borrador de la revisión (`draftOf`), lo escrito en la
+  hoja en el cambio que se manda (`changeOf`), y la compra se ve como la devuelve el servidor, con las
+  marcas calculadas de nuevo. Si queda vacío un dato obligatorio, la hoja dice «Falta la fecha. Sigue
+  la de antes.» y no manda nada (R4.7). Cada cambio muestra «Deshacer»
   (`platform/notices`), que manda `undo`. `showReceipt()` abre las copias a pantalla completa con
   zoom (R3.2; `useReceipt` trae cada copia con `api.file` y suelta sus URL al cerrar); `openProduct(id)` (R3.3); `delete()` con la confirmación de R5.1. Sin conexión, todo
   apagado (R4.5).

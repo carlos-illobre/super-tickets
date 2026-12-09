@@ -54,6 +54,7 @@ export type DetailItem = {
 export type DetailInput = {
   id: string;
   version: number;
+  storeId: string;
   store: Chain;
   branch: string | null;
   date: string;

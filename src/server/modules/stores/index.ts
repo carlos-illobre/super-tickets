@@ -42,28 +42,26 @@ export type Stores = {
   find(taxId: string | null, name: string | null): Promise<string | null>;
 };
 
+// El comercio elegido, si todavía existe, o el del CUIT o el nombre, y la sucursal que coincide.
+async function resolveStore(db: Db, clock: Clock, input: StoreInput) {
+  const chosen = input.storeId ?? null;
+  const storeId =
+    chosen !== null && (await storeExists(db, chosen))
+      ? chosen
+      : await findOrCreateStore(db, clock, { taxId: input.taxId, name: newStoreName(input) });
+  const key = branchKey(input);
+  const branchId =
+    key === null
+      ? null
+      : await findOrCreateBranch(db, clock, storeId, { key, name: branchName(input) });
+  return { storeId, branchId };
+}
+
 export function storesModule() {
   let platform: { db: Db; clock: Clock } | undefined;
   const ready = () => platform as { db: Db; clock: Clock };
   const stores: Stores = {
-    async resolve(input, trx) {
-      const db = trx as Db;
-      const { clock } = ready();
-      const chosen = input.storeId ?? null;
-      const storeId =
-        chosen !== null && (await storeExists(db, chosen))
-          ? chosen
-          : await findOrCreateStore(db, clock, { taxId: input.taxId, name: newStoreName(input) });
-      const key = branchKey(input);
-      const branchId =
-        key === null
-          ? null
-          : await findOrCreateBranch(db, clock, storeId, {
-              key,
-              name: branchName(input),
-            });
-      return { storeId, branchId };
-    },
+    resolve: (input, trx) => resolveStore(trx as Db, ready().clock, input),
     async summaries(ids, trx) {
       if (ids.length === 0) return new Map();
       const rows = await storesById((trx as Db | undefined) ?? ready().db, ids);

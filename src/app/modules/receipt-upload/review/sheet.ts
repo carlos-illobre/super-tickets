@@ -1,9 +1,11 @@
-// Lo que muestra la hoja abierta para corregir (03 · R4.3; maqueta 3), sin tecnología: el título, la
-// nota del QR si la hay, los campos con lo escrito, los descuentos de un renglón, el error y «Quitar».
+// La hoja abierta para corregir (03 · R4.3; maqueta 3), sin tecnología: el título, la nota del QR si
+// la hay, los campos con lo escrito, los descuentos de un renglón, el error y «Quitar»; y lo que hace
+// cada tecla. La usan la revisión y el detalle de una compra (04 · R4.1).
 import type { Flag } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
 import type { FieldName } from './edit.ts';
 import { flagsAt } from './facts.ts';
-import type { DiscountInput, Form } from './form.ts';
+import { applyForm, type DiscountInput, type Form, lineOf, removeOf } from './form.ts';
 import { reviewTexts as texts } from './texts.ts';
 
 export type SheetInput = {
@@ -109,5 +111,50 @@ export function sheetView(form: Form, flags: readonly Flag[], unit: 'unit' | 'kg
     ],
     discounts: form.discounts,
     removeLabel: form.index === null ? null : texts.removeLine,
+  };
+}
+
+export type SheetModel = SheetView & {
+  setInput(name: string, value: string): void;
+  setDiscount(index: number, key: 'name' | 'amount', value: string): void;
+  addDiscount(): void;
+  removeDiscount(index: number): void;
+  done(): void;
+  remove(): void;
+  close(): void;
+};
+
+// La hoja con lo que hace: cada tecla cambia lo escrito; «Listo» aplica el cambio o dice qué
+// arreglar, y «Quitar» saca el renglón o el descuento. `change` recibe el borrador nuevo con el texto
+// del aviso; `errors`, si está, cambia el texto de un error (el detalle de una compra dice que el
+// dato sigue como estaba, 04 · R4.7).
+export function sheetModel(
+  form: Form,
+  draft: ReviewDraft,
+  setForm: (form: Form | null) => void,
+  change: (next: ReviewDraft, notice: string) => void,
+  errors: (error: string) => string = (error) => error,
+): SheetModel {
+  const unit = form.kind === 'line' ? lineOf(draft, form.index).unit : 'unit';
+  const discounts = (list: Form['discounts']) => setForm({ ...form, discounts: list });
+  return {
+    ...sheetView(form, draft.flags, unit),
+    setInput: (name, value) => setForm({ ...form, values: { ...form.values, [name]: value } }),
+    setDiscount: (index, key, value) =>
+      discounts(form.discounts.map((d, at) => (at === index ? { ...d, [key]: value } : d))),
+    addDiscount: () => discounts([...form.discounts, { name: '', amount: '' }]),
+    removeDiscount: (index) => discounts(form.discounts.filter((_, at) => at !== index)),
+    done() {
+      const applied = applyForm(draft, form);
+      if ('error' in applied) return setForm({ ...form, error: errors(applied.error) });
+      setForm(null);
+      change(applied.draft, applied.notice);
+    },
+    remove() {
+      const removed = removeOf(draft, form as Form & { index: number });
+      setForm(null);
+      change(removed.draft, removed.notice);
+    },
+    close: () => setForm(null),
   };
 }

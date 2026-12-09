@@ -10,9 +10,12 @@ import {
   formatTime,
 } from '@supermercado/shared/format';
 import { amountOf } from '@supermercado/shared/quantity';
+import type { FieldName } from '../receipt-upload/index.ts';
 import { texts } from './texts.ts';
 
 export type Fact = { label: string; value: string };
+// Un dato suelto, que se toca para corregirlo (R4.1).
+export type FieldFact = Fact & { field: 'store' | FieldName };
 export type DiscountLine = { name: string; amount: string };
 
 export type ItemView = {
@@ -32,11 +35,13 @@ export type ItemView = {
 export type PurchaseView = {
   // «Diarco Barrio · 06/12».
   title: string;
-  facts: Fact[];
+  facts: FieldFact[];
   itemsTitle: string;
   items: ItemView[];
   purchaseDiscounts: DiscountLine[];
+  // Los importes y el ahorro; el total va aparte, porque se corrige.
   totals: Fact[];
+  total: { value: string; empty: false; tag: null };
   // «no cierra por $ 300,00», o nada si cierra (R1.4).
   notBalanced: string | null;
   copyCount: number;
@@ -78,11 +83,19 @@ export function purchaseView(detail: PurchaseDetail, today: string): PurchaseVie
   return {
     title: `${detail.store.name} · ${formatListDate(detail.date, today)}`,
     facts: [
-      { label: texts.store, value: detail.store.name },
-      { label: texts.branch, value: detail.branch ?? texts.noBranch },
-      { label: texts.date, value: formatDate(detail.date) },
-      { label: texts.time, value: detail.time === null ? texts.noTime : formatTime(detail.time) },
-      { label: texts.receiptNumber, value: detail.receiptNumber ?? texts.noNumber },
+      { field: 'store', label: texts.store, value: detail.store.name },
+      { field: 'branch', label: texts.branch, value: detail.branch ?? texts.noBranch },
+      { field: 'date', label: texts.date, value: formatDate(detail.date) },
+      {
+        field: 'time',
+        label: texts.time,
+        value: detail.time === null ? texts.noTime : formatTime(detail.time),
+      },
+      {
+        field: 'receiptNumber',
+        label: texts.receiptNumber,
+        value: detail.receiptNumber ?? texts.noNumber,
+      },
     ],
     itemsTitle: texts.products(detail.items.length),
     items: detail.items.map(itemView),
@@ -90,8 +103,8 @@ export function purchaseView(detail: PurchaseDetail, today: string): PurchaseVie
     totals: [
       { label: texts.amounts, value: formatMoney(detail.linesTotalCents) },
       { label: texts.savings, value: formatDiscount(detail.savingsCents) },
-      { label: texts.total, value: formatMoney(detail.totalCents) },
     ],
+    total: { value: formatMoney(detail.totalCents), empty: false, tag: null },
     notBalanced:
       detail.notBalancedByCents === null
         ? null

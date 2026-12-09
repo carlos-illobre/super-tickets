@@ -1,6 +1,6 @@
-// El detalle de una compra, solo para mirar (04 · pantalla 2, R3.1, R3.2; E02–E04): los datos del
-// ticket, cada ítem con su producto, lo pagado, los descuentos, el total, el ahorro y la marca «no
-// cierra», y «Ver ticket» con las copias chicas. Corregir y borrar llegan con su entrega.
+// El detalle de una compra (04 · pantalla 2, R3.1, R3.2; E02–E04): los datos del ticket, cada ítem
+// con su producto, lo pagado, los descuentos, el total, el ahorro y la marca «no cierra», y «Ver
+// ticket» con las copias chicas. Corregir está en purchase-edit.test.ts.
 import { act, waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';
@@ -40,8 +40,8 @@ describe('el detalle de una compra', () => {
       ['Comprobante', '02809-00202637'],
     ]);
     expect(frameKit.tabs().find((tab) => tab.current)?.name).toBe('Inicio');
-    // Solo para mirar: nada se corrige ni se borra todavía.
-    expect(purchaseKit.canEdit()).toBe(false);
+    expect(purchaseKit.hint()).toBe('Tocá un dato para corregirlo. Se guarda solo.');
+    expect(purchaseKit.canEdit()).toBe(true);
   });
 
   it('purchases-E02, purchases-E03: cada ítem con su producto, la descripción y el código, la cantidad por el precio, sus descuentos y lo pagado; el bife en uno de 2,060 kg', async () => {

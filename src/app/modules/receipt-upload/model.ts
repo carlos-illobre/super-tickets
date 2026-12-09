@@ -4,6 +4,7 @@
 export { duplicateTexts } from './duplicate/texts.ts';
 export { type DuplicateModel, useDuplicate } from './duplicate/useDuplicate.ts';
 export type { DuplicateRow, DuplicateView } from './duplicate/view.ts';
+export type { FieldName } from './review/edit.ts';
 export type { SheetInput } from './review/sheet.ts';
 export { reviewTexts } from './review/texts.ts';
 export type { FinishModel } from './review/useFinish.ts';

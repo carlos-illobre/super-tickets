@@ -1,6 +1,7 @@
 // La forma de lo que entra y sale por /api/purchases (diseño de purchases): la lista del mes, el
 // detalle de una compra (04 · R2, R3.1) y sus correcciones. Lo valida la aplicación al leer la respuesta.
 import * as z from 'zod/mini';
+import { limitedCents, limitedText } from './index.ts';
 
 const discount = z.object({ name: z.nullable(z.string()), amountCents: z.number() });
 
@@ -27,6 +28,8 @@ export type PurchaseItem = z.infer<typeof purchaseItem>;
 // GET /:id
 export const purchaseDetail = z.object({
   id: z.string(),
+  // El comercio, para tildarlo en la lista al cambiarlo (R4.3).
+  storeId: z.string(),
   store: chain,
   branch: z.nullable(z.string()),
   // `YYYY-MM-DD` y `HH:mm`.
@@ -69,3 +72,36 @@ export const purchasesMonth = z.object({
   purchases: z.array(purchaseRow),
 });
 export type PurchasesMonth = z.infer<typeof purchasesMonth>;
+
+// Corregir una compra (R4.1; diseño de purchases, «API»): un cambio por vez, con los topes de una
+// compra. Lo que hace falta y llega vacío (la fecha, el total, un importe) se rechaza con `required`
+// (R4.7). Los que llevan identificadores son los de «Deshacer»: los arma el servidor.
+const text = limitedText;
+const cents = limitedCents;
+const id = z.uuid();
+// Un día que existe: el 31/02 no.
+const isRealDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).getUTCDate() === Number(date.slice(8, 10));
+export const purchaseChange = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('date'),
+    value: z.nullable(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/), z.refine(isRealDate))),
+  }),
+  z.object({
+    kind: z.literal('time'),
+    value: z.nullable(z.string().check(z.regex(/^([01]\d|2[0-3]):[0-5]\d$/))),
+  }),
+  z.object({ kind: z.literal('receiptNumber'), value: text() }),
+  z.object({ kind: z.literal('total'), value: cents }),
+  z.object({ kind: z.literal('branch'), number: text(), address: text() }),
+  z.object({ kind: z.literal('restoreBranch'), branchId: z.nullable(id) }),
+]);
+export type PurchaseChange = z.infer<typeof purchaseChange>;
+
+// PATCH /:id: la versión que se vio, para no pisar un cambio con otro viejo.
+export const changeBody = z.object({ version: z.int(), change: purchaseChange });
+export type ChangeBody = z.infer<typeof changeBody>;
+
+// Lo que devuelve: la compra como quedó y el cambio inverso, listo para mandar con «Deshacer».
+export const changeResult = z.object({ purchase: purchaseDetail, undo: purchaseChange });
+export type ChangeResult = z.infer<typeof changeResult>;

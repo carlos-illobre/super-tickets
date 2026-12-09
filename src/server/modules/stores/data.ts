@@ -39,21 +39,41 @@ export async function findOrCreateBranch(
   storeId: string,
   { key, name }: { key: BranchKey; name: string },
 ) {
-  const found = await db
-    .selectFrom('stores.branch_keys')
-    .select('branch_id')
-    .where('store_id', '=', storeId)
-    .where('kind', '=', key.kind)
-    .where('key', '=', key.key)
-    .executeTakeFirst();
-  if (found) return found.branch_id;
+  return (
+    (await branchByKeys(db, storeId, [key])) ??
+    (await createBranch(db, clock, storeId, name, [key]))
+  );
+}
+
+export async function createBranch(
+  db: Db,
+  clock: Clock,
+  storeId: string,
+  name: string,
+  keys: BranchKey[],
+) {
   const id = newId(clock);
   await db.insertInto('stores.branches').values({ id, store_id: storeId, name }).execute();
   await db
     .insertInto('stores.branch_keys')
-    .values({ branch_id: id, store_id: storeId, ...key })
+    .values(keys.map((key) => ({ branch_id: id, store_id: storeId, ...key })))
     .execute();
   return id;
+}
+
+// La sucursal del comercio que reconoce alguna de esas claves, la del número primero.
+export async function branchByKeys(db: Db, storeId: string, keys: BranchKey[]) {
+  for (const key of keys) {
+    const found = await db
+      .selectFrom('stores.branch_keys')
+      .select('branch_id')
+      .where('store_id', '=', storeId)
+      .where('kind', '=', key.kind)
+      .where('key', '=', key.key)
+      .executeTakeFirst();
+    if (found) return found.branch_id;
+  }
+  return undefined;
 }
 
 // Si hay un comercio sin CUIT con ese nombre normalizado (05 · R1.4).

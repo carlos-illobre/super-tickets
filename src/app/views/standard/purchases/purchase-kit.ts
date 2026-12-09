@@ -2,35 +2,23 @@
 // ve la persona.
 import { screen } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
+import { editingKit } from '../receipt-upload/editing-kit.ts';
 
 const main = () => screen.getByRole('main', { name: 'Compra' });
 const texts = (root: Element, selector: string) =>
   [...root.querySelectorAll(selector)].map((element) => String(element.textContent));
 const viewer = () => screen.queryByRole('dialog', { name: 'Ticket' });
 
-// Cada ítem (o renglón, en la revisión): el producto, la descripción y el código, el renglón, el
-// importe, cada descuento y lo pagado (o lo que no da).
-export const itemsIn = (root: Element) =>
-  [...root.querySelectorAll('.item')].map((item) => [
-    String(item.querySelector('.nm')?.textContent),
-    String(item.querySelector('.mono')?.textContent),
-    ...texts(item, '.ln.main span'),
-    ...[...item.querySelectorAll('.ln:not(.main), .err')].map((line) =>
-      texts(line, 'span').join(' '),
-    ),
-  ]);
+const editing = editingKit(main);
 
 export const purchaseKit = {
+  ...editing,
   title: () => main().querySelector('h1')?.textContent,
-  facts: () =>
-    [...main().querySelectorAll('.facts .kv')].map((row) => [
-      row.querySelector('dt')?.textContent,
-      row.querySelector('dd')?.textContent,
-    ]),
-  // Sin lápices ni «Borrar compra»: todavía no se corrige.
-  canEdit: () => screen.queryByRole('button', { name: /Borrar compra|Corregir/ }) !== null,
+  // Cada dato con lo que dice.
+  facts: () => editing.facts().map(([label, value]) => [label, value]),
+  hint: () => String(main().querySelector('.edit-hint')?.textContent),
   itemsTitle: () => main().querySelector('.items')?.getAttribute('aria-label'),
-  items: () => itemsIn(main()),
+  items: () => editing.lines(),
   flaggedItems: () => texts(main(), '.item.flag .nm'),
   purchaseDiscounts: () => {
     const none = main().querySelector('.none');
@@ -41,8 +29,8 @@ export const purchaseKit = {
   },
   totals: () =>
     [...main().querySelectorAll('.totals .ln')].map((line) => [
-      line.querySelector('dt')?.textContent,
-      line.querySelector('dd')?.textContent,
+      line.querySelector('.l')?.textContent?.trim(),
+      line.querySelector('.num')?.textContent,
     ]),
   notBalanced: () => main().querySelector('.totals .tag')?.textContent ?? null,
   message: () => main().querySelector('.purchase-empty p')?.textContent ?? null,

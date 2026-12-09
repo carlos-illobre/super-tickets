@@ -4,6 +4,7 @@
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   texts as cardTexts,
+  type FieldName,
   type FinishModel,
   type ReviewModel,
   type ReviewView,
@@ -22,6 +23,7 @@ import '../ui/Button.css';
 import '../ui/List.css';
 import '../ui/Section.css';
 import '../purchases/Purchase.css';
+import '../purchases/Editing.css';
 import './Review.css';
 
 // Una etiqueta lleva a su dato y lo resalta un momento (R4.2, E47).
@@ -71,10 +73,34 @@ const Account = ({ view }: { view: ReviewView }) => (
 const Body = ({ view, model }: { view: ReviewView; model: ReviewModel }) => (
   <>
     <Account view={view} />
-    <Facts view={view} model={model} />
-    <Lines view={view} model={model} />
-    <Discounts view={view} model={model} />
-    <Totals view={view} model={model} />
+    <Facts
+      facts={view.facts}
+      canEdit={model.canEdit}
+      edit={(field) =>
+        field === 'store'
+          ? model.pickStore()
+          : model.edit({ kind: 'field', field: field as FieldName })
+      }
+    />
+    <Lines
+      title={texts.lines}
+      add={texts.addLine}
+      none={texts.noLines}
+      lines={view.lines}
+      canEdit={model.canEdit}
+      edit={(index) => model.edit({ kind: 'line', index })}
+    />
+    <Discounts
+      discounts={view.purchaseDiscounts}
+      canEdit={model.canEdit}
+      edit={(index) => model.edit({ kind: 'discount', index })}
+    />
+    <Totals
+      totals={view.totals}
+      total={view.total}
+      canEdit={model.canEdit}
+      edit={() => model.edit({ kind: 'field', field: 'totalCents' })}
+    />
   </>
 );
 

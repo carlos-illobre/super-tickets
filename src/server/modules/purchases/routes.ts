@@ -1,7 +1,13 @@
 // Las rutas de las compras, con sesión (diseño de purchases, «API»): la lista de un mes (04 · R2), el
-// detalle de una compra (R3.1) y sus copias chicas, que se piden recién con «Ver ticket» (R3.2).
-import { fail } from '@carlos-illobre/server-kit';
-import type { PurchaseDetail, PurchasesMonth } from '@supermercado/shared/contracts/purchases';
+// detalle de una compra (R3.1), corregirla (R4) y sus copias chicas, que se piden recién con «Ver
+// ticket» (R3.2).
+import { fail, readBody } from '@carlos-illobre/server-kit';
+import {
+  changeBody,
+  type PurchaseChange,
+  type PurchaseDetail,
+  type PurchasesMonth,
+} from '@supermercado/shared/contracts/purchases';
 import { localDate, monthOf } from '@supermercado/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
@@ -19,7 +25,10 @@ const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 export type Readers = {
   detail(id: string): Promise<PurchaseDetail | undefined>;
   month(month: string, today: string): Promise<PurchasesMonth>;
+  correct(id: string, version: number, change: PurchaseChange): Promise<PurchaseChange>;
 };
+
+const changeStep = readBody(changeBody);
 
 export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Readers) {
   http.get(path, sessions.required, async (c) => {
@@ -33,6 +42,14 @@ export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Rea
     const found = id === undefined ? undefined : await read.detail(id);
     if (found === undefined) return fail(c, 404, 'not-found');
     return c.json(found satisfies PurchaseDetail);
+  });
+  // Corregir (R4): la compra como quedó y el cambio inverso para «Deshacer».
+  http.patch(`${path}/:id`, sessions.required, changeStep.step, async (c) => {
+    const id = idOf(c);
+    if (id === undefined) return fail(c, 404, 'not-found');
+    const { version, change } = changeStep.of(c);
+    const undo = await read.correct(id, version, change);
+    return c.json({ purchase: await read.detail(id), undo });
   });
   // Una copia nunca cambia: si la compra se reemplaza, la nueva tiene otro id. Así volver a mirarla
   // no gasta datos. Hoy todas son WebP: las de texto llegan con los tickets por mail.

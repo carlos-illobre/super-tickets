@@ -28,6 +28,7 @@ export async function loadDetail(
     {
       id: purchase.id,
       version: purchase.version,
+      storeId: purchase.store_id,
       store: chainOf(store, purchase.trade_name),
       branch: purchase.branch_id === null ? null : (branchNames.get(purchase.branch_id) as string),
       date: purchase.date,

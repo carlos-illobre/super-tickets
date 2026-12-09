@@ -1,7 +1,6 @@
 /* La revisión de un ticket, como en la maqueta 3: la misma pantalla que el detalle de una compra
-   (Purchase.css), con la cuenta arriba en ámbar (verde si cierra y no queda nada marcado), las
-   etiquetas que llevan a cada dato, los datos y renglones que se tocan para corregirlos con su lápiz,
-   y las hojas para corregir. */
+   (Purchase.css, con los datos y los renglones que se tocan para corregirlos), con la cuenta arriba
+   en ámbar (verde si cierra y no queda nada marcado), las etiquetas que llevan a cada dato y el pie. */
 @layer screens {
   .review .sub-header .see-photo {
     margin-left: auto;
@@ -90,113 +89,6 @@
   .review .chip .icon {
     width: 16px;
     height: 16px;
-  }
-
-  .review button.kv,
-  .review .item .body,
-  .review .totals .ln.total {
-    background: none;
-    border-left: 0;
-    border-right: 0;
-    border-bottom: 0;
-    font: inherit;
-    color: inherit;
-    text-align: left;
-    width: 100%;
-  }
-
-  .review button.kv:first-child,
-  .review .item .body,
-  .review .totals .ln.total {
-    border-top: 0;
-  }
-
-  .review .item .body {
-    display: block;
-    padding: 0;
-  }
-
-  .review .totals .ln.total {
-    border-top: 2px solid var(--ink);
-  }
-
-  .review .kv.flag {
-    background: var(--warn-bg);
-  }
-
-  .review .kv .v {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    align-items: flex-start;
-  }
-
-  .review .kv .v.empty,
-  .review .num.empty {
-    color: var(--warn);
-    font-weight: 600;
-  }
-
-  .review .kv .v .tag.warn {
-    margin-top: 0;
-  }
-
-  .review .pen {
-    width: 16px;
-    height: 16px;
-    color: var(--ink-3);
-    flex: none;
-  }
-
-  .review .sec-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .review .link-btn {
-    min-height: 44px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: none;
-    border: 0;
-    color: var(--accent-ink);
-    font: inherit;
-    font-weight: 600;
-    font-size: 15px;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  .review .link-btn .icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .review .link-btn.danger {
-    color: var(--danger);
-    align-self: center;
-  }
-
-  .review .link-btn:disabled {
-    color: var(--ink-3);
-    opacity: 0.6;
-  }
-
-  .review .warning {
-    color: var(--warn);
-  }
-
-  .review .hl {
-    animation: review-hl 1.4s ease-out;
-  }
-
-  @keyframes review-hl {
-    from {
-      box-shadow: var(--focus);
-    }
   }
 
   /* El pie (R4.4–R4.7): lo que falta, «Descartar» y «Guardar». */

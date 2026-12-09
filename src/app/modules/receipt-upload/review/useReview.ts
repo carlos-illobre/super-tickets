@@ -12,22 +12,14 @@ import { notices } from '../../../platform/notices.ts';
 import { reviewIdOf, router } from '../../../platform/router.ts';
 import { loadAll, useViewer, type ViewerModel } from '../../../platform/viewer.ts';
 import { uploadApi } from '../api.ts';
-import { applyForm, type Form, type FormKind, lineOf, openForm, removeOf } from './form.ts';
-import { type SheetView, sheetView } from './sheet.ts';
+import { type Form, type FormKind, openForm } from './form.ts';
+import { type SheetModel, sheetModel } from './sheet.ts';
 import { reviewTexts as texts } from './texts.ts';
 import { type FinishModel, useFinish } from './useFinish.ts';
 import { type StorePickerModel, useStorePicker } from './useStorePicker.ts';
 import { type ReviewView, reviewView } from './view.ts';
 
-export type SheetModel = SheetView & {
-  setInput(name: string, value: string): void;
-  setDiscount(index: number, key: 'name' | 'amount', value: string): void;
-  addDiscount(): void;
-  removeDiscount(index: number): void;
-  done(): void;
-  remove(): void;
-  close(): void;
-};
+export type { SheetModel } from './sheet.ts';
 
 export type ReviewModel = {
   state: 'loading' | 'failed' | 'missing' | 'ready';
@@ -53,36 +45,6 @@ function usePhoto(id: string, ticket: Loaded | undefined) {
     load: () => loadAll((ticket as Loaded).partCount, (position) => uploadApi.photo(id, position)),
     caption: (number, count) => (count > 1 ? texts.photoCaption(number, count) : null),
   });
-}
-
-function sheetModel(
-  form: Form,
-  draft: ReviewDraft,
-  setForm: (form: Form | null) => void,
-  change: (next: ReviewDraft, notice: string) => void,
-): SheetModel {
-  const unit = form.kind === 'line' ? lineOf(draft, form.index).unit : 'unit';
-  const discounts = (list: Form['discounts']) => setForm({ ...form, discounts: list });
-  return {
-    ...sheetView(form, draft.flags, unit),
-    setInput: (name, value) => setForm({ ...form, values: { ...form.values, [name]: value } }),
-    setDiscount: (index, key, value) =>
-      discounts(form.discounts.map((d, at) => (at === index ? { ...d, [key]: value } : d))),
-    addDiscount: () => discounts([...form.discounts, { name: '', amount: '' }]),
-    removeDiscount: (index) => discounts(form.discounts.filter((_, at) => at !== index)),
-    done() {
-      const applied = applyForm(draft, form);
-      if ('error' in applied) return setForm({ ...form, error: applied.error });
-      setForm(null);
-      change(applied.draft, applied.notice);
-    },
-    remove() {
-      const removed = removeOf(draft, form as Form & { index: number });
-      setForm(null);
-      change(removed.draft, removed.notice);
-    },
-    close: () => setForm(null),
-  };
 }
 
 // El ticket y lo corregido: cada cambio se ve enseguida y se guarda en fila, en orden; si otro

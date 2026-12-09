@@ -23,6 +23,7 @@ const item = (change: Partial<PurchaseItem>): PurchaseItem => ({
 
 export const diarcoPurchase = (change: Partial<PurchaseDetail> = {}): PurchaseDetail => ({
   id: 'p1',
+  storeId: 's1',
   store: { name: 'Diarco Barrio', initial: 'D', color: 3 },
   branch: '383 · Av. San Martín 546',
   date: '2026-12-06',

@@ -1,0 +1,110 @@
+/* Corregir (04 · R4.1; 03 · R4.3): los datos, los renglones, los descuentos y el total se tocan, con
+   su lápiz; «Agregar» al lado de cada sección y «Borrar compra» en rojo. */
+@layer screens {
+  .purchase button.kv,
+  .purchase .item .body,
+  .purchase .totals .ln.total {
+    background: none;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    width: 100%;
+  }
+
+  .purchase button.kv:first-child,
+  .purchase .item .body,
+  .purchase .totals .ln.total {
+    border-top: 0;
+  }
+
+  .purchase .item .body {
+    display: block;
+    padding: 0;
+  }
+
+  .purchase .totals .ln.total {
+    border-top: 2px solid var(--ink);
+  }
+
+  .purchase .kv.flag {
+    background: var(--warn-bg);
+  }
+
+  .purchase .kv .v {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+  }
+
+  .purchase .kv .v.empty,
+  .purchase .num.empty {
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  .purchase .kv .v .tag.warn {
+    margin-top: 0;
+  }
+
+  .purchase .pen {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+    flex: none;
+  }
+
+  .purchase .sec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .purchase .link-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    color: var(--accent-ink);
+    font: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .purchase .link-btn .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .purchase .link-btn.danger {
+    color: var(--danger);
+    align-self: center;
+  }
+
+  .purchase .link-btn:disabled {
+    color: var(--ink-3);
+    opacity: 0.6;
+  }
+
+  .purchase .warning {
+    color: var(--warn);
+  }
+
+  .purchase .hl {
+    animation: review-hl 1.4s ease-out;
+  }
+
+  @keyframes review-hl {
+    from {
+      box-shadow: var(--focus);
+    }
+  }
+}

@@ -2,13 +2,14 @@
 // el candado de guardar (save.ts) y publicar «compra guardada» (arquitectura, «Los eventos»); y lo
 // que otros muestran de una compra.
 import type { Clock, Events } from '@carlos-illobre/server-kit';
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
+import { correctPurchase } from './correct.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
@@ -38,6 +39,8 @@ export type Purchases = {
   // La cadena y el total de cada compra (lo que muestran las lecturas, 08 · R3.3).
   summaries(ids: readonly string[]): Promise<Map<string, PurchaseSummary>>;
   hasAny(): Promise<boolean>;
+  // Corrige un dato con la versión que se vio (04 · R4) y devuelve el cambio inverso.
+  correct(id: string, version: number, change: PurchaseChange): Promise<PurchaseChange>;
 };
 
 export type DuplicateQuery = Pick<
@@ -93,6 +96,12 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     detail: (id) => loadDetail(db, deps, id),
     summaries: (ids) => summariesOf(db, deps.stores, ids),
     hasAny: async () => (await anyPurchase(db)) !== undefined,
+    correct: (id, version, change) =>
+      deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
+        const { undo, months } = await correctPurchase(trx, id, version, change, deps);
+        await publish('purchase-changed', { purchaseId: id, months, productIds: [] });
+        return undo;
+      }),
   };
 }
 
@@ -107,6 +116,7 @@ export function purchasesModule(deps: PurchasesDeps) {
     detail: (id) => ready().detail(id),
     summaries: (ids) => ready().summaries(ids),
     hasAny: () => ready().hasAny(),
+    correct: (id, version, change) => ready().correct(id, version, change),
   };
   const module: ServerModule = {
     name: 'purchases',
@@ -116,6 +126,7 @@ export function purchasesModule(deps: PurchasesDeps) {
       registered = createPurchases(deps, db, platform.clock);
       addRoutes(platform, db, {
         detail: purchases.detail,
+        correct: purchases.correct,
         month: (month, today) => monthList(db, deps, month, today),
       });
     },
