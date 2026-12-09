@@ -19,19 +19,18 @@ export const Facts = ({ view, model }: { view: ReviewView; model: ReviewModel })
         </span>
       );
       const kv = fact.flagged ? 'kv flag' : 'kv';
-      return fact.field === 'store' ? (
-        <div key={fact.field} id={fact.target} class={kv}>
-          <span class="k">{fact.label}</span>
-          {value}
-        </div>
-      ) : (
+      return (
         <button
           key={fact.field}
           id={fact.target}
           type="button"
           class={kv}
           disabled={!model.canEdit}
-          onClick={() => model.edit({ kind: 'field', field: fact.field as never })}
+          onClick={() =>
+            fact.field === 'store'
+              ? model.pickStore()
+              : model.edit({ kind: 'field', field: fact.field })
+          }
         >
           <span class="k">{fact.label}</span>
           {value}

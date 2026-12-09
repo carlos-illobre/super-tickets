@@ -15,7 +15,9 @@ sucursales.
 
 - `resolve({ taxId, tradeName, branchNumber, branchAddress, storeId? }, tx)`: busca o crea el comercio
   (por CUIT; sin CUIT, por `name_key`, R1.4) y la sucursal (por número o, sin número, por dirección
-  normalizada, R2.2). Devuelve `{ storeId, branchId | null, isNewStoreWithoutTaxId }`.
+  normalizada, R2.2). Con `storeId` (el elegido en la revisión, R1.4) usa ese, si todavía existe;
+  si no, busca o crea como siempre. Un comercio nuevo sin CUIT se crea recién acá, al guardar.
+  Devuelve `{ storeId, branchId | null, isNewStoreWithoutTaxId }`.
 - `findWithoutTaxIdByName(name)`: para decidir si un ticket sin CUIT pasa por revisión (03 · R4.1).
 - `summaries(ids)`: el nombre y la cadena que lo creó (`readName`); con `chainOf(summary,
   tradeName)`, cada compra muestra su cadena (R1.7) con su inicial y su color. `branchNames(ids)`:
@@ -33,6 +35,7 @@ sucursales.
 | Ruta | Entra | Sale |
 |---|---|---|
 | `GET /` | — | `[{ id, name, logo \| null, initial, color, purchaseCount, lastPurchaseDate }]`, por nombre (05 · pantalla 1) |
+| `GET /choices` | — | `{ stores: [{ id, name, taxId \| null }] }`, por nombre: la lista para elegir el comercio de un ticket en la revisión (R1.4; 03 · R4.3) |
 | `GET /:id` | — | `{ store: { id, name, taxId \| null, logo, initial, color, version }, branches: [{ id, name, purchaseCount, lastPurchaseDate, version }], withoutBranchCount }` (05 · pantalla 2): sin la lista de compras, que la pantalla no muestra |
 | `PATCH /:id` | `{ name, version }` | `{ store, undo }` (R1.3) |
 | `PATCH /branches/:id` | `{ name, version }` | `{ branch, undo }` (R2.4) |

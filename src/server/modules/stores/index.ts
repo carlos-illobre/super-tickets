@@ -10,9 +10,11 @@ import {
   type Db,
   findOrCreateBranch,
   findOrCreateStore,
+  storeExists,
   storesById,
   withoutTaxIdNamed,
 } from './data.ts';
+import { addRoutes } from './routes.ts';
 import {
   branchKey,
   branchName,
@@ -44,10 +46,11 @@ export function storesModule() {
     async resolve(input, trx) {
       const db = trx as Db;
       const { clock } = ready();
-      const storeId = await findOrCreateStore(db, clock, {
-        taxId: input.taxId,
-        name: newStoreName(input),
-      });
+      const chosen = input.storeId ?? null;
+      const storeId =
+        chosen !== null && (await storeExists(db, chosen))
+          ? chosen
+          : await findOrCreateStore(db, clock, { taxId: input.taxId, name: newStoreName(input) });
       const key = branchKey(input);
       const branchId =
         key === null
@@ -76,6 +79,7 @@ export function storesModule() {
     schema: storesSchema,
     register(registered: Platform) {
       platform = { db: registered.db as Db, clock: registered.clock };
+      addRoutes(registered, platform.db);
     },
   };
   return { module, stores };

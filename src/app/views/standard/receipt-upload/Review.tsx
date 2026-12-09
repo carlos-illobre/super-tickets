@@ -15,6 +15,7 @@ import { ImageViewer } from '../ui/ImageViewer.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
 import { Discounts, Facts, Lines, Totals } from './ReviewParts.tsx';
 import { ReviewSheet } from './ReviewSheet.tsx';
+import { StorePicker } from './StorePicker.tsx';
 import '../settings/Settings.css';
 import '../ui/Button.css';
 import '../ui/List.css';
@@ -144,6 +145,7 @@ export function Review({ shell }: { shell: ShellModel }) {
         }}
       />
       {model.sheet && <ReviewSheet sheet={model.sheet} />}
+      {model.stores && <StorePicker picker={model.stores} />}
       {model.finish.confirming && (
         <ConfirmSheet
           question={cardTexts.discardQuestion}

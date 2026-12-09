@@ -106,6 +106,15 @@ export const reviewTexts = {
   purchaseDiscount: 'Descuento sobre la compra entera',
   name: 'Nombre',
   discountEmpty: 'Escribí el importe del descuento',
+  // El comercio (05 · R1.4).
+  storeQuestion: 'Elegí dónde se hizo esta compra.',
+  storesFailed: 'No se pudo traer la lista. Revisá la conexión.',
+  withTaxId: (taxId: string) => `CUIT ${taxId}`,
+  withoutTaxId: 'Sin CUIT',
+  createStore: 'Comercio nuevo, sin CUIT',
+  newStore: 'Comercio nuevo',
+  storeName: 'Nombre del comercio',
+  storeNameEmpty: 'Escribí el nombre del comercio',
   // Lo que dice el aviso con «Deshacer» (00 · R3.5).
   undo: 'Deshacer',
   changed: {
@@ -115,6 +124,8 @@ export const reviewTexts = {
     receiptNumber: 'Comprobante cambiado',
     totalCents: 'Total cambiado',
   },
+  storeChanged: 'Comercio cambiado',
+  storeCreated: 'Comercio creado',
   lineFixed: (name: string) => `Corregido: ${name}`,
   added: 'Agregado',
   removed: 'Quitado',

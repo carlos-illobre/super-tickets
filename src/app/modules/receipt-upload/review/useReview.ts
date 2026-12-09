@@ -16,6 +16,7 @@ import { applyForm, type Form, type FormKind, lineOf, openForm, removeOf } from 
 import { type SheetView, sheetView } from './sheet.ts';
 import { reviewTexts as texts } from './texts.ts';
 import { type FinishModel, useFinish } from './useFinish.ts';
+import { type StorePickerModel, useStorePicker } from './useStorePicker.ts';
 import { type ReviewView, reviewView } from './view.ts';
 
 export type SheetModel = SheetView & {
@@ -39,6 +40,9 @@ export type ReviewModel = {
   edit(kind: FormKind): void;
   sheet: SheetModel | null;
   photo: ViewerModel;
+  // Tocar el comercio abre la lista para elegirlo (05 · R1.4).
+  pickStore(): void;
+  stores: StorePickerModel | null;
   finish: FinishModel;
 };
 
@@ -138,6 +142,11 @@ export function useReview(): ReviewModel {
   const { ticket, draft, failure, load, change, settled } = useDraft(id, online);
   const [form, setForm] = useState<Form | null>(null);
   const photo = usePhoto(id, ticket);
+  const stores = useStorePicker({
+    draft,
+    change,
+    newStore: () => setForm(openForm(draft as ReviewDraft, { kind: 'newStore' })),
+  });
   return {
     state: failure ?? (draft ? 'ready' : 'loading'),
     view: draft && ticket && reviewView(draft, ticket.toleranceCents, localDate(new Date())),
@@ -147,6 +156,8 @@ export function useReview(): ReviewModel {
     edit: (kind) => setForm(openForm(draft as ReviewDraft, kind)),
     sheet: form && draft ? sheetModel(form, draft, setForm, change) : null,
     photo,
+    pickStore: stores.open,
+    stores: stores.picker,
     finish: useFinish({ id, draft, settled, load }),
   };
 }

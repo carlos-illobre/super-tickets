@@ -118,6 +118,8 @@ const draftLine = z.object({
 });
 export const reviewDraft = z.object({
   store: z.object({ tradeName: text(), taxId: text(13) }),
+  // El comercio elegido de la lista (05 · R1.4); sin él, se busca o se crea por CUIT o por nombre.
+  storeId: z.optional(z.nullable(z.string().check(z.maxLength(64)))),
   branch: z.object({ number: text(), address: text() }),
   date: z.nullable(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))),
   time: z.nullable(z.string().check(z.regex(/^\d{2}:\d{2}$/))),

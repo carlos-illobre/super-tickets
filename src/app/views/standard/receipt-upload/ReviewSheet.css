@@ -65,4 +65,20 @@
   .sheet .err {
     margin-top: 8px;
   }
+
+  /* La lista de comercios (05 · R1.4). */
+  .sheet .stores-list {
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+
+  .sheet .picker-skeleton {
+    height: 160px;
+    margin-bottom: 12px;
+  }
+
+  .sheet .row .chosen {
+    color: var(--accent);
+  }
 }

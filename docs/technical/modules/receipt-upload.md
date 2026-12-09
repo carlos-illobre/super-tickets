@@ -103,7 +103,10 @@ aviso y el fin del ticket en curso.
   Carlos corrige pierde sus marcas de lectura («sin leer», «según el QR»); los controles se vuelven a
   hacer. Si otro celular cambió el borrador, se trae como quedó; si no se pudo guardar, vuelve a como
   estaba. Acciones: `edit(field, value)`,
-  `addLine()`, `removeLine(i)`, `addDiscount()`, `chooseStore(id)`, `newStore(name)`, `goTo(flag)`
+  `addLine()`, `removeLine(i)`, `addDiscount()`, `goTo(flag)`, el comercio (`useStorePicker`: tocarlo pide
+  `GET /api/stores/choices` y muestra la lista con el elegido tildado; elegir uno deja su `storeId` y
+  su nombre y CUIT en el borrador; un ticket sin CUIT también ofrece «Comercio nuevo, sin CUIT», que
+  deja el nombre escrito sin `storeId`: el comercio se crea al guardar, 05 · R1.4)
   y, al pie (`useFinish`), `save()` y `discard()`. «Guardar» espera a que llegue lo último corregido
   y guarda sobre esa versión; si falta algo (`missingToSave` de `src/shared/receipt/`) no lo manda y
   lo dice al pie («Falta la fecha · Faltan importes») hasta que se completa. Guardado, muestra el

@@ -28,6 +28,16 @@ export function setField(draft: ReviewDraft, change: FieldValue): ReviewDraft {
   return { ...draft, flags, [change.field]: change.value };
 }
 
+// El comercio elegido de la lista o uno nuevo sin CUIT (05 · R1.4): ya no está marcado.
+export type StorePick = { id: string | null; name: string; taxId: string | null };
+
+export const setStore = (draft: ReviewDraft, pick: StorePick): ReviewDraft => ({
+  ...draft,
+  flags: without(draft.flags, 'store'),
+  storeId: pick.id,
+  store: { tradeName: pick.name, taxId: pick.taxId },
+});
+
 // El código dice si es de barras o interno (02 · R4.5).
 export const codeKindOf = (code: string | null) => (code === null ? null : classifyCode(code).kind);
 

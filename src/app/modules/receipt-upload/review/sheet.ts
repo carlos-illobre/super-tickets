@@ -80,6 +80,13 @@ export function sheetView(form: Form, flags: readonly Flag[], unit: 'unit' | 'kg
       inputs: fieldInputs(form.field, form.values),
       removeLabel: null,
     };
+  if (form.kind === 'newStore')
+    return {
+      ...base,
+      title: texts.newStore,
+      inputs: [input('name', texts.storeName, form.values)],
+      removeLabel: null,
+    };
   if (form.kind === 'discount')
     return {
       ...base,

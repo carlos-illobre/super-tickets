@@ -113,6 +113,7 @@ function addSave(platform: Platform, ctx: UploadContext) {
       read,
       readingId: ticket.reading_id,
       images,
+      storeId: read.storeId ?? null,
     });
     if (!result.saved) return fail(c, 409, 'duplicate', { duplicateOf: result.duplicateOf });
     await ctx.changed(ticket.id);

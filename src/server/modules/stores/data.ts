@@ -65,6 +65,15 @@ export const withoutTaxIdNamed = (db: Db, nameKey: string) =>
     .where('name_key', '=', nameKey)
     .executeTakeFirst();
 
+// El comercio elegido en la revisión, si todavía existe.
+export const storeExists = async (db: Db, id: string) =>
+  (await db.selectFrom('stores.stores').select('id').where('id', '=', id).executeTakeFirst()) !==
+  undefined;
+
+// Todos, por nombre, para elegir el de un ticket (R1.4).
+export const allStores = (db: Db) =>
+  db.selectFrom('stores.stores').select(['id', 'name', 'tax_id']).orderBy('name').execute();
+
 export const storesById = (db: Db, ids: readonly string[]) =>
   db
     .selectFrom('stores.stores')

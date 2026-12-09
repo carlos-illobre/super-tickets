@@ -8,6 +8,8 @@ export type StoreInput = {
   tradeName: string | null;
   branchNumber: string | null;
   branchAddress: string | null;
+  // El elegido en la revisión (R1.4).
+  storeId?: string | null;
 };
 
 // Lo que hace falta para mostrar el comercio de una compra: el nombre que tiene y el de la cadena

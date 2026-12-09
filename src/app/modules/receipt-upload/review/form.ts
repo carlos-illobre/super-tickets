@@ -15,13 +15,16 @@ import {
   setField,
   setFooterDiscount,
   setLine,
+  setStore,
 } from './edit.ts';
 import { reviewTexts as texts } from './texts.ts';
 
 export type FormKind =
   | { kind: 'field'; field: FieldName }
   | { kind: 'line'; index: number | null }
-  | { kind: 'discount'; index: number | null };
+  | { kind: 'discount'; index: number | null }
+  // Un comercio nuevo, sin CUIT (05 · R1.4).
+  | { kind: 'newStore' };
 
 export type DiscountInput = { name: string; amount: string };
 export type Form = FormKind & {
@@ -75,6 +78,7 @@ export const lineOf = (draft: ReviewDraft, index: number | null) =>
 export function openForm(draft: ReviewDraft, kind: FormKind): Form {
   const base = { ...kind, discounts: [], error: null };
   if (kind.kind === 'field') return { ...base, values: fieldValues(draft, kind.field) };
+  if (kind.kind === 'newStore') return { ...base, values: { name: draft.store.tradeName ?? '' } };
   if (kind.kind === 'discount') {
     const found = kind.index === null ? undefined : draft.footerDiscounts[kind.index];
     return {
@@ -167,6 +171,10 @@ function changed(draft: ReviewDraft, form: Form): { draft: ReviewDraft; notice: 
       draft: setField(draft, fieldChange(form.field, form.values)),
       notice: texts.changed[form.field],
     };
+  if (form.kind === 'newStore') {
+    const name = required(text(form.values.name), texts.storeNameEmpty);
+    return { draft: setStore(draft, { id: null, name, taxId: null }), notice: texts.storeCreated };
+  }
   if (form.kind === 'line') {
     const line = lineFrom(form, lineOf(draft, form.index), form.index === null);
     const name = line.cleanName ?? line.description ?? texts.newLine;

@@ -9,6 +9,7 @@ import {
   reviewResponse,
   saveResponse,
 } from '@supermercado/shared/contracts/receipt-upload';
+import { storeChoicesResponse } from '@supermercado/shared/contracts/stores';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/receipt-upload';
@@ -39,6 +40,8 @@ export const uploadApi = {
     }),
   save: (id: string, version: number) =>
     api.call(`${base}/receipts/${id}/save`, saveResponse, { method: 'POST', body: { version } }),
+  // Los comercios para elegir el de un ticket sin CUIT (05 · R1.4).
+  storeChoices: () => api.call('/api/stores/choices', storeChoicesResponse),
   seen: (ids: string[]) =>
     api.call(`${base}/notices/seen`, noContent, { method: 'POST', body: { ids } }),
 };

@@ -77,6 +77,16 @@ export const reviewKit = {
   sheetPress: (name: string) => click(within(sheet()).getByRole('button', { name })),
   sheetError: () => screen.getByRole('alert').textContent,
   closeSheet: () => click(screen.getByRole('button', { name: 'Cerrar' })),
+  // La lista de comercios: cada uno con su CUIT y si es el elegido.
+  storeRows: () =>
+    [...sheet().querySelectorAll('.row')].map((row) => [
+      String(row.querySelector('b')?.textContent),
+      String(row.querySelector('small')?.textContent),
+      row.getAttribute('aria-current') === 'true' ? 'elegido' : null,
+    ]),
+  sheetHas: (name: string) => within(sheet()).queryByRole('button', { name }) !== null,
+  chooseStore: (name: string) =>
+    click(within(sheet()).getByRole('button', { name: new RegExp(`^${name}`) })),
   // El pie: «Guardar», «Descartar», lo que falta y si se puede.
   save: () => click(within(main()).getByRole('button', { name: 'Guardar' })),
   discard: () => click(within(main()).getByRole('button', { name: 'Descartar' })),

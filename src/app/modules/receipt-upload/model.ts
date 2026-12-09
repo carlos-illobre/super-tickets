@@ -5,6 +5,7 @@ export type { SheetInput } from './review/sheet.ts';
 export { reviewTexts } from './review/texts.ts';
 export type { FinishModel } from './review/useFinish.ts';
 export { type ReviewModel, type SheetModel, useReview } from './review/useReview.ts';
+export type { StorePickerModel, StoreRow } from './review/useStorePicker.ts';
 export type { Chip, LineView, ReviewView } from './review/view.ts';
 export type { Card, CardAction, StepState } from './rules.ts';
 export { texts } from './texts.ts';

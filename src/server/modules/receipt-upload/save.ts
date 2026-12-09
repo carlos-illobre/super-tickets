@@ -24,6 +24,8 @@ export type Finished = {
   read: ReadPurchase;
   readingId: string | null;
   images: Uint8Array[];
+  // El comercio elegido en la revisión (05 · R1.4).
+  storeId?: string | null;
 };
 
 // Lo leído con el QR del ticket aplicado, y si cierra.
@@ -64,7 +66,12 @@ export async function saveTicket(
   const copies = await copiesOf(platform, finished.images);
   let notice: Notice | undefined;
   const result = await deps.purchases.save(
-    { read: finished.read, readingId: finished.readingId, copies },
+    {
+      read: finished.read,
+      readingId: finished.readingId,
+      copies,
+      storeId: finished.storeId ?? null,
+    },
     async (trx, { purchaseId, summary }) => {
       notice = { id: newId(platform.clock), kind: 'saved', purchaseId, summary };
       await insertNotice(trx as unknown as Db, notice, platform.clock.now());

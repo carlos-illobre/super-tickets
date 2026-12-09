@@ -15,6 +15,8 @@ export type SaveInput = {
   // Una compra leída que cierra: con comercio, fecha y total.
   read: ReadPurchase;
   readingId: string | null;
+  // El comercio elegido en la revisión (05 · R1.4), si se eligió.
+  storeId: string | null;
   // Las copias chicas, armadas antes de abrir la transacción.
   copies: Uint8Array[];
 };
@@ -39,7 +41,8 @@ export class Duplicate extends Error {
   }
 }
 
-const storeInput = (read: ReadPurchase) => ({
+const storeInput = (read: ReadPurchase, storeId: string | null) => ({
+  storeId,
   taxId: read.store.taxId,
   tradeName: read.store.tradeName,
   branchNumber: read.branch.number,
@@ -60,7 +63,10 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
   const { read } = input;
   await lockSaving(db);
   const checked = purchaseOf(read, deps.settings.balanceToleranceCents());
-  const { storeId, branchId } = await deps.stores.resolve(storeInput(read), trx);
+  const { storeId, branchId } = await deps.stores.resolve(
+    storeInput(read, input.storeId ?? null),
+    trx,
+  );
   const key = {
     storeId,
     receiptNumber: read.receiptNumber,
