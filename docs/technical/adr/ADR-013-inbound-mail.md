@@ -57,7 +57,8 @@ compartida (ADR-001).
   (`receipt-upload`), con sus partes en el almacén, y se lee, se controla y se guarda igual (R3.4). La
   fecha de la compra es la del ticket (R3.5). El `Message-ID` se anota en la misma transacción que
   crea sus tickets en curso, así un corte a la mitad no lo procesa dos veces. Después, el mail se
-  borra del buzón: **se mueve a la Papelera de Gmail** (`[Gmail]/Trash`), que Gmail vacía sola a los
+  borra del buzón: **se mueve a la Papelera de Gmail** (la carpeta marcada `\Trash` por IMAP, que en una cuenta en inglés es `[Gmail]/Trash` y en castellano
+  `[Gmail]/Papelera`: se busca por la marca, no por el nombre), que Gmail vacía sola a los
   30 días; borrarlo de la bandeja de entrada por IMAP, en Gmail, solo lo archiva y quedaría para
   siempre en «Todos los mensajes». Lo mismo con los descartados.
 - **La dirección** se fija en el `.env` (`RECEIPTS_ADDRESS`) y se muestra en Configuración (08 · R5.1).

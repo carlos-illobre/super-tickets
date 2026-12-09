@@ -1,0 +1,14 @@
+{
+  "name": "@carlos-illobre/mail-in",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "imapflow": "2.12.2",
+    "mailauth": "8.2.1",
+    "mailparser": "3.15.4"
+  }
+}

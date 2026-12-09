@@ -13,6 +13,7 @@
     { "path": "packages/camera" },
     { "path": "packages/images" },
     { "path": "packages/ai-extract" },
+    { "path": "packages/mail-in" },
     { "path": "src/server" },
     { "path": "src/app" },
     { "path": "tools" },
