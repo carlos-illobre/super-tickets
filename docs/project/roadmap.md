@@ -201,7 +201,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T059 | La lista de comercios y un comercio (05 · pantallas 1 y 2) | T030, T032 |
 | T060 | Renombrar comercio y sucursal (05 · R1.3, R2.4) | T059 |
 | T061 | Unir dos sucursales, con `branches-merged` que escucha `purchases` (05 · R2.5) | T059 |
-| T062 | Los logos de Carrefour, Disco y Diarco, por CUIT: Carrefour (INC S.A.) 30-68731043-4, Disco (Jumbo Retail Argentina S.A.) 30-70877296-4, Diarco 30-60737179-9 (05 · R1.6). El CUIT de Disco es también el de Jumbo y Vea: cómo se distinguen lo define Carlos en el capítulo 05; hasta entonces esta tarea no se empieza | T059 |
+| T062 | Los logos de Carrefour, Disco y Diarco, por CUIT y por la cadena impresa en el ticket: Carrefour (INC S.A.) 30-68731043-4, Disco (Jumbo Retail Argentina S.A.) 30-70877296-4, Diarco 30-60737179-9 (05 · R1.6). El CUIT de Disco es también el de Jumbo y Vea: solo las compras de Disco llevan su logo, y cada compra muestra el nombre de su cadena (R1.7) | T059 |
 
 ### E11 · Los tickets por mail
 

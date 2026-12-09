@@ -68,3 +68,4 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Aviso | El mensaje corto que aparece en cualquier pantalla («Guardada: …», «Deshacer») | `notice` |
 | Destino del menú | Cada pantalla a la que lleva el menú de abajo: Inicio, Compras, Gastos, Productos y Más | `tab` |
 | Unir | Juntar dos productos (o dos sucursales) que son el mismo y quedaron separados: las compras de los dos quedan en uno; no se separan después | `merge` |
+| Cadena | El nombre comercial impreso en el ticket (Jumbo, Disco, Vea); varias cadenas pueden ser un solo comercio por su CUIT, y cada compra muestra la suya | `chain` |
