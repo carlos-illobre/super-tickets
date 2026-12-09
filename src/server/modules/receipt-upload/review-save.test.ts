@@ -88,7 +88,7 @@ describe('guardar desde la revisión', () => {
     await upload.server.close();
   });
 
-  it('si con lo corregido es repetido, no se guarda', async () => {
+  it('receipt-upload-E33: si con lo corregido es repetido, no se guarda y queda «Repetido»', async () => {
     const upload = await uploadServer();
     await load(upload, diarcoTranscript);
     // Sin número y con otro total no es repetido: queda para revisar.
@@ -100,6 +100,10 @@ describe('guardar desde la revisión', () => {
       error: 'duplicate',
       duplicateOf: expect.any(String),
     });
+    // Con lo corregido: la pantalla Repetido muestra el número escrito.
+    expect(await upload.pending()).toMatchObject([{ id, state: 'duplicate' }]);
+    const shown = await (await upload.json('GET', `${path}/${id}/duplicate`)).json();
+    expect(shown).toMatchObject({ read: true, next: { receiptNumber: '02809-00202637' } });
     await upload.server.close();
   });
 });

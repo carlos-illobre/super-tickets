@@ -1,11 +1,12 @@
 // Terminar la revisión (03 · R4.4–R4.7): «Guardar» guarda la compra aunque no cierre y vuelve a donde
 // estaba con el aviso de guardado; sin comercio, fecha, total o algún importe no se guarda y se dice
-// qué falta, al pie, hasta que se completa. «Descartar» pide confirmación. Sin conexión no se hace
-// ninguna de las dos.
+// qué falta, al pie, hasta que se completa; si con lo corregido resulta repetido, pasa a la pantalla
+// Repetido. «Descartar» pide confirmación. Sin conexión no se hace ninguna de las dos.
 import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
 import { type MissingField, missingToSave } from '@supermercado/shared/receipt';
 import { useState } from 'preact/hooks';
 import { notices } from '../../../platform/notices.ts';
+import { paths, router } from '../../../platform/router.ts';
 import { uploadApi } from '../api.ts';
 import { showNotices } from '../notices.ts';
 import { pending, refreshPending } from '../pending.ts';
@@ -45,7 +46,9 @@ async function save({ id, settled, load }: Draft) {
     notices.notify(texts.changedElsewhere);
     return load();
   }
-  notices.notify(result.error === 'duplicate' ? texts.duplicate : texts.saveFailed);
+  // Con lo corregido resultó repetido (R5.7): la pantalla Repetido ocupa el lugar de la revisión.
+  if (result.error === 'duplicate') return router.navigate(paths.duplicate(id), { replace: true });
+  notices.notify(texts.saveFailed);
 }
 
 async function discard(id: string) {

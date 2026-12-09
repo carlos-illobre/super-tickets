@@ -6,10 +6,17 @@ import { describe, expect, it } from 'vitest';
 import { homeWith, reviewTicket, savedNotice } from '../../testing/receipts.ts';
 import { lastDraft, openReview, reviewPath as path, ready } from '../../testing/review.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
+import { duplicateKit } from '../../views/standard/receipt-upload/duplicate-kit.ts';
 import { pendingKit } from '../../views/standard/receipt-upload/pending-kit.ts';
 import { reviewKit } from '../../views/standard/receipt-upload/review-kit.ts';
 
 const saveRoute = `POST ${path}/save`;
+const diarco = {
+  store: 'Diarco Barrio',
+  date: '2026-12-06',
+  receiptNumber: '02809-00202637',
+  totalCents: 7_708_215,
+};
 const notice = savedNotice({ summary: { ...savedNotice().summary, notBalancedByCents: 125_000 } });
 const saved = [200, { purchaseId: 'p1', notice }] as const;
 
@@ -79,11 +86,16 @@ describe('guardar desde la revisión', () => {
     expect(location.pathname).toBe('/review/r1');
   });
 
-  it('si con lo corregido es repetido, lo dice y no se guarda', async () => {
-    await openReview([200, reviewTicket()], { [saveRoute]: [409, { error: 'duplicate' }] });
+  it('receipt-upload-E33: si con lo corregido es repetido, no se guarda y aparece «Ya cargaste este ticket»', async () => {
+    const next = { ...diarco, branch: null, time: null };
+    await openReview([200, reviewTicket()], {
+      [saveRoute]: [409, { error: 'duplicate', duplicateOf: 'p1' }],
+      [`GET ${path}/duplicate`]: [200, { id: 'r1', read: true, previous: null, next }],
+    });
     await ready();
     await reviewKit.save();
-    await waitFor(() => expect(frameKit.notice()).toBe('Ya cargaste este ticket'));
+    await waitFor(() => expect(location.pathname).toBe('/duplicate/r1'));
+    await waitFor(() => expect(duplicateKit.status()).toContain('Ya cargaste este ticket'));
   });
 
   it('si no se pudo guardar, lo dice y queda en la revisión', async () => {

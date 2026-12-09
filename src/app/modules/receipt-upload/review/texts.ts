@@ -143,7 +143,6 @@ export const reviewTexts = {
     amounts: 'Faltan importes',
   },
   saveFailed: 'No se pudo guardar. Revisá la conexión.',
-  duplicate: 'Ya cargaste este ticket',
   discardFailed: 'No se pudo descartar. Revisá la conexión.',
   changedElsewhere: 'El ticket cambió en otro celular: se ve como quedó.',
 };

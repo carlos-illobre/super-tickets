@@ -14,7 +14,7 @@ import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
 import type { UploadContext } from './context.ts';
-import { completeByHand, type Db, findTicket, partsOf } from './data.ts';
+import { completeByHand, type Db, findTicket, finishReading, partsOf } from './data.ts';
 import { readSomething } from './rules.ts';
 import { saveTicket } from './save.ts';
 
@@ -123,7 +123,19 @@ function addSave(platform: Platform, ctx: UploadContext) {
       storeId: read.storeId ?? null,
       replaces: ticket.replaces,
     });
-    if (!result.saved) return fail(c, 409, 'duplicate', { duplicateOf: result.duplicateOf });
+    // Con lo corregido resultó repetido (R5.7): queda «Repetido», con lo corregido y su falla.
+    if (!result.saved) {
+      const { duplicateOf } = result;
+      const end = { state: 'duplicate', draft: read, duplicateOf } as const;
+      await finishReading(
+        ctx.db,
+        ticket.id,
+        { ...end, failure: ticket.failure, readingId: ticket.reading_id },
+        'to-review',
+      );
+      await ctx.changed(ticket.id);
+      return fail(c, 409, 'duplicate', { duplicateOf });
+    }
     await ctx.changed(ticket.id);
     return c.json({ purchaseId: result.notice.purchaseId, notice: result.notice });
   });
