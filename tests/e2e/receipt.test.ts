@@ -9,7 +9,8 @@
 // «Reemplazar» guarda el nuevo en lugar del anterior. Después, Compras (E7): el mes con las dos,
 // corregir el total de la que no cierra con «Deshacer» y borrarla. Y Gastos (E8): desde Inicio, el
 // mes con lo que queda y sus compras. Y Productos (E9): buscar la leche, su evolución, cambiarle el
-// nombre con «Deshacer» a mano, y de su compra al producto otra vez.
+// nombre con «Deshacer» a mano, y de su compra al producto otra vez. Al final, los tickets por mail
+// (E11).
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { prepare, signIn } from './browser.ts';
+import { mailTickets } from './mail.ts';
 import { productsAndStores } from './products-and-stores.ts';
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM;
@@ -62,6 +64,8 @@ test('receipt-upload-E16, E46, E35, E18: uno que no cierra queda para revisar; s
 }) => {
   await prepare(context);
   await signIn(page);
+  // app-E19: la primera vez, también el mail, con «Ver cómo».
+  await expect(page.getByText('También podés reenviar un ticket por mail.')).toBeVisible();
   await nextTotal('75.832,15');
   await takePhoto(page);
 
@@ -238,3 +242,5 @@ test('app-E01, analysis-E03, E07: el gasto del mes en Inicio lleva a Gastos, y d
 
 // Productos y Comercios, con lo que quedó guardado (products-and-stores.ts).
 productsAndStores();
+// Y los tickets por mail (mail.ts).
+mailTickets();

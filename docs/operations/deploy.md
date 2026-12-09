@@ -257,6 +257,17 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
    Guardar con Ctrl+O, Enter, y salir con Ctrl+X.
 3. Bajar la última versión: `./deploy.sh`.
 
+### Probar
+
+1. Con la aplicación cerrada, desde la dirección de `OWNER_MAIL_ADDRESS`, buscar el mail de un ticket
+   (uno con el PDF, o con la foto) y **Reenviar** a la dirección de la casilla.
+2. Esperar un minuto y abrir la aplicación: aparece el aviso «Guardada: …» con «Ver» (o, si no
+   cierra, el ticket «Para revisar» en Inicio, con «por mail»).
+3. Desde otra dirección (otra cuenta de mail), mandar un mail a la casilla: no aparece nada en la
+   aplicación, y el mail queda en la Papelera de la casilla.
+4. Mandar desde la dirección de Carlos un mail sin ticket (por ejemplo, la foto de otra cosa): queda
+   «No se pudo leer este ticket: el mail no trae un ticket», con «Descartar».
+
 ## Si algo no anda
 
 Entrar como el usuario de Supermercado:
