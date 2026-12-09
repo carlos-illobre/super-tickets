@@ -6,6 +6,7 @@ import type { HomeResponse } from '@supermercado/shared/contracts/app';
 import { homeResponse } from '@supermercado/shared/contracts/app';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
+import { signedIn } from '../../shell/session.ts';
 
 export type HomeModel = {
   state: 'loading' | 'failed' | 'ready';
@@ -34,7 +35,8 @@ export function useHome(): HomeModel {
 
   useEffect(() => {
     const onShow = () => {
-      if (document.visibilityState === 'visible') void load();
+      // Con el candado puesto (lock.ts escucha antes), no se pide nada.
+      if (document.visibilityState === 'visible' && signedIn.get()) void load();
     };
     document.addEventListener('visibilitychange', onShow);
     return () => document.removeEventListener('visibilitychange', onShow);

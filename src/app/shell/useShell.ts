@@ -1,12 +1,13 @@
 // El modelo del marco (diseño de app, «Marco»): si se ve la pantalla de entrar o la aplicación, el
 // destino del menú que va, la franja de sin conexión y el aviso único con su botón. Al abrirse, la
-// aplicación va a Inicio (00 · R1.4).
+// aplicación va a Inicio (00 · R1.4); el candado de los 5 minutos está en lock.ts.
 import type { Notice } from '@carlos-illobre/app-kit/notices';
 import { useStore } from '@carlos-illobre/app-kit/store';
 import { api } from '../platform/api.ts';
 import { notices } from '../platform/notices.ts';
 import { paths, router } from '../platform/router.ts';
 import { offlineText } from './connection.ts';
+import './lock.ts';
 import { signedIn } from './session.ts';
 
 // Los destinos del menú que ya existen (00 · R1.3), en su orden.
