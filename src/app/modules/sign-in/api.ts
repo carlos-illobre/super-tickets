@@ -18,6 +18,7 @@ export const signInApi = {
     api.call(`${base}/google`, googleResponse, post({ credential, deviceId })),
   passkey: (deviceId: string, response: unknown) =>
     api.call(`${base}/passkey`, signedInResponse, post({ deviceId, response })),
+  signOut: () => api.call(`${base}/sign-out`, signedInResponse, post()),
   registerOptions: (deviceId: string, deviceName: string) =>
     api.call(
       `${base}/trusted-devices/register-options`,

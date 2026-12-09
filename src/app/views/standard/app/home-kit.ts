@@ -1,6 +1,7 @@
 // El conductor de Inicio para las pruebas (ADR-005): sabe cómo está armada la vista, así las pruebas
 // tocan como la persona. El selector de día y noche guarda su botón en su propia raíz (Shadow DOM),
 // donde las búsquedas por rol no llegan.
+import { screen } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
 
 const switchButton = () => {
@@ -17,4 +18,8 @@ export const homeKit = {
     label: switchButton().getAttribute('aria-label'),
   }),
   toggleTheme: () => userEvent.click(switchButton()),
+  firstTime: () => screen.queryByText('Sacale una foto a tu primer ticket') !== null,
+  loading: () => screen.queryByLabelText('Cargando Inicio') !== null,
+  failed: () => screen.queryByText(/^No se pudo traer Inicio/) !== null,
+  retry: () => userEvent.click(screen.getByRole('button', { name: 'Reintentar' })),
 };

@@ -1,0 +1,83 @@
+/* Las listas de renglones de la maqueta 3: tarjeta de esquinas grandes con el borde de 2 px abajo;
+   cada renglón, de 60 px o más, con su ícono a la izquierda en un cuadrado lila. */
+@layer pieces {
+  .list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list + .list {
+    margin-top: 16px;
+  }
+
+  .row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 16px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .list > li:first-child > .row,
+  .list > .row:first-child {
+    border-top: 0;
+  }
+
+  .row:focus-visible {
+    outline: 0;
+    box-shadow: inset var(--focus);
+  }
+
+  .row .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row .main b {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .row small {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .row .lead {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-sm);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .row .lead.quiet {
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  .row .chev {
+    width: 18px;
+    height: 18px;
+    color: var(--ink-3);
+  }
+}

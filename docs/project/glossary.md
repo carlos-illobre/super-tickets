@@ -65,3 +65,4 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Descuento del pie | Cada descuento del bloque «Descuentos» al final del ticket; resume los de los renglones | `footerDiscount` |
 | Descuento sobre la compra entera | Un descuento que no es de ningún ítem; se reparte en lo pagado | `purchaseDiscount` |
 | Aviso | El mensaje corto que aparece en cualquier pantalla («Guardada: …», «Deshacer») | `notice` |
+| Destino del menú | Cada pantalla a la que lleva el menú de abajo: Inicio, Compras, Gastos, Productos y Más | `tab` |

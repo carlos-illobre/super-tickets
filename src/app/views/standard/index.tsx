@@ -1,24 +1,33 @@
 // La vista de la maqueta 3 (ADR-005): dibuja los modelos de los módulos. main.ts la monta. Sin
-// entrar, solo la pantalla para entrar (01 · R1.3); después de Google, una vez, «¿Usar la huella?».
+// entrar, solo la pantalla para entrar (01 · R1.3); después de Google, una vez, «¿Usar la huella?»;
+// adentro, el marco: la franja de sin conexión, la pantalla del destino, el menú y el aviso.
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
-import { useShell } from '../../modules/app/model.ts';
+import { type ShellModel, useShell } from '../../modules/app/model.ts';
 import { useOfferPasskey } from '../../modules/sign-in/model.ts';
+import './app/Frame.css';
 import { Home } from './app/Home.tsx';
+import { More } from './app/More.tsx';
+import { OfflineBanner } from './app/OfflineBanner.tsx';
+import { TabBar } from './app/TabBar.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
 import { SignIn } from './sign-in/SignIn.tsx';
 import { Toast } from './ui/Toast.tsx';
+
+const Frame = ({ shell }: { shell: ShellModel }) => (
+  <div class="frame">
+    <OfflineBanner shell={shell} />
+    {shell.tab === 'more' ? <More /> : <Home />}
+    <TabBar shell={shell} />
+    <Toast shell={shell} />
+  </div>
+);
 
 export function StandardApp() {
   const shell = useShell();
   const offer = useOfferPasskey();
   if (!shell.signedIn) return <SignIn />;
   if (offer.visible) return <OfferPasskey model={offer} />;
-  return (
-    <>
-      <Home />
-      <Toast shell={shell} />
-    </>
-  );
+  return <Frame shell={shell} />;
 }

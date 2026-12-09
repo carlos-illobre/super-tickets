@@ -1,0 +1,48 @@
+// El modelo de Inicio (diseño de app, «1 · Inicio»): pide /api/home (un solo pedido) al abrirse, al
+// volver la conexión y al volver a la vista, nunca solo (00 · R3.7). Si falla después de haberlo
+// traído, queda lo último que se vio (00 · R3.2).
+import { useStore } from '@carlos-illobre/app-kit/store';
+import type { HomeResponse } from '@supermercado/shared/contracts/app';
+import { homeResponse } from '@supermercado/shared/contracts/app';
+import { useEffect, useState } from 'preact/hooks';
+import { api } from '../../platform/api.ts';
+
+export type HomeModel = {
+  state: 'loading' | 'failed' | 'ready';
+  // Sin ninguna compra todavía (00 · R2.4).
+  firstTime: boolean;
+  retry(): void;
+};
+
+const fetchHome = () => api.call('/api/home', homeResponse);
+
+export function useHome(): HomeModel {
+  const [home, setHome] = useState<HomeResponse | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const online = useStore(api.online);
+
+  async function load() {
+    setFailed(false);
+    const result = await fetchHome();
+    if (result.ok) setHome(result.data);
+    else setFailed(true);
+  }
+
+  useEffect(() => {
+    if (online) void load();
+  }, [online]);
+
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
+
+  return {
+    state: home ? 'ready' : failed ? 'failed' : 'loading',
+    firstTime: home ? !home.hasPurchases : false,
+    retry: () => void load(),
+  };
+}

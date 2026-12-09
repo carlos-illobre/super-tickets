@@ -1,0 +1,100 @@
+/* El marco de la maqueta 3: la franja ámbar de sin conexión arriba, la pantalla y el menú de abajo,
+   de 64 px, con el destino actual en violeta sobre su fondo lila. */
+@layer pieces {
+  .frame {
+    min-height: 100dvh;
+    padding-bottom: calc(var(--tab) + env(safe-area-inset-bottom));
+  }
+
+  .offline {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    margin: 0 -16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-bottom: 2px solid var(--warn-line);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+  }
+
+  .offline .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    height: calc(var(--tab) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex;
+    justify-content: center;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+
+  .tabbar button {
+    flex: 0 1 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    color: var(--ink-2);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .tabbar button > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tabbar .icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  .tabbar button[aria-current="page"] {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .tabbar button[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    width: 52px;
+    height: 32px;
+    border-radius: var(--r-sm);
+    background: var(--accent-soft);
+    border-bottom: 2px solid color-mix(in srgb, var(--accent-ink) 30%, transparent);
+  }
+
+  .tabbar button:focus-visible {
+    outline: 0;
+    box-shadow: inset var(--focus);
+  }
+
+  .screen-title {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 2px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}

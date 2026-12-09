@@ -1,7 +1,15 @@
 // Los textos del marco de la aplicación (00), en castellano.
 export const texts = {
   appName: 'Supermercado',
-  home: 'Inicio',
   // El nombre del selector de día y noche para los lectores de pantalla (maqueta 3).
   darkTheme: 'Tema oscuro',
+  menu: 'Menú',
+  tabs: { home: 'Inicio', more: 'Más' },
+  home: 'Inicio',
+  loading: 'Cargando Inicio',
+  homeFailed: 'No se pudo traer Inicio. Revisá la conexión.',
+  retry: 'Reintentar',
+  firstTicket: 'Sacale una foto a tu primer ticket',
+  more: 'Más',
+  signOut: 'Salir',
 };

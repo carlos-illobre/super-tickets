@@ -9,6 +9,8 @@ export const googleFramePath = '/google-button.html';
 
 const forgetKey = 'supermercado.google-forget';
 
+export const forgetGoogleChoice = (): void => localStorage.setItem(forgetKey, 'yes');
+
 function takeForget(): boolean {
   const forget = localStorage.getItem(forgetKey) !== null;
   localStorage.removeItem(forgetKey);
