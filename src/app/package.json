@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@carlos-illobre/app-kit": "workspace:*",
+    "@carlos-illobre/camera": "workspace:*",
     "@carlos-illobre/sign-in": "workspace:*",
     "@carlos-illobre/theme": "workspace:*",
     "@supermercado/shared": "workspace:*",

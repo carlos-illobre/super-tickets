@@ -77,3 +77,31 @@
     fill: var(--surface);
   }
 }
+
+/* «Cargar ticket», la tecla grande de la maqueta 3, y lo que dice sin conexión. */
+@layer screens {
+  .btn.big {
+    min-height: 76px;
+    font-size: 22px;
+    border-radius: var(--r);
+    border-bottom-width: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .btn.big:active {
+    border-bottom-width: 2px;
+    transform: translateY(4px);
+  }
+
+  .btn.big .icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 8px;
+    text-align: center;
+  }
+}

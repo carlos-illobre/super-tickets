@@ -125,6 +125,9 @@ importers:
       '@carlos-illobre/app-kit':
         specifier: workspace:*
         version: link:../../packages/app-kit
+      '@carlos-illobre/camera':
+        specifier: workspace:*
+        version: link:../../packages/camera
       '@carlos-illobre/sign-in':
         specifier: workspace:*
         version: link:../../packages/sign-in

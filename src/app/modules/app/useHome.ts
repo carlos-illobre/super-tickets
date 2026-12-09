@@ -6,10 +6,14 @@ import type { HomeResponse } from '@supermercado/shared/contracts/app';
 import { homeResponse } from '@supermercado/shared/contracts/app';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
+import { paths, router } from '../../platform/router.ts';
 import { signedIn } from '../../shell/session.ts';
 
 export type HomeModel = {
   state: 'loading' | 'failed' | 'ready';
+  // «Cargar ticket» anda solo con conexión (00 · R2.1).
+  canUpload: boolean;
+  upload(): void;
   // Sin ninguna compra todavía (00 · R2.4).
   firstTime: boolean;
   retry(): void;
@@ -44,6 +48,8 @@ export function useHome(): HomeModel {
 
   return {
     state: home ? 'ready' : failed ? 'failed' : 'loading',
+    canUpload: online,
+    upload: () => router.navigate(paths.camera),
     firstTime: home ? !home.hasPurchases : false,
     retry: () => void load(),
   };

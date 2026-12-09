@@ -16,11 +16,13 @@ export type Tab = (typeof tabs)[number];
 
 router.navigate(paths.home, { replace: true });
 
-// Las pantallas que ya existen; Configuración se abre desde Más y deja Más marcado en el menú.
+// Las pantallas que ya existen; Configuración se abre desde Más y deja Más marcado en el menú; la
+// cámara, desde Inicio.
 export type Screen = keyof typeof paths;
 const screenOf = (path: string): Screen =>
   (Object.keys(paths) as Screen[]).find((screen) => paths[screen] === path) ?? 'home';
-const tabOf = (screen: Screen): Tab => (screen === 'settings' ? 'more' : screen);
+const tabOf = (screen: Screen): Tab =>
+  screen === 'settings' ? 'more' : screen === 'camera' ? 'home' : screen;
 
 export type ShellModel = {
   signedIn: boolean;

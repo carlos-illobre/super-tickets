@@ -22,4 +22,8 @@ export const homeKit = {
   loading: () => screen.queryByLabelText('Cargando Inicio') !== null,
   failed: () => screen.queryByText(/^No se pudo traer Inicio/) !== null,
   retry: () => userEvent.click(screen.getByRole('button', { name: 'Reintentar' })),
+  upload: () => userEvent.click(screen.getByRole('button', { name: 'Cargar ticket' })),
+  canUpload: () => !screen.getByRole('button', { name: 'Cargar ticket' }).hasAttribute('disabled'),
+  uploadHint: () => screen.queryByText(/^Hace falta conexión/)?.textContent ?? null,
+  isOpen: () => screen.queryByRole('main', { name: 'Inicio' }) !== null,
 };

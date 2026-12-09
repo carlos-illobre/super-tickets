@@ -1,0 +1,26 @@
+// Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
+export const texts = {
+  appName: 'Supermercado',
+  upload: 'Cargar ticket',
+  uploadNeedsConnection: 'Hace falta conexión para cargar un ticket',
+  camera: 'Cámara',
+  part: (number: number) => `Parte ${number}`,
+  guide: 'Que el ticket entre derecho en el marco',
+  shoot: 'Sacar la foto',
+  cancel: 'Cancelar',
+  back: 'Volver',
+  retake: 'Volver a sacar',
+  addPart: 'Agregar otra parte',
+  read: (count: number) => `Leer ticket · ${count} ${count === 1 ? 'foto' : 'fotos'}`,
+  partsTitle: 'Partes del ticket',
+  partsIntro:
+    'En orden, de arriba hacia abajo. Lo que se repite entre dos fotos se cuenta una sola vez.',
+  repeat: 'Repetir',
+  remove: 'Borrar',
+  removePart: (number: number) => `Borrar la parte ${number}`,
+  repeatPart: (number: number) => `Repetir la parte ${number}`,
+  partLimit: 'Llegaste al tope de 20 fotos por ticket: leé este y cargá el resto como otro ticket',
+  photoFailed: 'No se pudo sacar la foto. Probá de nuevo.',
+  denied: 'Supermercado no tiene permiso para usar la cámara',
+  deniedAfter: 'Después volvé y tocá «Cargar ticket».',
+};

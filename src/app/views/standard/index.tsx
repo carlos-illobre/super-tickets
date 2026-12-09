@@ -11,6 +11,7 @@ import { Home } from './app/Home.tsx';
 import { More } from './app/More.tsx';
 import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
+import { Camera } from './receipt-upload/Camera.tsx';
 import { Settings } from './settings/Settings.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
 import { SignIn } from './sign-in/SignIn.tsx';
@@ -20,16 +21,21 @@ const screens = {
   home: () => <Home />,
   more: () => <More />,
   settings: (shell: ShellModel) => <Settings shell={shell} />,
+  camera: () => <Camera />,
 };
 
-const Frame = ({ shell }: { shell: ShellModel }) => (
-  <div class="frame">
-    <OfflineBanner shell={shell} />
-    {screens[shell.screen](shell)}
-    <TabBar shell={shell} />
-    <Toast shell={shell} />
-  </div>
-);
+// La cámara ocupa toda la pantalla, sin el menú (03 · pantalla 1).
+const Frame = ({ shell }: { shell: ShellModel }) =>
+  shell.screen === 'camera' ? (
+    screens.camera()
+  ) : (
+    <div class="frame">
+      <OfflineBanner shell={shell} />
+      {screens[shell.screen](shell)}
+      <TabBar shell={shell} />
+      <Toast shell={shell} />
+    </div>
+  );
 
 export function StandardApp() {
   const shell = useShell();

@@ -1,7 +1,9 @@
-// Inicio (00 · pantalla 1; maqueta 3): el logo, el nombre y el selector de día y noche arriba; la
-// primera vez, «Sacale una foto a tu primer ticket». «Cargar ticket», el gasto del mes, los tickets
-// en curso y la dirección para reenviarlos por mail llegan con sus entregas.
-import { texts, useHome, useTheme } from '../../../modules/app/model.ts';
+// Inicio (00 · pantalla 1; maqueta 3): el logo, el nombre y el selector de día y noche arriba;
+// «Cargar ticket», grande, apagado sin conexión (R2.1); la primera vez, «Sacale una foto a tu primer
+// ticket». El gasto del mes y la dirección para reenviarlos por mail llegan con sus entregas.
+import { type HomeModel, texts, useHome, useTheme } from '../../../modules/app/model.ts';
+import { texts as uploadTexts } from '../../../modules/receipt-upload/model.ts';
+import { Icon } from '../ui/Icon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { ThemeSwitch } from '../ui/ThemeSwitch.tsx';
 import './Home.css';
@@ -17,8 +19,22 @@ const TicketArt = () => (
   </svg>
 );
 
-function HomeBody() {
-  const home = useHome();
+const Upload = ({ home }: { home: HomeModel }) => (
+  <>
+    <button
+      type="button"
+      class="btn primary big block"
+      disabled={!home.canUpload}
+      onClick={home.upload}
+    >
+      <Icon name="camera" />
+      {uploadTexts.upload}
+    </button>
+    {home.canUpload ? null : <p class="hint">{uploadTexts.uploadNeedsConnection}</p>}
+  </>
+);
+
+function HomeBody({ home }: { home: HomeModel }) {
   if (home.state === 'loading')
     return <div class="card home-skeleton" role="status" aria-label={texts.loading} />;
   if (home.state === 'failed')
@@ -40,6 +56,7 @@ function HomeBody() {
 
 export function Home() {
   const { dark, chooseDark } = useTheme();
+  const home = useHome();
   return (
     <main aria-label={texts.home}>
       <header class="brand">
@@ -47,7 +64,8 @@ export function Home() {
         <h1>{texts.appName}</h1>
         <ThemeSwitch label={texts.darkTheme} dark={dark} onChange={chooseDark} />
       </header>
-      <HomeBody />
+      <Upload home={home} />
+      <HomeBody home={home} />
     </main>
   );
 }
