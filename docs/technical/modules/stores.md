@@ -7,7 +7,7 @@ sucursales.
 
 | Tabla | Columnas |
 |---|---|
-| `stores` | `id`, `tax_id` (único, nulo para los comercios sin CUIT), `name`, `name_key` (el nombre normalizado, para R1.4; único entre los sin CUIT), `orphaned_at`, `version` |
+| `stores` | `id`, `tax_id` (único, nulo para los comercios sin CUIT), `name`, `read_name` (la cadena impresa en el ticket que lo creó, para R1.7), `name_key` (el nombre normalizado, para R1.4; único entre los sin CUIT), `orphaned_at`, `version` |
 | `branches` | `id`, `store_id`, `name` (el que se muestra: «383 · Av. San Martín 546»), `orphaned_at`, `version` |
 | `branch_keys` | `branch_id`, `kind` (`number` \| `address`), `key` (normalizado): lo que reconoce la sucursal, también de las unidas (R2.5). Único por comercio |
 
@@ -17,7 +17,9 @@ sucursales.
   (por CUIT; sin CUIT, por `name_key`, R1.4) y la sucursal (por número o, sin número, por dirección
   normalizada, R2.2). Devuelve `{ storeId, branchId | null, isNewStoreWithoutTaxId }`.
 - `findWithoutTaxIdByName(name)`: para decidir si un ticket sin CUIT pasa por revisión (03 · R4.1).
-- `summaries(ids)`: nombre, logo o inicial y color, para las otras pantallas.
+- `summaries(ids)`: el nombre y la cadena que lo creó (`readName`); con `chainOf(summary,
+  tradeName)`, cada compra muestra su cadena (R1.7) con su inicial y su color. `branchNames(ids)`:
+  el nombre de cada sucursal.
 - `markOrphaned({ storeIds, branchIds }, tx)`: lo llama `purchases` con lo que se quedó sin compras;
   una tarea lo borra al minuto si sigue igual (R1.5, R2.6). `resolve` reutiliza lo marcado solo con
   el `storeId` y el `branchId` del cambio inverso de «Deshacer»; con un ticket nuevo, borra lo
@@ -60,8 +62,9 @@ Publica `branches-merged { keepId, removeId }`, dentro de la transacción de uni
   `30607371799`. El CUIT de Disco es también el de Jumbo y Vea: con el mapa por CUIT solo, los tres
   saldrían con el logo de Disco. Cómo se distinguen es una regla que está definiendo Carlos (05); el
   mapa toma la forma que diga esa regla.
-- **El color de la inicial:** uno de 8 colores de la paleta, elegido por un hash del `id` del
-  comercio: siempre el mismo.
+- **El color de la inicial:** uno de 8 colores de la paleta, elegido por un hash de la cadena
+  normalizada: siempre el mismo, aunque se renombre el comercio, y distinto para cada cadena del
+  mismo CUIT (R1.7).
 
 ## Seguridad
 

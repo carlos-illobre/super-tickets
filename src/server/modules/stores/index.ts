@@ -1,0 +1,74 @@
+// La fachada de los comercios (diseño de stores): busca o crea el comercio y la sucursal de una
+// compra al guardarla, con la transacción de quien guarda (05 · R1.1, R1.2, R2.1–R2.3), y lo que
+// hace falta para mostrarlos en otras pantallas.
+import type { Clock } from '@carlos-illobre/server-kit';
+import type { Kysely } from 'kysely';
+import type { Platform, ServerModule } from '../../platform/modules.ts';
+import {
+  branchesById,
+  type Db,
+  findOrCreateBranch,
+  findOrCreateStore,
+  storesById,
+} from './data.ts';
+import {
+  branchKey,
+  branchName,
+  newStoreName,
+  type StoreInput,
+  type StoreSummary,
+} from './rules.ts';
+import { storesSchema } from './schema.ts';
+
+export { type Chain, chainOf, type StoreInput, type StoreSummary } from './rules.ts';
+
+export type Stores = {
+  resolve(
+    input: StoreInput,
+    trx: Kysely<unknown>,
+  ): Promise<{ storeId: string; branchId: string | null }>;
+  summaries(ids: readonly string[]): Promise<Map<string, StoreSummary>>;
+  branchNames(ids: readonly string[]): Promise<Map<string, string>>;
+};
+
+export function storesModule() {
+  let platform: { db: Db; clock: Clock } | undefined;
+  const ready = () => platform as { db: Db; clock: Clock };
+  const stores: Stores = {
+    async resolve(input, trx) {
+      const db = trx as Db;
+      const { clock } = ready();
+      const storeId = await findOrCreateStore(db, clock, {
+        taxId: input.taxId,
+        name: newStoreName(input),
+      });
+      const key = branchKey(input);
+      const branchId =
+        key === null
+          ? null
+          : await findOrCreateBranch(db, clock, storeId, {
+              key,
+              name: branchName(input),
+            });
+      return { storeId, branchId };
+    },
+    async summaries(ids) {
+      if (ids.length === 0) return new Map();
+      const rows = await storesById(ready().db, ids);
+      return new Map(rows.map((row) => [row.id, { name: row.name, readName: row.read_name }]));
+    },
+    async branchNames(ids) {
+      if (ids.length === 0) return new Map();
+      const rows = await branchesById(ready().db, ids);
+      return new Map(rows.map((row) => [row.id, row.name]));
+    },
+  };
+  const module: ServerModule = {
+    name: 'stores',
+    schema: storesSchema,
+    register(registered: Platform) {
+      platform = { db: registered.db as Db, clock: registered.clock };
+    },
+  };
+  return { module, stores };
+}

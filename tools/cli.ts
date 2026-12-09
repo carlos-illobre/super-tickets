@@ -27,6 +27,7 @@ import { receiptReaderSchema } from '../src/server/modules/receipt-reader/schema
 import { receiptUploadSchema } from '../src/server/modules/receipt-upload/schema.ts';
 import { settingsSchema } from '../src/server/modules/settings/schema.ts';
 import { signInSchema } from '../src/server/modules/sign-in/schema.ts';
+import { storesSchema } from '../src/server/modules/stores/schema.ts';
 
 const root = process.cwd();
 // Las carpetas con código: las que miran los controles de tamaño y de comentario de cabecera.
@@ -36,6 +37,7 @@ const viewFolder = 'src/app/views';
 const tableTypes: TableTypesTarget[] = [
   { schema: signInSchema, path: 'src/server/modules/sign-in/tables.generated.ts' },
   { schema: settingsSchema, path: 'src/server/modules/settings/tables.generated.ts' },
+  { schema: storesSchema, path: 'src/server/modules/stores/tables.generated.ts' },
   {
     schema: receiptReaderSchema,
     path: 'src/server/modules/receipt-reader/tables.generated.ts',

@@ -1,0 +1,54 @@
+// Lo que decide el módulo de los comercios, sin tecnología: cómo se llama un comercio nuevo y una
+// sucursal, qué la reconoce, y cómo se muestra el comercio de cada compra (05 · R1.6, R1.7).
+import { formatTaxId } from '@supermercado/shared/tax-id';
+import { normalizeText } from '@supermercado/shared/text';
+
+export type StoreInput = {
+  taxId: string | null;
+  tradeName: string | null;
+  branchNumber: string | null;
+  branchAddress: string | null;
+};
+
+// Lo que hace falta para mostrar el comercio de una compra: el nombre que tiene y el de la cadena
+// que lo creó.
+export type StoreSummary = { name: string; readName: string };
+
+// La cadena de una compra: su nombre, su inicial y uno de los 8 colores de la paleta.
+export type Chain = { name: string; initial: string; color: number };
+
+const colorCount = 8;
+
+// El nombre del encabezado (R1.2); sin él, el CUIT.
+export const newStoreName = (input: StoreInput) =>
+  input.tradeName ?? formatTaxId(input.taxId as string);
+
+// «383 · Av. San Martín 546», o lo que tenga (R2.1). Sin nada no hay sucursal (R2.3): ver branchKey.
+export const branchName = (input: StoreInput) =>
+  [input.branchNumber, input.branchAddress].filter((part) => part !== null).join(' · ');
+
+// Lo que reconoce la sucursal (R2.2): el número; sin número, la dirección.
+export function branchKey(input: StoreInput) {
+  if (input.branchNumber !== null)
+    return { kind: 'number' as const, key: normalizeText(input.branchNumber) };
+  if (input.branchAddress !== null)
+    return { kind: 'address' as const, key: normalizeText(input.branchAddress) };
+  return null;
+}
+
+// Un número estable para el mismo texto.
+const hash = (text: string) =>
+  [...text].reduce((sum, letter) => (sum * 31 + (letter.codePointAt(0) as number)) % 1_000_003, 7);
+
+// La cadena impresa en el ticket (R1.7): si es la que le dio nombre al comercio, con el nombre que
+// tiene ahora; si no, la suya. El color sale de la cadena, así no cambia al renombrar (R1.6).
+export function chainOf(store: StoreSummary, tradeName: string | null): Chain {
+  const printed = tradeName ?? store.readName;
+  const own = normalizeText(printed) === normalizeText(store.readName);
+  const name = own ? store.name : printed;
+  return {
+    name,
+    initial: normalizeText(name).charAt(0).toUpperCase() || '?',
+    color: hash(normalizeText(printed)) % colorCount,
+  };
+}
