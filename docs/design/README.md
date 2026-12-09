@@ -7,9 +7,9 @@ aprobada, manda en cómo se ve y cómo se usa la aplicación; lo que tiene que p
 
 ## Qué es y cómo abrirla
 
-**Carlos aprobó la maqueta 2:** es la que manda. La 1 queda solo como referencia. La 3 tiene las
-mismas pantallas, textos y flujos que la 2, con el estilo de PancakeSwap (ver
-[«La maqueta 3»](#la-maqueta-3)).
+**Carlos aprobó la maqueta 3:** es la que manda. Tiene las mismas pantallas, textos y flujos que la
+2, con el estilo de PancakeSwap (ver [«La maqueta 3»](#la-maqueta-3)). La 1 y la 2 quedan solo como
+referencia.
 
 Hay tres maquetas, para comparar. [`mockups/index.html`](mockups/index.html) deja elegir cuál
 abrir:

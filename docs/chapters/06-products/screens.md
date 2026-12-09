@@ -1,7 +1,7 @@
 # 06 · Productos: pantallas
 
 Qué muestra cada pantalla y qué se puede hacer en ella, por su funcionalidad; el aspecto lo fija la
-maqueta aprobada, la [maqueta 2](../../design/mockups/v2/index.html). Las reglas están en [rules.md](rules.md). Valen las generales de
+maqueta aprobada, la [maqueta 3](../../design/mockups/v3/index.html). Las reglas están en [rules.md](rules.md). Valen las generales de
 [00 · pantallas](../00-app/screens.md).
 
 ## 1. Productos

@@ -1,7 +1,7 @@
 # 09 · Exportar: pantallas
 
 Qué muestra la pantalla y qué se puede hacer en ella, por su funcionalidad; el aspecto lo fija la
-maqueta aprobada, la [maqueta 2](../../design/mockups/v2/index.html). Las reglas están en [rules.md](rules.md). Valen las generales de
+maqueta aprobada, la [maqueta 3](../../design/mockups/v3/index.html). Las reglas están en [rules.md](rules.md). Valen las generales de
 [00 · pantallas](../00-app/screens.md). Se llega desde Más (00 · R1.3).
 
 ## 1. Exportar

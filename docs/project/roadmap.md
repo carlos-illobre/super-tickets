@@ -8,7 +8,7 @@ proyecto»). Este archivo es la fuente de verdad de las tareas: los issues de Gi
 | Etapa | Qué abarca | Estado |
 |---|---|---|
 | 1. Análisis | Las reglas y las pantallas de todos los capítulos | Reglas y pantallas escritas y revisadas; sigue la maqueta. Lo propuesto, a confirmar por Carlos, está en cada resumen |
-| 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Aprobada: la maqueta 2 (paleta de Cocinadas) |
+| 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Aprobada: la maqueta 3 (estilo de PancakeSwap) |
 | 3. Diseño técnico | El diseño de toda la aplicación, con su revisión, y las entregas | Escrito, revisado (`docs/technical/design-review.md`) y con las decisiones de Carlos aplicadas; sigue la construcción |
 | 4. Construcción | Las entregas, en orden | Pendiente |
 
@@ -75,7 +75,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | Entrega | Qué prueba Carlos en el celular | Tareas | Estado |
 |---|---|---|---|
 | E1 · La base | Abre la dirección de la aplicación, la instala y cambia el tema | T001–T008 | Programada: falta desplegar y que Carlos la pruebe |
-| E2 · Entrar | Entra con Google, habilita la huella, la usa, sale; el candado de 5 minutos; quita la huella | T009–T016 | Pendiente |
+| E2 · Entrar | Entra con Google, habilita la huella, la usa, sale; el candado de 5 minutos; quita la huella; todo con el estilo de la maqueta 3 | T009–T016, T075 | Pendiente |
 | E3 · Sacar el ticket y leerlo | Saca las fotos del ticket de Diarco, ve los tres pasos y lo que costó la lectura; prueba sin saldo y sin conexión | T017–T027 | Pendiente |
 | E4 · Guardar solo | El ticket de Diarco se guarda solo, aparece «Guardada…», ve la compra y su copia | T028–T034 | Pendiente |
 | E5 · Revisar | Un ticket que no cierra queda para revisar; lo corrige, lo deja para después, lo guarda o lo descarta | T035–T039 | Pendiente |
@@ -115,6 +115,7 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T014 | El marco: menú, Inicio vacío (00 · R2.4) con `GET /api/home` en el módulo `app` del servidor, Más con Salir, el aviso único con «Deshacer», sin conexión (00 · R3) | T013, T008 |
 | T015 | El candado de los 5 minutos y volver a la misma pantalla (01 · R3.2, R3.3) | T014 |
 | T016 | Los celulares con la huella en Configuración, con «Quitar» y «Deshacer» (08 · R4) | T014 |
+| T075 | El estilo de la maqueta 3: la letra Kanit servida por la aplicación, los tokens claro y oscuro, los radios, los bordes y los botones como teclas, en `packages/theme` y en la vista, para todo lo ya hecho ([diseño](../design/README.md), «La maqueta 3»; ADR-005, ADR-014) | T005 |
 
 ### E3 · Sacar el ticket y leerlo
 
