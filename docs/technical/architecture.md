@@ -128,8 +128,8 @@ src/
     │                     pantalla va, el menú
     ├── modules/<module>/ index.ts, model.ts, api.ts, state.ts, rules.ts, texts.ts y
     │                     use<Screen>.ts (el modelo de cada pantalla)
-    └── views/standard/   la vista de la maqueta 2: index.tsx, ui/ (piezas), styles/ (tokens y CSS
-                          común) y <module>/<Screen>.tsx y .css
+    └── views/standard/   la vista de la maqueta 3: index.tsx, ui/ (piezas), styles/ (tokens, la
+                          letra Kanit y CSS común) y <module>/<Screen>.tsx y .css
 ```
 
 El módulo `app` (00) es casi todo de la aplicación (`src/app/modules/app/`: Inicio, Más, el menú);
@@ -276,7 +276,7 @@ queda en `src/server/platform/`, `src/app/platform/` y los módulos.
 | `images` | El contenedor aislado que achica, gira, saca los datos de la foto, pasa a blanco y negro con tope de bytes y pasa un PDF a imágenes; su cliente para el servidor | Ferrebress, más poppler | El formato de la copia (WebP gris) es un parámetro; el contenedor es el mismo para los dos |
 | `camera` | Abrir la cámara trasera, sacar una foto fija, leer un QR de ella, achicarla y sacarle los datos (JPEG nuevo dibujado en un canvas) | Ferrebress | Nada |
 | `app-kit` | El router, la carga diferida, las pantallas abiertas, la llamada al servidor con contratos, sin conexión y «Última actualización», los avisos con «Deshacer» | Ferrebress | Preact (`preact/hooks`) |
-| `theme` | El tema claro u oscuro: aplicarlo antes de pintar, recordarlo en el dispositivo, seguir al sistema la primera vez y mover juntos todos los `<selector-nocturno>` | Nuevo (la idea, de Cocinadas y de la maqueta 2) | La clave de `localStorage` y el atributo (`data-theme`) son parámetros |
+| `theme` | El tema claro u oscuro: aplicarlo antes de pintar, recordarlo en el dispositivo, seguir al sistema la primera vez y mover juntos todos los `<selector-nocturno>` | Nuevo (la idea, de Cocinadas y de las maquetas) | La clave de `localStorage` y el atributo (`data-theme`) son parámetros |
 | `mail-in` | Escuchar un buzón por IMAP IDLE, verificar que un mail viene de verdad de una dirección (DKIM alineado con el remitente, el destinatario firmado) y entregar sus partes (PDF, imágenes, texto) | Nuevo | Nada del negocio |
 | `ai-extract` | Mandar imágenes, un PDF o un texto a la IA con un esquema de salida, avisar a medida que aparece cada parte de la respuesta, devolver lo leído, el tiempo y el costo en dólares; grabar y repetir respuestas para las pruebas | Nuevo | El proveedor (la API de Anthropic) |
 | `spreadsheet` | Escribir un Excel con hojas de filas tipadas (números, fechas, texto) | Nuevo, con la SheetJS de Ferrebress | SheetJS |

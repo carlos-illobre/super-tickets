@@ -1,4 +1,4 @@
-// Los íconos de la maqueta 2: trazos de 24 × 24 del color del texto. Solo adornan: el nombre de cada
+// Los íconos de la maqueta 3: trazos de 24 × 24 del color del texto. Solo adornan: el nombre de cada
 // botón está en su texto.
 import type { JSX } from 'preact';
 import './Icon.css';

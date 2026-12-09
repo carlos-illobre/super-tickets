@@ -2,7 +2,7 @@
 
 La revisión de la etapa 3b (constitución, «Las etapas del proyecto»): el diseño técnico
 (`docs/technical/`, `.env.example` y las entregas del [plan](../project/roadmap.md#entregas)) leído
-contra la constitución, los capítulos y la maqueta 2, con tres miradas: el diseño, la seguridad y la
+contra la constitución, los capítulos y la maqueta aprobada, con tres miradas: el diseño, la seguridad y la
 performance con datos móviles. Cada hallazgo dice qué se encontró, dónde y qué se hizo: **corregido**
 (ya está en el documento que corresponde) o **decidido por Carlos** (era una decisión; al final está
 qué se le preguntó y qué eligió, ya aplicado en el diseño).

@@ -1,0 +1,26 @@
+/* La letra de la maqueta 3: Kanit 400, 500 y 600, solo el juego latino (SIL Open Font License 1.1,
+   ver fonts/OFL.txt). La sirve la aplicación desde su servidor, con su huella como el resto de lo
+   armado, así queda guardada para abrir sin conexión y no se le pide nada a nadie más. */
+@font-face {
+  font-family: "Kanit";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/kanit-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Kanit";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/kanit-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Kanit";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/kanit-600.woff2") format("woff2");
+}

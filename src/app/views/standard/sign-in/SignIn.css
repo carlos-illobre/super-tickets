@@ -1,4 +1,4 @@
-/* Entrar y «¿Usar la huella?», como en la maqueta 2: a pantalla completa, el logo grande en el
+/* Entrar y «¿Usar la huella?», como en la maqueta 3: a pantalla completa, el logo grande en el
    medio y los botones abajo, al alcance del pulgar. */
 @layer screens {
   .signin {
@@ -30,9 +30,9 @@
   }
 
   .signin-top h1 {
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .signin-top p {
@@ -41,6 +41,7 @@
 
   .signin-top .offer-title {
     font-size: 24px;
+    font-weight: 600;
   }
 
   .signin-top .offer-text {

@@ -1,33 +1,53 @@
-/* Los botones de la maqueta 2: el común, el principal con el naranja de marca y el ancho completo. */
+/* Los botones de la maqueta 3, como teclas: el borde de abajo es más grueso y más oscuro y, al
+   apretarlos, bajan y el borde se achica. El común es el «terciario» de PancakeSwap (gris azulado con
+   letra verde azulada); el principal, cian con letra oscura. */
 @layer pieces {
   .btn {
     min-height: 48px;
     padding: 0 18px;
-    border-radius: 16px;
+    border-radius: var(--r-btn);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 16px;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    color: var(--ink);
+    letter-spacing: 0.02em;
+    background: var(--tertiary);
+    border: 0;
+    border-bottom: 3px solid var(--press-soft);
+    color: var(--teal-ink);
     cursor: pointer;
     transition:
       transform 0.08s,
+      border-bottom-width 0.08s,
       opacity 0.15s;
   }
 
   .btn:active {
-    transform: scale(0.98);
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+  }
+
+  .btn:focus-visible {
+    outline: 0;
+    box-shadow: var(--focus);
   }
 
   .btn.primary {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-    border-color: transparent;
+    background: var(--accent);
+    border-bottom: 4px solid var(--accent-deep);
     color: var(--on-accent);
-    font-weight: 800;
+  }
+
+  .btn.primary:active {
+    border-bottom-width: 1px;
+  }
+
+  .btn.danger {
+    background: var(--danger-button);
+    border-bottom-color: var(--press);
+    color: var(--on-danger);
   }
 
   .btn.block {
@@ -39,12 +59,13 @@
     min-height: 44px;
     font-size: 14px;
     padding: 0 14px;
-    border-radius: 12px;
+    border-radius: var(--r-sm);
   }
 
   .btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+    transform: none;
   }
 
   .err {

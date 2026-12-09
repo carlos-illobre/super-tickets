@@ -1,4 +1,4 @@
-// «¿Usar la huella en este celular?» (01 · pantalla 2; maqueta 2): una vez, después de entrar con
+// «¿Usar la huella en este celular?» (01 · pantalla 2; maqueta 3): una vez, después de entrar con
 // Google en un celular que puede usarla.
 import { type OfferPasskeyModel, texts } from '../../../modules/sign-in/model.ts';
 import { Icon } from '../ui/Icon.tsx';

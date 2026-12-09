@@ -1,10 +1,10 @@
-/* El selector de día y noche, como en la maqueta 2: chico (110 × 44 px), con el foco del color de
-   marca y el borde más suave sobre el fondo oscuro. */
+/* El selector de día y noche, como en la maqueta 3: chico (110 × 44 px), con el foco violeta y el
+   borde más suave sobre el fondo oscuro. */
 @layer pieces {
   selector-nocturno {
     font-size: 10px;
     flex: none;
-    --sn-foco: var(--accent);
+    --sn-foco: var(--violet);
   }
 
   [data-theme="dark"] selector-nocturno {

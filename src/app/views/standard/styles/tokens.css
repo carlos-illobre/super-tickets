@@ -1,79 +1,99 @@
-/* Los colores y la letra de la maqueta 2 (paleta de Cocinadas), tal cual, con nombres en inglés por
-   papel (ADR-014). El tema va en data-theme de <html>, que pone el script de antes de pintar; las
-   piezas y pantallas usan solo estos tokens. */
+/* Los colores, la letra y la forma de la maqueta 3 (estilo PancakeSwap), tal cual, con nombres en
+   inglés por papel (ADR-014; docs/design/README.md, «Los valores, para programarla»). El tema va en
+   data-theme de <html>, que pone el script de antes de pintar; las piezas y pantallas usan solo estos
+   tokens. */
 @layer base {
   :root,
   [data-theme="light"] {
-    --bg: #fafaf7;
-    --surface: #ffffff;
-    --surface-2: #f2f2f0;
-    --line: #ebebea;
-    --line-strong: #c4c4c2;
-    --ink: #1c1c1e;
-    --ink-2: #5c5c5e;
-    --ink-3: #6c6c70;
-    --accent-ink: #c2410c;
-    --accent-soft: #ffede7;
-    --bar: #ff8c61;
-    --bar-selected: #d1440f;
-    --ok: #047857;
-    --ok-bg: #e1faf4;
-    --ok-line: #06d6a0;
-    --warn: #855600;
-    --warn-bg: #fff4d6;
-    --warn-line: #f5b731;
-    --danger: #c4281c;
-    --danger-bg: #ffebea;
-    --danger-button: #d92d20;
-    --on-danger: #ffffff;
-    --scrim: rgba(0, 0, 0, 0.45);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+    --bg: #ffffff;
+    --surface: #faf9fa;
+    --surface-2: #eeeaf4;
+    --line: #e7e3eb;
+    --line-2: #d7caec;
+    --ink: #280d5f;
+    --ink-2: #66599a;
+    --ink-3: #66599a;
+    --accent-ink: #7645d9;
+    --accent-soft: #f3efff;
+    --teal-ink: #00727a;
+    --tertiary: #eff4f5;
+    --hero: linear-gradient(139.73deg, #e5fdff 0%, #f3efff 100%);
+    --bar: #53dee9;
+    --bar-selected: #7645d9;
+    --ok: #067962;
+    --ok-bg: #eafbf7;
+    --ok-line: #31d0aa;
+    --warn: #824903;
+    --warn-bg: #fbf2e7;
+    --warn-line: #ffb237;
+    --danger: #af287e;
+    --danger-bg: #fff0f9;
+    --danger-button: #ed4b9e;
+    --on-danger: #191326;
+    --seg-on: #66599a;
+    --on-seg: #ffffff;
+    --scrim: rgba(40, 13, 95, 0.6);
+    --shadow: 0 2px 12px -8px rgba(25, 19, 38, 0.1), 0 1px 1px rgba(25, 19, 38, 0.05);
+    --press: rgba(0, 0, 0, 0.2);
+    --press-soft: rgba(0, 0, 0, 0.1);
     color-scheme: light;
   }
 
   [data-theme="dark"] {
-    --bg: #0d0d0d;
-    --surface: #1c1c1e;
-    --surface-2: #2c2c2e;
-    --line: #2f2f31;
-    --line-strong: #545458;
-    --ink: #fafaf7;
-    --ink-2: #aeaeb2;
-    --ink-3: #a1a1a6;
-    --accent-ink: #ff8c61;
-    --accent-soft: #402922;
-    --bar: #a3401c;
-    --bar-selected: #ff8c61;
-    --ok: #06d6a0;
-    --ok-bg: #19322e;
-    --ok-line: #0b7f62;
-    --warn: #f5b731;
-    --warn-bg: #3a3221;
-    --warn-line: #8a6a1f;
-    --danger: #ff7a72;
-    --danger-bg: #402121;
-    --danger-button: #ff6961;
-    --on-danger: #1c1c1e;
-    --scrim: rgba(0, 0, 0, 0.62);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --bg: #27262c;
+    --surface: #18171a;
+    --surface-2: #372f47;
+    --line: #383241;
+    --line-2: #55496e;
+    --ink: #f4eeff;
+    --ink-2: #b8add2;
+    --ink-3: #b8add2;
+    --accent-ink: #a881fc;
+    --accent-soft: #322b48;
+    --teal-ink: #48d0db;
+    --tertiary: #353547;
+    --hero: linear-gradient(139.73deg, #313d5c 0%, #3d2a54 100%);
+    --bar: #0098a1;
+    --bar-selected: #a881fc;
+    --ok: #3ddbb5;
+    --ok-bg: #0c3a32;
+    --ok-line: #129e7d;
+    --warn: #ffb237;
+    --warn-bg: #452e14;
+    --warn-line: #754300;
+    --danger: #fb7ec1;
+    --danger-bg: #3a1a2e;
+    --danger-button: #f35eab;
+    --on-danger: #191326;
+    --seg-on: #b8add2;
+    --on-seg: #191326;
+    --scrim: rgba(8, 6, 11, 0.7);
+    --shadow: 0 2px 12px -8px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.2);
+    --press: rgba(0, 0, 0, 0.3);
+    --press-soft: rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
 
-  /* Los colores de marca, iguales en los dos temas, y la letra: redondeada y sin bajar fuentes;
-     los números, de máquina, para que encolumnen. */
+  /* Lo que no cambia con el tema: el cian de la acción (con letra oscura: el blanco no llega a AA),
+     el violeta del foco, la letra y la forma. */
   :root {
-    --accent: #ff6b35;
-    --accent-2: #ff8c61;
-    --on-accent: #1c1c1e;
-    --blue: #4f8fe8;
-    --sans:
-      "Nunito", ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Quicksand",
-      "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono:
-      "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas,
-      monospace;
-    --radius: 16px;
+    --accent: #1fc7d4;
+    --accent-2: #53dee9;
+    --accent-deep: #0098a1;
+    --on-accent: #191326;
+    --violet: #7645d9;
+    --green: #31d0aa;
+    --amber: #ffb237;
+    --red: #ed4b9e;
+    --blue: #4ba0e7;
+    --focus: 0 0 0 1px #7645d9, 0 0 0 4px rgba(118, 69, 217, 0.6);
+    --sans: "Kanit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    /* Tarjetas y listas; botones, campos y avisos; botones chicos e íconos de renglón. */
+    --r: 24px;
+    --r-btn: 16px;
+    --r-sm: 12px;
     /* El alto del menú de abajo. */
-    --tab: 60px;
+    --tab: 64px;
   }
 }

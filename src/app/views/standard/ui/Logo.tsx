@@ -1,4 +1,4 @@
-// El logo de Supermercado (maqueta 2): un ticket blanco sobre el naranja de marca.
+// El logo de Supermercado (el de la maqueta 2, que la 3 mantiene): un ticket blanco sobre naranja.
 export const Logo = () => (
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
     <rect width="48" height="48" rx="13" fill="var(--accent)" />

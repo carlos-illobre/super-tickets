@@ -1,4 +1,4 @@
-// El selector de día y noche (00 · R1.6; maqueta 2): el componente <selector-nocturno> de Carlos,
+// El selector de día y noche (00 · R1.6; maqueta 3): el componente <selector-nocturno> de Carlos,
 // que solo muestra y avisa. Mide 110 × 44 px.
 import 'selector-nocturno';
 import './ThemeSwitch.css';

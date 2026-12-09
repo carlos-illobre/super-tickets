@@ -1,4 +1,4 @@
-// Entrar (01 · pantalla 1; maqueta 2): el logo, el nombre, «Usar la huella» si este celular la tiene
+// Entrar (01 · pantalla 1; maqueta 3): el logo, el nombre, «Usar la huella» si este celular la tiene
 // y el botón de Google, que dibuja Google en su marco. Sin conexión, el aviso y «Reintentar».
 import { texts as appTexts, useTheme } from '../../../modules/app/model.ts';
 import { texts, useSignIn } from '../../../modules/sign-in/model.ts';

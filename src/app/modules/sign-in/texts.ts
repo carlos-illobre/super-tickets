@@ -1,4 +1,4 @@
-// Los textos de entrar (01; maqueta 2), en castellano.
+// Los textos de entrar (01; maqueta 3), en castellano.
 export const texts = {
   appName: 'Supermercado',
   // El nombre de la pantalla, para los lectores de pantalla.

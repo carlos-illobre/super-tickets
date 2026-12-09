@@ -1,5 +1,6 @@
-// La vista de la maqueta 2 (ADR-005): dibuja los modelos de los módulos. main.ts la monta. Sin
+// La vista de la maqueta 3 (ADR-005): dibuja los modelos de los módulos. main.ts la monta. Sin
 // entrar, solo la pantalla para entrar (01 · R1.3); después de Google, una vez, «¿Usar la huella?».
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import { useShell } from '../../modules/app/model.ts';

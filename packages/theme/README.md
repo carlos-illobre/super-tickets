@@ -14,5 +14,5 @@ parámetros. Funciona con cualquier selector; Supermercado usa
 
 ## De dónde sale
 
-Nuevo: la idea es de Cocinadas y de la maqueta 2 de Supermercado. Ferrebress no tiene tema oscuro;
+Nuevo: la idea del tema claro y oscuro con el selector es de Cocinadas y de las maquetas de Supermercado. Ferrebress no tiene tema oscuro;
 puede sumarlo con este paquete.

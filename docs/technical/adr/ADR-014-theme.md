@@ -6,8 +6,8 @@
 
 La aplicación tiene tema claro y oscuro, con un selector de día y noche a la vista; la primera vez
 toma el del sistema y después vale el elegido, guardado en ese dispositivo (00 · R1.6; 08 · R6.1). La
-maqueta 2 usa el componente `<selector-nocturno>` de Carlos y la paleta de Cocinadas, escrita como
-variables de CSS por tema (`docs/design/README.md`, «La maqueta 2»). La política de contenido no deja
+maqueta 3 usa el componente `<selector-nocturno>` de Carlos y la paleta del estilo de PancakeSwap,
+escrita como variables de CSS por tema, con la letra Kanit (`docs/design/README.md`, «La maqueta 3»). La política de contenido no deja
 correr código en línea en la página (`script-src 'self'`).
 
 ## Decisión
@@ -25,13 +25,20 @@ correr código en línea en la página (`script-src 'self'`).
     juntos (08 · E12). Cambiar `.noche` desde el código no dispara `change`, así no hay ciclos.
   - Mientras no se eligió nada, sigue los cambios del sistema.
 - **La paleta como tokens:** `src/app/views/standard/styles/tokens.css` copia los valores de la
-  maqueta 2 tal cual, con nombres en inglés por papel (`--bg`, `--surface`, `--surface-2`, `--line`,
-  `--line-strong`, `--ink`, `--ink-2`, `--ink-3`, `--accent`, `--accent-2`, `--accent-ink`,
-  `--accent-soft`, `--on-accent`, `--bar`, `--bar-selected`, `--ok`, `--ok-bg`, `--ok-line`, `--warn`,
-  `--warn-bg`, `--warn-line`, `--danger`, `--danger-bg`, `--danger-button`, `--on-danger`, `--blue`,
-  `--scrim`, `--shadow`), en `:root, [data-theme='light']` y `[data-theme='dark']`, con
-  `color-scheme` en cada uno. Las piezas y pantallas usan solo estos tokens. La letra: Nunito o
-  `ui-rounded`; los números, Space Mono o `ui-monospace`, sin bajar fuentes.
+  maqueta 3 tal cual, con nombres en inglés por papel (`--bg`, `--surface`, `--surface-2`, `--line`,
+  `--line-2`, `--ink`, `--ink-2`, `--ink-3`, `--accent-ink`, `--accent-soft`, `--teal-ink`,
+  `--tertiary`, `--hero`, `--bar`, `--bar-selected`, `--ok`, `--ok-bg`, `--ok-line`, `--warn`,
+  `--warn-bg`, `--warn-line`, `--danger`, `--danger-bg`, `--danger-button`, `--on-danger`, `--seg-on`,
+  `--on-seg`, `--scrim`, `--shadow`, `--press`, `--press-soft`), en `:root, [data-theme='light']` y
+  `[data-theme='dark']`, con `color-scheme` en cada uno; y los que no cambian con el tema (`--accent`,
+  `--accent-2`, `--accent-deep`, `--on-accent`, `--violet`, `--green`, `--amber`, `--red`, `--blue`,
+  `--focus`, las esquinas `--r`, `--r-btn` y `--r-sm`, y `--tab`). Las piezas y pantallas usan solo
+  estos tokens; los botones son teclas, con el borde de abajo más grueso.
+- **La letra Kanit** (400, 500 y 600, solo el juego latino, licencia OFL) la sirve la aplicación:
+  los archivos van en `styles/fonts/` y `styles/fonts.css` los declara, así el armado les pone su
+  huella, el service worker los guarda con el armazón y no se le pide nada a otro servidor
+  (`default-src 'self'`). Los números también van en Kanit, alineados a la derecha; solo la
+  descripción tal como viene en el ticket usa `ui-monospace`.
 - **El color de la barra del sistema** (`<meta name="theme-color">`) se cambia con el tema.
 
 ## Opciones descartadas
