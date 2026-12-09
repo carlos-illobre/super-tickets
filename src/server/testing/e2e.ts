@@ -12,6 +12,7 @@ import { inMemoryUrl, memoryFiles } from '@carlos-illobre/storage';
 import { serve } from '@hono/node-server';
 import { createClaudeReader } from '../adapters/receipt-readers/claude/index.ts';
 import { createServer } from '../app.ts';
+import type { ReceiptReader } from '../modules/receipt-reader/index.ts';
 import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
 import { loadTicket, readRecording, recordingPath } from '../tools/receipts/test-set.ts';
@@ -41,11 +42,26 @@ const diarco = loadTicket(
 const recordings = diarco.inputs.flatMap(
   (input) => readRecording(recordingPath(diarco, e2eConfig.RECEIPT_READER_MODEL, input)) ?? [],
 );
-const e2eReader = createClaudeReader({
+const claude = createClaudeReader({
   apiKey: 'clave-e2e',
   model: e2eConfig.RECEIPT_READER_MODEL,
   fetch: replayFetch(recordings),
 });
+// Para llevar un ticket a revisión, la prueba le pide que la próxima lectura lea otro total
+// (GET /next-total?total=75.832,15, abajo): así no cierra.
+let nextTotal: string | null = null;
+const e2eReader: ReceiptReader = {
+  id: claude.id,
+  reportsSteps: claude.reportsSteps,
+  async read(input, options) {
+    const result = await claude.read(input, options);
+    const total = nextTotal;
+    nextTotal = null;
+    return result.ok && total !== null
+      ? { ...result, transcript: { ...result.transcript, total } }
+      : result;
+  },
+};
 const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
 const { http } = await createServer(
   e2eConfig,
@@ -54,12 +70,17 @@ const { http } = await createServer(
 );
 serve({ fetch: http.fetch, port: e2eConfig.PORT, hostname: '127.0.0.1' });
 
-// GET /credential?email=…&nonce=…: el pase de esa cuenta para ese nonce.
+// GET /credential?email=…&nonce=…: el pase de esa cuenta para ese nonce. GET /next-total?total=…:
+// el total que lee la próxima lectura.
 serve({
   port: e2eGooglePort,
   hostname: '127.0.0.1',
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/next-total') {
+      nextTotal = url.searchParams.get('total');
+      return new Response(null, { status: 204 });
+    }
     const email = url.searchParams.get('email') ?? '';
     const nonce = url.searchParams.get('nonce') ?? '';
     return new Response(await google.credential({ sub: `sub-${email}`, email, nonce }));
