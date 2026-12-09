@@ -1,11 +1,12 @@
-// Sacar el ticket, leerlo y guardarlo, de punta a punta (E3, E4, E5 · ADR-006): en el celular, con
+// Sacar el ticket, leerlo y guardarlo, de punta a punta (E3 a E6 · ADR-006): en el celular, con
 // la cámara simulada de Chrome, que filma la foto del ticket de Diarco del juego de prueba; la
 // aplicación armada y el servidor de verdad, que lee con la IA simulada (las respuestas grabadas de
 // ese ticket, src/server/testing/e2e.ts). Las pruebas van en orden y comparten el servidor.
 // Primero, la IA lee otro total y el ticket no cierra: queda para revisar, se corrige el número
 // (si no, el de la prueba siguiente sería su repetido) y se guarda desde la revisión. Después cierra
 // y se guarda solo: el aviso «Guardada…», su detalle con la copia chica y lo que
-// costó la lectura, que abre la compra.
+// costó la lectura, que abre la compra. Al final, el mismo ticket otra vez queda «Repetido» (E6) y
+// «Reemplazar» guarda el nuevo en lugar del anterior.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -149,4 +150,33 @@ test('receipt-upload-E07: saca la foto, vuelve a Inicio, se lee, se guarda solo 
   await expect(reading).toContainText('IA · 1 imagen');
   await reading.click();
   await expect(purchase.getByRole('heading', { name: 'Diarco Barrio · 06/12' })).toBeVisible();
+});
+
+test('receipt-upload-E24, E48, E25: el mismo ticket otra vez queda «Repetido»; «Reemplazar» guarda el nuevo en lugar del anterior', async ({
+  context,
+  page,
+}) => {
+  await prepare(context);
+  await signIn(page);
+  await takePhoto(page);
+
+  // receipt-upload-E24: la tarjeta dice de qué compra guardada es repetido.
+  const pending = page.getByRole('region', { name: 'Tickets en curso' });
+  const card = pending.getByRole('button', { name: /^Repetido: Diarco Barrio · 06\/12/ });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await card.click();
+
+  // receipt-upload-E48: la compra guardada y el ticket nuevo lado a lado.
+  const screen = page.getByRole('main', { name: 'Ticket repetido' });
+  await expect(screen.getByRole('status')).toContainText('Ya cargaste este ticket');
+  await expect(screen.locator('.vs')).toContainText('02809-00202637');
+
+  // receipt-upload-E25: «Reemplazar» sigue con el nuevo, que se guarda solo y borra el anterior.
+  await screen.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(page.getByRole('main', { name: 'Inicio' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Guardada:' })).toContainText(
+    'Guardada: Diarco Barrio · 06/12 · $ 77.082,15',
+    { timeout: 30_000 },
+  );
+  await expect(pending).toHaveCount(0);
 });
