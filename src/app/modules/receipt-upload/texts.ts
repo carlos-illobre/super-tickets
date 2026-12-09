@@ -80,6 +80,8 @@ export const texts = {
   yesterday: (time: string) => `ayer ${time}`,
   retry: 'Reintentar',
   another: 'Sacar otra',
+  manual: 'Completar a mano',
+  manualFailed: 'No se pudo abrir para completar. Revisá la conexión.',
   discard: 'Descartar',
   discardQuestion: '¿Descartar este ticket?',
   discardDetail: 'Se borra la foto y no se guarda nada.',

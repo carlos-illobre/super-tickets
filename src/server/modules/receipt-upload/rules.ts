@@ -28,14 +28,14 @@ export function failureCode(failure: ReaderFailure | null): FailureCode | null {
 }
 
 // El primer motivo por el que está para revisar (R4.1), con la tolerancia vigente.
-function reasonOf(draft: ReadPurchase, options: CheckOptions) {
+function reasonOf(draft: ReadPurchase, options: CheckOptions, manual: boolean) {
   const { flags, balance } = checkPurchase(draft, options);
   const [first] = reviewReasons({
     flags,
     date: draft.date,
     today: options.today,
     differenceCents: balance.differenceCents,
-    manual: false,
+    manual,
   });
   return first ?? null;
 }
@@ -52,7 +52,12 @@ export function toPendingReceipt(row: TicketRow, options: CheckOptions): Pending
     failure: failureCode(row.failure as ReaderFailure | null),
     store: draft?.store.tradeName ?? null,
     totalCents: draft?.totalCents ?? null,
-    reason: row.state === 'to-review' ? reasonOf(draft as ReadPurchase, options) : null,
+    // Uno completado a mano conserva la falla de su lectura: es lo que lo distingue (R4.1).
+    reason:
+      row.state === 'to-review'
+        ? reasonOf(draft as ReadPurchase, options, row.failure !== null)
+        : null,
+    canComplete: row.state === 'failed' && readSomething(draft),
   };
 }
 
@@ -77,3 +82,12 @@ export const onRestart = (row: Pick<TicketRow, 'read_attempts'>, maxAttempts: nu
 // (R5.1).
 export const retryableRead = (failure: ReaderFailure): boolean =>
   !['not-a-receipt', 'unreadable'].includes(failure.kind);
+
+// «Completar a mano» (02 · R5.1) se ofrece si de la foto que no sirvió se leyó algo.
+export function readSomething(read: ReadPurchase | null): read is ReadPurchase {
+  if (read === null) return false;
+  const { store, date, totalCents, lines } = read;
+  return (
+    [store.tradeName, store.taxId, date, totalCents].some((x) => x !== null) || lines.length > 0
+  );
+}

@@ -28,6 +28,7 @@ export const uploadApi = {
       method: 'PUT',
       body: { partCount, qrText },
     }),
+  manual: (id: string) => api.call(`${base}/receipts/${id}/manual`, noContent, { method: 'POST' }),
   retry: (id: string) => api.call(`${base}/receipts/${id}/retry`, noContent, { method: 'POST' }),
   discard: (id: string) => api.call(`${base}/receipts/${id}`, noContent, { method: 'DELETE' }),
   // La revisión (pantalla 3).

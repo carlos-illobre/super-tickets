@@ -57,6 +57,8 @@ export const pendingReceipt = z.object({
   totalCents: z.nullable(z.number()),
   // Por qué está para revisar (R4.1): el primer motivo, y por cuánto no cierra.
   reason: z.nullable(z.object({ code: z.enum(reviewReasonCodes), cents: z.nullable(z.number()) })),
+  // Uno que no se pudo leer del que se leyó algo: ofrece «Completar a mano» (02 · R5.1).
+  canComplete: z.boolean(),
 });
 export type PendingReceipt = z.infer<typeof pendingReceipt>;
 
@@ -174,4 +176,5 @@ export type ReceiptUploadErrorCode =
   | 'too-large'
   | 'reading'
   | 'not-retryable'
-  | 'not-failed';
+  | 'not-failed'
+  | 'nothing-read';

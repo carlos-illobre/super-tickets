@@ -5,7 +5,7 @@ import { formatMoney } from '@supermercado/shared/format';
 import { localDate, localTime } from '@supermercado/shared/time';
 import { texts } from './texts.ts';
 
-export type CardAction = 'retry' | 'another' | 'discard';
+export type CardAction = 'retry' | 'another' | 'manual' | 'discard';
 export type StepState = 'done' | 'now' | 'next';
 
 export type Card = {
@@ -79,12 +79,14 @@ function localCard(ticket: LocalTicket, now: Date): Card {
     : failed(ticket.key, meta, texts.sendFailed, ['retry', 'discard']);
 }
 
-// Si fallaron las fotos (02 · R5.1), se saca otra, solo si vinieron de la cámara, o se descarta; si
-// la lectura no terminó (R5.2), se reintenta.
+// Si fallaron las fotos (02 · R5.1), se saca otra, solo si vinieron de la cámara, se completa a mano
+// si se leyó algo, o se descarta; si la lectura no terminó (R5.2), se reintenta.
 function failedActions(receipt: PendingReceipt): CardAction[] {
   if (!['not-a-receipt', 'blurry', 'cut'].includes(receipt.failure ?? ''))
     return ['retry', 'discard'];
-  return receipt.source === 'camera' ? ['another', 'discard'] : ['discard'];
+  const actions: CardAction[] = receipt.source === 'camera' ? ['another'] : [];
+  if (receipt.canComplete) actions.push('manual');
+  return [...actions, 'discard'];
 }
 
 function serverCard(receipt: PendingReceipt, now: Date): Card {

@@ -2,6 +2,7 @@
 // con lo ya corregido, sus fotos para compararlas, guardar lo corregido sin guardar la compra (R4.3,
 // R4.5) y guardar la compra (R4.4). «Descartar» es el de los tickets en curso (routes.ts).
 import { fail, readBody } from '@carlos-illobre/server-kit';
+import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import {
   draftBody,
   maxDraftBytes,
@@ -13,7 +14,8 @@ import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
 import type { UploadContext } from './context.ts';
-import { type Db, findTicket, partsOf } from './data.ts';
+import { completeByHand, type Db, findTicket, partsOf } from './data.ts';
+import { readSomething } from './rules.ts';
 import { saveTicket } from './save.ts';
 
 const path = '/api/receipt-upload/receipts';
@@ -21,10 +23,15 @@ const draft = readBody(draftBody);
 const save = readBody(saveBody);
 const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
 
+// El ticket de la ruta, si existe.
+const ticketOf = (c: Context, ctx: UploadContext) => {
+  const id = idOf(c);
+  return id === undefined ? undefined : findTicket(ctx.db, id);
+};
+
 // El ticket de la ruta, si está para revisar.
 export async function reviewable(c: Context, ctx: UploadContext) {
-  const id = idOf(c);
-  const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
+  const ticket = await ticketOf(c, ctx);
   if (ticket === undefined) return fail(c, 404, 'not-found');
   if (ticket.state !== 'to-review') return fail(c, 409, 'not-to-review');
   return ticket;
@@ -121,7 +128,24 @@ function addSave(platform: Platform, ctx: UploadContext) {
   });
 }
 
+// «Completar a mano» (02 · R5.1; E23): uno que no se pudo leer, del que se leyó algo, pasa a revisión
+// con lo leído y lo demás vacío y marcado.
+function addManual({ http, sessions }: Platform, ctx: UploadContext) {
+  http.post(`${path}/:id/manual`, sessions.required, async (c) => {
+    const ticket = await ticketOf(c, ctx);
+    if (ticket === undefined) return fail(c, 404, 'not-found');
+    // Lo que no se leyó ya viene vacío y marcado «sin leer» (receipt-reader).
+    const read = ticket.draft as ReadPurchase | null;
+    if (!readSomething(read))
+      return fail(c, 409, ticket.state === 'failed' ? 'nothing-read' : 'not-failed');
+    if (!(await completeByHand(ctx.db, ticket.id, read))) return fail(c, 409, 'not-failed');
+    await ctx.changed(ticket.id);
+    return c.body(null, 204);
+  });
+}
+
 export function addReviewRoutes(platform: Platform, ctx: UploadContext) {
+  addManual(platform, ctx);
   addTicket(platform, ctx);
   addPhoto(platform, ctx);
   addDraft(platform, ctx);

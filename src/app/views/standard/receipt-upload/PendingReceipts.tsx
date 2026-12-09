@@ -34,10 +34,20 @@ const Steps = ({ card }: { card: Card }) => (
 
 const icons = { reading: 'load', review: 'alert', failed: 'x' } as const;
 
-const labels = { retry: texts.retry, another: texts.another, discard: texts.discard } as const;
+const labels = {
+  retry: texts.retry,
+  another: texts.another,
+  manual: texts.manual,
+  discard: texts.discard,
+} as const;
 
 const Actions = ({ card, model }: { card: Card; model: PendingModel }) => {
-  const act = { retry: model.retry, another: model.takeAnother, discard: model.askDiscard };
+  const act = {
+    retry: model.retry,
+    another: model.takeAnother,
+    manual: model.complete,
+    discard: model.askDiscard,
+  };
   return (
     <div class="btns">
       {card.actions.map((action) => (

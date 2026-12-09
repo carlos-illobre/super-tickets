@@ -54,6 +54,7 @@ describe('cargar un ticket', () => {
           store: 'Diarco Barrio',
           totalCents: 7583215,
           reason: { code: 'not-balanced', cents: 125000 },
+          canComplete: false,
         },
       ]),
     );

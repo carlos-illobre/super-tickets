@@ -208,3 +208,19 @@ export function restartSending(db: Db, id: string, retake: Retake) {
     return removed.map((part) => part.file_hash);
   });
 }
+
+// «Completar a mano» (02 · R5.1): uno que no se pudo leer pasa a revisión con lo leído; la falla
+// queda, porque es lo que dice que se completa a mano.
+export async function completeByHand(db: Db, id: string, draft: unknown): Promise<boolean> {
+  const result = await db
+    .updateTable(tickets)
+    .set((eb) => ({
+      state: 'to-review',
+      draft: JSON.stringify(draft),
+      version: eb('version', '+', 1),
+    }))
+    .where('id', '=', id)
+    .where('state', '=', 'failed')
+    .executeTakeFirst();
+  return result.numUpdatedRows > 0n;
+}
