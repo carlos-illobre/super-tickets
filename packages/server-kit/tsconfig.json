@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "../../dist/types/server-kit", "rootDir": ".", "types": ["node"] },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

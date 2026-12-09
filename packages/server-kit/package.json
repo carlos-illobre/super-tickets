@@ -1,0 +1,16 @@
+{
+  "name": "@carlos-illobre/server-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "hono": "4.13.18",
+    "kysely": "0.29.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.12",
+    "kysely-pglite-dialect": "1.4.0"
+  }
+}

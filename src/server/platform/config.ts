@@ -1,0 +1,29 @@
+// La configuración del .env: la valida al arrancar y frena si falta algo, así un error de
+// configuración se ve antes de atender el primer pedido. Sin valores por omisión: lo que cambia entre
+// ambientes tiene que estar escrito (constitución, VI). Cada variable se suma cuando la usa una tarea.
+import * as z from 'zod/mini';
+
+const text = z.string().check(z.minLength(1));
+
+const configSchema = z.object({
+  // El commit que corre: lo dice la salud y lo usa el despliegue.
+  VERSION: text,
+  PORT: z.coerce.number().check(z.int(), z.positive()),
+  // Con https y sin barra final: los cambios tienen que venir de este origen.
+  PUBLIC_ORIGIN: z.url().check(z.refine((url) => !url.endsWith('/'))),
+  DATABASE_URL: text,
+  // La dirección del Caddy de Supermercado, el único al que se le cree la dirección real.
+  TRUSTED_PROXY: text,
+});
+
+export type Config = z.infer<typeof configSchema>;
+
+export class ConfigError extends Error {}
+
+// Lee la configuración o falla diciendo qué variables faltan o están mal, nunca sus valores.
+export function readConfig(env: Record<string, string | undefined>): Config {
+  const result = configSchema.safeParse(env);
+  if (result.success) return result.data;
+  const names = [...new Set(result.error.issues.map((issue) => issue.path.join('.')))];
+  throw new ConfigError(`Faltan o están mal estas variables del .env: ${names.join(', ')}`);
+}

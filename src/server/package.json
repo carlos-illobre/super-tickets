@@ -1,0 +1,22 @@
+{
+  "name": "@supermercado/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.ts",
+    "dev": "node --env-file=../../.env --watch main.ts"
+  },
+  "dependencies": {
+    "@carlos-illobre/server-kit": "workspace:*",
+    "@carlos-illobre/storage": "workspace:*",
+    "@hono/node-server": "2.1.8",
+    "@supermercado/shared": "workspace:*",
+    "hono": "4.13.18",
+    "kysely": "0.29.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.12",
+    "kysely-pglite-dialect": "1.4.0"
+  }
+}
