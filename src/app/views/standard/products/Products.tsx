@@ -16,8 +16,8 @@ import '../settings/Settings.css';
 import '../ui/List.css';
 import './Products.css';
 
-const Row = ({ row }: { row: ProductRowView }) => (
-  <div class="row">
+const Row = ({ row, open }: { row: ProductRowView; open: (id: string) => void }) => (
+  <button type="button" class="row" onClick={() => open(row.id)}>
     <span class="main">
       <b>{row.name}</b>
       <small>{row.detail}</small>
@@ -26,7 +26,7 @@ const Row = ({ row }: { row: ProductRowView }) => (
       <b class="num">{row.price}</b>
       <small>{row.per}</small>
     </span>
-  </div>
+  </button>
 );
 
 function Results({ model }: { model: ProductsModel }) {
@@ -51,7 +51,7 @@ function Results({ model }: { model: ProductsModel }) {
   return (
     <div class="list">
       {model.rows.map((row) => (
-        <Row key={row.id} row={row} />
+        <Row key={row.id} row={row} open={model.open} />
       ))}
     </div>
   );

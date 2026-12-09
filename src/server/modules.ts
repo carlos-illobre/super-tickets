@@ -33,7 +33,10 @@ export function wireModules(options: ModulesOptions) {
   // Lo que products lee de las compras, pedido recién al contestar.
   const products = productsModule({
     stores: stores.stores,
-    facts: { productStats: (ids) => purchases.purchases.productStats(ids) },
+    facts: {
+      productStats: (ids) => purchases.purchases.productStats(ids),
+      itemsOfProduct: (id) => purchases.purchases.itemsOfProduct(id),
+    },
   });
   const purchases = purchasesModule({
     events,

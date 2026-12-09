@@ -21,5 +21,8 @@ export const productsKit = {
   type: (text: string) =>
     userEvent.type(within(main()).getByRole('searchbox', { name: 'Buscar' }), text),
   clear: () => userEvent.click(within(main()).getByRole('button', { name: 'Borrar' })),
+  // Toca el producto con ese nombre, que abre su detalle.
+  open: (name: string) =>
+    userEvent.click(rowsOf(main()).find((row) => text(row, '.main b') === name) as Element),
   press: (name: string) => userEvent.click(within(main()).getByRole('button', { name })),
 };

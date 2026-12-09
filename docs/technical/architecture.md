@@ -123,7 +123,8 @@ src/
     ├── index.html, sw.ts el armazón y el service worker (PWA)
     ├── platform/         enchufa los paquetes del navegador: api (con los contratos), router, lazy,
     │                     connectivity (sin conexión y «Última actualización»), notices (avisos y
-    │                     «Deshacer»), realtime, camera, theme; view/ es el contrato de la vista
+    │                     «Deshacer»), realtime, camera, theme, loaded (traer lo que solo se mira,
+    │                     con lo último visto); view/ es el contrato de la vista
     ├── shell/            la aplicación entera: arrancar, entrar, el candado de los 5 minutos, qué
     │                     pantalla va, el menú
     ├── modules/<module>/ index.ts, model.ts, api.ts, state.ts, rules.ts, texts.ts y

@@ -1,4 +1,5 @@
-// Los textos de Productos (06 · pantalla 1; maqueta 3), en castellano.
+// Los textos de Productos y del detalle de un producto (06 · pantallas 1 y 2; maqueta 3), en
+// castellano.
 export const texts = {
   screen: 'Productos',
   search: 'Buscar',
@@ -13,4 +14,24 @@ export const texts = {
   times: (count: number) => `${count} ${count === 1 ? 'vez' : 'veces'}`,
   per: { unit: 'por un.', kg: 'por kg' },
   noPrice: 'sin precio',
+  product: 'Producto',
+  productLoading: 'Cargando el producto',
+  productFailed: 'No se pudo traer el producto. Revisá la conexión.',
+  productGone: 'Este producto ya no existe: se unió a otro o se borraron sus compras.',
+  name: 'Nombre',
+  unit: 'Unidad',
+  units: { unit: 'un.', kg: 'kg' },
+  codes: { barcode: 'Código de barras', 'internal-code': 'Código interno', none: 'Código' },
+  noCode: 'sin código',
+  store: 'Comercio',
+  evolution: 'Evolución del precio · 12 meses',
+  chartLabel: 'Evolución del precio en los últimos 12 meses',
+  against: (month: string) => `contra ${month}`,
+  firstMonth: ['primer mes', 'con compras'],
+  inTwelveMonths: 'en 12 meses',
+  oneMonth: 'Se compró en un solo mes: todavía no hay con qué comparar.',
+  eachMonth: 'Ver el precio de cada mes',
+  itsPurchases: 'Sus compras',
+  unread: 'sin leer',
+  discount: 'Descuento',
 };

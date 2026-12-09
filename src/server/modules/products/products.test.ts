@@ -27,7 +27,7 @@ const steak: ProductInput = {
 async function setup() {
   const { module, products } = productsModule({
     stores: storesModule().stores,
-    facts: { productStats: async () => [] },
+    facts: { productStats: async () => [], itemsOfProduct: async () => [] },
   });
   const server = await testServer([module]);
   const db = server.platform.db as Kysely<DB>;

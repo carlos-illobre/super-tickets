@@ -1,7 +1,7 @@
 // La fachada de los productos (diseño de products): une cada ítem de una compra con su producto, o lo
 // crea, con la transacción de quien guarda (06 · R1.1–R1.4, R2), y da el nombre y la unidad para
-// mostrarlos en otras pantallas. Registra las rutas de Productos (R4): lo que lee de las compras llega
-// por su puerto (`PurchaseFacts`).
+// mostrarlos en otras pantallas. Registra las rutas de Productos (R4, R5): lo que lee de las compras
+// llega por su puerto (`PurchaseFacts`).
 import { type Clock, newId } from '@carlos-illobre/server-kit';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
@@ -29,7 +29,7 @@ import {
 } from './rules.ts';
 import { productsSchema } from './schema.ts';
 
-export type { ProductStats, PurchaseFacts } from './facts.ts';
+export type { ProductItem, ProductStats, PurchaseFacts } from './facts.ts';
 export type { ProductInput } from './rules.ts';
 
 export type ProductsDeps = { facts: PurchaseFacts; stores: Stores };

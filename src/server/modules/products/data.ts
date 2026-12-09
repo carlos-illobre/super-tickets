@@ -126,3 +126,15 @@ export const searchProducts = (db: Db, words: readonly string[]) =>
 
 export const shownById = (db: Db, ids: readonly string[]) =>
   ids.length === 0 ? Promise.resolve([]) : shown(db).where('id', 'in', ids).execute();
+
+// Los códigos internos que reconocen al producto (más de uno si se unió con otro, R3.4).
+export const internalCodesOf = async (db: Db, id: string) =>
+  (
+    await db
+      .selectFrom('products.product_keys')
+      .select('key')
+      .where('product_id', '=', id)
+      .where('kind', '=', 'internal-code')
+      .orderBy('key')
+      .execute()
+  ).map((row) => row.key);

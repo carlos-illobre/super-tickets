@@ -1,0 +1,113 @@
+/* El detalle de un producto, como en la maqueta 3: el gráfico de línea en su tarjeta, con el mes
+   elegido arriba en grande y cuánto cambió a la derecha; el punto elegido relleno, la línea punteada
+   en su mes, y abajo el cambio contra el mes anterior y en 12 meses. */
+@layer screens {
+  .product .chart {
+    padding: 14px 12px 10px;
+  }
+
+  .product .chart > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .product .chart text {
+    font-family: var(--sans);
+    font-size: 10px;
+    fill: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product .chart text.chosen {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+
+  .product .chart .grid {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .product .chart .mark {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  .product .chart .line {
+    fill: none;
+    stroke: var(--accent-ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .product .chart .point {
+    fill: var(--surface);
+    stroke: var(--accent-ink);
+    stroke-width: 2;
+  }
+
+  .product .chart .point.chosen {
+    fill: var(--accent-ink);
+    stroke: var(--surface);
+  }
+
+  .product .chart .hit {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  .product .readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 0 4px;
+  }
+
+  .product .readout b {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .product .readout > span {
+    font-size: 13px;
+    color: var(--ink-2);
+    text-align: right;
+  }
+
+  .product .small {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .product .delta {
+    font-size: 14px;
+    color: var(--ink-2);
+    padding: 10px 4px 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0 0;
+  }
+
+  .product .delta b {
+    color: var(--ink);
+  }
+
+  .product details.tbl .ln {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 4px;
+    cursor: default;
+  }
+
+  .product .row .main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}

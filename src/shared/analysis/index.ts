@@ -77,6 +77,34 @@ function boughtIn(items: readonly PricedItem[], month: Month) {
 export const monthlyPrice = ({ amountCents, quantityMilli }: Bought): number | null =>
   quantityMilli === 0 ? null : (amountCents * 1000) / quantityMilli;
 
+// La evolución del precio de un producto (06 · R5.2, R5.3): de los meses dados, los que tienen compras,
+// con su precio del mes y el cambio contra el mes anterior en que se compró; y el del último contra el
+// anterior y contra el primero (06 · E14, E15, E18). `items` son los de un solo producto.
+export function priceHistory(items: readonly PricedItem[], months: readonly Month[]) {
+  const priced = months.flatMap((month) => {
+    const [bought] = boughtIn(items, month).values();
+    const priceCents = bought && monthlyPrice(bought);
+    return priceCents ? [{ month, priceCents }] : [];
+  });
+  const rows = priced.map((row, index) => {
+    const before = priced[index - 1];
+    return {
+      ...row,
+      changePercent: before ? changePercent(row.priceCents, before.priceCents) : null,
+    };
+  });
+  const [first] = rows;
+  const last = rows.at(-1);
+  const before = rows.at(-2);
+  return {
+    months: rows,
+    lastChange:
+      last && before ? { against: before.month, percent: last.changePercent as number } : null,
+    yearChangePercent:
+      first && last && before ? changePercent(last.priceCents, first.priceCents) : null,
+  };
+}
+
 export type InflationProduct = {
   productId: string;
   previousPriceCents: number;

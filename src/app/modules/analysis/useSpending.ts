@@ -2,10 +2,10 @@
 // volver la conexión; sin ella, se ve lo último visto (00 · R3.2). Tocar una barra elige su mes; un
 // mes abre sus compras (R1.4) y una inflación, de dónde sale (pantalla 2).
 import { useState } from 'preact/hooks';
+import { useLoaded } from '../../platform/loaded.ts';
 import { paths, router } from '../../platform/router.ts';
 import { analysisApi } from './api.ts';
 import { type SelectedView, type SpendingView, selectedView, spendingView } from './spending.ts';
-import { useLoaded } from './useLoaded.ts';
 
 export type SpendingModel = {
   // `none`: todavía no hay ninguna compra.

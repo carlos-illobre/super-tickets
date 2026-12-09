@@ -11,7 +11,21 @@ export type ProductStats = {
   storeIds: string[];
 };
 
+export type ProductItem = {
+  purchaseId: string;
+  date: string;
+  time: string | null;
+  storeId: string;
+  tradeName: string | null;
+  quantityMilli: number | null;
+  unitPriceCents: number | null;
+  amountCents: number;
+  discounts: { name: string | null; amountCents: number }[];
+};
+
 export type PurchaseFacts = {
   // Las de esos productos o, sin ids, las de todos.
   productStats(ids: readonly string[] | null): Promise<ProductStats[]>;
+  // Los ítems de un producto, de la compra más nueva a la más vieja.
+  itemsOfProduct(productId: string): Promise<ProductItem[]>;
 };

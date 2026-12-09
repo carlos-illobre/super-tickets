@@ -31,7 +31,7 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 | Ruta | Entra | Sale |
 |---|---|---|
 | `GET /?q=texto` | — | `{ products }`: hasta 50 `{ id, name, unit, storeName, lastUnitPriceCents, purchaseCount, searchText }`, del comprado más recientemente al más viejo (R4.2). `storeName` es nulo si tiene código de barras y se compró en más de un comercio («varios comercios», R4.3); `searchText` es lo que encuentra la búsqueda, para buscar sin conexión en lo último visto. `q` de más de 100 caracteres: `422 bad-query`. Tres consultas: los productos (o, sin `q`, las compras primero), las compras y los comercios |
-| `GET /:id` | — | el producto, sus precios de los últimos 12 meses con sus cambios y sus compras (R5) |
+| `GET /:id` | — | `{ today, product, months, lastChange, yearChangePercent, purchases }`: el producto (`code` y `codeKind`: el de barras, los internos o ninguno; `storeName` solo sin código de barras), el precio de cada mes con compras de los últimos 12 con su cambio contra el anterior, el último cambio y el de 12 meses (R5.3), y sus compras, la más nueva arriba, con la cadena impresa en su ticket (R5.4; 05 · R1.7). Uno marcado sin compras, o que no existe: `404 not-found` |
 | `PATCH /:id` | `{ name, version }` | `{ product, undo }` (R2.1) |
 | `GET /:id/merge-candidates` | — | los productos del mismo comercio sin código de barras (R3.1) |
 | `POST /merge` | `{ keepId, removeId }` | el producto unido; `422 not-mergeable` si alguno tiene código de barras o son de comercios distintos (R3.2, R3.3) |
@@ -54,9 +54,12 @@ porque se calculan al pedirlas (R3.4).
   llega lo nuevo se ve lo anterior. `search(text)`, `clear()`, `open(id)`. Sin conexión, busca en lo
   último visto: la lista sin nada escrito, filtrada en la aplicación con su `searchText` y las mismas
   palabras empezadas. Sin ningún producto, «Cargar ticket».
-- **2 · El detalle (`useProduct`):** el gráfico de los precios por mes, «+8,2 % contra noviembre ·
-  +41,0 % en 12 meses», la lista de compras (`openPurchase(id)`), `rename(name)` con «Deshacer» y
-  `startMerge()` con la confirmación de R3.4.
+- **2 · El detalle (`useProduct`):** `/products/:id`, deja marcado el destino desde el que se abrió.
+  El gráfico de línea de los precios por mes en los 12 meses; tocar la franja de un mes lo elige
+  (`select(index)`) y arriba se ve su precio y su cambio. Debajo, «+8,2 % contra noviembre · +41,0 % en
+  12 meses» y la tabla de cada mes; la lista de compras (`openPurchase(id)`), `rename(name)` con
+  «Deshacer» y `startMerge()` con la confirmación de R3.4. Se trae con `useLoaded` de `platform`, el
+  mismo de Gastos; un `404` dice que el producto ya no existe.
 
 ## Cuentas (en `src/shared/analysis/`)
 

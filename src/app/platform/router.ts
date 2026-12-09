@@ -17,6 +17,8 @@ export const paths = {
   accumulated: '/spending/inflation',
   // Productos (06 · pantalla 1).
   products: '/products',
+  // Un producto (06 · pantalla 2).
+  product: (id: string) => `/products/${id}`,
   review: (id: string) => `/review/${id}`,
   duplicate: (id: string) => `/duplicate/${id}`,
 } as const;
@@ -30,6 +32,8 @@ export const inflationMonthOf = (path: string) => path.slice(paths.inflation('')
 
 // El id de la compra de `/purchases/:id`.
 export const purchaseIdOf = (path: string) => path.slice(paths.purchase('').length);
+// El id del producto de `/products/:id`.
+export const productIdOf = (path: string) => path.slice(paths.product('').length);
 // El id del ticket de `/review/:id`.
 export const reviewIdOf = (path: string) => path.slice(paths.review('').length);
 

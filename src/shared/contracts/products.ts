@@ -1,6 +1,7 @@
-// La forma de lo que sale por /api/products (diseño de products): la lista y el buscador (06 · R4).
-// Lo valida la aplicación al leer la respuesta.
+// La forma de lo que sale por /api/products (diseño de products): la lista y el buscador (06 · R4) y
+// el detalle con la evolución del precio (R5). Lo valida la aplicación al leer la respuesta.
 import * as z from 'zod/mini';
+import { chain } from './purchases.ts';
 
 const unit = z.enum(['unit', 'kg']);
 
@@ -25,3 +26,51 @@ export type ProductList = z.infer<typeof productList>;
 
 // Lo que se busca: hasta 100 letras.
 export const maxQueryLength = 100;
+
+// Un mes de la evolución del precio (R5.2, R5.3): el precio del mes en centavos por unidad o por
+// kilo, sin redondear, y cuánto cambió contra el mes anterior en que se compró.
+export const priceMonth = z.object({
+  month: z.string(),
+  priceCents: z.number(),
+  changePercent: z.nullable(z.number()),
+});
+export type PriceMonth = z.infer<typeof priceMonth>;
+
+// Una compra del producto (R5.4): la cadena impresa en su ticket, la cantidad, el precio unitario
+// antes de los descuentos y los descuentos del ítem.
+export const productPurchase = z.object({
+  purchaseId: z.string(),
+  date: z.string(),
+  time: z.nullable(z.string()),
+  store: chain,
+  quantityMilli: z.nullable(z.number()),
+  unitPriceCents: z.nullable(z.number()),
+  discounts: z.array(z.object({ name: z.nullable(z.string()), amountCents: z.number() })),
+});
+export type ProductPurchase = z.infer<typeof productPurchase>;
+
+// El producto: su nombre, su unidad, su código (de barras, interno o ninguno) y, sin código de
+// barras, su comercio (06 · pantalla 2).
+export const product = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit,
+  code: z.nullable(z.string()),
+  codeKind: z.nullable(z.enum(['barcode', 'internal-code'])),
+  storeName: z.nullable(z.string()),
+  version: z.number(),
+});
+export type Product = z.infer<typeof product>;
+
+// GET /:id: el producto, los meses de los últimos 12 en que se compró, del más viejo al más nuevo,
+// el cambio del último contra el anterior en que se compró y contra el primero (R5.3), y sus
+// compras, la más nueva arriba (R5.4).
+export const productDetail = z.object({
+  today: z.string(),
+  product,
+  months: z.array(priceMonth),
+  lastChange: z.nullable(z.object({ against: z.string(), percent: z.number() })),
+  yearChangePercent: z.nullable(z.number()),
+  purchases: z.array(productPurchase),
+});
+export type ProductDetail = z.infer<typeof productDetail>;

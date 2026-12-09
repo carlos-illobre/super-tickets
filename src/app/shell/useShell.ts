@@ -19,13 +19,14 @@ router.navigate(paths.home, { replace: true });
 // Las pantallas que ya existen; Configuración (y lo que cuesta leer tickets, desde ella) se abre desde
 // Más y deja Más marcado en el menú; la cámara, la revisión de un ticket y un repetido, desde Inicio;
 // de dónde sale la inflación, desde Gastos.
-// Una compra, o las de otro mes, deja marcado el destino desde el que se abrió (el aviso de Inicio,
-// una lectura desde Más, la lista de Compras).
+// Una compra, las de otro mes o un producto dejan marcado el destino desde el que se abrieron (el
+// aviso de Inicio, una lectura desde Más, la lista de Compras, Productos, la inflación).
 export type Screen = keyof typeof paths;
 const screenOf = (path: string): Screen => {
   if (path.startsWith(paths.purchasesOf(''))) return 'purchasesOf';
   if (path.startsWith(paths.purchase(''))) return 'purchase';
   if (path.startsWith(paths.inflation(''))) return 'inflation';
+  if (path.startsWith(paths.product(''))) return 'product';
   if (path.startsWith(paths.review(''))) return 'review';
   if (path.startsWith(paths.duplicate(''))) return 'duplicate';
   return (Object.keys(paths) as Screen[]).find((screen) => paths[screen] === path) ?? 'home';
@@ -33,7 +34,7 @@ const screenOf = (path: string): Screen => {
 let lastTab: Tab = 'home';
 // Las compras de otro mes siguen en el destino desde el que se abrieron (Compras, o Gastos).
 const tabOf = (screen: Screen): Tab => {
-  if (screen === 'purchase' || screen === 'purchasesOf') return lastTab;
+  if (screen === 'purchase' || screen === 'purchasesOf' || screen === 'product') return lastTab;
   if (screen === 'settings' || screen === 'readingCosts') return 'more';
   if (screen === 'inflation' || screen === 'accumulated') return 'spending';
   return ['camera', 'review', 'duplicate'].includes(screen) ? 'home' : (screen as Tab);

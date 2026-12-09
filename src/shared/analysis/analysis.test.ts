@@ -7,6 +7,7 @@ import {
   monthlySpending,
   type PricedItem,
   personalInflation,
+  priceHistory,
   soFar,
   twelveMonths,
 } from './index.ts';
@@ -136,5 +137,50 @@ describe('la inflación personal', () => {
     expect(result.percent?.toFixed(1)).toBe('5.1');
     expect(result.monthsWithNumber).toBe(2);
     expect(accumulated([null, null])).toEqual({ percent: null, monthsWithNumber: 0 });
+  });
+});
+
+describe('la evolución del precio de un producto', () => {
+  it('products-E15: el bife, 1 kg a $ 25.000 y 2 kg a $ 26.000 en el mes, vale $ 25.666,67 el kilo', () => {
+    const history = priceHistory(
+      [item('steak', '2026-12', 2_500_000, 1000), item('steak', '2026-12', 5_200_000, 2000)],
+      ['2026-11', '2026-12'],
+    );
+    expect(history.months).toHaveLength(1);
+    expect(Math.round(history.months[0]?.priceCents as number)).toBe(2_566_667);
+    expect(history.months[0]?.changePercent).toBeNull();
+    expect(history.lastChange).toBeNull();
+    expect(history.yearChangePercent).toBeNull();
+  });
+
+  it('products-E14: la leche a $ 2.400 en noviembre y $ 2.597,87 en diciembre, +8,2 % contra noviembre', () => {
+    const history = priceHistory(
+      [item('milk', '2026-11', 240_000), item('milk', '2026-12', 779_361, 3000)],
+      ['2026-10', '2026-11', '2026-12'],
+    );
+    expect(history.months.map((month) => month.month)).toEqual(['2026-11', '2026-12']);
+    expect(history.lastChange?.against).toBe('2026-11');
+    expect(history.lastChange?.percent.toFixed(1)).toBe('8.2');
+  });
+
+  it('contra el mes anterior en que se compró y contra el primero de los meses; fuera de los meses y lo devuelto no cuentan', () => {
+    const history = priceHistory(
+      [
+        item('bread', '2025-11', 100_000),
+        item('bread', '2026-01', 200_000),
+        item('bread', '2026-05', 220_000),
+        item('bread', '2026-05', -220_000),
+        item('bread', '2026-09', 250_000),
+        item('bread', '2026-10', 0, null),
+      ],
+      ['2026-01', '2026-05', '2026-09', '2026-10'],
+    );
+    expect(history.months.map((month) => [month.month, month.changePercent])).toEqual([
+      ['2026-01', null],
+      ['2026-05', 10.000000000000009],
+      ['2026-09', 13.636363636363647],
+    ]);
+    expect(history.lastChange?.against).toBe('2026-05');
+    expect(history.yearChangePercent).toBe(25);
   });
 });

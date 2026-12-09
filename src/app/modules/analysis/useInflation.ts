@@ -3,6 +3,7 @@
 // la acumulada, que abre cada mes con número. Se traen como Gastos (useLoaded).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import { nextMonth, previousMonth } from '@supermercado/shared/time';
+import { useLoaded } from '../../platform/loaded.ts';
 import { inflationMonthOf, paths, router } from '../../platform/router.ts';
 import { analysisApi } from './api.ts';
 import {
@@ -11,7 +12,6 @@ import {
   type InflationSourceView,
   inflationSourceView,
 } from './inflation.ts';
-import { useLoaded } from './useLoaded.ts';
 
 type State = 'loading' | 'failed' | 'ready';
 

@@ -25,6 +25,8 @@ export type ProductsModel = {
   canUpload: boolean;
   upload(): void;
   retry(): void;
+  // Tocar un producto abre su detalle (pantalla 2).
+  open(id: string): void;
 };
 
 export const searchWaitMs = 250;
@@ -95,5 +97,6 @@ export function useProducts(): ProductsModel {
     canUpload: online,
     upload: () => router.navigate(paths.camera),
     retry: () => void retry(),
+    open: (id) => router.navigate(paths.product(id)),
   };
 }

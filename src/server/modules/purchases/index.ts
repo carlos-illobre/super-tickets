@@ -8,7 +8,7 @@ import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader
 import type { LocalDate, Month } from '@supermercado/shared/time';
 import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
-import type { ProductStats, Products } from '../products/index.ts';
+import type { ProductItem, ProductStats, Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
 import { correctPurchase } from './correct.ts';
@@ -17,7 +17,7 @@ import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
 import { firstMonth, itemsBetween, totalsBetween } from './facts.ts';
 import { monthList } from './list.ts';
-import { productStats } from './product-facts.ts';
+import { itemsOfProduct, productStats } from './product-facts.ts';
 import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
@@ -53,8 +53,9 @@ export type Purchases = {
   firstMonth(): Promise<Month | null>;
   totals(from: LocalDate, to: LocalDate): Promise<PurchaseTotal[]>;
   items(from: Month, to: Month): Promise<PricedItem[]>;
-  // Para products (su `PurchaseFacts`, 06 · R4).
+  // Para products (su `PurchaseFacts`, 06 · R4, R5).
   productStats(ids: readonly string[] | null): Promise<ProductStats[]>;
+  itemsOfProduct(productId: string): Promise<ProductItem[]>;
 };
 
 export type DuplicateQuery = Pick<
@@ -135,6 +136,7 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     totals: (from, to) => totalsBetween(db, from, to),
     items: (from, to) => itemsBetween(db, from, to),
     productStats: (ids) => productStats(db, ids),
+    itemsOfProduct: (id) => itemsOfProduct(db, id),
   };
 }
 
@@ -155,6 +157,7 @@ export function purchasesModule(deps: PurchasesDeps) {
     totals: (from, to) => ready().totals(from, to),
     items: (from, to) => ready().items(from, to),
     productStats: (ids) => ready().productStats(ids),
+    itemsOfProduct: (id) => ready().itemsOfProduct(id),
   };
   const module: ServerModule = {
     name: 'purchases',
