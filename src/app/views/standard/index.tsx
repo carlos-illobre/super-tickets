@@ -9,31 +9,46 @@ import { useReceiptChannel } from '../../modules/receipt-upload/model.ts';
 import { useOfferPasskey } from '../../modules/sign-in/model.ts';
 import './app/Frame.css';
 import { Home } from './app/Home.tsx';
+import { Lazy, type LazyScreen } from './app/Lazy.tsx';
 import { More } from './app/More.tsx';
 import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
-import { Purchase } from './purchases/Purchase.tsx';
-import { Purchases } from './purchases/Purchases.tsx';
-import { Camera } from './receipt-upload/Camera.tsx';
-import { Duplicate } from './receipt-upload/Duplicate.tsx';
-import { Review } from './receipt-upload/Review.tsx';
-import { ReadingCosts } from './settings/ReadingCosts.tsx';
-import { Settings } from './settings/Settings.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
 import { SignIn } from './sign-in/SignIn.tsx';
 import { Toast } from './ui/Toast.tsx';
 
+// Inicio y Más vienen con el arranque; las demás pantallas se bajan recién al abrirlas (ADR-005).
+const lazy = (name: string, load: () => Promise<LazyScreen>) => (shell: ShellModel) => (
+  <Lazy key={name} load={load} shell={shell} />
+);
+const purchases = () => import('./purchases/Purchases.tsx').then((loaded) => loaded.Purchases);
+
 const screens = {
   home: () => <Home />,
-  purchases: () => <Purchases />,
-  purchasesOf: () => <Purchases />,
+  purchases: lazy('purchases', purchases),
+  purchasesOf: lazy('purchasesOf', purchases),
+  spending: lazy('spending', () =>
+    import('./analysis/Spending.tsx').then((loaded) => loaded.Spending),
+  ),
   more: () => <More />,
-  settings: (shell: ShellModel) => <Settings shell={shell} />,
-  readingCosts: (shell: ShellModel) => <ReadingCosts shell={shell} />,
-  camera: () => <Camera />,
-  purchase: (shell: ShellModel) => <Purchase shell={shell} />,
-  review: (shell: ShellModel) => <Review shell={shell} />,
-  duplicate: (shell: ShellModel) => <Duplicate shell={shell} />,
+  settings: lazy('settings', () =>
+    import('./settings/Settings.tsx').then((loaded) => loaded.Settings),
+  ),
+  readingCosts: lazy('readingCosts', () =>
+    import('./settings/ReadingCosts.tsx').then((loaded) => loaded.ReadingCosts),
+  ),
+  camera: lazy('camera', () =>
+    import('./receipt-upload/Camera.tsx').then((loaded) => loaded.Camera),
+  ),
+  purchase: lazy('purchase', () =>
+    import('./purchases/Purchase.tsx').then((loaded) => loaded.Purchase),
+  ),
+  review: lazy('review', () =>
+    import('./receipt-upload/Review.tsx').then((loaded) => loaded.Review),
+  ),
+  duplicate: lazy('duplicate', () =>
+    import('./receipt-upload/Duplicate.tsx').then((loaded) => loaded.Duplicate),
+  ),
 };
 
 // La cámara ocupa toda la pantalla, sin el menú (03 · pantalla 1). El canal de los tickets lo pide
@@ -41,7 +56,7 @@ const screens = {
 function Frame({ shell }: { shell: ShellModel }) {
   useReceiptChannel();
   return shell.screen === 'camera' ? (
-    screens.camera()
+    screens.camera(shell)
   ) : (
     <div class="frame">
       <OfflineBanner shell={shell} />

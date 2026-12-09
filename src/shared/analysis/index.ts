@@ -30,16 +30,16 @@ export const changePercent = (after: number, before: number): number | null =>
 export const monthlySpending = (purchases: readonly PurchaseTotal[], month: Month): number =>
   sumCents(purchases.filter((each) => monthOf(each.date) === month).map((each) => each.totalCents));
 
-// R1.2: los últimos 12 meses hasta el en curso, sin los anteriores a la primera compra; un mes sin
-// compras vale cero (E03, E04).
-export function lastMonths(today: LocalDate, firstMonth: Month | null): Month[] {
-  const months: Month[] = [];
-  for (let month = monthOf(today); months.length < 12; month = previousMonth(month)) {
-    if (firstMonth === null || month < firstMonth) break;
-    months.unshift(month);
-  }
+// Los 12 meses que terminan en el en curso, del más viejo al más nuevo (R1.2, R2.6).
+export function twelveMonths(today: LocalDate): Month[] {
+  const months = [monthOf(today)];
+  while (months.length < 12) months.unshift(previousMonth(months[0] as Month));
   return months;
 }
+
+// R1.2: de esos, desde el de la primera compra; un mes sin compras vale cero (E03, E04).
+export const lastMonths = (today: LocalDate, firstMonth: Month | null): Month[] =>
+  firstMonth === null ? [] : twelveMonths(today).filter((month) => month >= firstMonth);
 
 // R1.3: lo que va del mes y lo del mes pasado del día 1 al mismo día (o a su último), con el cambio
 // (E05, E06).

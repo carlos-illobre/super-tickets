@@ -5,6 +5,7 @@
   "exports": {
     "./api": "./src/api.ts",
     "./last-seen": "./src/last-seen.ts",
+    "./lazy": "./src/lazy.ts",
     "./notices": "./src/notices.ts",
     "./router": "./src/router.ts",
     "./service-worker": "./src/service-worker/index.ts",

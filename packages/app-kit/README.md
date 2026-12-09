@@ -18,6 +18,9 @@ Las piezas comunes de una aplicación web instalable (PWA), sin nada de ningún 
   `file(ruta)` trae un archivo crudo (una imagen) como `Blob`, con la misma versión y los mismos
   errores.
 - `./router`: `createRouter`, la ruta actual del navegador y cómo ir a otra.
+- `./lazy`: `createLazy(updateRequired)` da `useLazy(load)`, lo que se baja recién al usarlo (una
+  pantalla): mientras baja, nada; si no baja con red, es una versión vieja y pide la nueva; sin red,
+  `'offline'`.
 - `./last-seen`: `createLastSeen`, lo último que se vio de cada pantalla en esta sesión (solo en
   memoria): `useLastSeen(clave, datos)` da los datos de ahora o, si no hay, los últimos con esa
   clave; `clear()` los olvida al salir.
@@ -29,7 +32,7 @@ El `sw.ts` de cada aplicación solo conecta estas funciones con los eventos del 
 ## De dónde sale
 
 De `src/app/platform/offline/worker.ts`, `src/app/modules/frame/notices/update/`, `router.ts`,
-`server/api.ts`, `view/notify.ts`, `last-seen.ts` y `store.ts` de Ferrebress.
+`server/api.ts`, `view/notify.ts`, `last-seen.ts`, `lazy.ts` y `store.ts` de Ferrebress.
 Qué cambió:
 
 - El nombre de la caché lo da la aplicación.
@@ -39,4 +42,5 @@ Qué cambió:
 - Un solo aviso a la vez, sin pila.
 - Lo último visto va por clave y no por persona ni con su hora (la hora de la última respuesta la
   da `./api`), y se puede olvidar entero.
-- Todavía no vienen la carga diferida ni las pantallas abiertas.
+- La carga diferida recibe dónde avisar que hace falta la versión nueva, en lugar de importarlo, y
+  no trae `useLoaded`. Todavía no vienen las pantallas abiertas.

@@ -2,7 +2,7 @@
 // el candado de guardar (save.ts) y publicar «compra guardada» (arquitectura, «Los eventos»); y lo
 // que otros muestran de una compra.
 import { type Clock, type Events, Refused } from '@carlos-illobre/server-kit';
-import type { PurchaseTotal } from '@supermercado/shared/analysis';
+import type { PricedItem, PurchaseTotal } from '@supermercado/shared/analysis';
 import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import type { LocalDate, Month } from '@supermercado/shared/time';
@@ -15,7 +15,7 @@ import { correctPurchase } from './correct.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
-import { firstMonth, totalsBetween } from './facts.ts';
+import { firstMonth, itemsBetween, totalsBetween } from './facts.ts';
 import { monthList } from './list.ts';
 import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
@@ -47,9 +47,11 @@ export type Purchases = {
   correct(id: string, version: number, change: PurchaseChange): Promise<PurchaseChange>;
   // Borra la compra con la versión que se vio (04 · R5): 404 si no está, 409 si cambió.
   remove(id: string, version: number): Promise<void>;
-  // Para las cuentas de analysis (07): el mes de la primera compra y los totales de un tramo de días.
+  // Para las cuentas de analysis (07): el mes de la primera compra, los totales de un tramo de días
+  // y los ítems de un tramo de meses.
   firstMonth(): Promise<Month | null>;
   totals(from: LocalDate, to: LocalDate): Promise<PurchaseTotal[]>;
+  items(from: Month, to: Month): Promise<PricedItem[]>;
 };
 
 export type DuplicateQuery = Pick<
@@ -128,6 +130,7 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
       }),
     firstMonth: () => firstMonth(db),
     totals: (from, to) => totalsBetween(db, from, to),
+    items: (from, to) => itemsBetween(db, from, to),
   };
 }
 
@@ -146,6 +149,7 @@ export function purchasesModule(deps: PurchasesDeps) {
     remove: (id, version) => ready().remove(id, version),
     firstMonth: () => ready().firstMonth(),
     totals: (from, to) => ready().totals(from, to),
+    items: (from, to) => ready().items(from, to),
   };
   const module: ServerModule = {
     name: 'purchases',

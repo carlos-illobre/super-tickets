@@ -1,0 +1,189 @@
+/* Gastos de la maqueta 3: las barras con la escala a la izquierda (el mes en curso rayado, el elegido
+   en violeta), los meses abajo, el mes elegido sobre fondo lila, la lista que se despliega y las
+   inflaciones en grande. */
+@layer screens {
+  .spending .spend {
+    margin-top: 0;
+  }
+
+  .spending-skeleton {
+    height: 280px;
+    animation: appear 0s 0.5s both;
+  }
+
+  .barlab {
+    display: flex;
+    gap: 2px;
+    margin-left: 46px;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-align: center;
+    padding-top: 4px;
+  }
+
+  .barlab span {
+    flex: 1;
+    max-width: 48px;
+  }
+
+  .barlab span.sel {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .bars {
+    min-width: 0;
+    padding: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 150px;
+    position: relative;
+    margin: 8px 0 0 46px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bars .g {
+    position: absolute;
+    left: -46px;
+    right: 0;
+    border-top: 1px solid var(--line);
+    font-size: 10px;
+    color: var(--ink-3);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .bars .g span {
+    position: absolute;
+    left: 0;
+    top: -11px;
+    background: var(--surface);
+    padding-right: 3px;
+  }
+
+  .bars button {
+    flex: 1;
+    max-width: 48px;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    z-index: 1;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .bars button i {
+    display: block;
+    width: 100%;
+    background: var(--bar);
+    border-radius: 6px 6px 0 0;
+    min-height: 2px;
+    transition: background 0.15s;
+  }
+
+  .bars button.cur i {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--bar) 0 4px,
+      color-mix(in srgb, var(--bar) 45%, var(--surface)) 4px 7px
+    );
+  }
+
+  .bars button.sel i {
+    background: var(--bar-selected);
+  }
+
+  .bars button.cur.sel i {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--bar-selected) 0 4px,
+      color-mix(in srgb, var(--bar-selected) 50%, var(--surface)) 4px 7px
+    );
+  }
+
+  .selrow {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 2px;
+    min-height: 56px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--r-btn);
+    background: var(--accent-soft);
+    border: 0;
+    border-bottom: 2px solid var(--line-2);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+  }
+
+  .spending .ln {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .selrow .ln {
+    font-size: 16px;
+  }
+
+  .selrow small {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  details.tbl {
+    overflow: hidden;
+  }
+
+  details.tbl summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  details.tbl .ln {
+    min-height: 44px;
+    align-items: center;
+    padding: 0 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .infl .v {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  details.tbl summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.tbl summary {
+    list-style: none;
+  }
+
+  details.tbl[open] summary .icon {
+    transform: rotate(90deg);
+  }
+
+  .spending .strong {
+    font-weight: 600;
+  }
+
+  .spending .hint {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 8px;
+  }
+}

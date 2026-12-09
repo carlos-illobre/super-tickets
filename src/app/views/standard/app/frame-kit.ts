@@ -17,7 +17,9 @@ export const frameKit = {
   go: (name: string) => userEvent.click(within(menu()).getByRole('button', { name })),
   // La pantalla que se ve, por su nombre.
   screen: () => screen.getByRole('main').getAttribute('aria-label'),
-  offline: () => screen.queryByText(/^Sin conexión/)?.textContent ?? null,
+  offline: () => screen.queryByText(/^Sin conexión ·/)?.textContent ?? null,
+  // Una pantalla que no se pudo bajar.
+  screenOffline: () => document.querySelector('main.empty p')?.textContent,
   notice: () => document.querySelector('.toast span')?.textContent ?? null,
   // Cuánto dura el aviso, por la barra que se achica: 5000 u 8000.
   noticeMs: () => Number(document.querySelector('.toast-bar')?.className.match(/toast-(\d+)/)?.[1]),

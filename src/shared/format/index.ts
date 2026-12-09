@@ -66,6 +66,9 @@ export function formatPercent(percent: number): string {
   return `${sign}${decimal(tenths, 1)} %`;
 }
 
+// Sin decimales: «55 %».
+export const formatWholePercent = (percent: number): string => `${Math.round(percent)} %`;
+
 // Los dólares se guardan en millonésimas (ADR-004): cada lectura con tres decimales, los totales
 // con dos.
 export const formatReadingCost = (microdollars: number): string =>

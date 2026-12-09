@@ -54,8 +54,8 @@ describe('lo que cuesta leer tickets', () => {
     await openSettings({ [`GET ${path}?month=2026-12`]: [200, costs(december)] });
     expect(settingsKit.costsSummary()).toBe('Diciembre12 lecturas con la IAUS$ 0,15');
     await settingsKit.openCosts();
-    expect(frameKit.screen()).toBe('Lo que cuesta leer tickets');
-    expect(frameKit.tabs()[2]).toEqual({ name: 'Más', current: true });
+    await waitFor(() => expect(frameKit.screen()).toBe('Lo que cuesta leer tickets'));
+    expect(frameKit.tabs()[3]).toEqual({ name: 'Más', current: true });
     await waitFor(() => expect(settingsKit.readings()).toHaveLength(12));
     expect(settingsKit.month()).toBe('Diciembre 2026US$ 0,15 · 12 lecturas');
     expect(settingsKit.readings()[0]).toEqual([

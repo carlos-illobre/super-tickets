@@ -11,6 +11,7 @@ export const paths = {
   // Las compras de otro mes que el en curso (04 · R2.3).
   purchasesOf: (month: string) => `/purchases/month/${month}`,
   purchase: (id: string) => `/purchases/${id}`,
+  spending: '/spending',
   review: (id: string) => `/review/${id}`,
   duplicate: (id: string) => `/duplicate/${id}`,
 } as const;

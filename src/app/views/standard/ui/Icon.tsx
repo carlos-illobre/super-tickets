@@ -6,6 +6,7 @@ import './Icon.css';
 const paths = {
   home: ['M4 11.5 12 4l8 7.5', 'M6 10v9h12v-9'],
   receipt: ['M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z', 'M9 8h6M9 12h6'],
+  chart: ['M5 20V10M12 20V4M19 20v-7'],
   more: [],
   finger: [
     'M7 19c1-2 1.5-4 1.5-7a3.5 3.5 0 0 1 7 0c0 3-.3 5-1 7',

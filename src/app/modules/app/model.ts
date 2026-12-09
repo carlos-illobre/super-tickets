@@ -1,6 +1,7 @@
-// La fachada del módulo app para la vista (ADR-005): los modelos del marco, Inicio y Más, y sus
-// textos. El del marco vive en shell/.
+// La fachada del módulo app para la vista (ADR-005): los modelos del marco, Inicio y Más, sus textos
+// y cómo se baja una pantalla al abrirla. El del marco vive en shell/.
 
+export { useLazy } from '../../platform/lazy.ts';
 export { type Screen, type ShellModel, type Tab, tabs, useShell } from '../../shell/useShell.ts';
 export { texts } from './texts.ts';
 export { type HomeModel, useHome } from './useHome.ts';

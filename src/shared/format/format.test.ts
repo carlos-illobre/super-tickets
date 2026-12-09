@@ -13,6 +13,7 @@ import {
   formatQuantity,
   formatReadingCost,
   formatTime,
+  formatWholePercent,
 } from './index.ts';
 
 describe('los importes (00 · R4.1)', () => {
@@ -49,6 +50,7 @@ describe('las fechas y las horas (00 · R4.2)', () => {
     expect(formatMonth('2026-12')).toBe('diciembre 2026');
     expect(formatMonth('2027-01')).toBe('enero 2027');
     expect(formatMonthName('2027-01')).toBe('enero');
+    expect(formatWholePercent(54.6)).toBe('55 %');
     expect(formatMonthTitle('2026-12')).toBe('Diciembre 2026');
     expect(formatMonthTitle('2026-12', { year: false })).toBe('Diciembre');
   });

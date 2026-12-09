@@ -8,6 +8,7 @@ import {
   type PricedItem,
   personalInflation,
   soFar,
+  twelveMonths,
 } from './index.ts';
 
 const item = (
@@ -39,6 +40,7 @@ describe('el gasto del mes', () => {
     expect(lastMonths('2026-12-08', '2024-01')).toHaveLength(12);
     expect(lastMonths('2026-12-08', '2024-01')[0]).toBe('2026-01');
     expect(lastMonths('2026-12-08', null)).toEqual([]);
+    expect(twelveMonths('2027-02-01').slice(0, 2)).toEqual(['2026-03', '2026-04']);
   });
 
   it('analysis-E06: «a esta altura del mes pasado», del 1 al 8 de noviembre', () => {

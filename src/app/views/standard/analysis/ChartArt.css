@@ -1,0 +1,14 @@
+/* El trazo del dibujo de las barras: en el color de acento, las barras rellenas de lila. */
+@layer pieces {
+  .chart-art {
+    flex: none;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .chart-art rect {
+    fill: var(--accent-soft);
+  }
+}

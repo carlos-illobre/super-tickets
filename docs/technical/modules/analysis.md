@@ -11,7 +11,7 @@ Ninguna. Lee por las fachadas de `purchases` (totales e ítems por mes) y `produ
 
 | Ruta | Sale |
 |---|---|
-| `GET /spending` | `{ today, months: [{ month, spentCents, isCurrent }]` (hasta 12, desde la primera compra), `soFar: { spentCents, lastMonthSoFarCents, changePercent }`, `inflation: [{ month, percent \| null, coveragePercent, isCurrent }]`, `accumulated: { percent, monthsWithNumber, monthsTotal } }` |
+| `GET /spending` | `{ today, firstMonth, months: [{ month, spentCents, purchaseCount, isCurrent }]` (hasta 12, desde la primera compra), `soFar: { spentCents, lastMonthSoFarCents, changePercent }`, `inflation: [{ month, isCurrent, hasPrevious, percent \| null, coveragePercent \| null }]` (el mes anterior y el en curso), `accumulated: { percent \| null, monthsWithNumber } }` (siempre «de 12»); sin compras, `firstMonth` nulo y lo demás vacío |
 | `GET /inflation/:month` | los productos que entraron: `[{ productId, name, previousPriceCents, priceCents, changePercent, contribution }]`, por aporte (R2.8) |
 | `GET /inflation` | la acumulada abierta en sus meses, con inflación y cobertura (R2.8) |
 

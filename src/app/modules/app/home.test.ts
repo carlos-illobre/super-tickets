@@ -105,7 +105,7 @@ describe('Inicio', () => {
   });
 
   it('mientras carga, muestra dónde va a aparecer', async () => {
-    let answer: (value: void) => void = () => undefined;
+    let answer: () => void = () => undefined;
     const waiting = new Promise<void>((resolve) => {
       answer = resolve;
     });
