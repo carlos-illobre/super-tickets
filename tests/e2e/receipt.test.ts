@@ -6,7 +6,8 @@
 // (si no, el de la prueba siguiente sería su repetido) y se guarda desde la revisión. Después cierra
 // y se guarda solo: el aviso «Guardada…», su detalle con la copia chica y lo que
 // costó la lectura, que abre la compra. Al final, el mismo ticket otra vez queda «Repetido» (E6) y
-// «Reemplazar» guarda el nuevo en lugar del anterior.
+// «Reemplazar» guarda el nuevo en lugar del anterior. Después, Compras (E7): el mes con las dos,
+// corregir el total de la que no cierra con «Deshacer» y borrarla.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -127,7 +128,7 @@ test('receipt-upload-E07: saca la foto, vuelve a Inicio, se lee, se guarda solo 
   await expect(purchase.locator('.item')).toHaveCount(5);
   await expect(purchase.locator('.item').filter({ hasText: '17637' })).toContainText('2,060 kg');
   await expect(purchase.locator('.totals')).toContainText('Ahorro−$ 12.014,86');
-  await expect(purchase.locator('.totals')).toContainText('Total$ 77.082,15');
+  await expect(purchase.locator('.totals .ln.total')).toContainText('$ 77.082,15');
 
   // R3.2: «Ver ticket» muestra la copia chica.
   await page.getByRole('button', { name: 'Ver ticket' }).click();
@@ -179,4 +180,40 @@ test('receipt-upload-E24, E48, E25: el mismo ticket otra vez queda «Repetido»;
     { timeout: 30_000 },
   );
   await expect(pending).toHaveCount(0);
+});
+
+test('purchases-E05, E09, E13: Compras muestra el mes con las dos; se corrige el total con «Deshacer» y se borra una', async ({
+  context,
+  page,
+}) => {
+  await prepare(context);
+  await signIn(page);
+  // Compras abre en el mes en curso: la prueba corre en diciembre de 2026, el mes de los tickets.
+  await page
+    .getByRole('navigation', { name: 'Menú' })
+    .getByRole('button', { name: 'Compras' })
+    .click();
+  const list = page.getByRole('main', { name: 'Compras' });
+  await expect(list.locator('.monthnav')).toContainText('2 compras · $ 152.914,30');
+  await list.locator('.list .row').filter({ hasText: '$ 75.832,15' }).click();
+
+  // purchases-E09: corregir el total saca la marca; «Deshacer» la vuelve a poner.
+  const purchase = page.getByRole('main', { name: 'Compra' });
+  await expect(purchase.locator('.totals .tag')).toHaveText('no cierra por $ 1.250,00');
+  await purchase.locator('.totals .ln.total').click();
+  const sheet = page.getByRole('dialog', { name: 'Total' });
+  await sheet.getByLabel('Lo que dice el ticket').fill('77082,15');
+  await sheet.getByRole('button', { name: 'Listo' }).click();
+  await expect(purchase.locator('.totals .tag')).toHaveCount(0);
+  await page.getByRole('status').getByRole('button', { name: 'Deshacer' }).click();
+  await expect(purchase.locator('.totals .tag')).toHaveText('no cierra por $ 1.250,00');
+
+  // purchases-E13: «Borrar compra» pide confirmación y vuelve a la lista, con una sola.
+  await purchase.getByRole('button', { name: 'Borrar compra' }).click();
+  const confirm = page.getByRole('dialog', { name: /^¿Borrar la compra/ });
+  await expect(confirm).toHaveAccessibleName(
+    '¿Borrar la compra de Diarco Barrio del 06/12 por $ 75.832,15?',
+  );
+  await confirm.getByRole('button', { name: 'Borrar compra' }).click();
+  await expect(list.locator('.monthnav')).toContainText('1 compra · $ 77.082,15');
 });

@@ -1,7 +1,8 @@
 // Antes de cada archivo de pruebas de la aplicación: lo que le falta al navegador simulado, y que
-// cada prueba arranque con la página vacía y sin tema elegido.
+// cada prueba arranque con la página vacía, sin tema elegido y sin nada visto.
 import { cleanup } from '@testing-library/preact';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { lastSeen } from '../platform/last-seen.ts';
 import { fakeServer } from './server.ts';
 
 // happy-dom no tiene attachInternals, que <selector-nocturno> usa solo para valer en un formulario
@@ -32,5 +33,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
+  lastSeen.clear();
   document.documentElement.removeAttribute('data-theme');
 });

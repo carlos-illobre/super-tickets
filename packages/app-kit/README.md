@@ -18,6 +18,9 @@ Las piezas comunes de una aplicación web instalable (PWA), sin nada de ningún 
   `file(ruta)` trae un archivo crudo (una imagen) como `Blob`, con la misma versión y los mismos
   errores.
 - `./router`: `createRouter`, la ruta actual del navegador y cómo ir a otra.
+- `./last-seen`: `createLastSeen`, lo último que se vio de cada pantalla en esta sesión (solo en
+  memoria): `useLastSeen(clave, datos)` da los datos de ahora o, si no hay, los últimos con esa
+  clave; `clear()` los olvida al salir.
 - `./notices`: `createNotices`, un solo aviso a la vez, con un botón opcional («Deshacer») y un
   tiempo para irse.
 
@@ -26,7 +29,7 @@ El `sw.ts` de cada aplicación solo conecta estas funciones con los eventos del 
 ## De dónde sale
 
 De `src/app/platform/offline/worker.ts`, `src/app/modules/frame/notices/update/`, `router.ts`,
-`server/api.ts`, `view/notify.ts` y `store.ts` de Ferrebress.
+`server/api.ts`, `view/notify.ts`, `last-seen.ts` y `store.ts` de Ferrebress.
 Qué cambió:
 
 - El nombre de la caché lo da la aplicación.
@@ -34,4 +37,6 @@ Qué cambió:
 - La llamada al servidor no reintenta ni encola: sin conexión contesta `offline` y cada pantalla
   decide.
 - Un solo aviso a la vez, sin pila.
+- Lo último visto va por clave y no por persona ni con su hora (la hora de la última respuesta la
+  da `./api`), y se puede olvidar entero.
 - Todavía no vienen la carga diferida ni las pantallas abiertas.

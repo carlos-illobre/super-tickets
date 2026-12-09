@@ -98,7 +98,8 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
   la de antes.» y no manda nada (R4.7). Cada cambio muestra «Deshacer»
   (`platform/notices`), que manda `undo`. `showReceipt()` abre las copias a pantalla completa con
   zoom (R3.2; `useReceipt` trae cada copia con `api.file` y suelta sus URL al cerrar); `openProduct(id)` (R3.3); `delete()` con la confirmación de R5.1. Sin conexión, todo
-  apagado (R4.5).
+  apagado (R4.5) y se ve la última vista (00 · R3.2, `platform/last-seen.ts`, de `app-kit`); la
+  lista hace lo mismo con cada mes. Lo que no se vio dice que no se pudo traer.
 
 ## Cuentas (en `src/shared/`)
 

@@ -9,6 +9,7 @@ import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload'
 import { localDate } from '@supermercado/shared/time';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
+import { lastSeen } from '../../platform/last-seen.ts';
 import { notices } from '../../platform/notices.ts';
 import { purchaseIdOf, router } from '../../platform/router.ts';
 import {
@@ -115,7 +116,9 @@ function useRemove(id: string, version: () => number, load: () => Promise<void>)
 export function usePurchase(): PurchaseModel {
   const id = purchaseIdOf(useStore(router.route));
   const online = useStore(api.online);
-  const { detail, failure, load, send, version } = useDetail(id, online);
+  const { detail: fresh, failure, load, send, version } = useDetail(id, online);
+  // Sin conexión, la última vista (00 · R3.2).
+  const detail = lastSeen.useLastSeen(`purchase:${id}`, fresh);
   const [form, setForm] = useState<Form | null>(null);
   const receipt = useReceipt(id, detail?.copyCount ?? 0);
   const draft = detail && draftOf(detail);
@@ -125,7 +128,7 @@ export function usePurchase(): PurchaseModel {
     newStore: null,
   });
   return {
-    state: failure ?? (detail ? 'ready' : 'loading'),
+    state: failure ?? (detail ? 'ready' : online ? 'loading' : 'failed'),
     view: detail && purchaseView(detail, localDate(new Date())),
     retry: () => void load(),
     receipt,
