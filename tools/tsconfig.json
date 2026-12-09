@@ -9,7 +9,9 @@
     "**/*.ts",
     "../vitest.config.ts",
     "../src/app/vite.config.ts",
-    "../src/app/platform/theme-options.ts"
+    "../src/app/platform/theme-options.ts",
+    "../src/server/modules/*/schema.ts",
+    "../src/server/modules/*/migrations/*.ts"
   ],
   "references": [
     {

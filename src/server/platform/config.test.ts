@@ -7,6 +7,9 @@ const env = {
   PUBLIC_ORIGIN: 'https://supermercado.duckdns.org',
   DATABASE_URL: 'postgres://u:p@db/supermercado',
   TRUSTED_PROXY: '172.30.0.10',
+  AUDIT_PATH: '/data/audit',
+  GOOGLE_CLIENT_ID: 'cliente.apps.googleusercontent.com',
+  OWNER_GOOGLE_EMAIL: 'carlos@example.com',
 };
 
 describe('la configuración', () => {
@@ -15,10 +18,15 @@ describe('la configuración', () => {
   });
 
   it('frena si falta algo o está mal, nombrando las variables y nunca sus valores', () => {
-    const wrong = { ...env, DATABASE_URL: undefined, PUBLIC_ORIGIN: 'https://secreto.example/' };
+    const wrong = {
+      ...env,
+      DATABASE_URL: undefined,
+      PUBLIC_ORIGIN: 'https://secreto.example/',
+      OWNER_GOOGLE_EMAIL: 'no-es-un-correo',
+    };
     expect(() => readConfig(wrong)).toThrow(ConfigError);
     expect(() => readConfig(wrong)).toThrow(
-      'Faltan o están mal estas variables del .env: PUBLIC_ORIGIN, DATABASE_URL',
+      'Faltan o están mal estas variables del .env: PUBLIC_ORIGIN, DATABASE_URL, OWNER_GOOGLE_EMAIL',
     );
   });
 });

@@ -7,9 +7,10 @@ import { testServer } from './testing/server.ts';
 describe('la salud', () => {
   it('dice la versión que corre, sin sesión ni contrato, y prueba la base', async () => {
     const server = await testServer();
+    const before = server.queries();
     const response = await server.http.request('/api/health');
     expect(await response.json()).toEqual({ ok: true, version: 'test' });
-    expect(server.queries()).toBe(1);
+    expect(server.queries() - before).toBe(1);
     await server.close();
   });
 });
@@ -42,6 +43,21 @@ describe('los módulos', () => {
     expect(
       (await server.request('/api/notes', { headers: { 'X-Contract-Version': '0' } })).status,
     ).toBe(426);
+    await server.close();
+  });
+});
+
+describe('la sesión', () => {
+  it('sin el módulo de entrar nadie tiene sesión, y se cuenta por dirección', async () => {
+    const server = await testServer([
+      {
+        name: 'inside',
+        register: ({ http, sessions }) => {
+          http.get('/api/inside', sessions.required, (c) => c.json({}));
+        },
+      },
+    ]);
+    expect((await server.request('/api/inside')).status).toBe(401);
     await server.close();
   });
 });

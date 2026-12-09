@@ -12,26 +12,29 @@ Supermercado. Decisión: ADR-012.
 | `owner` | una fila: `google_sub` (nulo hasta la primera entrada), `updated_at` |
 | `sessions` | `id`, `token_hash` (SHA-256, único), `device_id`, `method` (`google` \| `passkey`), `created_at`, `last_seen_at`, `closed_at` |
 | `trusted_devices` | `id`, `credential_id` (único), `public_key`, `counter`, `transports`, `device_id`, `device_name`, `created_at`, `last_used_at`, `removed_at` |
-| `nonces` | `value`, `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in`), `challenge`, `expires_at` (Google, 10 minutos; WebAuthn, 2), de un solo uso; hasta 100 vivos (ADR-012) |
+| `nonces` | `value` (el `nonce` o el desafío), `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in`), `device_id` y `device_name` (los de la huella que se habilita), `expires_at` (Google, 10 minutos; WebAuthn, 2), de un solo uso; hasta 100 vivos (ADR-012) |
 
-La auditoría va aparte, en SQLite (`AUDIT_PATH`).
+Una huella quitada queda con `removed_at` un minuto, para «Deshacer», y después se borra. La
+auditoría va aparte, en SQLite (`AUDIT_PATH`): `signed-in`, `sign-in-rejected` (con el motivo, sin
+el correo), `signed-out` y `trusted-device-added`, `-removed` y `-restored`.
 
 ## API (`/api/sign-in/…`)
 
 | Ruta | Entra | Sale |
 |---|---|---|
 | `POST /start` | `{ deviceId }` | `{ passkey: { options } \| null }`: si ese dispositivo tiene una huella habilitada, las opciones para pedirla enseguida (R2.1) |
-| `POST /google-nonce` | — | `{ nonce }`, recién cuando la pantalla va a mostrar el botón de Google (ADR-012) |
-| `POST /google` | `{ credential, deviceId }` | `{ offerPasskey }` y la cookie; `403 not-allowed` si no es la cuenta (R1.2) |
-| `POST /passkey` | `{ deviceId, response }` | la cookie; `401 passkey-failed` |
-| `POST /trusted-devices/register-options` | `{ deviceId, deviceName }` | opciones de WebAuthn (exige sesión de Google, R2.3) |
-| `POST /trusted-devices` | `{ deviceId, response }` | la huella habilitada |
-| `GET /trusted-devices` | — | `[{ id, deviceName, createdAt, lastUsedAt, isThisDevice }]` (R4.1) |
+| `POST /google-nonce` | — | `{ nonce, clientId }`, recién cuando la pantalla va a mostrar el botón de Google (ADR-012); el cliente va acá así la aplicación no lo lleva armado |
+| `POST /google` | `{ credential, deviceId }` | `{ offerPasskey }` (el dispositivo no tiene huella) y la cookie; `403 not-allowed` si no es la cuenta (R1.2); `401 google-failed` si el pase o el `nonce` no sirven |
+| `POST /passkey` | `{ deviceId, response }` | `{ ok }` y la cookie; `401 passkey-failed` |
+| `POST /trusted-devices/register-options` | `{ deviceId, deviceName }` | opciones de WebAuthn; `403 google-required` sin una sesión de Google en ese dispositivo o si ya tiene huella (R2.3) |
+| `POST /trusted-devices` | `{ deviceId, response }` | `{ ok }`: la huella habilitada; `401 passkey-failed` |
+| `GET /trusted-devices` | — | `{ today, canTrustThisDevice, trustedDevices: [{ id, deviceName, createdAt, lastUsedAt: { date, time }, isThisDevice }] }` (R4.1; 08 · R4.1) |
 | `DELETE /trusted-devices/:id` | — | `{ undoUntil }`; `POST /trusted-devices/:id/restore` la vuelve (R4.2) |
 | `POST /sign-out` | — | cierra la sesión y borra la cookie (R3.4) |
 
 `/start`, `/google-nonce`, `/google` y `/passkey` no exigen sesión y tienen tope de 10 intentos por
-minuto por dirección.
+minuto por dirección y por dispositivo (`429 too-many-requests`, también si ya hay 100 de un solo uso
+vivos). `/sign-out` tampoco la exige: con una vencida, igual borra la cookie.
 
 ## Eventos
 

@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./contracts/*": "./contracts/*.ts",
     "./*": "./*/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

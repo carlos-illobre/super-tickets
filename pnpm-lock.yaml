@@ -142,9 +142,15 @@ importers:
 
   src/server:
     dependencies:
+      '@carlos-illobre/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
       '@carlos-illobre/server-kit':
         specifier: workspace:*
         version: link:../../packages/server-kit
+      '@carlos-illobre/sign-in':
+        specifier: workspace:*
+        version: link:../../packages/sign-in
       '@carlos-illobre/storage':
         specifier: workspace:*
         version: link:../../packages/storage
@@ -171,7 +177,11 @@ importers:
         specifier: 1.4.0
         version: 1.4.0(@electric-sql/pglite@0.5.12)(kysely@0.29.7)
 
-  src/shared: {}
+  src/shared:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

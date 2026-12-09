@@ -1,5 +1,6 @@
 // El servidor de prueba (ADR-006): PGlite en memoria, el reloj fijo en la fecha de los escenarios
 // (hoy: 08/12/2026) y un pedido como los manda la aplicación. Cuenta las consultas de la base.
+import { inMemoryAudit } from '@carlos-illobre/audit';
 import { fixedClock } from '@carlos-illobre/server-kit';
 import { inMemoryUrl } from '@carlos-illobre/storage';
 import { contractHeader, contractVersion } from '@supermercado/shared/contracts';
@@ -14,6 +15,9 @@ export const testConfig: Config = {
   PUBLIC_ORIGIN: 'https://supermercado.test',
   DATABASE_URL: inMemoryUrl,
   TRUSTED_PROXY: '172.30.0.10',
+  AUDIT_PATH: inMemoryAudit,
+  GOOGLE_CLIENT_ID: 'cliente-de-prueba',
+  OWNER_GOOGLE_EMAIL: 'carlos@example.com',
 };
 
 export async function testServer(modules: ServerModule[] = createModules()) {

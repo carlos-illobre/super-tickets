@@ -35,6 +35,12 @@ services:
       DATABASE_URL: ${DATABASE_URL:?falta DATABASE_URL}
       # El Caddy de Supermercado: solo a él se le cree la dirección del celular (X-Real-IP).
       TRUSTED_PROXY: 172.31.0.10
+      # La auditoría, en su volumen: la carpeta es la misma siempre, por eso no va en el .env.
+      AUDIT_PATH: /data/audit
+      # Entrar (ADR-012): el cliente OAuth de Google y la única cuenta que entra.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
+      OWNER_GOOGLE_EMAIL: ${OWNER_GOOGLE_EMAIL:?falta OWNER_GOOGLE_EMAIL}
+    volumes: [audit-data:/data/audit]
     depends_on:
       db: { condition: service_healthy }
     networks: [internal]
@@ -56,6 +62,7 @@ services:
     networks: [internal]
 volumes:
   db-data:
+  audit-data:
 networks:
   internal:
     ipam:

@@ -14,6 +14,12 @@ const configSchema = z.object({
   DATABASE_URL: text,
   // La dirección del Caddy de Supermercado, el único al que se le cree la dirección real.
   TRUSTED_PROXY: text,
+  // La carpeta de la auditoría, un archivo SQLite por año (ADR-012).
+  AUDIT_PATH: text,
+  // El cliente OAuth de Google: el destinatario de su pase. Es público, pero cambia con la cuenta.
+  GOOGLE_CLIENT_ID: text,
+  // La única cuenta de Google que entra (01 · R1.1).
+  OWNER_GOOGLE_EMAIL: z.email(),
 });
 
 export type Config = z.infer<typeof configSchema>;

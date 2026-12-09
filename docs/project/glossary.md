@@ -55,6 +55,9 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Lector elegido | El lector que lee los tickets que se cargan; se elige en Configuración | `selectedReader` |
 | Dirección de tickets | La dirección de mail de Supermercado a la que Carlos reenvía los tickets que le llegan por mail | `receiptsAddress` |
 | Celular con la huella | Un celular que Carlos habilitó para entrar con la huella | `trustedDevice` |
+| Dueño | La única cuenta que entra a Supermercado: la de Carlos | `owner` |
+| Sesión | El tiempo entre que Carlos entra y sale (o se le vuelve a pedir entrar) | `session` |
+| Dispositivo | Un celular o una computadora, como lo reconoce la aplicación para saber qué ofrecerle al entrar | `device` |
 | Parte (del ticket) | Cada foto de un ticket largo, en orden | `receiptPart` |
 | Tema | Cómo se ve la aplicación: claro u oscuro | `theme` |
 | Compra leída | Lo que devuelve la lectura de un ticket, ya controlado: los datos convertidos, los renglones juntados y lo marcado | `readPurchase` |

@@ -82,6 +82,68 @@ Al final, anotar la fila de Supermercado en `/etc/caddy/sitios/README.md`:
 3. Instalarla: en Chrome, menú → **Agregar a la pantalla principal**; en el iPhone, Compartir →
    **Agregar a inicio**. El ícono es el del ticket naranja.
 
+## 6. Entrar con Google
+
+Para entrar hace falta un «cliente OAuth» de Google: le dice a Google que
+`https://supermercado.duckdns.org` puede mostrar el botón «Acceder con Google». Se hace una sola vez,
+con la cuenta de Google de Carlos. Hasta que estén las dos variables del final, la versión nueva no
+arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermercado-deploy`).
+
+### El cliente en Google Cloud
+
+1. Entrar a [console.cloud.google.com](https://console.cloud.google.com) con la cuenta de Google de
+   Carlos (la misma con la que va a entrar a Supermercado).
+2. Arriba a la izquierda, en el selector de proyectos, **Proyecto nuevo**. Nombre: `Supermercado`.
+   **Crear**, y elegirlo en el selector.
+3. En el menú (☰), **Google Auth Platform** (en algunas cuentas aparece como **APIs y servicios →
+   Pantalla de consentimiento de OAuth**). Si pide empezar, **Comenzar** y completar:
+   - **Nombre de la aplicación:** `Supermercado`.
+   - **Correo de asistencia:** el de Carlos.
+   - **Público:** **Externo**.
+   - **Información de contacto:** el correo de Carlos.
+   - Aceptar la política y **Crear**.
+4. En **Público** (Audience), con el estado **Prueba** (Testing): en **Usuarios de prueba**, **Agregar
+   usuarios** y poner la cuenta de Carlos. Así, aunque alguien copie el botón, Google no deja entrar a
+   ninguna otra cuenta. No hace falta publicar la aplicación ni pedir verificación: solo usa el nombre
+   y el correo.
+5. En **Clientes**, **Crear cliente**:
+   - **Tipo de aplicación:** **Aplicación web**.
+   - **Nombre:** `Supermercado web`.
+   - **Orígenes autorizados de JavaScript:** **Agregar URI** y escribir exactamente
+     `https://supermercado.duckdns.org` (sin barra al final).
+   - **URI de redireccionamiento autorizados:** ninguno, se deja vacío.
+   - **Crear**.
+6. Copiar el **ID de cliente** (termina en `.apps.googleusercontent.com`). El «secreto del cliente» no
+   se usa: no hace falta guardarlo.
+
+### Las variables en la VM
+
+1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+
+   ```bash
+   nano ~/supermercado/.env
+   ```
+
+2. Buscar estas dos líneas (si no están, agregarlas al final) y completarlas:
+
+   ```text
+   GOOGLE_CLIENT_ID=<el ID de cliente del paso 6>
+   OWNER_GOOGLE_EMAIL=<la cuenta de Google de Carlos>
+   ```
+
+   El correo va solo acá: no se escribe en el repositorio ni en ningún otro lado. Guardar con
+   Ctrl+O, Enter, y salir con Ctrl+X.
+3. Bajar la última versión: `./deploy.sh`.
+
+### Probar
+
+1. En la computadora, abrir `https://supermercado.duckdns.org`: aparece «Acceder con Google». Entrar
+   con la cuenta de Carlos: se ve Inicio.
+2. En el celular, abrir la misma dirección y entrar con Google: pregunta «¿Usar la huella en este
+   celular?». Con **Sí** y la huella, la próxima vez entra con la huella sin pasar por Google.
+3. Con otra cuenta de Google (si hay una a mano) tiene que decir «Esta cuenta no puede entrar a
+   Supermercado».
+
 ## Si algo no anda
 
 Entrar como el usuario de Supermercado:

@@ -1,11 +1,27 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "../../dist/types/server", "rootDir": ".", "types": ["node"] },
+  "compilerOptions": {
+    "outDir": "../../dist/types/server",
+    "rootDir": ".",
+    "types": ["node"]
+  },
   "include": ["**/*.ts"],
   "exclude": ["node_modules"],
   "references": [
-    { "path": "../shared" },
-    { "path": "../../packages/server-kit" },
-    { "path": "../../packages/storage" }
+    {
+      "path": "../shared"
+    },
+    {
+      "path": "../../packages/server-kit"
+    },
+    {
+      "path": "../../packages/storage"
+    },
+    {
+      "path": "../../packages/audit"
+    },
+    {
+      "path": "../../packages/sign-in"
+    }
   ]
 }

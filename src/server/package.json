@@ -7,7 +7,9 @@
     "dev": "node --env-file=../../.env --watch main.ts"
   },
   "dependencies": {
+    "@carlos-illobre/audit": "workspace:*",
     "@carlos-illobre/server-kit": "workspace:*",
+    "@carlos-illobre/sign-in": "workspace:*",
     "@carlos-illobre/storage": "workspace:*",
     "@hono/node-server": "2.1.8",
     "@supermercado/shared": "workspace:*",

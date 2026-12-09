@@ -23,13 +23,16 @@ import {
   type TableTypesTarget,
   writeTableTypes,
 } from '@carlos-illobre/storage/table-types';
+import { signInSchema } from '../src/server/modules/sign-in/schema.ts';
 
 const root = process.cwd();
 // Las carpetas con código: las que miran los controles de tamaño y de comentario de cabecera.
 const codeFolders = ['src', 'packages', 'tools', 'tests', 'deploy', '.github'];
 const viewFolder = 'src/app/views';
-// Cada módulo del servidor suma acá su esquema cuando nace (el primero, sign-in, en T011).
-const tableTypes: TableTypesTarget[] = [];
+// Cada módulo del servidor suma acá su esquema cuando nace.
+const tableTypes: TableTypesTarget[] = [
+  { schema: signInSchema, path: 'src/server/modules/sign-in/tables.generated.ts' },
+];
 
 function boot(): string[] {
   const dist = join(mkdtempSync(join(tmpdir(), 'supermercado-boot-')), 'app');
