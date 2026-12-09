@@ -5,7 +5,7 @@
 // por dirección no se mezclan entre pruebas. El reloj del navegador arranca en `e2eNow`, como el del
 // servidor.
 import { readFileSync } from 'node:fs';
-import { type BrowserContext, expect } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 import { e2eNow } from './now.ts';
 
 const caddyfile = readFileSync(new URL('../../deploy/Caddyfile', import.meta.url), 'utf8');
@@ -63,4 +63,16 @@ export async function prepare(context: BrowserContext, email = 'carlos@example.c
     const url = `http://127.0.0.1:3001/credential?email=${encodeURIComponent(email)}&nonce=${nonce}`;
     return (await fetch(url)).text();
   });
+}
+
+export const googleButton = (page: Page) =>
+  page.frameLocator('iframe[title="Entrar con Google"]').getByRole('button', {
+    name: 'Continuar con Google',
+  });
+
+// Entra con Google y espera Inicio.
+export async function signIn(page: Page) {
+  await page.goto('/');
+  await googleButton(page).click();
+  await expect(page.getByRole('main', { name: 'Inicio' })).toBeVisible();
 }

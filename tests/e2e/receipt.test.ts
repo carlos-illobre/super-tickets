@@ -8,14 +8,16 @@
 // costó la lectura, que abre la compra. Al final, el mismo ticket otra vez queda «Repetido» (E6) y
 // «Reemplazar» guarda el nuevo en lugar del anterior. Después, Compras (E7): el mes con las dos,
 // corregir el total de la que no cierra con «Deshacer» y borrarla. Y Gastos (E8): desde Inicio, el
-// mes con lo que queda y sus compras.
+// mes con lo que queda y sus compras. Y Productos (E9): buscar la leche, su evolución, cambiarle el
+// nombre con «Deshacer» a mano, y de su compra al producto otra vez.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
-import { prepare } from './browser.ts';
+import { prepare, signIn } from './browser.ts';
+import { productsAndStores } from './products-and-stores.ts';
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM;
 // Chrome filma un MJPEG, y una foto JPEG sola ya lo es, de un cuadro. Achicada como la de un celular:
@@ -39,18 +41,7 @@ test.use({
   },
 });
 
-const googleButton = (page: Page) =>
-  page.frameLocator('iframe[title="Entrar con Google"]').getByRole('button', {
-    name: 'Continuar con Google',
-  });
-
 test.describe.configure({ mode: 'serial' });
-
-async function signIn(page: Page) {
-  await page.goto('/');
-  await googleButton(page).click();
-  await expect(page.getByRole('main', { name: 'Inicio' })).toBeVisible();
-}
 
 async function takePhoto(page: Page) {
   await page.getByRole('button', { name: 'Cargar ticket' }).click();
@@ -244,3 +235,6 @@ test('app-E01, analysis-E03, E07: el gasto del mes en Inicio lleva a Gastos, y d
   await list.getByRole('button', { name: 'Volver' }).click();
   await expect(spending.locator('.bars button')).toHaveCount(1);
 });
+
+// Productos y Comercios, con lo que quedó guardado (products-and-stores.ts).
+productsAndStores();

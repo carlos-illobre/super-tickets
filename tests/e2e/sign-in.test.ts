@@ -1,13 +1,8 @@
 // Entrar de punta a punta (E2 · ADR-006): la aplicación armada, el servidor de verdad y un Google de
 // prueba en lugar del de verdad (browser.ts). En la computadora, con Google; otra cuenta no entra; en el celular, la huella con un
 // autenticador virtual de Chrome. WebAuthn no acepta una IP como dominio: va por localhost.
-import { devices, expect, type Page, test } from '@playwright/test';
-import { prepare } from './browser.ts';
-
-const googleButton = (page: Page) =>
-  page.frameLocator('iframe[title="Entrar con Google"]').getByRole('button', {
-    name: 'Continuar con Google',
-  });
+import { devices, expect, test } from '@playwright/test';
+import { googleButton, prepare } from './browser.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.use({ baseURL: 'http://localhost:4173' });
