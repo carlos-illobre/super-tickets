@@ -30,6 +30,7 @@ export function showNotices(list: readonly Notice[]): void {
       texts.saved(only.summary, localDate(new Date())),
       { label: texts.see, run: () => router.navigate(paths.purchase(only.purchaseId)) },
       appSettings.savedNoticeMs,
+      { lead: texts.savedLead, mark: only.summary.chain },
     );
   else notices.notify(texts.manyNotices(countsOf(fresh)), undefined, appSettings.savedNoticeMs);
   void uploadApi.seen(fresh.map((notice) => notice.id));

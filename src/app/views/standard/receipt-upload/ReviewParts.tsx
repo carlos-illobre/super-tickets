@@ -1,6 +1,7 @@
 // Lo que se corrige en la revisión y en el detalle de una compra (03 · pantalla 3, R4.3; 04 · R4.1;
 // maqueta 3): los datos, los renglones con lo marcado, los descuentos sobre la compra entera y el
 // total, cada uno con su lápiz. Sin conexión, se ven pero no se tocan (03 · R4.7; 04 · R4.5).
+import type { Chain } from '@supermercado/shared/contracts/purchases';
 import {
   type FieldName,
   type FormKind,
@@ -8,6 +9,7 @@ import {
 } from '../../../modules/receipt-upload/model.ts';
 import { ItemLine, type Line } from '../purchases/ItemLine.tsx';
 import { Icon } from '../ui/Icon.tsx';
+import { StoreMark } from '../ui/StoreMark.tsx';
 
 // Cada dato suelto, con su marca y su etiqueta si la tiene.
 export type FactLike = {
@@ -18,6 +20,8 @@ export type FactLike = {
   empty?: boolean;
   flagged?: boolean;
   tag?: string | null;
+  // La marca chica del comercio, al lado de su nombre (05 · R1.6).
+  mark?: Chain | undefined;
 };
 
 type Editing = { canEdit: boolean };
@@ -35,6 +39,7 @@ const Facts = (props: Editing & { facts: FactLike[]; edit(field: string): void }
       >
         <span class="k">{fact.label}</span>
         <span class={fact.empty ? 'v empty' : 'v'}>
+          {fact.mark && <StoreMark {...fact.mark} small />}
           {fact.value}
           {fact.tag && <span class="tag warn">{fact.tag}</span>}
         </span>

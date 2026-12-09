@@ -21,6 +21,8 @@ describe('el aviso de lo que se guardó solo', () => {
     await openSignedIn();
     await waitFor(() => expect(frameKit.notice()).toBe(saved));
     expect(frameKit.noticeMs()).toBe(8000);
+    // stores-E15: el logo chico al lado del comercio.
+    await waitFor(() => expect(frameKit.noticeMark()).toBe('logo diarco'));
     await waitFor(() =>
       expect(server.calls.find((call) => call.route === seenRoute)?.body).toEqual({ ids: ['n1'] }),
     );
@@ -47,6 +49,7 @@ describe('el aviso de lo que se guardó solo', () => {
     await openSignedIn();
     await waitFor(() => expect(frameKit.notice()).toBe('Se guardaron 2 tickets'));
     expect(frameKit.noticeAction()).toBeNull();
+    expect(frameKit.noticeMark()).toBeNull();
   });
 
   it('una compra que no cierra lo dice en el aviso', async () => {
@@ -59,7 +62,12 @@ describe('el aviso de lo que se guardó solo', () => {
           [
             {
               ...notice,
-              summary: { ...notice.summary, notBalancedByCents: 30_000, productCount: 1 },
+              summary: {
+                ...notice.summary,
+                chain: { name: 'Coto', logo: null, initial: 'C', color: 2 },
+                notBalancedByCents: 30_000,
+                productCount: 1,
+              },
             },
           ],
         ),
@@ -72,6 +80,8 @@ describe('el aviso de lo que se guardó solo', () => {
         'Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 1 producto · No cierra por $ 300,00',
       ),
     );
+    // Sin logo, la inicial con su color.
+    await waitFor(() => expect(frameKit.noticeMark()).toBe('C'));
   });
 
   it('receipt-upload-E09: con un ticket leyéndose, el aviso llega por el canal aunque Carlos esté en otra pantalla, una sola vez', async () => {

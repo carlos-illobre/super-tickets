@@ -57,12 +57,18 @@ const sheetKit = {
     click(within(sheet()).getByRole('button', { name: new RegExp(`^${name}`) })),
 };
 
+// Lo que dice un dato, sin la marca del comercio ni su etiqueta.
+const factValue = (value: Element) =>
+  [...value.childNodes].find(
+    (node) => !(node instanceof Element && node.classList.contains('store-mark')),
+  )?.textContent;
+
 export const editingKit = (main: () => HTMLElement) => ({
   // Cada dato: el rótulo, lo que dice y su etiqueta, y si está marcado.
   facts: () =>
     [...main().querySelectorAll('.facts .kv')].map((row) => [
       String(row.querySelector('.k')?.textContent),
-      String(row.querySelector('.v')?.firstChild?.textContent),
+      String(factValue(row.querySelector('.v') as Element)),
       row.querySelector('.tag')?.textContent ?? null,
       row.classList.contains('flag') ? 'marcado' : null,
     ]),

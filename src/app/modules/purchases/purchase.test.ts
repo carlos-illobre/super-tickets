@@ -167,6 +167,15 @@ describe('el detalle de una compra', () => {
     expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12');
   });
 
+  it('stores-E19: el comercio lleva su logo chico al lado del nombre', async () => {
+    const detail = diarcoPurchase();
+    await openPurchase({
+      'GET /api/purchases/p1': [200, { ...detail, store: { ...detail.store, logo: 'disco' } }],
+    });
+    await waitFor(() => expect(purchaseKit.storeMark()).toBe('logo disco'));
+    expect(purchaseKit.facts()[0]).toEqual(['Comercio', 'Diarco Barrio']);
+  });
+
   it('receipt-upload-E13: la copia de un ticket que vino en el texto de un mail se ve como texto', async () => {
     await openPurchase({
       'GET /api/purchases/p1': [200, diarcoPurchase({ copyCount: 1 })],

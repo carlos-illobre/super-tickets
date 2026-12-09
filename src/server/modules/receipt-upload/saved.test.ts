@@ -56,6 +56,8 @@ describe('guardar solo lo que cierra', () => {
         purchaseId: expect.any(String),
         summary: {
           storeName: 'Diarco Barrio',
+          // stores-E15: la marca del comercio, para el logo chico del aviso.
+          chain: { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: expect.any(Number) },
           date: '2026-12-06',
           totalCents: 7_708_215,
           productCount: 5,

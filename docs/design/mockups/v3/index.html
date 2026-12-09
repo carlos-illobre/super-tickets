@@ -440,6 +440,8 @@ selector-nocturno{font-size:10px;flex:none;--sn-foco:var(--violet)}
 .radio.on i{border:6px solid var(--accent-ink)}
 .signin selector-nocturno{position:absolute;top:14px;right:16px}
 .av.logo{background:#fff;border:1px solid var(--line2);overflow:hidden}
+.av.sm{width:22px;height:22px;font-size:11px;display:inline-grid;vertical-align:middle;margin-right:6px}
+.av.sm.logo img[src^='data:image/svg']{padding:3px}
 .av.logo img{width:100%;height:100%;object-fit:contain;display:block}
 .av.logo img[src^='data:image/svg']{padding:6px}
 
@@ -747,9 +749,10 @@ const ART={
 };
 Object.keys(ART).forEach(k=>ART[k]=ART[k].replace(/(\d)\.(\d)00/g,'$1.$2'));
 const skRows=n=>'<div class="list">'+Array.from({length:n},()=>'<div class="row"><div class="main"><div class="sk" style="height:16px;width:55%"></div><div class="sk" style="height:12px;width:75%;margin-top:6px"></div></div><div class="sk" style="height:16px;width:84px"></div></div>').join('')+'</div>';
-const savedText=p=>'Guardada: '+storeName(p)+' · '+sdate(p)+' · '+money(p.total)+' · '+nProducts(p)+(nProducts(p)===1?' producto':' productos')+' · '+(closes(p)?'Las cuentas cierran':'No cierra por '+money(Math.abs(gap(p))));
+const savedText=p=>'Guardada: '+avatarSm(p.store)+storeName(p)+' · '+sdate(p)+' · '+money(p.total)+' · '+nProducts(p)+(nProducts(p)===1?' producto':' productos')+' · '+(closes(p)?'Las cuentas cierran':'No cierra por '+money(Math.abs(gap(p))));
 /* Un círculo con la inicial de cada comercio, de un color estable tomado de la paleta (sin logos) */
 const AV=[['#1fc7d4','#191326'],['#7645d9','#ffffff'],['#31d0aa','#191326'],['#ffb237','#191326'],['#66599a','#ffffff'],['#d7caec','#191326'],['#4ba0e7','#191326'],['#ed4b9e','#191326']];
+const avatarSm=id=>avatar(id).replace('class="av','class="av sm');
 const avatar=id=>{const k=DB.stores.findIndex(x=>x.id===id),st=DB.stores[k];if(LOGOS[id])return '<span class="av logo"><img src="'+LOGOS[id]+'" alt=""></span>';if(!st)return '<span class="av" style="background:var(--surface2);color:var(--ink2)">?</span>';const c=AV[k%AV.length];return '<span class="av" aria-hidden="true" style="background:'+c[0]+';color:'+c[1]+'">'+esc(norm(st.name)[0].toUpperCase())+'</span>'};
 
 /* ---------- 00 · Inicio ---------- */
@@ -810,9 +813,9 @@ function reasons(d){
 }
 function purchaseBody(p,ref,review){
   const f=p.flags||{}, st=p.store?store(p.store):null, miss=review&&S.reviewErr||[];
-  const kv=(k,v,field,flag,tagTxt)=>'<button id="f-'+field+'" class="kv tap '+(flag?'flag':'')+'" '+dis()+' onclick="A.field(\''+ref+'\',\''+field+'\')"><span class="k">'+k+'</span><span class="v '+(v==null?'empty-v':'')+'">'+(v==null?'Sin leer':esc(v))+(tagTxt?'<span class="tag warn">'+tagTxt+'</span>':'')+'</span>'+ico('pen','pen')+'</button>';
+  const kv=(k,v,field,flag,tagTxt,mark)=>'<button id="f-'+field+'" class="kv tap '+(flag?'flag':'')+'" '+dis()+' onclick="A.field(\''+ref+'\',\''+field+'\')"><span class="k">'+k+'</span><span class="v '+(v==null?'empty-v':'')+'">'+(mark||'')+(v==null?'Sin leer':esc(v))+(tagTxt?'<span class="tag warn">'+tagTxt+'</span>':'')+'</span>'+ico('pen','pen')+'</button>';
   let b='<div class="list">'
-    +kv('Comercio',st?st.name:(p.readName||null),'store',!st||f.store,miss.includes('store')?'Falta el comercio':f.store==='nocuit'?'Sin CUIT: elegí el comercio':!st?'Marcado':'')
+    +kv('Comercio',st?st.name:(p.readName||null),'store',!st||f.store,miss.includes('store')?'Falta el comercio':f.store==='nocuit'?'Sin CUIT: elegí el comercio':!st?'Marcado':'',st?avatarSm(p.store):'')
     +kv('Sucursal',p.branch||'sin sucursal','branch')
     +kv('Fecha',fdate(p),'date',p.d==null||f.date,p.d==null?(miss.includes('date')?'Falta la fecha':'Marcado'):f.date==='qr'?'según el QR':f.date==='old'?'Hace más de un año':f.date==='future'?'Fecha futura':'')
     +kv('Hora',p.time,'time',review&&!p.time,review&&!p.time?'Marcado':'')
@@ -874,10 +877,10 @@ SCREENS.review=pr=>{
 SCREENS.dup=pr=>{
   const t=S.pending.find(x=>x.id===pr.id); if(!t)return {title:'Ticket repetido',body:'<div class="empty"><p>Este ticket ya no está en curso</p></div>'};
   const o=DB.purchases.find(p=>p.id===t.oldId), n=t.draft||o, qr=!t.draft&&!t.mail;
-  const row=(k,a,b,cls)=>'<div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+a+'</div><div class="v '+(cls||'')+' '+(b===null?'na':a!==b?'dif':'')+'">'+(b===null?'todavía sin leer':b)+'</div>';
+  const row=(k,a,b,cls,ma,mb)=>'<div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+(ma||'')+a+'</div><div class="v '+(cls||'')+' '+(b===null?'na':a!==b?'dif':'')+'">'+(b===null?'todavía sin leer':(mb||'')+b)+'</div>';
   const b='<div class="status">'+ico('dup')+'<div><b>Ya cargaste este ticket</b>'+storeName(o)+' · '+sdate(o)+' · '+money(o.total)+'</div></div>'
    +'<div class="list"><div class="vs"><div class="h">Compra guardada</div><div class="h">Ticket nuevo</div>'
-   +row('Comercio',esc(storeName(o)),esc(storeName(n)))+row('Sucursal',esc(o.branch||'sin sucursal'),qr?null:esc(n.branch||'sin sucursal'))+row('Fecha',fdate(o)+' · '+o.time,qr?fdate(n):fdate(n)+' · '+(n.time||'—'),'num')+row('Comprobante',o.number||'sin número',n.number||'sin número','num')+row('Total',money(o.total),money(n.total),'num')
+   +row('Comercio',esc(storeName(o)),esc(storeName(n)),'',avatarSm(o.store),n.store===o.store?avatarSm(n.store):'')+row('Sucursal',esc(o.branch||'sin sucursal'),qr?null:esc(n.branch||'sin sucursal'))+row('Fecha',fdate(o)+' · '+o.time,qr?fdate(n):fdate(n)+' · '+(n.time||'—'),'num')+row('Comprobante',o.number||'sin número',n.number||'sin número','num')+row('Total',money(o.total),money(n.total),'num')
    +'</div><button class="row" onclick="nav(\'purchase\',{id:\''+o.id+'\'})"><div class="main"><b style="color:var(--accent-ink)">Ver la anterior · '+nProducts(o)+' productos</b></div>'+ico('chev','chev')+'</button></div>'
    +(qr?'<p class="hint">Se reconoció por el QR, antes de leerlo: esta lectura no se paga.</p>':'')
    +'<p class="hint">Si reemplazás, la compra anterior se borra con sus correcciones y su copia recién cuando la nueva queda guardada. Si descartás el nuevo, se borra su foto y no se guarda nada.</p>';

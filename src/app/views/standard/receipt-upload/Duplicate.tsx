@@ -1,5 +1,6 @@
 // Un ticket repetido (03 · pantalla 4; maqueta 3): «Ya cargaste este ticket», la compra guardada y el
-// ticket nuevo lado a lado, «Ver la anterior» y, al pie, «Descartar el nuevo» y «Reemplazar».
+// ticket nuevo lado a lado (el comercio con su marca chica), «Ver la anterior» y, al pie, «Descartar
+// el nuevo» y «Reemplazar».
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   type DuplicateModel,
@@ -9,6 +10,7 @@ import {
 } from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { NotReady } from '../ui/NotReady.tsx';
+import { StoreMark } from '../ui/StoreMark.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';
 import '../purchases/Purchase.css';
@@ -28,11 +30,17 @@ const Body = ({ view, model }: { view: DuplicateView; model: DuplicateModel }) =
       <div class="vs">
         <span class="h">{texts.previous}</span>
         <span class="h">{texts.next}</span>
-        {view.rows.map((row) => (
+        {view.rows.map((row, index) => (
           <div key={row.label} class="pair">
             <span class="k">{row.label}</span>
-            <span class="v">{row.previous}</span>
-            <span class={row.unread ? 'v na' : row.differs ? 'v dif' : 'v'}>{row.next}</span>
+            <span class="v">
+              {index === 0 && view.marks.previous && <StoreMark {...view.marks.previous} small />}
+              {row.previous}
+            </span>
+            <span class={row.unread ? 'v na' : row.differs ? 'v dif' : 'v'}>
+              {index === 0 && view.marks.next && <StoreMark {...view.marks.next} small />}
+              {row.next}
+            </span>
           </div>
         ))}
       </div>

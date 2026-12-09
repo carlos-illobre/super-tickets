@@ -2,6 +2,7 @@
 // la persona.
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
+import { markOf, textWithoutMark } from '../stores/mark-kit.ts';
 
 const main = () => screen.getByRole('main', { name: 'Ticket repetido' });
 const click = (name: string | RegExp) =>
@@ -15,11 +16,16 @@ export const duplicateKit = {
       const [label, previous, next] = [...row.children];
       return [
         label?.textContent,
-        previous?.textContent,
-        next?.textContent,
+        textWithoutMark(previous as Element),
+        textWithoutMark(next as Element),
         (next as Element).classList[1] ?? null,
       ];
     }),
+  // La marca chica del comercio de cada lado, o nada.
+  marks: () =>
+    [...(main().querySelector('.vs .pair') as Element).querySelectorAll('.v')].map((side) =>
+      side.querySelector('.store-mark') ? markOf(side) : null,
+    ),
   hints: () => [...main().querySelectorAll('.hint')].map((hint) => hint.textContent),
   message: () => (main().querySelector('.purchase-empty p') as HTMLElement).textContent,
   canSeePrevious: () => within(main()).queryByRole('button', { name: /^Ver la anterior/ }) !== null,

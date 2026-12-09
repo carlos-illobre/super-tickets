@@ -48,7 +48,8 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
   repetidos y los que no se pudieron leer o mandar (R1.4). Cada uno sigue su camino aunque se cargue otro o se oculte
   la aplicación (00 · R3.7).
 - **R2.3** **Un ticket que cierra** (02 · R3.7) se guarda solo: sale de los tickets en curso y
-  aparece un aviso corto, en cualquier pantalla: «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5
+  aparece un aviso corto, en cualquier pantalla, con el logo chico del comercio o su inicial al lado
+  del nombre (05 · R1.6): «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5
   productos · Las cuentas cierran», con «Ver», que abre la compra (04 · pantalla 2). El aviso se va solo a los 8 segundos.
 - **R2.4** **Un ticket que no cierra, o tiene algo marcado,** queda «Para revisar» (R4).
 - **R2.5** **Un ticket que no se pudo leer** queda «No se pudo leer», con sus opciones (02 · R5).

@@ -3,6 +3,7 @@
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
 import { editingKit } from '../receipt-upload/editing-kit.ts';
+import { markOf } from '../stores/mark-kit.ts';
 
 const main = () => screen.getByRole('main', { name: 'Compra' });
 const texts = (root: Element, selector: string) =>
@@ -16,6 +17,8 @@ export const purchaseKit = {
   title: () => main().querySelector('h1')?.textContent,
   // Cada dato con lo que dice.
   facts: () => editing.facts().map(([label, value]) => [label, value]),
+  // La marca chica al lado del comercio.
+  storeMark: () => markOf(main().querySelector('.facts .kv') as Element),
   hint: () => String(main().querySelector('.edit-hint')?.textContent),
   itemsTitle: () => main().querySelector('.items')?.getAttribute('aria-label'),
   items: () => editing.lines(),

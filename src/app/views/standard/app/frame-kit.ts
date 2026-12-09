@@ -2,6 +2,7 @@
 // Más, como los ve y los toca la persona.
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
+import { markOf, textWithoutMark } from '../stores/mark-kit.ts';
 
 const menu = () => screen.getByRole('navigation', { name: 'Menú' });
 
@@ -20,7 +21,16 @@ export const frameKit = {
   offline: () => screen.queryByText(/^Sin conexión ·/)?.textContent ?? null,
   // Una pantalla que no se pudo bajar.
   screenOffline: () => document.querySelector('main.empty p')?.textContent,
-  notice: () => document.querySelector('.toast span')?.textContent ?? null,
+  // El texto del aviso, sin la marca del comercio (que es decorativa).
+  notice: () => {
+    const text = document.querySelector('.toast > span');
+    return text && textWithoutMark(text);
+  },
+  // La marca del comercio en el aviso: el logo o la inicial.
+  noticeMark: () => {
+    const text = document.querySelector('.toast > span') as Element;
+    return text.querySelector('.store-mark') ? markOf(text) : null;
+  },
   // Cuánto dura el aviso, por la barra que se achica: 5000 u 8000.
   noticeMs: () => Number(document.querySelector('.toast-bar')?.className.match(/toast-(\d+)/)?.[1]),
   // El botón del aviso que no es «Deshacer»: «Ver».

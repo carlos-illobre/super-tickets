@@ -175,4 +175,10 @@ describe('los avisos', () => {
     notices.close();
     expect(notices.current.get()).toBeUndefined();
   });
+
+  it('puede llevar algo más para la vista', () => {
+    const notices = createNotices<{ mark: string }>(5000);
+    notices.notify('Guardada', undefined, 8000, { mark: 'D' });
+    expect(notices.current.get()).toMatchObject({ text: 'Guardada', extra: { mark: 'D' } });
+  });
 });

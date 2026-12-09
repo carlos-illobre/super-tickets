@@ -73,7 +73,14 @@ describe('la pantalla Repetido', () => {
     expect(await duplicate(upload, id)).toEqual({
       id,
       read: true,
-      previous: { ...diarco, purchaseId: saved?.id, time: '18:54', productCount: 5 },
+      previous: {
+        ...diarco,
+        purchaseId: saved?.id,
+        time: '18:54',
+        productCount: 5,
+        // stores-R1.6: la marca del comercio de la compra guardada.
+        chain: { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: expect.any(Number) },
+      },
       next: { ...diarco, time: '18:54' },
     });
     await upload.server.close();

@@ -1,7 +1,7 @@
 // Cómo se ve el detalle de una compra (04 · R3.1; maqueta 3), sin tecnología: los datos del ticket,
 // cada ítem con su renglón y lo pagado, los descuentos y los totales, ya escritos y con su lugar
 // para corregirlos.
-import type { PurchaseDetail, PurchaseItem } from '@supermercado/shared/contracts/purchases';
+import type { Chain, PurchaseDetail, PurchaseItem } from '@supermercado/shared/contracts/purchases';
 import {
   formatDate,
   formatDiscount,
@@ -15,8 +15,9 @@ import type { FieldName } from '../receipt-upload/index.ts';
 import { texts } from './texts.ts';
 
 export type Fact = { label: string; value: string };
-// Un dato suelto, que se toca para corregirlo (R4.1).
-export type FieldFact = Fact & { field: 'store' | FieldName };
+// Un dato suelto, que se toca para corregirlo (R4.1). El comercio lleva su marca chica al lado
+// (05 · R1.6).
+export type FieldFact = Fact & { field: 'store' | FieldName; mark?: Chain };
 export type DiscountLine = { name: string; amount: string };
 
 export type ItemView = {
@@ -93,7 +94,7 @@ export function purchaseView(detail: PurchaseDetail, today: string): PurchaseVie
   return {
     title: `${detail.store.name} · ${formatListDate(detail.date, today)}`,
     facts: [
-      { field: 'store', label: texts.store, value: detail.store.name },
+      { field: 'store', label: texts.store, value: detail.store.name, mark: detail.store },
       { field: 'branch', label: texts.branch, value: detail.branch ?? texts.noBranch },
       { field: 'date', label: texts.date, value: formatDate(detail.date) },
       {

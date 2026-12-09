@@ -4,7 +4,7 @@
 import type { Notice } from '@carlos-illobre/app-kit/notices';
 import { useStore } from '@carlos-illobre/app-kit/store';
 import { api } from '../platform/api.ts';
-import { notices } from '../platform/notices.ts';
+import { type NoticeMark, notices } from '../platform/notices.ts';
 import { paths, router } from '../platform/router.ts';
 import { offlineText } from './connection.ts';
 import './lock.ts';
@@ -50,7 +50,7 @@ export type ShellModel = {
   back(): void;
   // «Sin conexión · Última actualización: hoy 10:45», o nada con conexión.
   offline: string | undefined;
-  notice: Notice | undefined;
+  notice: Notice<NoticeMark> | undefined;
   // Tocar el botón del aviso («Deshacer»).
   act(): void;
 };

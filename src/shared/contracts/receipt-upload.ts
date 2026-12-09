@@ -5,6 +5,7 @@ import * as z from 'zod/mini';
 import { maxQrTextLength } from '../fiscal-qr/index.ts';
 import { missingFields, reviewReasonCodes } from '../receipt/review.ts';
 import { limitedCents, limitedDiscount, limitedQuantity, limitedText } from './index.ts';
+import { chain } from './purchases.ts';
 import { flagReason, readingSteps } from './receipt-reader.ts';
 
 // Hasta 20 fotos por ticket, de hasta 2 MB cada una (03 · R1.3).
@@ -83,6 +84,8 @@ export const savedNotice = z.object({
   purchaseId: z.string(),
   summary: z.object({
     storeName: z.string(),
+    // La cadena, con su logo o su inicial al lado del nombre (05 · R1.6).
+    chain,
     // `YYYY-MM-DD`
     date: z.string(),
     totalCents: z.number(),
@@ -219,6 +222,8 @@ export const duplicateResponse = z.object({
   previous: z.nullable(
     z.extend(duplicateSide, {
       purchaseId: z.string(),
+      // Su cadena, con su logo o su inicial (05 · R1.6).
+      chain,
       date: z.string(),
       totalCents: z.number(),
       productCount: z.number(),

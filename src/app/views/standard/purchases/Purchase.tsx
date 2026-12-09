@@ -16,6 +16,7 @@ import { StorePicker } from '../receipt-upload/StorePicker.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { ImageViewer } from '../ui/ImageViewer.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
+import { StoreMark } from '../ui/StoreMark.tsx';
 import '../settings/Settings.css';
 import '../ui/Button.css';
 import '../ui/List.css';
@@ -117,3 +118,9 @@ export function Purchase({ shell }: { shell: ShellModel }) {
     </main>
   );
 }
+
+// La marca chica del comercio para el aviso «Guardada…» (05 · R1.6): el aviso la toma de acá, la
+// pantalla que abre su «Ver», para no sumarle peso al arranque (ADR-005).
+export const SmallMark = ({ mark }: { mark: Parameters<typeof StoreMark>[0] }) => (
+  <StoreMark {...mark} small />
+);

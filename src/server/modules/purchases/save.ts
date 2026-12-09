@@ -7,7 +7,7 @@ import type { ReceiptItem } from '@supermercado/shared/receipt';
 import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
-import { chainOf, type Stores } from '../stores/index.ts';
+import { type Chain, chainOf, type Stores } from '../stores/index.ts';
 import { type Db, findDuplicate, insertPurchase, lockSaving, type ReceiptCopy } from './data.ts';
 import { dropPurchase } from './remove.ts';
 import { itemDiscounts, notBalancedBy, purchaseOf } from './rules.ts';
@@ -29,6 +29,8 @@ export type SaveInput = {
 // Lo que dice el aviso «Guardada…» (03 · R2.3).
 export type SavedSummary = {
   storeName: string;
+  // La cadena, con su logo o su inicial (05 · R1.6).
+  chain: Chain;
   date: string;
   totalCents: number;
   productCount: number;
@@ -62,6 +64,18 @@ const itemRecords = (items: ReceiptItem[], productIds: string[], clock: Clock) =
     amountCents: item.amountCents as number,
     discounts: itemDiscounts(item),
   }));
+
+// El nombre y la marca del comercio para el aviso de guardado (05 · R1.6, R1.7).
+async function chainSummary(
+  trx: Transaction<unknown>,
+  storeId: string,
+  tradeName: string | null,
+  deps: SaveDeps,
+) {
+  const store = (await deps.stores.summaries([storeId], trx)).get(storeId);
+  const chain = chainOf(store as NonNullable<typeof store>, tradeName);
+  return { storeName: chain.name, chain };
+}
 
 export async function writePurchase(trx: Transaction<unknown>, input: SaveInput, deps: SaveDeps) {
   const db = trx as unknown as Db;
@@ -98,9 +112,8 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
   });
   // Primero la nueva y después la anterior: lo que comparten sigue con compras; lo demás se marca.
   const replaced = input.replaces !== null && (await dropPurchase(trx, input.replaces, deps));
-  const store = (await deps.stores.summaries([storeId], trx)).get(storeId);
   const summary: SavedSummary = {
-    storeName: chainOf(store as NonNullable<typeof store>, read.store.tradeName).name,
+    ...(await chainSummary(trx, storeId, read.store.tradeName, deps)),
     date: key.date,
     totalCents: key.totalCents,
     productCount: checked.items.length,

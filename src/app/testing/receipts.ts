@@ -40,6 +40,7 @@ export const savedNotice = (change: Partial<SavedNotice> = {}): SavedNotice => (
   purchaseId: 'p1',
   summary: {
     storeName: 'Diarco Barrio',
+    chain: { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: 3 },
     date: '2026-12-06',
     totalCents: 7_708_215,
     productCount: 5,

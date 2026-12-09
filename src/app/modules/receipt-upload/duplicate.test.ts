@@ -49,10 +49,11 @@ const side = {
   receiptNumber: '02809-00202637',
   totalCents: 7_708_215,
 };
+const diarco = { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: 3 } as const;
 const answer = (change: Partial<DuplicateResponse> = {}): DuplicateResponse => ({
   id: 'r1',
   read: true,
-  previous: { ...side, purchaseId: 'p1', productCount: 5 },
+  previous: { ...side, purchaseId: 'p1', chain: diarco, productCount: 5 },
   next: { ...side, totalCents: 7_583_215 },
   ...change,
 });
@@ -88,6 +89,22 @@ describe('la pantalla Repetido', () => {
       ['Total', '$ 77.082,15', '$ 75.832,15', 'dif'],
     ]);
     expect(duplicateKit.hints()).toHaveLength(1);
+    // stores-R1.6: el logo chico al lado del comercio, de los dos lados.
+    expect(duplicateKit.marks()).toEqual(['logo diarco', 'logo diarco']);
+  });
+
+  it('stores-R1.6: un comercio sin logo, con su inicial; el ticket nuevo de otro nombre, sin marca', async () => {
+    const coto = { name: 'Coto', logo: null, initial: 'C', color: 2 };
+    await openDuplicate([
+      200,
+      answer({
+        previous: { ...side, store: 'Coto', purchaseId: 'p1', chain: coto, productCount: 5 },
+        next: { ...side, store: 'COTO CICSA' },
+      }),
+    ]);
+    await ready();
+    expect(duplicateKit.rows()[0]).toEqual(['Comercio', 'Coto', 'COTO CICSA', 'dif']);
+    expect(duplicateKit.marks()).toEqual(['C', null]);
   });
 
   it('receipt-upload-E24: uno reconocido por el QR dice que no se paga la lectura y lo que no se leyó', async () => {
@@ -103,7 +120,7 @@ describe('la pantalla Repetido', () => {
           store: null,
           totalCents: null,
         },
-        previous: { ...side, purchaseId: 'p1', productCount: 1 },
+        previous: { ...side, purchaseId: 'p1', chain: diarco, productCount: 1 },
       }),
     ]);
     await ready();
@@ -115,6 +132,7 @@ describe('la pantalla Repetido', () => {
       ['Comprobante', '02809-00202637', 'sin número', 'dif'],
       ['Total', '$ 77.082,15', 'todavía sin leer', 'na'],
     ]);
+    expect(duplicateKit.marks()).toEqual(['logo diarco', null]);
     expect(duplicateKit.hints()[0]).toBe(
       'Se reconoció por el QR, antes de leerlo: esta lectura no se paga.',
     );
@@ -130,6 +148,7 @@ describe('la pantalla Repetido', () => {
     expect(duplicateKit.rows()[1]).toEqual(['Sucursal', '—', 'sin sucursal', 'dif']);
     expect(duplicateKit.rows()[2]).toEqual(['Fecha', '—', '06/12/2026 · —', 'dif']);
     expect(duplicateKit.canSeePrevious()).toBe(false);
+    expect(duplicateKit.marks()).toEqual([null, null]);
   });
 
   it('el ticket nuevo leído sin fecha dice que no se leyó', async () => {
@@ -213,6 +232,7 @@ describe('elegir', () => {
     await waitFor(() => expect(pendingKit.titles()).toHaveLength(1));
     server.goOffline();
     await pendingKit.open();
+    await screen.findByRole('main', { name: 'Ticket repetido' });
     expect(server.asked()).not.toContain(`GET ${base}/duplicate`);
     server.goOnline();
     await ready();

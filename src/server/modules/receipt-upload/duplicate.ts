@@ -37,6 +37,7 @@ async function duplicateTicket(c: Context, ctx: UploadContext) {
 const previousOf = (detail: PurchaseDetail) => ({
   purchaseId: detail.id,
   store: detail.store.name,
+  chain: detail.store,
   branch: detail.branch,
   date: detail.date,
   time: detail.time,

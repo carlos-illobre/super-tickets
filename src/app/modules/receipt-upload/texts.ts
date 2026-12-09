@@ -102,10 +102,11 @@ export const texts = {
   discardQuestion: '¿Descartar este ticket?',
   discardDetail: 'Se borra la foto y no se guarda nada.',
   discardCancel: 'Cancelar',
-  // El aviso de lo que se guardó solo (R2.3, R2.6).
+  // El aviso de lo que se guardó solo (R2.3, R2.6); la marca del comercio va después de «Guardada: ».
+  savedLead: 'Guardada: ',
   saved: (summary: SavedNotice['summary'], today: string) =>
     [
-      `Guardada: ${summary.storeName}`,
+      `${texts.savedLead}${summary.storeName}`,
       formatListDate(summary.date, today),
       formatMoney(summary.totalCents),
       products(summary.productCount),

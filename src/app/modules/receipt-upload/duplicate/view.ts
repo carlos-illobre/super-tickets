@@ -1,5 +1,8 @@
 // Lo que muestra la pantalla Repetido (03 · pantalla 4, R5.3; maqueta 3), sin tecnología: la compra
-// guardada y el ticket nuevo lado a lado, con lo que difiere marcado y lo que todavía no se leyó.
+// guardada y el ticket nuevo lado a lado, con lo que difiere marcado y lo que todavía no se leyó. El
+// comercio lleva su marca chica (05 · R1.6): la de la compra guardada y, en el ticket nuevo, la misma
+// si dice el mismo comercio (todavía no es una compra: no tiene la suya).
+import type { Chain } from '@supermercado/shared/contracts/purchases';
 import type { DuplicateResponse } from '@supermercado/shared/contracts/receipt-upload';
 import { formatDate, formatListDate, formatMoney, formatTime } from '@supermercado/shared/format';
 import { duplicateTexts as texts } from './texts.ts';
@@ -19,6 +22,8 @@ export type DuplicateView = {
   // «Diarco Barrio · 06/12 · $ 77.082,15», o que la guardada ya no está.
   summary: string;
   rows: DuplicateRow[];
+  // Las marcas del comercio (la primera fila), de cada lado.
+  marks: { previous: Chain | null; next: Chain | null };
   // «Ver la anterior · 5 productos», si está.
   seePrevious: string | null;
   byQr: boolean;
@@ -76,6 +81,10 @@ export function duplicateView(response: DuplicateResponse, today: string): Dupli
             formatMoney(previous.totalCents),
           ].join(' · '),
     rows,
+    marks: {
+      previous: previous?.chain ?? null,
+      next: previous !== null && next.store === previous.store ? previous.chain : null,
+    },
     seePrevious: previous === null ? null : texts.seePrevious(previous.productCount),
     byQr: !read,
   };

@@ -225,8 +225,9 @@ Carlos, copiado tal cual dentro del archivo (con su versión y su licencia, 0BSD
 ### Los comercios, con logo o inicial
 
 En Compras y en Comercios, cada comercio lleva un círculo de 40 px. **Carrefour, Disco y Diarco** van
-con su logo, sobre blanco en los dos temas; los demás, con un color propio y su inicial. Los originales
-y de dónde salieron están en [`mockups/logos`](mockups/logos/README.md).
+con su logo, sobre blanco en los dos temas; los demás, con un color propio y su inicial. En el detalle
+de la compra, en el aviso «Guardada…» y en el repetido, el mismo círculo va chico (22 px), al lado del
+nombre del comercio. Los originales y de dónde salieron están en [`mockups/logos`](mockups/logos/README.md).
 
 ### Lo que cambia en las pantallas
 
