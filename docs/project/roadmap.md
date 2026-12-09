@@ -75,7 +75,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | Entrega | Qué prueba Carlos en el celular | Tareas | Estado |
 |---|---|---|---|
 | E1 · La base | Abre la dirección de la aplicación, la instala y cambia el tema | T001–T008 | Programada: falta desplegar y que Carlos la pruebe |
-| E2 · Entrar | Entra con Google, habilita la huella, la usa, sale; el candado de 5 minutos; quita la huella; todo con el estilo de la maqueta 3 | T009–T016, T075 | Pendiente |
+| E2 · Entrar | Entra con Google, habilita la huella, la usa, sale; el candado de 5 minutos; quita la huella; todo con el estilo de la maqueta 3 | T009–T016, T075 | Programada: falta que Carlos cree el cliente de Google ([deploy](../operations/deploy.md), §6), desplegar y que la pruebe |
 | E3 · Sacar el ticket y leerlo | Saca las fotos del ticket de Diarco, ve los tres pasos y lo que costó la lectura; prueba sin saldo y sin conexión | T017–T027 | Pendiente |
 | E4 · Guardar solo | El ticket de Diarco se guarda solo, aparece «Guardada…», ve la compra y su copia | T028–T034 | Pendiente |
 | E5 · Revisar | Un ticket que no cierra queda para revisar; lo corrige, lo deja para después, lo guarda o lo descarta | T035–T039 | Pendiente |
