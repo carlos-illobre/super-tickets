@@ -7,6 +7,10 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo confirmado
 
+- **Cada compra muestra el nombre y el logo de la cadena impresa en su ticket,** aunque el comercio
+  sea uno por CUIT: Jumbo, Disco y Vea son un solo comercio, y solo las compras de Disco llevan el
+  logo de Disco (R1.7). Los CUIT de los logos: Carrefour (INC S.A.) 30-68731043-4, Disco (Jumbo Retail
+  Argentina S.A.) 30-70877296-4, Diarco 30-60737179-9.
 - **Carrefour, Disco y Diarco se muestran con su logo,** asociado por CUIT; todos los demás, con un
   círculo de color con su inicial, siempre del mismo color (R1.6).
 - **Al unir sucursales** se elige el nombre que queda y se dice la consecuencia antes de confirmar
@@ -19,6 +23,8 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Propuesto, a confirmar
 
+- Cambiarle el nombre a un comercio cambia cómo se muestran las compras de la cadena que le dio ese
+  nombre; las de otras cadenas del mismo CUIT siguen con el suyo (R1.7).
 - La sucursal se reconoce por su número o, sin número, por su dirección; sin local en el ticket,
   «sin sucursal» (R2.2, R2.3).
 - Un ticket sin CUIT pasa por revisión, y ahí se elige el comercio o se crea uno por su nombre
@@ -29,9 +35,11 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
   (R1.5, R2.6).
 - Una pantalla Comercios, en Más, para cambiar nombres y unir sucursales.
 
+## Lo que no se hace y por qué
+
+- **El gasto de Jumbo, Disco y Vea sale sumado:** comparten CUIT y son un solo comercio (R1.1); cada
+  compra muestra su cadena (R1.7), pero no se separan por cadena.
+
 ## Lo que falta decidir
 
-- **Jumbo, Disco y Vea comparten CUIT** (Jumbo Retail Argentina S.A., 30-70877296-4): como un comercio
-  es su CUIT (R1.1), serían un solo comercio, y el logo de Disco saldría también en Jumbo y Vea. Los
-  CUIT de los logos: Carrefour (INC S.A.) 30-68731043-4, Disco 30-70877296-4, Diarco 30-60737179-9.
-  Pregunta abierta a Carlos.
+Nada.

@@ -17,7 +17,8 @@ compras tiene y la fecha de la última.
 
 **Muestra:**
 
-- Su logo o su inicial (R1.6), su nombre y su CUIT (o «Sin CUIT»).
+- Su logo o su inicial (R1.6), su nombre y su CUIT (o «Sin CUIT»); si tiene varias cadenas, sus
+  nombres debajo (R1.7).
 - Sus sucursales, cada una con cuántas compras tiene y la fecha de la última; y, si hay, cuántas
   compras están «sin sucursal».
 

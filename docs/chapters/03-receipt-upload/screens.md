@@ -52,7 +52,8 @@ pide confirmación (R2.8).
   actualiza con cada corrección (R4.2, R4.3).
 - Debajo, las etiquetas de lo que hay que mirar («1 dato dudoso», «Fecha a verificar», «Falta la
   sucursal»…); tocar una lleva a ese dato (R4.2).
-- El comercio, la sucursal, la fecha y la hora, el número de comprobante y el total, con lo marcado
+- El comercio (con la cadena impresa en el ticket y su logo o su inicial, 05 · R1.6, R1.7), la
+  sucursal, la fecha y la hora, el número de comprobante y el total, con lo marcado
   resaltado y lo que corrigió el QR señalado «según el QR».
 - Los renglones: el nombre propuesto, la descripción del ticket, el código, la cantidad o el peso, el
   precio unitario, el importe y los descuentos, con lo marcado resaltado.
@@ -73,7 +74,8 @@ fecha».
 
 ## 4. Ticket repetido
 
-**Muestra:** «Ya cargaste este ticket» y, lado a lado, la compra guardada y el ticket nuevo: comercio,
+**Muestra:** «Ya cargaste este ticket» y, lado a lado, la compra guardada y el ticket nuevo: comercio (con su cadena y su logo o su inicial,
+05 · R1.7),
 sucursal, fecha, número de comprobante y total (R5.3).
 
 **Se puede:** «Ver la anterior» (abre la compra, 04 · pantalla 2), «Reemplazar» (R5.4) o «Descartar

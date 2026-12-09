@@ -9,7 +9,7 @@ maqueta aprobada, la [maqueta 2](../../design/mockups/v2/index.html). Las reglas
 **Muestra:**
 
 - El mes, con cuántas compras y su total (R2.2), y «anterior» y «siguiente» (R2.3).
-- Las compras del mes, la más nueva arriba, cada una con su comercio (con su logo o su inicial, 05 · R1.6), su sucursal, la fecha, el total
+- Las compras del mes, la más nueva arriba, cada una con la cadena impresa en su ticket y su logo o su inicial (05 · R1.6, R1.7), su sucursal, la fecha, el total
   y la marca «no cierra por $ X» si la tiene (R2.1).
 
 **Se puede:** cambiar de mes; tocar una compra para ver su detalle (pantalla 2).
@@ -21,7 +21,7 @@ compras: «No hay compras en <mes>».
 
 **Muestra:**
 
-- El comercio con su logo o su inicial (05 · R1.6), la sucursal, la fecha y la hora, y el número de
+- La cadena impresa en el ticket, con su logo o su inicial (05 · R1.6, R1.7), la sucursal, la fecha y la hora, y el número de
   comprobante.
 - Los ítems: el nombre del producto y, debajo, la descripción del ticket; la cantidad o el peso, el
   precio unitario, el importe, cada descuento con su nombre y lo pagado (R3.1). Los renglones

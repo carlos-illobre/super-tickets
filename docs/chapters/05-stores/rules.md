@@ -5,6 +5,9 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
 
 **Lo que no está acá, y por qué:**
 
+- **El gasto de Jumbo, Disco y Vea no se separa por cadena:** son un solo comercio por su CUIT
+  (R1.1); cada compra muestra su cadena (R1.7), pero si algún día se suma el gasto por comercio, el
+  de las tres sale junto.
 - **No se unen comercios a mano:** el CUIT ya junta todas las sucursales y formatos de una misma
   empresa (R1.1).
 - **No se dan de alta comercios a mano,** salvo uno sin CUIT al revisar un ticket (R1.4): se crean
@@ -27,11 +30,17 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
   leído, después de corregir la compra).
 
 - **R1.6** **Carrefour, Disco y Diarco se muestran con su logo:** la aplicación trae solo esos tres
-  y los asocia por CUIT. Todos los demás comercios (Coto, el chino del barrio, la verdulería, uno sin
-  CUIT) se muestran con un círculo de color con su inicial, siempre del mismo color para el mismo
-  comercio. Cambiarle el nombre no le
-  cambia el logo. Vale en las listas de Compras y de Comercios, en el detalle de la compra y del
-  comercio, en el aviso de guardado (03 · R2.3) y en el repetido (03 · R5.3).
+  y los reconoce por el CUIT y por la cadena impresa en el ticket (Diarco, también Diarco Barrio).
+  Todos los demás (Coto, el chino del barrio, la verdulería, uno sin CUIT) se muestran con un círculo
+  de color con su inicial, siempre del mismo color para la misma cadena. Cambiarle el nombre a un
+  comercio no le cambia el logo. Vale en las listas de Compras y de Comercios, en el detalle de la
+  compra y del comercio, en el aviso de guardado (03 · R2.3) y en el repetido (03 · R5.3).
+- **R1.7** **Cada compra muestra la cadena impresa en su ticket,** aunque su comercio sea uno solo por
+  el CUIT (R1.1). Jumbo, Disco y Vea son de la misma empresa (CUIT 30-70877296-4) y son un solo
+  comercio, pero una compra en Jumbo dice «Jumbo», con su inicial; una en Disco dice «Disco», con el
+  logo de Disco; una en Vea dice «Vea», con su inicial. Cambiarle el nombre al comercio (R1.3) cambia
+  cómo se muestran las compras de la cadena que le dio ese nombre (R1.2); las de las otras cadenas
+  siguen con el suyo. En Comercios, el comercio muestra sus cadenas debajo de su nombre.
 
 ## 2. La sucursal
 
@@ -93,3 +102,9 @@ supermercados: un mayorista, el autoservicio del barrio, una farmacia, una compr
   tiene el mismo color.
 - **E17** **Dado** el comercio de Diarco con su logo, **cuando** Carlos lo renombra «Mi mayorista»,
   **entonces** sigue con el logo de Diarco.
+- **E19** **Dado** una compra en Disco, **cuando** se guarda, **entonces** dice «Disco» con el logo de
+  Disco en Compras, en el detalle y en el aviso de guardado.
+- **E20** **Dado** una compra en Jumbo, **cuando** se guarda, **entonces** dice «Jumbo» con un círculo
+  con la «J», no con el logo de Disco.
+- **E21** **Dado** las compras de E19 y E20, **cuando** Carlos abre Comercios, **entonces** hay un solo
+  comercio, con el CUIT 30-70877296-4, sus dos compras y sus cadenas «Disco» y «Jumbo».
