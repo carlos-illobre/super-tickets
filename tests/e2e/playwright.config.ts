@@ -1,6 +1,6 @@
 // Las pruebas de punta a punta (ADR-006): no van en pnpm check, se corren antes de cerrar cada
-// entrega. Por ahora, la de humo: la aplicación armada con Vite, servida tal cual la sirve el Caddy,
-// en un celular. El navegador puede venir de la instalación de Playwright o de PLAYWRIGHT_CHROMIUM
+// entrega: la aplicación armada con Vite, servida tal cual la sirve el Caddy, en un celular, con el
+// servidor de verdad y un Google de prueba. El navegador puede venir de la instalación de Playwright o de PLAYWRIGHT_CHROMIUM
 // (las máquinas que ya tienen uno).
 import { defineConfig, devices } from '@playwright/test';
 
@@ -16,11 +16,21 @@ export default defineConfig({
     serviceWorkers: 'block',
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
-  webServer: {
-    command:
-      'pnpm --filter @supermercado/app build && pnpm --filter @supermercado/app preview --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: false,
-    cwd: '../..',
-  },
+  // La aplicación armada, que manda /api al servidor (vite.config.ts), y el servidor de las pruebas de
+  // punta a punta, con su Google de prueba.
+  webServer: [
+    {
+      command:
+        'pnpm --filter @supermercado/app build && pnpm --filter @supermercado/app preview --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: false,
+      cwd: '../..',
+    },
+    {
+      command: 'node src/server/testing/e2e.ts',
+      url: 'http://127.0.0.1:3000/api/health',
+      reuseExistingServer: false,
+      cwd: '../..',
+    },
+  ],
 });

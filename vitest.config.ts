@@ -37,6 +37,8 @@ export default defineConfig({
         'src/app/sw.ts',
         // Solo arranca el marco del botón de Google; lo que hace está en packages/sign-in, con pruebas.
         'src/app/google-button.ts',
+        // Solo arranca el servidor de las pruebas de punta a punta, con un Google de prueba.
+        'src/server/testing/e2e.ts',
         // Solo elige el control de pnpm check y sale con su resultado; los controles se prueban.
         'tools/cli.ts',
         '**/*.config.ts',

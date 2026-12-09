@@ -1,24 +1,11 @@
 // La prueba de humo (T003): la aplicación armada abre en el celular con las cabeceras del Caddy de
 // verdad (deploy/Caddyfile) y el selector de día y noche cambia el tema. Aparte, que la política de
-// contenido no bloquee nada: hoy bloquea los estilos en línea con que <selector-nocturno> ubica sus
-// estrellas y cráteres; esa prueba está marcada como falla conocida hasta que Carlos decida cómo se
-// resuelve (cambiar el componente o sumar sus estilos a la política), y avisa sola cuando se arregle.
-import { readFileSync } from 'node:fs';
+// contenido no bloquee nada, ni en la página ni en el marco del botón de Google.
 import { expect, test } from '@playwright/test';
-
-// La política de contenido de las páginas, leída del Caddyfile: si cambia allá, la prueba la sigue.
-const caddyfile = readFileSync(new URL('../../deploy/Caddyfile', import.meta.url), 'utf8');
-const policy = /Content-Security-Policy "(default-src 'self'[^"]*)"/.exec(caddyfile)?.[1];
+import { prepare } from './browser.ts';
 
 test.beforeEach(async ({ context }) => {
-  expect(policy).toBeDefined();
-  await context.route('**/*', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), 'content-security-policy': policy as string },
-    });
-  });
+  await prepare(context);
 });
 
 test('abre con el tema del sistema y el selector lo cambia', async ({ page }) => {

@@ -1,0 +1,42 @@
+// El servidor de las pruebas de punta a punta (ADR-006): el de verdad, con la base en memoria y un
+// Google de prueba en lugar del de verdad. Al lado, en otro puerto, ese Google firma el pase de la
+// cuenta y el nonce que la prueba le pida, como lo haría el botón de Google. Queda fuera de la
+// cobertura: solo arranca; lo que arma se prueba con el servidor de prueba.
+import { inMemoryAudit } from '@carlos-illobre/audit';
+import { createTestGoogle } from '@carlos-illobre/sign-in/testing';
+import { inMemoryUrl } from '@carlos-illobre/storage';
+import { serve } from '@hono/node-server';
+import { createServer } from '../app.ts';
+import { createModules } from '../modules.ts';
+import type { Config } from '../platform/config.ts';
+
+export const e2eConfig: Config = {
+  VERSION: 'e2e',
+  PORT: 3000,
+  PUBLIC_ORIGIN: 'http://localhost:4173',
+  DATABASE_URL: inMemoryUrl,
+  TRUSTED_PROXY: '127.0.0.1',
+  AUDIT_PATH: inMemoryAudit,
+  GOOGLE_CLIENT_ID: 'cliente-e2e',
+  OWNER_GOOGLE_EMAIL: 'carlos@example.com',
+};
+export const e2eGooglePort = 3001;
+
+const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
+const { http } = await createServer(
+  e2eConfig,
+  createModules({ signIn: { googleKeys: google.keys } }),
+);
+serve({ fetch: http.fetch, port: e2eConfig.PORT, hostname: '127.0.0.1' });
+
+// GET /credential?email=…&nonce=…: el pase de esa cuenta para ese nonce.
+serve({
+  port: e2eGooglePort,
+  hostname: '127.0.0.1',
+  async fetch(request) {
+    const url = new URL(request.url);
+    const email = url.searchParams.get('email') ?? '';
+    const nonce = url.searchParams.get('nonce') ?? '';
+    return new Response(await google.credential({ sub: `sub-${email}`, email, nonce }));
+  },
+});
