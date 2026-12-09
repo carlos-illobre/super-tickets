@@ -163,7 +163,7 @@ export const allStores = (db: Db) =>
 export const storesById = (db: Db, ids: readonly string[]) =>
   db
     .selectFrom('stores.stores')
-    .select(['id', 'name', 'read_name'])
+    .select(['id', 'name', 'read_name', 'tax_id'])
     .where('id', 'in', ids)
     .execute();
 

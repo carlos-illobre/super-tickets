@@ -1,7 +1,7 @@
 // Cómo se ve la lista de las compras de un mes (04 · pantalla 1, R2; maqueta 3), sin tecnología: el
 // mes con cuántas compras y su total, si se puede ir al anterior o al siguiente, y cada compra con su
 // cadena, su sucursal, la marca «no cierra», el total y cuándo.
-import type { PurchasesMonth } from '@supermercado/shared/contracts/purchases';
+import type { Chain, PurchasesMonth } from '@supermercado/shared/contracts/purchases';
 import {
   formatListDate,
   formatMoney,
@@ -14,9 +14,8 @@ import { texts } from './texts.ts';
 export type PurchaseRowView = {
   id: string;
   store: string;
-  initial: string;
-  // Uno de los 8 colores de la paleta (05 · R1.6).
-  color: number;
+  // Su logo o su inicial, en uno de los 8 colores de la paleta (05 · R1.6).
+  mark: Chain;
   branch: string;
   notBalanced: string | null;
   total: string;
@@ -46,8 +45,7 @@ export function monthView(data: PurchasesMonth): MonthView {
     rows: data.purchases.map((purchase) => ({
       id: purchase.id,
       store: purchase.store.name,
-      initial: purchase.store.initial,
-      color: purchase.store.color,
+      mark: purchase.store,
       branch: purchase.branch ?? texts.noBranch,
       notBalanced:
         purchase.notBalancedByCents === null

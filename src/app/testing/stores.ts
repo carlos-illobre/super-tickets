@@ -4,7 +4,7 @@ import type { StoreDetail, StoreRow } from '@supermercado/shared/contracts/store
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';
 
-const diarcoMark = { name: 'Diarco Barrio', initial: 'D', color: 3 };
+const diarcoMark = { name: 'Diarco Barrio', logo: null, initial: 'D', color: 3 };
 
 export const diarcoRow = (change: Partial<StoreRow> = {}): StoreRow => ({
   id: 'diarco',
@@ -18,7 +18,7 @@ export const diarcoRow = (change: Partial<StoreRow> = {}): StoreRow => ({
 export const cotoRow = (change: Partial<StoreRow> = {}): StoreRow => ({
   id: 'coto',
   name: 'Coto',
-  mark: { name: 'Coto', initial: 'C', color: 1 },
+  mark: { name: 'Coto', logo: null, initial: 'C', color: 1 },
   purchaseCount: 1,
   lastPurchaseDate: '2026-11-20',
   ...change,

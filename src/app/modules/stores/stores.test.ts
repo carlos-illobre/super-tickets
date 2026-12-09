@@ -18,6 +18,25 @@ describe('Comercios', () => {
     ]);
   });
 
+  it('stores-E17: Diarco renombrado «Mi mayorista» sigue con el logo de Diarco, en la lista y en su detalle', async () => {
+    const logo = { name: 'Mi mayorista', logo: 'diarco' as const, initial: 'M', color: 3 };
+    await openStores({
+      'GET /api/stores': [
+        200,
+        { today: '2026-12-08', stores: [diarcoRow({ name: 'Mi mayorista', mark: logo })] },
+      ],
+      'GET /api/stores/diarco': [
+        200,
+        diarcoDetail({ store: { ...diarcoDetail().store, name: 'Mi mayorista', mark: logo } }),
+      ],
+    });
+    await waitFor(() => expect(storesKit.rows()).toHaveLength(1));
+    expect(storesKit.rows()[0]?.[0]).toBe('logo diarco');
+    await storesKit.open('Mi mayorista');
+    await waitFor(() => expect(storeKit.name()).toBe('Mi mayorista'));
+    expect(storeKit.mark()).toBe('logo diarco');
+  });
+
   it('sin ningún comercio, dice que aparecen solos y ofrece «Cargar ticket»', async () => {
     await openStores({ 'GET /api/stores': [200, { today: '2026-12-08', stores: [] }] });
     await waitFor(() =>
@@ -76,7 +95,7 @@ describe('Un comercio', () => {
             id: 'jumbo',
             name: 'Disco',
             taxId: '30708772964',
-            mark: { name: 'Disco', initial: 'D', color: 5 },
+            mark: { name: 'Disco', logo: null, initial: 'D', color: 5 },
             chains: ['Disco', 'Jumbo'],
             version: 1,
           },

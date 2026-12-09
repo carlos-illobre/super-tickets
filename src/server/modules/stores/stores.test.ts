@@ -40,7 +40,11 @@ describe('crear comercios y sucursales al guardar', () => {
     expect(branches.get(branchId as string)).toBe('383 · Av. San Martín 546');
     expect(await stores.branchNames([])).toEqual(new Map());
     const summaries = await stores.summaries([storeId]);
-    expect(summaries.get(storeId)).toEqual({ name: 'Diarco Barrio', readName: 'Diarco Barrio' });
+    expect(summaries.get(storeId)).toEqual({
+      name: 'Diarco Barrio',
+      readName: 'Diarco Barrio',
+      taxId: '30607371799',
+    });
   });
 
   it('stores-E02: un ticket de un Diarco mayorista con el mismo CUIT va al mismo comercio, con su sucursal', async () => {

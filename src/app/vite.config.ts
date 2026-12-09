@@ -41,6 +41,8 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
     target: 'es2022',
+    // Nada incrustado: la política de contenido no deja imágenes `data:` (los logos, 05 · R1.6).
+    assetsInlineLimit: 0,
     // Los navegadores de hoy ya precargan los módulos: sin el parche, una página menos que bajar.
     modulePreload: { polyfill: false },
     rollupOptions: {

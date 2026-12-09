@@ -19,7 +19,7 @@ const List = ({ model }: { model: StoresModel }) =>
     <div class="list">
       {model.rows.map((row) => (
         <button key={row.id} type="button" class="row" onClick={() => model.open(row.id)}>
-          <StoreMark initial={row.mark.initial} color={row.mark.color} />
+          <StoreMark {...row.mark} />
           <span class="main">
             <b>{row.name}</b>
             <small class="num">{row.detail}</small>

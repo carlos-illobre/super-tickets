@@ -39,14 +39,14 @@ describe('GET /api/stores', () => {
       {
         id: expect.any(String),
         name: 'Coto',
-        mark: { name: 'Coto', initial: 'C', color: expect.any(Number) },
+        mark: { name: 'Coto', logo: null, initial: 'C', color: expect.any(Number) },
         purchaseCount: 1,
         lastPurchaseDate: '2026-10-05',
       },
       {
         id: expect.any(String),
         name: 'Diarco Barrio',
-        mark: { name: 'Diarco Barrio', initial: 'D', color: expect.any(Number) },
+        mark: { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: expect.any(Number) },
         purchaseCount: 2,
         lastPurchaseDate: '2026-12-01',
       },
@@ -72,6 +72,8 @@ describe('GET /api/stores', () => {
     await tools.save(oneLine(milk, { store: { tradeName: 'Jumbo', taxId: jumboRetail } }));
     const { stores: rows } = await list(tools);
     expect(rows.map((each) => [each.name, each.purchaseCount])).toEqual([['Disco', 2]]);
+    // stores-E19: el comercio lo creó la compra de Disco, que lleva su logo.
+    expect(rows[0]?.mark.logo).toBe('disco');
     const detail = await detailOf(tools, 'Disco');
     expect(detail.store.taxId).toBe(jumboRetail);
     expect(detail.store.chains).toEqual(['Disco', 'Jumbo']);

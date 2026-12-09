@@ -38,7 +38,7 @@ import { storesSchema } from './schema.ts';
 
 export type { StoreEvents } from './events.ts';
 export type { BranchStats, PurchaseFacts, StoreStats } from './facts.ts';
-export { type Chain, chainOf, type StoreInput, type StoreSummary } from './rules.ts';
+export { type Chain, chainOf, type Logo, type StoreInput, type StoreSummary } from './rules.ts';
 
 // Al unir dos sucursales, publica «sucursales unidas» (R2.5).
 export type StoresDeps = { facts: PurchaseFacts; events: Events<StoreEvents> };
@@ -105,7 +105,9 @@ export function storesModule(deps: StoresDeps) {
     async summaries(ids, trx) {
       if (ids.length === 0) return new Map();
       const rows = await storesById((trx as Db | undefined) ?? ready().db, ids);
-      return new Map(rows.map((row) => [row.id, { name: row.name, readName: row.read_name }]));
+      return new Map(
+        rows.map((row) => [row.id, { name: row.name, readName: row.read_name, taxId: row.tax_id }]),
+      );
     },
     async branchNames(ids) {
       if (ids.length === 0) return new Map();

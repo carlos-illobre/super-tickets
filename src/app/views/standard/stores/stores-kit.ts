@@ -3,6 +3,7 @@
 import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
 import { nameSheetKit } from '../app/name-sheet-kit.ts';
+import { markOf } from './mark-kit.ts';
 
 const text = (root: Element | null | undefined, selector: string) =>
   root?.querySelector(selector)?.textContent ?? null;
@@ -13,7 +14,7 @@ export const storesKit = {
   // Cada comercio: su marca, su nombre y cuántas compras y la última.
   rows: () =>
     [...storesMain().querySelectorAll('.list .row')].map((row) => [
-      text(row, '.store-mark'),
+      markOf(row),
       text(row, '.main b'),
       text(row, '.main small'),
     ]),
@@ -27,7 +28,7 @@ export const storesKit = {
 export const storeKit = {
   title: () => text(storeMain(), 'h1'),
   // La marca, el nombre y el CUIT.
-  mark: () => text(storeMain(), '.named .store-mark'),
+  mark: () => markOf(storeMain().querySelector('.named') as Element),
   name: () => text(storeMain(), '.named .name > span'),
   taxId: () => text(storeMain(), '.facts .v.num'),
   chains: () => text(storeMain(), '.chains'),

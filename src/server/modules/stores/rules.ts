@@ -12,12 +12,31 @@ export type StoreInput = {
   storeId?: string | null;
 };
 
-// Lo que hace falta para mostrar el comercio de una compra: el nombre que tiene y el de la cadena
-// que lo creó.
-export type StoreSummary = { name: string; readName: string };
+// Lo que hace falta para mostrar el comercio de una compra: el nombre que tiene, el de la cadena
+// que lo creó y su CUIT, que con la cadena decide el logo.
+export type StoreSummary = { name: string; readName: string; taxId: string | null };
 
-// La cadena de una compra: su nombre, su inicial y uno de los 8 colores de la paleta.
-export type Chain = { name: string; initial: string; color: number };
+export type Logo = 'carrefour' | 'disco' | 'diarco';
+
+// La cadena de una compra: su nombre, su logo (si es una de las tres) o su inicial, y uno de los 8
+// colores de la paleta.
+export type Chain = { name: string; logo: Logo | null; initial: string; color: number };
+
+// Las cadenas con logo, por su primera palabra, y el CUIT de su empresa (R1.6): Carrefour (INC
+// S.A.), Disco (Jumbo Retail Argentina S.A., también de Jumbo y Vea) y Diarco.
+const logos: Record<string, { logo: Logo; taxId: string }> = {
+  carrefour: { logo: 'carrefour', taxId: '30687310434' },
+  disco: { logo: 'disco', taxId: '30708772964' },
+  diarco: { logo: 'diarco', taxId: '30607371799' },
+};
+
+// El logo de la cadena impresa (R1.6, R1.7): hace falta que la primera palabra sea la de una de las
+// tres y que el CUIT sea el de su empresa. «Carrefour Market» y «Diarco Barrio» también; Jumbo y Vea,
+// con el CUIT de Disco, no.
+export function logoOf(taxId: string | null, printedChain: string): Logo | null {
+  const known = logos[normalizeText(printedChain).split(' ')[0] as string];
+  return known !== undefined && known.taxId === taxId ? known.logo : null;
+}
 
 const colorCount = 8;
 
@@ -43,13 +62,15 @@ const hash = (text: string) =>
   [...text].reduce((sum, letter) => (sum * 31 + (letter.codePointAt(0) as number)) % 1_000_003, 7);
 
 // La cadena impresa en el ticket (R1.7): si es la que le dio nombre al comercio, con el nombre que
-// tiene ahora; si no, la suya. El color sale de la cadena, así no cambia al renombrar (R1.6).
+// tiene ahora; si no, la suya. El color y el logo salen de la cadena impresa, así no cambian al
+// renombrar (R1.6; E17).
 export function chainOf(store: StoreSummary, tradeName: string | null): Chain {
   const printed = tradeName ?? store.readName;
   const own = normalizeText(printed) === normalizeText(store.readName);
   const name = own ? store.name : printed;
   return {
     name,
+    logo: logoOf(store.taxId, printed),
     initial: normalizeText(name).charAt(0).toUpperCase() || '?',
     color: hash(normalizeText(printed)) % colorCount,
   };

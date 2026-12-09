@@ -5,8 +5,15 @@ import { limitedCents, limitedDiscount, limitedQuantity, limitedText } from './i
 
 const discount = z.object({ name: z.nullable(z.string()), amountCents: z.number() });
 
-// La cadena impresa en el ticket (05 · R1.7), con su inicial y uno de los 8 colores (R1.6).
-export const chain = z.object({ name: z.string(), initial: z.string(), color: z.number() });
+// La cadena impresa en el ticket (05 · R1.7), con su logo si es Carrefour, Disco o Diarco, y si no su
+// inicial, en uno de los 8 colores (R1.6).
+export const logos = ['carrefour', 'disco', 'diarco'] as const;
+export const chain = z.object({
+  name: z.string(),
+  logo: z.nullable(z.enum(logos)),
+  initial: z.string(),
+  color: z.number(),
+});
 export type Chain = z.infer<typeof chain>;
 
 export const purchaseItem = z.object({

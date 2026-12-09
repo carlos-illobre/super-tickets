@@ -22,7 +22,7 @@ const Body = ({ view, model }: { view: StoreView; model: StoreModel }) => (
       <button type="button" class="kv" disabled={!model.canEdit} onClick={model.rename}>
         <span class="k">{texts.name}</span>
         <span class="v named">
-          <StoreMark initial={view.mark.initial} color={view.mark.color} />
+          <StoreMark {...view.mark} />
           <span class="name">
             <span>{view.name}</span>
             {view.chains && <small class="chains">{view.chains}</small>}

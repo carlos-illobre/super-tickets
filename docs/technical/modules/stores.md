@@ -80,7 +80,8 @@ Publica `branches-merged { keepId, removeId }`, dentro de la transacción de uni
   nombre no cambia el logo, que sale de lo impreso. La aplicación pone el archivo de cada clave
   (`views/standard/stores/logos/`): el SVG de Carrefour tal cual y los PNG de la maqueta (10 a 13 KB)
   pasados a WebP de 80 px (el doble del círculo de 40 px), de unos 2 KB cada uno; Vite los sirve como
-  archivos (no incrustados, por la política de contenido) y se bajan recién al mostrarse.
+  archivos (no incrustados, por la política de contenido: `build.assetsInlineLimit: 0`) y se bajan
+  recién al mostrarse. `StoreMark` (`views/standard/ui/`) muestra el logo o la inicial.
 - **El color de la inicial:** uno de 8 colores de la paleta, elegido por un hash de la cadena
   normalizada: siempre el mismo, aunque se renombre el comercio, y distinto para cada cadena del
   mismo CUIT (R1.7).

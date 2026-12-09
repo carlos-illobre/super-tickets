@@ -21,7 +21,7 @@ describe('las compras de un mes', () => {
       purchases: [
         {
           id: purchaseId,
-          store: { name: 'Diarco Barrio', initial: 'D', color: expect.any(Number) },
+          store: { name: 'Diarco Barrio', logo: 'diarco', initial: 'D', color: expect.any(Number) },
           branch: '383 · Av. San Martín 546',
           date: '2026-12-06',
           time: '18:54',

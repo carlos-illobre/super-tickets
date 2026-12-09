@@ -13,7 +13,7 @@ import { purchasesKit } from '../../views/standard/purchases/purchases-kit.ts';
 const diarco = purchaseRowOf();
 const carrefour = purchaseRowOf({
   id: 'p2',
-  store: { name: 'Carrefour', initial: 'C', color: 1 },
+  store: { name: 'Carrefour', logo: null, initial: 'C', color: 1 },
   branch: null,
   date: '2026-12-07',
   time: null,
@@ -38,6 +38,27 @@ async function openPurchases(routes: Routes = {}) {
 }
 
 describe('la lista de las compras', () => {
+  it('stores-E15, E19, E20: Carrefour y Disco con su logo; Jumbo, del mismo CUIT que Disco, con su «J»', async () => {
+    const chain = (name: string, logo: 'carrefour' | 'disco' | null) => ({
+      name,
+      logo,
+      initial: name.charAt(0),
+      color: 2,
+    });
+    await openPurchases({
+      'GET /api/purchases': [
+        200,
+        purchasesMonthOf([
+          purchaseRowOf({ id: 'p1', store: chain('Carrefour', 'carrefour') }),
+          purchaseRowOf({ id: 'p2', store: chain('Disco', 'disco') }),
+          purchaseRowOf({ id: 'p3', store: chain('Jumbo', null) }),
+        ]),
+      ],
+    });
+    await waitFor(() => expect(purchasesKit.rows()).toHaveLength(3));
+    expect(purchasesKit.marks()).toEqual(['logo carrefour', 'logo disco', 'J']);
+  });
+
   it('purchases-E01: el ticket de Diarco en diciembre, con su sucursal, el día, la hora y el total, sin marca', async () => {
     await openPurchases({ 'GET /api/purchases': [200, purchasesMonthOf([diarco])] });
     await waitFor(() => expect(purchasesKit.month()).toBe('Diciembre 2026'));

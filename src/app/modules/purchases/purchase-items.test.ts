@@ -119,7 +119,7 @@ describe('cambiar el comercio', () => {
     ];
     const server = await openPurchase(
       diarcoPurchase({ purchaseDiscounts: [] }),
-      [...saved({ store: { name: 'Otro Mayorista', initial: 'O', color: 1 } })],
+      [...saved({ store: { name: 'Otro Mayorista', logo: null, initial: 'O', color: 1 } })],
       { 'GET /api/stores/choices': [200, { stores }] },
     );
     await purchaseKit.editFact('Comercio');

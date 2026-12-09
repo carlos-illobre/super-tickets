@@ -46,3 +46,23 @@
     background: #ed4b9e;
   }
 }
+
+/* El logo, sobre blanco y con borde, como en la maqueta 3; el de Carrefour, que es un dibujo, con aire. */
+@layer pieces {
+  .store-mark.logo {
+    background: #fff;
+    border: 1px solid var(--line-2);
+    overflow: hidden;
+  }
+
+  .store-mark.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .store-mark.carrefour img {
+    padding: 6px;
+  }
+}

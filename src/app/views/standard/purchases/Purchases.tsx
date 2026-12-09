@@ -20,7 +20,7 @@ import './Purchases.css';
 
 const Row = ({ row, open }: { row: PurchaseRowView; open: (id: string) => void }) => (
   <button type="button" class="row" onClick={() => open(row.id)}>
-    <StoreMark initial={row.initial} color={row.color} />
+    <StoreMark {...row.mark} />
     <span class="main">
       <b>{row.store}</b>
       <small>{row.branch}</small>

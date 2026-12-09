@@ -39,7 +39,7 @@ export async function openProducts(routes: Routes = {}) {
   return server;
 }
 
-const diarco = { name: 'Diarco Barrio', initial: 'D', color: 3 };
+const diarco = { name: 'Diarco Barrio', logo: null, initial: 'D', color: 3 };
 
 // La leche a $ 2.400,00 en noviembre y a $ 2.597,87 en diciembre (06 · E14), con su descuento.
 export const milkDetail = (change: Partial<ProductDetail> = {}): ProductDetail => ({

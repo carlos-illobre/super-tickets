@@ -16,7 +16,11 @@ const byName = <T extends { name: string }>(rows: T[]) =>
 
 type Record = Awaited<ReturnType<typeof shownStores>>[number];
 
-const summaryOf = (record: Record) => ({ name: record.name, readName: record.read_name });
+const summaryOf = (record: Record) => ({
+  name: record.name,
+  readName: record.read_name,
+  taxId: record.tax_id,
+});
 
 export async function storeList(deps: ListDeps, today: LocalDate): Promise<StoreList> {
   const stats = await deps.facts.storeStats(null);
