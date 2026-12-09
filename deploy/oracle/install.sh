@@ -11,7 +11,7 @@
 set -euo pipefail
 
 USER_NAME=supermercado
-DOMAIN=supermercado.duckdns.org
+DOMAIN=super-tickets.duckdns.org
 WEB_PORT=8092
 HERE=$(cd "$(dirname "$0")" && pwd)
 

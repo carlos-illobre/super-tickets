@@ -15,7 +15,7 @@ compartida (ADR-001).
 
 | | **Un buzón gratuito propio, leído por IMAP** | Un servidor SMTP propio en la VM | Cloudflare Email Routing con un Email Worker |
 |---|---|---|---|
-| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@supermercado.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
+| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@super-tickets.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
 | Costo | Cero | Cero | El dominio, unos US$ 10 por año, salvo que Carlos ya tenga uno |
 | Qué hay que abrir | Nada: el servidor se conecta hacia afuera | El puerto 25 de la VM hacia adentro, con su certificado; recibe a todos los robots de spam | Nada en la VM: el Worker le manda el mail al servidor por HTTPS, firmado |
 | Verificar que es de Carlos | DKIM del mail, verificado por el servidor; Gmail además deja su resultado de SPF, DKIM y DMARC | DKIM, SPF y DMARC, verificados por el servidor | Cloudflare verifica SPF y DKIM; el servidor vuelve a verificar DKIM |

@@ -57,7 +57,7 @@ internet desde las funciones.
   le pasa sus dominios con un archivo propio (`/etc/caddy/sitios/supermercado.caddy`), que instala
   un administrador una vez. No abre ningún puerto nuevo hacia adentro: el mail se lee hacia afuera
   (ADR-013).
-- El dominio de DuckDNS: `supermercado.duckdns.org`. La huella queda atada al dominio (WebAuthn): cambiar de dominio después
+- El dominio de DuckDNS: `super-tickets.duckdns.org`. La huella queda atada al dominio (WebAuthn): cambiar de dominio después
   obliga a habilitarla de nuevo.
 - **El despliegue, copiado de Ferrebress** (su ADR-014): en cada subida a `main`, GitHub corre `pnpm
   check`; si pasa, arma las imágenes para ARM, las publica en GitHub Container Registry y manda un

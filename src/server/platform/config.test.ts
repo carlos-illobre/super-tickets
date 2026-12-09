@@ -4,7 +4,7 @@ import { ConfigError, mailboxOf, readConfig } from './config.ts';
 const env = {
   VERSION: 'abc',
   PORT: '3000',
-  PUBLIC_ORIGIN: 'https://supermercado.duckdns.org',
+  PUBLIC_ORIGIN: 'https://super-tickets.duckdns.org',
   DATABASE_URL: 'postgres://u:p@db/supermercado',
   TRUSTED_PROXY: '172.30.0.10',
   AUDIT_PATH: '/data/audit',

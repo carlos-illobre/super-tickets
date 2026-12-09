@@ -12,7 +12,7 @@ entrar a la VM con un usuario administrador (el mismo con el que se instaló Fer
 1. Entrar a [duckdns.org](https://www.duckdns.org) con la cuenta de siempre. Esa cuenta (de Google o de
    GitHub) **tiene que tener la verificación en dos pasos**: quien maneja el dominio maneja la entrada
    a la aplicación.
-2. En «sub domain» escribir `supermercado` y tocar **add domain**.
+2. En «sub domain» escribir `super-tickets` y tocar **add domain**.
 3. En la fila nueva, en «current ip», poner la IP pública de la VM (la misma que tiene el dominio de
    Ferrebress) y tocar **update ip**.
 
@@ -58,7 +58,7 @@ NTFY_TOPIC=<el nombre del paso 2> bash deploy/oracle/install.sh
 - arma el `.env` (genera la contraseña de la base sin mostrarla, pone el dominio y el puerto 8092);
 - arranca el servicio que escucha los avisos, que baja la última versión;
 - suma el dominio al proxy de la máquina (`/etc/caddy/sitios/supermercado.caddy`) y lo recarga;
-- comprueba que `https://supermercado.duckdns.org/api/health` responda con las cabeceras de seguridad.
+- comprueba que `https://super-tickets.duckdns.org/api/health` responda con las cabeceras de seguridad.
 
 La primera vez puede tardar unos minutos (baja las imágenes). Si se corta con ✗, el mensaje dice qué
 falta; se arregla y se vuelve a correr: no pisa lo que ya estaba.
@@ -72,11 +72,11 @@ sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 supermercad
 (elegir un rango que no se pise con los que ya están en `/etc/subuid`).
 
 Al final, anotar la fila de Supermercado en `/etc/caddy/sitios/README.md`:
-`supermercado.duckdns.org → 127.0.0.1:8092, usuario supermercado`.
+`super-tickets.duckdns.org → 127.0.0.1:8092, usuario supermercado`.
 
 ## 5. Probar en el celular
 
-1. Abrir `https://supermercado.duckdns.org` en el celular.
+1. Abrir `https://super-tickets.duckdns.org` en el celular.
 2. Tiene que verse Inicio con el nombre de la aplicación y el selector de día y noche, en el tema del
    celular. Tocar el selector cambia el tema; al volver a abrir, queda el elegido.
 3. Instalarla: en Chrome, menú → **Agregar a la pantalla principal**; en el iPhone, Compartir →
@@ -85,7 +85,7 @@ Al final, anotar la fila de Supermercado en `/etc/caddy/sitios/README.md`:
 ## 6. Entrar con Google
 
 Para entrar hace falta un «cliente OAuth» de Google: le dice a Google que
-`https://supermercado.duckdns.org` puede mostrar el botón «Acceder con Google». Se hace una sola vez,
+`https://super-tickets.duckdns.org` puede mostrar el botón «Acceder con Google». Se hace una sola vez,
 con la cuenta de Google de Carlos. Hasta que estén las dos variables del final, la versión nueva no
 arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermercado-deploy`).
 
@@ -110,7 +110,7 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
    - **Tipo de aplicación:** **Aplicación web**.
    - **Nombre:** `Supermercado web`.
    - **Orígenes autorizados de JavaScript:** **Agregar URI** y escribir exactamente
-     `https://supermercado.duckdns.org` (sin barra al final).
+     `https://super-tickets.duckdns.org` (sin barra al final).
    - **URI de redireccionamiento autorizados:** ninguno, se deja vacío.
    - **Crear**.
 6. Copiar el **ID de cliente** (termina en `.apps.googleusercontent.com`). El «secreto del cliente» no
@@ -137,7 +137,7 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
 
 ### Probar
 
-1. En la computadora, abrir `https://supermercado.duckdns.org`: aparece «Acceder con Google». Entrar
+1. En la computadora, abrir `https://super-tickets.duckdns.org`: aparece «Acceder con Google». Entrar
    con la cuenta de Carlos: se ve Inicio.
 2. En el celular, abrir la misma dirección y entrar con Google: pregunta «¿Usar la huella en este
    celular?». Con **Sí** y la huella, la próxima vez entra con la huella sin pasar por Google.
