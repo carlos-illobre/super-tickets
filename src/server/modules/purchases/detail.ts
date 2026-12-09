@@ -4,7 +4,7 @@ import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';
-import { type Db, purchaseById } from './data.ts';
+import { type Db, purchaseById, purchasesById } from './data.ts';
 import { detailOf } from './rules.ts';
 
 type Deps = { stores: Stores; products: Products; settings: Settings };
@@ -55,5 +55,21 @@ export async function loadDetail(
       copyCount: Number(purchase.copy_count),
     },
     settings.balanceToleranceCents(),
+  );
+}
+
+// La cadena y el total de cada compra, para mostrarlas en otras pantallas (08 · R3.3).
+export async function summariesOf(db: Db, stores: Stores, ids: readonly string[]) {
+  if (ids.length === 0) return new Map<string, { storeName: string; totalCents: number }>();
+  const rows = await purchasesById(db, ids);
+  const storeSummaries = await stores.summaries([...new Set(rows.map((row) => row.store_id))]);
+  return new Map(
+    rows.map((row) => {
+      const store = storeSummaries.get(row.store_id) as Parameters<typeof chainOf>[0];
+      return [
+        row.id,
+        { storeName: chainOf(store, row.trade_name).name, totalCents: row.total_cents },
+      ];
+    }),
   );
 }

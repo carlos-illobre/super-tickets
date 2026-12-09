@@ -49,6 +49,11 @@ export const settingsKit = {
       row.querySelector('small')?.textContent,
       row.querySelector(':scope > b')?.textContent,
     ]),
+  // Una lectura con compra es un botón que la abre (R3.3).
+  canOpenReading: (title: string) =>
+    screen.queryByRole('button', { name: (name) => name.startsWith(title) }) !== null,
+  openReading: (title: string) =>
+    userEvent.click(screen.getByRole('button', { name: (name) => name.startsWith(title) })),
   empty: () => (document.querySelector('.costs-empty') as HTMLElement).textContent,
   previousMonth: () => userEvent.click(screen.getByRole('button', { name: 'Mes anterior' })),
   nextMonth: () => userEvent.click(screen.getByRole('button', { name: 'Mes siguiente' })),

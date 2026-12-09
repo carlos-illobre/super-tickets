@@ -1,8 +1,10 @@
 // Lo que cuesta leer tickets, del lado del servidor (08 · R3; 02 · R1.5): el gasto de cada mes y las
 // lecturas del mes pedido, contadas en la hora de Argentina.
 import type { Kysely } from 'kysely';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { diarcoTranscript } from '../../testing/receipts.ts';
 import { signInServer, signInWithGoogle, type TestServer } from '../../testing/sign-in.ts';
+import { photo, uploadServer } from '../../testing/upload.ts';
 import type { DB } from '../receipt-reader/tables.generated.ts';
 
 const path = '/api/settings/reading-costs';
@@ -60,7 +62,30 @@ describe('lo que cuesta leer tickets', () => {
       costMicroUsd: 4000,
       ending: 'pending-review',
       purchaseId: null,
+      purchase: null,
     });
+  });
+
+  it('settings-E07: una lectura que guardó la compra de Diarco dice su cadena y su total, para abrirla', async () => {
+    const upload = await uploadServer();
+    upload.script.answer({
+      ok: true,
+      transcript: diarcoTranscript,
+      costMicroUsd: 2100,
+      model: 'm',
+    });
+    const id = await upload.reserve(1);
+    await upload.sendPart(id, 1, await photo());
+    await vi.waitFor(async () => expect(await upload.pending()).toEqual([]));
+    const answer = await (await upload.json('GET', `${path}?month=2026-12`)).json();
+    expect(answer.readings).toEqual([
+      expect.objectContaining({
+        ending: 'saved',
+        purchaseId: expect.any(String),
+        purchase: { storeName: 'Diarco Barrio', totalCents: 7_708_215 },
+      }),
+    ]);
+    await upload.server.close();
   });
 
   it('settings-E06: una lectura fallida que el lector cobró aparece con su costo', async () => {

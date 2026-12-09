@@ -1,15 +1,6 @@
 /* Los tickets en curso de la maqueta 3: renglones separados por una línea de puntos, con el ícono
    del estado en un cuadrado (lila leyendo, ámbar para revisar, rosa si falló) y los pasos debajo. */
 @layer screens {
-  h2.sec {
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--accent-ink);
-    margin: 24px 2px 8px;
-  }
-
   .pt {
     padding: 14px;
     display: flex;

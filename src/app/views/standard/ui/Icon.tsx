@@ -30,6 +30,9 @@ const paths = {
   x: ['M6 6l12 12M18 6L6 18'],
   load: ['M12 3a9 9 0 1 0 9 9'],
   dup: ['M9 20h10V7'],
+  img: ['M4 16l4.5-4.5 4 4 2.5-2.5 5 5'],
+  zin: ['M16 16l4.5 4.5M11 8.5v5M8.5 11h5'],
+  zout: ['M16 16l4.5 4.5M8.5 11h5'],
 };
 
 // Lo que no es un trazo: los círculos y rectángulos de algunos íconos.
@@ -47,6 +50,14 @@ const shapes: Partial<Record<IconName, JSX.Element>> = {
   mail: <rect x="3" y="5" width="18" height="14" rx="2" />,
   camera: <circle cx="12" cy="13" r="3.5" />,
   dup: <rect x="4" y="4" width="11" height="14" rx="1.5" />,
+  img: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <circle cx="15" cy="9" r="1.3" />
+    </>
+  ),
+  zin: <circle cx="11" cy="11" r="6.5" />,
+  zout: <circle cx="11" cy="11" r="6.5" />,
 };
 
 export type IconName = keyof typeof paths;

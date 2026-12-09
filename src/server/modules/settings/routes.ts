@@ -10,11 +10,15 @@ import {
 } from '@supermercado/shared/contracts/settings';
 import type { Platform } from '../../platform/modules.ts';
 import { type Db, readSetting, writeSetting } from './data.ts';
-import type { ReadingCosts } from './ports.ts';
+import type { PurchaseSummaries, ReadingCosts } from './ports.ts';
 
 const tolerance = readBody(toleranceBody);
 
-export function addCostsRoute({ http, sessions }: Platform, costs: ReadingCosts): void {
+export function addCostsRoute(
+  { http, sessions }: Platform,
+  costs: ReadingCosts,
+  purchases: PurchaseSummaries,
+): void {
   http.get('/api/settings/reading-costs', sessions.required, async (c) => {
     const month = monthText.safeParse(c.req.query('month')).data;
     if (month === undefined) return fail(c, 400, 'invalid-month');
@@ -22,7 +26,15 @@ export function addCostsRoute({ http, sessions }: Platform, costs: ReadingCosts)
       costs.monthlyTotals(),
       costs.monthCosts(month),
     ]);
-    return c.json({ months, readings } satisfies ReadingCostsResponse);
+    const ids = readings.flatMap((reading) => reading.purchaseId ?? []);
+    const summaries = await purchases.summaries(ids);
+    return c.json({
+      months,
+      readings: readings.map((reading) => ({
+        ...reading,
+        purchase: summaries.get(reading.purchaseId as string) ?? null,
+      })),
+    } satisfies ReadingCostsResponse);
   });
 }
 

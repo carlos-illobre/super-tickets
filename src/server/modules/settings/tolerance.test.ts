@@ -24,7 +24,7 @@ async function setup() {
 
 describe('la tolerancia', () => {
   it('arranca en $ 100 y la fachada la tiene en memoria', async () => {
-    const { module, settings } = settingsModule(noCosts);
+    const { module, settings } = settingsModule(noCosts, { summaries: async () => new Map() });
     const server = await testServer([module]);
     expect(settings.balanceToleranceCents()).toBe(10_000);
     await server.close();

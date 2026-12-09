@@ -30,6 +30,8 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
   segundo devuelve `{ saved: false, duplicateOf }` y no escribe nada (03 · R5.1). `summary` es lo
   que dice el aviso «Guardada…»: la cadena, la fecha, el total, cuántos productos y si cierra.
 - `detail(id)`: el detalle, el mismo de `GET /:id`. `hasAny()`: si hay alguna compra.
+  `summaries(ids)`: el comercio y el total de cada compra, en lote (para la lista de costos de
+  `settings`).
 - `findDuplicate({ taxId, storeId, receiptNumber, date, time, totalCents })` (03 · R5.1): por el
   comercio (su CUIT) y el número; sin número, por la fecha, la hora y el total.
 - `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
@@ -82,7 +84,7 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
   su marca. Corregir es en el lugar: `edit(field, value)` guarda al confirmar el campo; si queda vacío
   un dato obligatorio, dice qué falta y vuelve al anterior (R4.7). Cada cambio muestra «Deshacer»
   (`platform/notices`), que manda `undo`. `showReceipt()` abre las copias a pantalla completa con
-  zoom (R3.2); `openProduct(id)` (R3.3); `delete()` con la confirmación de R5.1. Sin conexión, todo
+  zoom (R3.2; `useReceipt` trae cada copia con `api.file` y suelta sus URL al cerrar); `openProduct(id)` (R3.3); `delete()` con la confirmación de R5.1. Sin conexión, todo
   apagado (R4.5).
 
 ## Cuentas (en `src/shared/`)

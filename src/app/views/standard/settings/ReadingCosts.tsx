@@ -1,7 +1,12 @@
 // Lo que cuesta leer tickets (08 · pantalla 2; maqueta 3): el mes con «anterior» y «siguiente», su
 // gasto y sus lecturas, la más nueva arriba, cada una con su costo. Se llega desde Configuración.
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
-import { type ReadingCostsModel, texts, useReadingCosts } from '../../../modules/settings/model.ts';
+import {
+  type CostRow,
+  type ReadingCostsModel,
+  texts,
+  useReadingCosts,
+} from '../../../modules/settings/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { LoadFailed } from './LoadFailed.tsx';
 import '../ui/Button.css';
@@ -36,6 +41,16 @@ const MonthNav = ({ model }: { model: ReadingCostsModel }) => (
   </div>
 );
 
+const Reading = ({ row }: { row: CostRow }) => (
+  <>
+    <span class="main">
+      <b>{row.title}</b>
+      <small class="num">{row.detail}</small>
+    </span>
+    <b class="num">{row.cost}</b>
+  </>
+);
+
 function Readings({ model }: { model: ReadingCostsModel }) {
   if (model.state === 'loading') return <div class="list settings-skeleton" />;
   if (model.state === 'failed')
@@ -49,12 +64,21 @@ function Readings({ model }: { model: ReadingCostsModel }) {
   return (
     <ul class="list" aria-label={model.title}>
       {model.rows.map((row) => (
-        <li key={row.id} class="row reading">
-          <span class="main">
-            <b>{row.title}</b>
-            <small class="num">{row.detail}</small>
-          </span>
-          <b class="num">{row.cost}</b>
+        <li key={row.id}>
+          {row.purchaseId === null ? (
+            <div class="row reading">
+              <Reading row={row} />
+            </div>
+          ) : (
+            <button
+              type="button"
+              class="row reading"
+              onClick={() => model.openPurchase(row.purchaseId as string)}
+            >
+              <Reading row={row} />
+              <Icon name="chev" class="chev" />
+            </button>
+          )}
         </li>
       ))}
     </ul>

@@ -3,8 +3,10 @@
 import { waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';
+import { diarcoPurchase } from '../../testing/purchases.ts';
 import { fakeServer, type Routes } from '../../testing/server.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
+import { purchaseKit } from '../../views/standard/purchases/purchase-kit.ts';
 import { settingsKit } from '../../views/standard/settings/settings-kit.ts';
 
 const path = '/api/settings/reading-costs';
@@ -19,6 +21,7 @@ const reading = (n: number, change: Record<string, unknown> = {}) => ({
   costMicroUsd: 13_272,
   ending: 'pending-review',
   purchaseId: null,
+  purchase: null,
   ...change,
 });
 const december = Array.from({ length: 12 }, (_, index) =>
@@ -78,6 +81,30 @@ describe('lo que cuesta leer tickets', () => {
       'Compra borrada US$ 0,003',
       'Compra guardada US$ 0,003',
     ]);
+  });
+
+  it('settings-E07: una lectura que guardó la compra de Diarco dice su comercio y su total, y al tocarla la abre', async () => {
+    const saved = reading(1, {
+      ending: 'saved',
+      purchaseId: 'p1',
+      purchase: { storeName: 'Diarco Barrio', totalCents: 7_708_215 },
+    });
+    // Sin la compra (no debería pasar), dice solo cómo terminó y no se abre.
+    const lost = reading(2, { ending: 'saved', purchaseId: 'p2' });
+    await openSettings({
+      [`GET ${path}?month=2026-12`]: [200, costs([saved, lost])],
+      'GET /api/purchases/p1': [200, diarcoPurchase()],
+    });
+    await settingsKit.openCosts();
+    await waitFor(() => expect(settingsKit.readings()).toHaveLength(2));
+    expect(settingsKit.readings().map(([title]) => title)).toEqual([
+      'Diarco Barrio · $ 77.082,15',
+      'Compra guardada',
+    ]);
+    expect(settingsKit.canOpenReading('Compra guardada')).toBe(false);
+    await settingsKit.openReading('Diarco Barrio · $ 77.082,15');
+    await waitFor(() => expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12'));
+    expect(frameKit.tabs().find((tab) => tab.current)?.name).toBe('Más');
   });
 
   it('los meses anteriores, con «anterior» y «siguiente»; un mes sin lecturas lo dice', async () => {

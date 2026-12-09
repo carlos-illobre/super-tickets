@@ -128,6 +128,29 @@ describe('la llamada al servidor', () => {
     await api.call('/api/a', schema);
     expect(api.updateRequired.get()).toBe(true);
   });
+
+  it('trae un archivo crudo, con la versión del contrato; sin respuesta o rechazado, dice por qué', async () => {
+    const api = createApi(contract);
+    const fetch = vi.fn(async (..._: unknown[]) => new Response(new Uint8Array([1, 2])));
+    vi.stubGlobal('fetch', fetch);
+    const result = await api.file('/api/copia');
+    expect(fetch).toHaveBeenLastCalledWith('/api/copia', {
+      headers: { 'X-Contract-Version': '3' },
+    });
+    expect(result.ok && new Uint8Array(await result.data.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2]),
+    );
+    vi.stubGlobal('fetch', reply(404, { error: 'not-found' }));
+    expect(await api.file('/api/copia')).toEqual({ ok: false, error: 'not-found' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<html>', { status: 502 })),
+    );
+    expect(await api.file('/api/copia')).toEqual({ ok: false, error: 'unexpected' });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('sin red')));
+    expect(await api.file('/api/copia')).toEqual({ ok: false, error: 'offline' });
+    expect(api.online.get()).toBe(false);
+  });
 });
 
 describe('los avisos', () => {

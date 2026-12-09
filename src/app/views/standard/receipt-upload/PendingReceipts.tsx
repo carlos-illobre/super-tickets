@@ -8,6 +8,7 @@ import {
 } from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
+import '../ui/Section.css';
 import './PendingReceipts.css';
 
 const Steps = ({ card }: { card: Card }) => (

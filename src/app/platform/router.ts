@@ -10,4 +10,7 @@ export const paths = {
   purchase: (id: string) => `/purchases/${id}`,
 } as const;
 
+// El id de la compra de `/purchases/:id`.
+export const purchaseIdOf = (path: string) => path.slice(paths.purchase('').length);
+
 export const router = createRouter();

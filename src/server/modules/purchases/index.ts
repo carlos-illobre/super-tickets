@@ -9,7 +9,7 @@ import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
 import { anyPurchase, type Db } from './data.ts';
-import { loadDetail } from './detail.ts';
+import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
@@ -31,8 +31,12 @@ export type AlsoInSave = (
 export type Purchases = {
   save(input: SaveInput, also?: AlsoInSave): Promise<SaveResult>;
   detail(id: string): Promise<PurchaseDetail | undefined>;
+  // La cadena y el total de cada compra (lo que muestran las lecturas, 08 · R3.3).
+  summaries(ids: readonly string[]): Promise<Map<string, PurchaseSummary>>;
   hasAny(): Promise<boolean>;
 };
+
+export type PurchaseSummary = { storeName: string; totalCents: number };
 
 export type PurchasesDeps = {
   events: Events<PurchaseEvents>;
@@ -61,6 +65,7 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
       }
     },
     detail: (id) => loadDetail(db, deps, id),
+    summaries: (ids) => summariesOf(db, deps.stores, ids),
     hasAny: async () => (await anyPurchase(db)) !== undefined,
   };
 }
@@ -73,6 +78,7 @@ export function purchasesModule(deps: PurchasesDeps) {
   const purchases: Purchases = {
     save: (input, also) => ready().save(input, also),
     detail: (id) => ready().detail(id),
+    summaries: (ids) => ready().summaries(ids),
     hasAny: () => ready().hasAny(),
   };
   const module: ServerModule = {

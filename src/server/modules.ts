@@ -23,7 +23,10 @@ export type ModulesOptions = {
 export function wireModules(options: ModulesOptions) {
   const events = createEvents<PurchaseEvents>();
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
-  const settings = settingsModule(reading.reading);
+  // Las compras se piden recién al contestar, cuando `purchases` ya está armado.
+  const settings = settingsModule(reading.reading, {
+    summaries: (ids) => purchases.purchases.summaries(ids),
+  });
   const stores = storesModule();
   const products = productsModule();
   const purchases = purchasesModule({

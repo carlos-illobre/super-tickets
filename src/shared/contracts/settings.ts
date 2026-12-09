@@ -43,8 +43,12 @@ export const readingRow = z.object({
   costMicroUsd: z.number(),
   ending: readingEnding,
   purchaseId: z.nullable(z.string()),
+  // La compra que guardó, para mostrarla y abrirla (R3.3): su cadena y su total.
+  purchase: z.nullable(z.object({ storeName: z.string(), totalCents: z.number() })),
 });
 export type ReadingRow = z.infer<typeof readingRow>;
+// Lo que registra receipt-reader de cada lectura; la compra la suma settings.
+export type Reading = Omit<ReadingRow, 'purchase'>;
 
 // Los meses con lecturas y su gasto, del más viejo al más nuevo, y las lecturas del mes pedido, la
 // más nueva arriba.

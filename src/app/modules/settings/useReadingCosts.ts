@@ -38,6 +38,8 @@ export type ReadingCostsModel = {
   // «US$ 0,15 · 12 lecturas».
   summary: string;
   rows: CostRow[];
+  // Abre la compra de una lectura (R3.3).
+  openPurchase(id: string): void;
   canGoBack: boolean;
   canGoForward: boolean;
   previous(): void;
@@ -90,6 +92,7 @@ export function useReadingCosts(): ReadingCostsModel {
     title: monthTitle(month),
     summary: `${monthTotal(shown)} · ${texts.readingCount(shown.readings.length)}`,
     rows: shown.readings.map(costRow),
+    openPurchase: (id) => router.navigate(paths.purchase(id)),
     canGoBack: month > firstMonth(shown, current),
     canGoForward: month < current,
     previous: () => setMonth(previousMonth(month)),

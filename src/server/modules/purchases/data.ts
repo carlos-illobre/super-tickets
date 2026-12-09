@@ -220,3 +220,10 @@ export const copyOf = (db: Db, purchaseId: string, position: number) =>
 
 export const anyPurchase = (db: Db) =>
   db.selectFrom('purchases.purchases').select('id').limit(1).executeTakeFirst();
+
+export const purchasesById = (db: Db, ids: readonly string[]) =>
+  db
+    .selectFrom('purchases.purchases')
+    .select(['id', 'store_id', 'trade_name', 'total_cents'])
+    .where('id', 'in', ids)
+    .execute();

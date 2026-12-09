@@ -40,6 +40,29 @@ const read = (response: Response | undefined): Promise<{ error?: unknown } | nul
     ? Promise.resolve(null)
     : (response?.json().catch(() => undefined) ?? Promise.resolve(undefined));
 
+type Status = {
+  online: { set(value: boolean): void };
+  lastReplyAt: { set(value: Date): void };
+  refused(data: { error?: unknown }): ApiResult<never>;
+};
+
+// Un archivo (una imagen), crudo: lo mismo que `call`, sin JSON que validar.
+async function fetchFile(
+  contract: { header: string; version: number },
+  path: string,
+  status: Status,
+): Promise<ApiResult<Blob>> {
+  const response = await request(contract, path, {}).catch(() => undefined);
+  if (!response) {
+    status.online.set(false);
+    return { ok: false, error: 'offline' };
+  }
+  status.online.set(true);
+  if (!response.ok) return status.refused((await read(response)) ?? {});
+  status.lastReplyAt.set(new Date());
+  return { ok: true, data: await response.blob() };
+}
+
 export function createApi(contract: { header: string; version: number }) {
   const online = createStore(navigator.onLine);
   const lastReplyAt = createStore<Date | undefined>(undefined);
@@ -74,7 +97,8 @@ export function createApi(contract: { header: string; version: number }) {
     return { ok: true, data: parsed.data };
   }
 
-  return { call, online, lastReplyAt, sessionClosed, updateRequired };
+  const file = (path: string) => fetchFile(contract, path, { online, lastReplyAt, refused });
+  return { call, file, online, lastReplyAt, sessionClosed, updateRequired };
 }
 
 export type Api = ReturnType<typeof createApi>;

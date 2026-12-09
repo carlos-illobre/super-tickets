@@ -1,14 +1,22 @@
 // Cómo se ve lo que cuesta leer tickets (08 · R3; maqueta 3), sin tecnología: el título del mes, su
 // gasto y cada lectura con cuándo, el lector, las imágenes, el tiempo, el costo y cómo terminó.
 import type { ReadingCostsResponse, ReadingRow } from '@supermercado/shared/contracts/settings';
-import { formatDollars, formatMonth, formatReadingCost } from '@supermercado/shared/format';
+import {
+  formatDollars,
+  formatMoney,
+  formatMonth,
+  formatReadingCost,
+} from '@supermercado/shared/format';
 import { localDate, localTime, type Month } from '@supermercado/shared/time';
 import { texts } from './texts.ts';
 
 export type CostRow = {
   id: string;
-  // Cómo terminó: «Para revisar», «No se pudo leer», «Descartado», «Compra borrada».
+  // Cómo terminó: «Para revisar», «No se pudo leer», «Descartado», «Compra borrada»; la que guardó
+  // la compra, su comercio y su total: «Diarco Barrio · $ 77.082,15» (R3.3).
   title: string;
+  // La compra que se abre al tocarla, si la tiene.
+  purchaseId: string | null;
   // «08/12 21:02 · IA · 1 imagen · 4 s».
   detail: string;
   cost: string;
@@ -27,9 +35,14 @@ export function costRow(reading: ReadingRow): CostRow {
   const date = localDate(at);
   const when = `${date.slice(8, 10)}/${date.slice(5, 7)} ${localTime(at)}`;
   const seconds = Math.round(reading.durationMs / 1000);
+  const { purchase } = reading;
   return {
     id: reading.id,
-    title: texts.endings[reading.ending],
+    title:
+      purchase === null
+        ? texts.endings[reading.ending]
+        : `${purchase.storeName} · ${formatMoney(purchase.totalCents)}`,
+    purchaseId: purchase === null ? null : reading.purchaseId,
     detail: [
       when,
       texts.readers[reading.reader],

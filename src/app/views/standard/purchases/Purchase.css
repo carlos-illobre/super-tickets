@@ -1,0 +1,214 @@
+/* El detalle de una compra, como en la maqueta 3: los datos en renglones clave y valor, los ítems
+   separados con línea punteada y el resaltado ámbar en el que no da, los rótulos en violeta, los
+   totales en la tarjeta con el borde de ticket cortado y «Ver ticket» fijo al pie. */
+@layer screens {
+  .purchase .kv {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+
+  .purchase .kv:first-child {
+    border-top: 0;
+  }
+
+  .purchase .kv .k {
+    font-size: 13px;
+    color: var(--ink-2);
+    width: 98px;
+    flex: none;
+  }
+
+  .purchase .kv .v {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .purchase .facts {
+    margin-top: 16px;
+  }
+
+  .purchase .item {
+    padding: 12px 14px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .purchase .item:first-child {
+    border-top: 0;
+  }
+
+  .purchase .item.flag {
+    background: var(--warn-bg);
+    box-shadow: inset 4px 0 0 var(--warn-line);
+  }
+
+  .purchase .item .nm {
+    display: block;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .purchase .mono {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .purchase .ln {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    padding: 2px 0;
+    align-items: baseline;
+  }
+
+  .purchase .ln .l {
+    min-width: 0;
+    color: var(--ink-2);
+  }
+
+  .purchase .ln dd {
+    margin: 0;
+  }
+
+  .purchase .ln.main {
+    margin-top: 6px;
+  }
+
+  .purchase .ln.main .l {
+    color: var(--ink);
+  }
+
+  .purchase .ln.main .num {
+    font-weight: 600;
+  }
+
+  .purchase .ln.paid {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+  }
+
+  .purchase .ln.paid .l {
+    color: var(--ink);
+  }
+
+  .purchase .err {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--danger);
+    font-weight: 600;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .purchase .err .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+
+  .purchase .none {
+    font-size: 14px;
+    color: var(--ink-2);
+    padding: 0 2px;
+  }
+
+  .purchase .totals-card {
+    margin-top: 24px;
+  }
+
+  .purchase .ticketcard {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--r) var(--r) 0 0;
+    box-shadow: var(--shadow);
+    margin: 0;
+  }
+
+  .purchase .totals {
+    padding: 14px;
+  }
+
+  .purchase .totals .ln {
+    font-size: 15px;
+  }
+
+  .purchase .totals .ln.total {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border-top: 2px solid var(--ink);
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+
+  .purchase .totals .ln.total .l {
+    color: var(--ink);
+  }
+
+  .purchase .tag.warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-line);
+  }
+
+  .purchase .tag .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .purchase .zig {
+    height: 10px;
+    margin: 0 1px;
+    background:
+      linear-gradient(135deg, var(--surface) 25%, transparent 25%) -6px 0 / 12px 12px,
+      linear-gradient(225deg, var(--surface) 25%, transparent 25%) -6px 0 / 12px 12px;
+  }
+
+  .purchase .foot {
+    position: sticky;
+    bottom: calc(var(--tab) + env(safe-area-inset-bottom));
+    z-index: 4;
+    margin: 16px -16px 0;
+    padding: 10px 16px 12px;
+    background: linear-gradient(to top, var(--bg) 78%, transparent);
+  }
+
+  .purchase-skeleton {
+    height: 320px;
+    margin-top: 16px;
+  }
+
+  .purchase-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--ink-2);
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+  }
+}

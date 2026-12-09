@@ -21,11 +21,12 @@ dirección para los mails y el tema.
 | `GET /` | — | Todo lo que pinta Configuración, de una vez: `{ balanceToleranceCents, selectedReader, availableReaders, receiptsAddress, ownerMailAddress, readingCostThisMonthMicroUsd, trustedDevices }` (los celulares, por la fachada de `sign-in`; el costo, por `ReadingCosts`) |
 | `PUT /tolerance` | `{ balanceToleranceCents, version }` | `{ balanceToleranceCents, undo }`: entero de pesos, de 0 a 100.000 (R2.1) |
 | `PUT /reader` | `{ reader, version }` | `{ reader, undo }`: solo uno de los registrados (R1.2) |
-| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId }] }` (R3): los meses con lecturas, del más viejo al más nuevo, y las del mes pedido, la más nueva arriba, contados en la hora de Argentina. `400 invalid-month` si el mes no es `YYYY-MM` |
+| `GET /reading-costs?month=YYYY-MM` | — | `{ months: [{ month, totalMicroUsd }], readings: [{ id, startedAt, reader, imageCount, durationMs, costMicroUsd, ending, purchaseId, purchase }] }` (R3): los meses con lecturas, del más viejo al más nuevo, y las del mes pedido, la más nueva arriba, contados en la hora de Argentina. `purchase` es `{ storeName, totalCents }` de la compra que guardó la lectura, o `null` (R3.3). `400 invalid-month` si el mes no es `YYYY-MM` |
 
 El costo de las lecturas lo lee por `ReadingCosts` (`monthCosts`, `monthlyTotals`), que declara en su
 `index.ts` y `main.ts` conecta con la fachada de `receipt-reader`: importarla directo cerraría un
-ciclo (ver [la arquitectura](../architecture.md)). Quitar y volver una huella usan la API de
+ciclo (ver [la arquitectura](../architecture.md)). El comercio y el total de cada compra los pide
+por `PurchaseSummaries` (`summaries(ids)`), conectado del mismo modo con la fachada de `purchases`. Quitar y volver una huella usan la API de
 `sign-in` (`/api/sign-in/trusted-devices`).
 
 ## Eventos
@@ -42,7 +43,7 @@ recalcular (R2.2).
   almacén que el selector del marco, ADR-014).
 - **2 · Lo que cuesta leer tickets (`useReadingCosts`):** el mes en curso y los anteriores, cada
   lectura con su fecha, lector, imágenes, tiempo, costo («US$ 0,012») y cómo terminó;
-  `openPurchase(id)` si tiene compra (R3.3).
+  la que guardó una compra dice «Comercio · total» y `openPurchase(id)` la abre (R3.3).
 
 ## Cuentas
 

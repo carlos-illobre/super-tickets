@@ -15,6 +15,8 @@ Las piezas comunes de una aplicación web instalable (PWA), sin nada de ningún 
   versión del contrato, valida cada respuesta, se entera de si hay conexión y de cuándo contestó
   bien por última vez, y avisa si la sesión se cerró o si hace falta la versión nueva. Los errores
   llegan como un código. Con `bytes` manda un archivo crudo; una respuesta 204 llega como `null`.
+  `file(ruta)` trae un archivo crudo (una imagen) como `Blob`, con la misma versión y los mismos
+  errores.
 - `./router`: `createRouter`, la ruta actual del navegador y cómo ir a otra.
 - `./notices`: `createNotices`, un solo aviso a la vez, con un botón opcional («Deshacer») y un
   tiempo para irse.
