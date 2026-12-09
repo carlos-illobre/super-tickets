@@ -20,5 +20,6 @@ export const frameKit = {
   offline: () => screen.queryByText(/^Sin conexión/)?.textContent ?? null,
   notice: () => document.querySelector('.toast span')?.textContent ?? null,
   undo: () => userEvent.click(screen.getByRole('button', { name: 'Deshacer' })),
+  openSettings: () => userEvent.click(screen.getByRole('button', { name: /^Configuración/ })),
   signOut: () => userEvent.click(screen.getByRole('button', { name: 'Salir' })),
 };

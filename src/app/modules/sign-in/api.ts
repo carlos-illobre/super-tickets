@@ -3,8 +3,10 @@ import {
   googleNonceResponse,
   googleResponse,
   registerOptionsResponse,
+  removeTrustedDeviceResponse,
   signedInResponse,
   startResponse,
+  trustedDevicesResponse,
 } from '@supermercado/shared/contracts/sign-in';
 import { api } from '../../platform/api.ts';
 
@@ -27,4 +29,9 @@ export const signInApi = {
     ),
   trust: (deviceId: string, response: unknown) =>
     api.call(`${base}/trusted-devices`, signedInResponse, post({ deviceId, response })),
+  trustedDevices: () => api.call(`${base}/trusted-devices`, trustedDevicesResponse),
+  remove: (id: string) =>
+    api.call(`${base}/trusted-devices/${id}`, removeTrustedDeviceResponse, { method: 'DELETE' }),
+  restore: (id: string) =>
+    api.call(`${base}/trusted-devices/${id}/restore`, signedInResponse, post()),
 };

@@ -11,5 +11,8 @@ export const texts = {
   retry: 'Reintentar',
   firstTicket: 'Sacale una foto a tu primer ticket',
   more: 'Más',
+  settings: 'Configuración',
+  settingsSummary: 'La huella de los celulares',
   signOut: 'Salir',
+  back: 'Volver',
 };

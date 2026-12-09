@@ -16,12 +16,19 @@ export type Tab = (typeof tabs)[number];
 
 router.navigate(paths.home, { replace: true });
 
-const tabOf = (path: string): Tab => (path === paths.more ? 'more' : 'home');
+// Las pantallas que ya existen; Configuración se abre desde Más y deja Más marcado en el menú.
+export type Screen = keyof typeof paths;
+const screenOf = (path: string): Screen =>
+  (Object.keys(paths) as Screen[]).find((screen) => paths[screen] === path) ?? 'home';
+const tabOf = (screen: Screen): Tab => (screen === 'settings' ? 'more' : screen);
 
 export type ShellModel = {
   signedIn: boolean;
+  screen: Screen;
   tab: Tab;
   go(tab: Tab): void;
+  // «Volver» de una pantalla que se abrió desde otra.
+  back(): void;
   // «Sin conexión · Última actualización: hoy 10:45», o nada con conexión.
   offline: string | undefined;
   notice: Notice | undefined;
@@ -32,10 +39,13 @@ export type ShellModel = {
 export function useShell(): ShellModel {
   const online = useStore(api.online);
   const lastReplyAt = useStore(api.lastReplyAt);
+  const screen = screenOf(useStore(router.route));
   return {
     signedIn: useStore(signedIn),
-    tab: tabOf(useStore(router.route)),
+    screen,
+    tab: tabOf(screen),
     go: (tab) => router.navigate(paths[tab]),
+    back: () => history.back(),
     offline: offlineText(online, lastReplyAt, new Date()),
     notice: useStore(notices.current),
     act: notices.act,

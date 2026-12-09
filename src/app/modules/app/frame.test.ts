@@ -20,6 +20,13 @@ describe('el menú', () => {
     ]);
   });
 
+  it('una dirección que no existe muestra Inicio', async () => {
+    await openSignedIn();
+    const { router } = await import('../../platform/router.ts');
+    act(() => router.navigate('/no-existe'));
+    expect(frameKit.screen()).toBe('Inicio');
+  });
+
   it('lleva a Más y vuelve a Inicio; «atrás» del navegador también', async () => {
     await openSignedIn();
     await frameKit.go('Más');

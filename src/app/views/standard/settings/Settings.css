@@ -1,0 +1,87 @@
+/* Configuración, como en la maqueta 3: la barra de arriba con «volver», los rótulos de sección en
+   violeta y mayúsculas, y cada celular con su «Quitar». */
+@layer screens {
+  .sub-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+    margin: 0 -16px;
+    padding: 8px 8px 8px 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sub-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--r-btn);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .icon-button:active {
+    background: var(--surface-2);
+  }
+
+  .icon-button:focus-visible {
+    outline: 0;
+    box-shadow: var(--focus);
+  }
+
+  h2.section {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-ink);
+    margin: 24px 2px 8px;
+  }
+
+  .device {
+    cursor: default;
+  }
+
+  .tag {
+    display: inline-flex;
+    margin-left: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    vertical-align: middle;
+  }
+
+  .trust-here {
+    margin-top: 10px;
+  }
+
+  .settings-skeleton {
+    height: 84px;
+    background: var(--surface-2);
+    animation: appear 0s 0.5s both;
+  }
+
+  .settings-failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

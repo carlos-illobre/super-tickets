@@ -49,6 +49,13 @@
     padding: 0 16px env(safe-area-inset-bottom);
   }
 
+  /* Lo que se está cargando aparece recién pasado medio segundo (00 · R3.1). */
+  @keyframes appear {
+    from {
+      visibility: hidden;
+    }
+  }
+
   /* Los números van en Kanit, que no trae cifras de ancho fijo: los importes se alinean a la
      derecha para que encolumnen. */
   .num {

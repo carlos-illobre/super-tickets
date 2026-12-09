@@ -11,14 +11,21 @@ import { Home } from './app/Home.tsx';
 import { More } from './app/More.tsx';
 import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
+import { Settings } from './settings/Settings.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
 import { SignIn } from './sign-in/SignIn.tsx';
 import { Toast } from './ui/Toast.tsx';
 
+const screens = {
+  home: () => <Home />,
+  more: () => <More />,
+  settings: (shell: ShellModel) => <Settings shell={shell} />,
+};
+
 const Frame = ({ shell }: { shell: ShellModel }) => (
   <div class="frame">
     <OfflineBanner shell={shell} />
-    {shell.tab === 'more' ? <More /> : <Home />}
+    {screens[shell.screen](shell)}
     <TabBar shell={shell} />
     <Toast shell={shell} />
   </div>
