@@ -11,8 +11,11 @@ import {
   branchWithKeys,
   createBranch,
   type Db,
+  existing,
   findOrCreateBranch,
   findOrCreateStore,
+  purgeOrphans,
+  setOrphaned,
   storeExists,
   storesById,
   withoutTaxIdNamed,
@@ -23,6 +26,7 @@ import {
   branchKey,
   branchName,
   newStoreName,
+  orphanLifeMs,
   type StoreInput,
   type StoreSummary,
 } from './rules.ts';
@@ -46,7 +50,13 @@ export type Stores = {
   findWithoutTaxIdByName(name: string): Promise<string | null>;
   // El comercio de ese CUIT o, sin CUIT, el sin CUIT de ese nombre, sin crearlo (03 · R5.1).
   find(taxId: string | null, name: string | null): Promise<string | null>;
+  // Los que se quedaron sin compras: dejan de verse y la tarea del minuto los borra (R1.5, R2.6).
+  markOrphaned(orphans: StoreOrphans, trx: Kysely<unknown>): Promise<void>;
+  // «Deshacer» les saca la marca; dice si siguen todos.
+  reclaim(orphans: StoreOrphans, trx: Kysely<unknown>): Promise<boolean>;
 };
+
+export type StoreOrphans = { storeIds: string[]; branchIds: string[] };
 
 // El comercio elegido, si todavía existe, o el del CUIT o el nombre, y la sucursal que coincide.
 async function resolveStore(db: Db, clock: Clock, input: StoreInput) {
@@ -61,6 +71,21 @@ async function resolveStore(db: Db, clock: Clock, input: StoreInput) {
       ? null
       : await findOrCreateBranch(db, clock, storeId, { key, name: branchName(input) });
   return { storeId, branchId };
+}
+
+async function mark(db: Db, { storeIds, branchIds }: StoreOrphans, at: Date | null) {
+  await setOrphaned(db, 'stores.stores', storeIds, at);
+  await setOrphaned(db, 'stores.branches', branchIds, at);
+}
+
+async function reclaim(db: Db, orphans: StoreOrphans) {
+  await mark(db, orphans, null);
+  const count = async (table: 'stores.stores' | 'stores.branches', ids: string[]) =>
+    ids.length === 0 ? 0 : (await existing(db, table, ids)).length;
+  const found =
+    (await count('stores.stores', orphans.storeIds)) +
+    (await count('stores.branches', orphans.branchIds));
+  return found === new Set([...orphans.storeIds, ...orphans.branchIds]).size;
 }
 
 export function storesModule() {
@@ -84,6 +109,8 @@ export function storesModule() {
       const found = await branchByKeys(db, storeId, keys);
       return found ?? (await createBranch(db, ready().clock, storeId, name, keys));
     },
+    markOrphaned: (orphans, trx) => mark(trx as Db, orphans, ready().clock.now()),
+    reclaim: (orphans, trx) => reclaim(trx as Db, orphans),
     findWithoutTaxIdByName: async (name) =>
       (await withoutTaxIdNamed(ready().db, normalizeText(name)))?.id ?? null,
     async find(taxId, name) {
@@ -96,6 +123,10 @@ export function storesModule() {
     schema: storesSchema,
     register(registered: Platform) {
       platform = { db: registered.db as Db, clock: registered.clock };
+      const { db, clock } = platform;
+      registered.jobs.add('stores-orphans', () =>
+        purgeOrphans(db, new Date(clock.now().getTime() - orphanLifeMs)),
+      );
       addRoutes(registered, platform.db);
     },
   };

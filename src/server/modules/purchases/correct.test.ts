@@ -62,9 +62,9 @@ describe('corregir los datos de una compra', () => {
     expect(other.undo?.kind).toBe('restoreBranch');
     const none = await correct({ kind: 'branch', number: null, address: null });
     expect(none.purchase?.branch).toBeNull();
-    // El número reconoce la sucursal: la 383 es la de antes.
+    // La 383 se quedó sin compras: no se reutiliza, nace de nuevo (05 · R2.6).
     const back = await correct({ kind: 'branch', number: '383', address: null });
-    expect(back.purchase?.branch).toBe('383 · Av. San Martín 546');
+    expect(back.purchase?.branch).toBe('383');
     expect((await correct(none.undo)).purchase?.branch).toBe('120 · Av. Rivadavia 100');
   });
 

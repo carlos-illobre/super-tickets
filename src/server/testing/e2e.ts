@@ -63,11 +63,12 @@ const e2eReader: ReceiptReader = {
   },
 };
 const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
-const { http } = await createServer(
+const { http, jobs } = await createServer(
   e2eConfig,
   createModules({ receiptReader: e2eReader, signIn: { googleKeys: google.keys } }),
   { files: memoryFiles(), images: localImages() },
 );
+jobs.start();
 serve({ fetch: http.fetch, port: e2eConfig.PORT, hostname: '127.0.0.1' });
 
 // GET /credential?email=…&nonce=…: el pase de esa cuenta para ese nonce. GET /next-total?total=…:

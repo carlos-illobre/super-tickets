@@ -54,3 +54,6 @@ export function chainOf(store: StoreSummary, tradeName: string | null): Chain {
     color: hash(normalizeText(printed)) % colorCount,
   };
 }
+
+// Lo que quedó sin compras se borra pasado un minuto: así «Deshacer» lo recupera (R1.5, R2.6).
+export const orphanLifeMs = 60_000;

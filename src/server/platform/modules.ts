@@ -7,6 +7,7 @@ import type { Clock, Http, RateLimiter, Shutdown } from '@carlos-illobre/server-
 import type { FileStore, ModuleSchema } from '@carlos-illobre/storage';
 import type { Kysely } from 'kysely';
 import type { Config } from './config.ts';
+import type { Jobs } from './jobs.ts';
 import type { SessionGate } from './session.ts';
 
 // Lo que la plataforma le da a cada módulo al registrarlo.
@@ -17,6 +18,8 @@ export type Platform = {
   http: Http;
   // Las tareas largas (leer un ticket): el apagado las espera.
   tasks: Shutdown;
+  // Las tareas de cada minuto, que corren también al arrancar.
+  jobs: Jobs;
   // La sesión de cada pedido: `sessions.required` es el paso de las rutas que la exigen.
   sessions: SessionGate;
   // El mismo contador de pedidos de la plataforma, para los topes propios de un módulo.

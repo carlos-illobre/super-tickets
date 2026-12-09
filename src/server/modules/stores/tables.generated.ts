@@ -8,9 +8,12 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 
 export type StoresBranchKeyKind = "address" | "number";
 
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
 export interface StoresBranches {
   id: string;
   name: string;
+  orphaned_at: Timestamp | null;
   store_id: string;
   version: Generated<number>;
 }
@@ -26,6 +29,7 @@ export interface StoresStores {
   id: string;
   name: string;
   name_key: string;
+  orphaned_at: Timestamp | null;
   read_name: string;
   tax_id: string | null;
   version: Generated<number>;

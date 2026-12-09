@@ -8,6 +8,8 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
 
 export type ProductsProductKeyKind = "description" | "internal-code";
 
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
 export interface ProductsProductKeys {
   key: string;
   kind: ProductsProductKeyKind;
@@ -19,6 +21,7 @@ export interface ProductsProducts {
   barcode: string | null;
   id: string;
   name: string;
+  orphaned_at: Timestamp | null;
   search_text: string;
   store_id: string | null;
   unit: string;

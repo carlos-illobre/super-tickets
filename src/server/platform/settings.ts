@@ -16,4 +16,6 @@ export const platformSettings = {
   // El canal en tiempo real (ADR-017): el latido cada 25 s, para que el proxy no lo corte, y lo que
   // puede quedar sin leer en un canal antes de cerrarlo.
   realtime: { beatEveryMs: 25_000, maxPendingBytes: 256 * 1024 },
+  // Las tareas de fondo corren cada minuto (lo que quedó sin compras se borra pasado un minuto).
+  jobsEveryMs: 60_000,
 };

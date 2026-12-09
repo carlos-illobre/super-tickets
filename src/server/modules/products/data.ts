@@ -6,24 +6,43 @@ import type { DB } from './tables.generated.ts';
 
 export type Db = Kysely<DB>;
 
-// Los productos que ya reconocen esas claves, como `clave → id`.
+// Marca los que se quedaron sin compras (R1.7) o, con «Deshacer», les saca la marca.
+export async function setOrphaned(db: Db, ids: readonly string[], at: Date | null) {
+  if (ids.length === 0) return;
+  await db
+    .updateTable('products.products')
+    .set({ orphaned_at: at })
+    .where('id', 'in', ids)
+    .$if(at === null, (q) => q.where('orphaned_at', 'is not', null))
+    .execute();
+}
+
+// La tarea del minuto: borra lo marcado hace más de un minuto, con sus claves.
+export async function purgeOrphans(db: Db, before: Date) {
+  await db.deleteFrom('products.products').where('orphaned_at', '<', before).execute();
+}
+
+const entry = (id: string, orphanedAt: Date | null) => ({ id, orphaned: orphanedAt !== null });
+
+// Los productos que ya reconocen esas claves, como `clave → { id, orphaned }`.
 export async function findByKeys(db: Db, storeId: string, keys: ProductKey[]) {
   const barcodes = keys.filter((key) => key.kind === 'barcode').map((key) => key.key);
   const others = keys.filter((key) => key.kind !== 'barcode');
-  const found = new Map<string, string>();
+  const found = new Map<string, { id: string; orphaned: boolean }>();
   if (barcodes.length > 0) {
     const rows = await db
       .selectFrom('products.products')
-      .select(['id', 'barcode'])
+      .select(['id', 'barcode', 'orphaned_at'])
       .where('barcode', 'in', barcodes)
       .execute();
-    for (const row of rows) found.set(`barcode:${row.barcode}`, row.id);
+    for (const row of rows) found.set(`barcode:${row.barcode}`, entry(row.id, row.orphaned_at));
   }
   if (others.length > 0) {
     const rows = await db
       .selectFrom('products.product_keys')
-      .select(['product_id', 'kind', 'key'])
-      .where('store_id', '=', storeId)
+      .innerJoin('products.products', 'products.products.id', 'product_id')
+      .select(['product_id', 'kind', 'key', 'orphaned_at'])
+      .where('products.product_keys.store_id', '=', storeId)
       .where((eb) =>
         eb.or(
           others.map((key) =>
@@ -32,7 +51,8 @@ export async function findByKeys(db: Db, storeId: string, keys: ProductKey[]) {
         ),
       )
       .execute();
-    for (const row of rows) found.set(`${row.kind}:${row.key}`, row.product_id);
+    for (const row of rows)
+      found.set(`${row.kind}:${row.key}`, entry(row.product_id, row.orphaned_at));
   }
   return found;
 }
@@ -68,6 +88,9 @@ export async function insertProducts(db: Db, products: NewProduct[]) {
   );
   if (keys.length > 0) await db.insertInto('products.product_keys').values(keys).execute();
 }
+
+export const deleteProducts = (db: Db, ids: readonly string[]) =>
+  db.deleteFrom('products.products').where('id', 'in', ids).execute();
 
 export const productsById = (db: Db, ids: readonly string[]) =>
   db

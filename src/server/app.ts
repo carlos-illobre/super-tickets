@@ -17,6 +17,7 @@ import { diskFiles, type FileStore, migrate, openDatabase, ping } from '@carlos-
 import { contractHeader } from '@supermercado/shared/contracts';
 import { timeZone } from '@supermercado/shared/time';
 import type { Config } from './platform/config.ts';
+import { createJobs } from './platform/jobs.ts';
 import type { Platform, ServerModule } from './platform/modules.ts';
 import { createSessionGate, type SessionGate } from './platform/session.ts';
 import { platformSettings } from './platform/settings.ts';
@@ -79,8 +80,9 @@ export async function createServer(
   const audit = createAudit({ path: config.AUDIT_PATH, now: () => clock.now(), timeZone });
   const tasks = createShutdown();
   const realtime = createRealtime(http, sessions);
+  const jobs = createJobs(audit, platformSettings.jobsEveryMs);
   const platform: Platform = {
-    ...{ config, db, clock, http, tasks, sessions, limiter, audit, realtime },
+    ...{ config, db, clock, http, tasks, jobs, sessions, limiter, audit, realtime },
     ...photos(config, outside),
   };
   for (const module of modules) await module.register(platform);
@@ -88,9 +90,10 @@ export async function createServer(
   // Deja de tomar tareas, espera las que están en curso (ADR-003) y cierra la base y la auditoría.
   const close = async (waitMs = platformSettings.shutdownWaitMs) => {
     realtime.stop();
+    jobs.stop();
     await tasks.drain(waitMs);
     audit.close();
     await db.destroy();
   };
-  return { http, platform, close };
+  return { http, platform, close, jobs: { start: jobs.start, run: jobs.run } };
 }

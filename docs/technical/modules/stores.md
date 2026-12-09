@@ -28,9 +28,11 @@ sucursales.
   del comercio nuevo que reconoce alguna de las claves de la de antes (el número primero, R2.2); si
   no hay, la crea con el mismo nombre y las mismas claves.
 - `markOrphaned({ storeIds, branchIds }, tx)`: lo llama `purchases` con lo que se quedó sin compras;
-  una tarea lo borra al minuto si sigue igual (R1.5, R2.6). `resolve` reutiliza lo marcado solo con
-  el `storeId` y el `branchId` del cambio inverso de «Deshacer»; con un ticket nuevo, borra lo
-  marcado y crea de nuevo (E10).
+  la tarea del minuto (`stores-orphans`) lo borra pasado un minuto (R1.5, R2.6). Lo marcado no se
+  elige ni se encuentra (`/api/stores/choices`, `find`); `resolve` y `branchIn` no lo reutilizan:
+  lo borran y crean de nuevo (E10).
+- `reclaim({ storeIds, branchIds }, tx)`: lo llama `purchases` al aplicar el cambio inverso de
+  «Deshacer», que trae el `storeId` y el `branchId`; les saca la marca y dice si siguen todos.
 - **Lo que lee de las compras** (cuántas tiene cada sucursal y la última) lo declara como
   `PurchaseFacts` y lo conecta `main.ts` con la fachada de `purchases`, sin importarla (ver [la
   arquitectura](../architecture.md)).

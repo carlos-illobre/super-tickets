@@ -8,7 +8,9 @@ import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';
+import { editableOf } from './correct-data.ts';
 import { type Db, deletePurchase, findDuplicate, insertPurchase, lockSaving } from './data.ts';
+import { markLeftovers } from './orphans.ts';
 import { itemDiscounts, notBalancedBy, purchaseOf } from './rules.ts';
 
 export type SaveInput = {
@@ -60,6 +62,15 @@ const itemRecords = (items: ReceiptItem[], productIds: string[], clock: Clock) =
     discounts: itemDiscounts(item),
   }));
 
+async function replace(trx: Transaction<unknown>, id: string, deps: SaveDeps) {
+  const db = trx as unknown as Db;
+  const before = await editableOf(db, id);
+  if (before === undefined) return false;
+  await deletePurchase(db, id);
+  await markLeftovers(trx, before, null, deps);
+  return true;
+}
+
 export async function writePurchase(trx: Transaction<unknown>, input: SaveInput, deps: SaveDeps) {
   const db = trx as unknown as Db;
   const { read } = input;
@@ -93,8 +104,8 @@ export async function writePurchase(trx: Transaction<unknown>, input: SaveInput,
     purchaseDiscounts: checked.purchaseDiscounts,
     copies: input.copies,
   });
-  // Primero la nueva y después la anterior: sus productos, comercio y sucursal siguen con compras.
-  const replaced = input.replaces !== null && (await deletePurchase(db, input.replaces));
+  // Primero la nueva y después la anterior: lo que comparten sigue con compras; lo demás se marca.
+  const replaced = input.replaces !== null && (await replace(trx, input.replaces, deps));
   const store = (await deps.stores.summaries([storeId], trx)).get(storeId);
   const summary: SavedSummary = {
     storeName: chainOf(store as NonNullable<typeof store>, read.store.tradeName).name,

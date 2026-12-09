@@ -225,8 +225,7 @@ export const purchasesById = (db: Db, ids: readonly string[]) =>
     .where('id', 'in', ids)
     .execute();
 
-// Borra una compra con sus renglones, descuentos y copias (03 · R5.4); dice si estaba.
-export async function deletePurchase(db: Db, id: string): Promise<boolean> {
-  const result = await db.deleteFrom('purchases.purchases').where('id', '=', id).executeTakeFirst();
-  return result.numDeletedRows > 0n;
+// Borra una compra con sus renglones, descuentos y copias (03 · R5.4).
+export async function deletePurchase(db: Db, id: string) {
+  await db.deleteFrom('purchases.purchases').where('id', '=', id).execute();
 }

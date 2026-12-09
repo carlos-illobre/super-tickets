@@ -35,3 +35,6 @@ export const newProductName = (item: ProductInput) =>
 // Lo que encuentra la búsqueda (R4.1): el nombre, la descripción y el código, normalizados.
 export const searchText = (item: ProductInput) =>
   normalizeText([newProductName(item), item.description ?? '', item.code ?? ''].join(' '));
+
+// Lo que quedó sin compras se borra pasado un minuto: así «Deshacer» lo recupera (R1.7).
+export const orphanLifeMs = 60_000;

@@ -14,6 +14,7 @@ import {
   isItemChange,
   required,
 } from './correct-items.ts';
+import { markLeftovers, reclaimUsed } from './orphans.ts';
 
 export type CorrectDeps = ItemDeps;
 
@@ -84,6 +85,8 @@ export async function correctPurchase(
     ? await appliedToItems(state, change, { ...deps, trx })
     : await appliedToFields(state, change, trx, deps);
   await rewritePurchase(db, id, next, itemsChanged);
+  await reclaimUsed(trx, state, next, deps);
+  await markLeftovers(trx, state, next, deps);
   const productIds = (editable: Editable) => editable.items.map((item) => item.productId);
   return {
     undo,
