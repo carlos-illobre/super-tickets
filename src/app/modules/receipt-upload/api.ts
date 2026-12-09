@@ -18,6 +18,11 @@ export const uploadApi = {
     }),
   sendPart: (id: string, position: number, bytes: Uint8Array) =>
     api.call(`${base}/receipts/${id}/parts/${position}`, noContent, { method: 'PUT', bytes }),
+  retake: (id: string, partCount: number, qrText: string | null) =>
+    api.call(`${base}/receipts/${id}/parts`, noContent, {
+      method: 'PUT',
+      body: { partCount, qrText },
+    }),
   retry: (id: string) => api.call(`${base}/receipts/${id}/retry`, noContent, { method: 'POST' }),
   discard: (id: string) => api.call(`${base}/receipts/${id}`, noContent, { method: 'DELETE' }),
 };

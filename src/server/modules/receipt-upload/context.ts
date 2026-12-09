@@ -10,10 +10,11 @@ import {
   expireSending,
   findTicket,
   hashesInUse,
+  resumeReading,
   setState,
   ticketsIn,
 } from './data.ts';
-import { createReadQueue } from './queue.ts';
+import { createReadQueue, type ReadQueue } from './queue.ts';
 import { createReadJob } from './read.ts';
 import { onRestart, toPendingReceipt } from './rules.ts';
 import { uploadSettings } from './settings.ts';
@@ -36,8 +37,7 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading)
     uploadSettings.parallelReads,
     createReadJob(platform, reading, changed),
   );
-  const expire = () =>
-    expireSending(db, new Date(clock.now().getTime() - uploadSettings.sendTimeoutMs));
+  const expire = () => expireOld(db, clock.now());
 
   return {
     db,
@@ -49,10 +49,7 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading)
       const used = await hashesInUse(db, hashes);
       for (const hash of new Set(hashes)) if (!used.has(hash)) await files.remove(hash);
     },
-    async startReading(id: string) {
-      if (await setState(db, id, 'reading', ['sending'])) queue.add(id);
-      await changed(id);
-    },
+    ...readings(db, queue, changed),
     // Los tickets en curso, el más nuevo arriba; los que se quedaron mandándose ya no se mandan.
     async pending() {
       await expire();
@@ -72,6 +69,28 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading)
       }
     },
   };
+}
+
+// Empezar a leer un ticket que terminó de llegar, o volver a leer uno cuya lectura no terminó.
+function readings(db: Db, queue: ReadQueue, changed: (id: string) => Promise<void>) {
+  return {
+    async startReading(id: string) {
+      if (await setState(db, id, 'reading', ['sending'])) queue.add(id);
+      await changed(id);
+    },
+    // «Reintentar» una lectura que no terminó: vuelve a la cola. Falso si el ticket no había fallado.
+    async retryReading(id: string) {
+      if (!(await resumeReading(db, id))) return false;
+      queue.add(id);
+      await changed(id);
+      return true;
+    },
+  };
+}
+
+// Lo que lleva más que el plazo mandándose ya no se manda.
+function expireOld(db: Db, now: Date) {
+  return expireSending(db, new Date(now.getTime() - uploadSettings.sendTimeoutMs));
 }
 
 async function failUnavailable(db: Db, id: string) {

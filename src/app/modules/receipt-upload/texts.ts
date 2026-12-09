@@ -51,6 +51,7 @@ export const texts = {
   today: (time: string) => `hoy ${time}`,
   yesterday: (time: string) => `ayer ${time}`,
   retry: 'Reintentar',
+  another: 'Sacar otra',
   discard: 'Descartar',
   discardQuestion: '¿Descartar este ticket?',
   discardDetail: 'Se borra la foto y no se guarda nada.',

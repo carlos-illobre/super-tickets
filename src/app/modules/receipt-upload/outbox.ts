@@ -16,6 +16,8 @@ export type Outgoing = {
   photos: readonly Photo[];
   status: 'sending' | 'failed';
   at: Date;
+  // El ticket que no se pudo leer y cuyas fotos reemplaza («Sacar otra», R2.7).
+  replaces: string | null;
 };
 
 export const outbox = createStore<readonly Outgoing[]>([]);
@@ -50,15 +52,23 @@ const visible = () =>
     document.addEventListener('visibilitychange', onChange);
   });
 
-// El ticket en el servidor: lo reserva o, si ya estaba, le pide volver a recibir sus partes.
+// El ticket en el servidor: lo reserva, le pide recibir las fotos que reemplazan a las de uno que no
+// se pudo leer o, si ya estaba, volver a recibir sus partes.
 async function reserved(item: Outgoing): Promise<string | undefined> {
   if (item.id !== null) return (await uploadApi.retry(item.id)).ok ? item.id : undefined;
   // El QR se busca en cada foto; vale el primero que se leyó.
   const qrText = item.photos.find((photo) => photo.qrText !== undefined)?.qrText ?? null;
-  const result = await uploadApi.reserve(item.photos.length, qrText);
-  if (!result.ok) return undefined;
-  update(item.key, { id: result.data.id });
-  return result.data.id;
+  const id = item.replaces ?? (await reserveNew(item.photos.length, qrText));
+  if (id === undefined) return undefined;
+  if (item.replaces !== null && !(await uploadApi.retake(id, item.photos.length, qrText)).ok)
+    return undefined;
+  update(item.key, { id });
+  return id;
+}
+
+async function reserveNew(partCount: number, qrText: string | null) {
+  const result = await uploadApi.reserve(partCount, qrText);
+  return result.ok ? result.data.id : undefined;
 }
 
 async function send(key: string) {
@@ -72,19 +82,36 @@ async function send(key: string) {
   // Ya está en el servidor, que lo lee: se ve como los demás tickets en curso, y después como lo
   // cuenta el servidor.
   const { photos, at } = find(key) as Outgoing;
-  pending.set([reading(id, photos.length, at), ...pending.get()]);
+  const others = pending.get().filter((receipt) => receipt.id !== id);
+  pending.set([reading(id, photos.length, at), ...others]);
   drop(key);
   await refreshPending();
 }
 
-export function enqueue(photos: readonly Photo[]): void {
+// `replaces`: el ticket que no se pudo leer y cuyas fotos reemplazan estas («Sacar otra»).
+export function enqueue(photos: readonly Photo[], replaces: string | null = null): void {
   last += 1;
   const key = `local-${last}`;
-  outbox.set([{ key, id: null, photos, status: 'sending', at: new Date() }, ...outbox.get()]);
+  const item: Outgoing = { key, id: null, photos, status: 'sending', at: new Date(), replaces };
+  outbox.set([item, ...outbox.get()]);
   void send(key);
 }
 
 export function retrySending(key: string): void {
   update(key, { status: 'sending' });
   void send(key);
+}
+
+// «Sacar otra» (R2.7): el ticket cuyas fotos va a reemplazar la cámara que se abre. La cámara lo toma
+// al abrirse; si se sale sin «Leer ticket», el ticket queda como estaba.
+let replacing: string | null = null;
+
+export const replaceNext = (id: string) => {
+  replacing = id;
+};
+
+export function takeReplacing(): string | null {
+  const id = replacing;
+  replacing = null;
+  return id;
 }

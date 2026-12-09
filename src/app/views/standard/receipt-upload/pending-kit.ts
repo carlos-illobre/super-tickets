@@ -30,6 +30,8 @@ export const pendingKit = {
   titles: () => items().map((item) => item.getAttribute('aria-label')),
   retry: (index = 0) =>
     userEvent.click(within(card(index)).getByRole('button', { name: 'Reintentar' })),
+  another: (index = 0) =>
+    userEvent.click(within(card(index)).getByRole('button', { name: 'Sacar otra' })),
   discard: (index = 0) =>
     userEvent.click(within(card(index)).getByRole('button', { name: 'Descartar' })),
   canAct: (index = 0) =>

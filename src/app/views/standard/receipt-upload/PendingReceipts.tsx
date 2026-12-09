@@ -32,33 +32,26 @@ const Steps = ({ card }: { card: Card }) => (
 
 const icons = { reading: 'load', review: 'alert', failed: 'x' } as const;
 
-const Actions = ({ card, model }: { card: Card; model: PendingModel }) => (
-  <div class="btns">
-    {card.actions.map((action) =>
-      action === 'retry' ? (
+const labels = { retry: texts.retry, another: texts.another, discard: texts.discard } as const;
+
+const Actions = ({ card, model }: { card: Card; model: PendingModel }) => {
+  const act = { retry: model.retry, another: model.takeAnother, discard: model.askDiscard };
+  return (
+    <div class="btns">
+      {card.actions.map((action) => (
         <button
           key={action}
           type="button"
-          class="btn small"
+          class={action === 'discard' ? 'btn small quiet' : 'btn small'}
           disabled={!model.canAct}
-          onClick={() => model.retry(card.key)}
+          onClick={() => act[action](card.key)}
         >
-          {texts.retry}
+          {labels[action]}
         </button>
-      ) : (
-        <button
-          key={action}
-          type="button"
-          class="btn small quiet"
-          disabled={!model.canAct}
-          onClick={() => model.askDiscard(card.key)}
-        >
-          {texts.discard}
-        </button>
-      ),
-    )}
-  </div>
-);
+      ))}
+    </div>
+  );
+};
 
 const PendingCard = ({ card, model }: { card: Card; model: PendingModel }) => (
   <li class="pt" aria-label={card.title}>

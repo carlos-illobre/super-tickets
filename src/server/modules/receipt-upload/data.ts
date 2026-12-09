@@ -158,3 +158,53 @@ export async function finishReading(db: Db, id: string, end: ReadEnd) {
     .where('state', '=', 'reading')
     .execute();
 }
+
+// «Reintentar» una lectura que no terminó (02 · R5.2): vuelve a leerse con las mismas partes.
+export async function resumeReading(db: Db, id: string): Promise<boolean> {
+  const result = await db
+    .updateTable(tickets)
+    .set((eb) => ({
+      state: 'reading',
+      failure: null,
+      steps_done: [],
+      version: eb('version', '+', 1),
+    }))
+    .where('id', '=', id)
+    .where('state', '=', 'failed')
+    .executeTakeFirst();
+  return result.numUpdatedRows > 0n;
+}
+
+export type Retake = { partCount: number; qr: unknown; at: Date };
+
+// «Sacar otra» (03 · R2.7): el ticket de la cámara que no se pudo leer vuelve a esperar sus partes,
+// que reemplazan a las de antes. Devuelve las huellas de las partes que se fueron, o nada si el
+// ticket no estaba así.
+export function restartSending(db: Db, id: string, retake: Retake) {
+  return db.transaction().execute(async (trx) => {
+    const updated = await trx
+      .updateTable(tickets)
+      .set((eb) => ({
+        state: 'sending',
+        part_count: retake.partCount,
+        qr: retake.qr === null ? null : JSON.stringify(retake.qr),
+        last_part_at: retake.at,
+        steps_done: [],
+        failure: null,
+        draft: null,
+        reading_id: null,
+        version: eb('version', '+', 1),
+      }))
+      .where('id', '=', id)
+      .where('state', '=', 'failed')
+      .where('source', '=', 'camera')
+      .executeTakeFirst();
+    if (updated.numUpdatedRows === 0n) return undefined;
+    const removed = await trx
+      .deleteFrom(parts)
+      .where('pending_receipt_id', '=', id)
+      .returning('file_hash')
+      .execute();
+    return removed.map((part) => part.file_hash);
+  });
+}

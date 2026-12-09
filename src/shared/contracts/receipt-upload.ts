@@ -75,4 +75,6 @@ export type ReceiptUploadErrorCode =
   | 'not-a-photo'
   | 'unreadable'
   | 'too-large'
-  | 'reading';
+  | 'reading'
+  | 'not-retryable'
+  | 'not-failed';

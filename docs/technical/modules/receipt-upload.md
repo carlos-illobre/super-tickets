@@ -21,8 +21,8 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 |---|---|---|
 | `POST /receipts` | `{ partCount, qrText \| null }` | `{ id, duplicateOf \| null }`: reserva el ticket en `sending`. Si el QR dice que es repetido (R5.2), igual se mandan las partes (hacen falta para «Reemplazar») pero el ticket queda `duplicate` sin leer |
 | `PUT /receipts/:id/parts/:position` | cuerpo crudo JPEG (`application/octet-stream`), hasta 2 MB | `204`. Al llegar la última, empieza la lectura (salvo en un repetido). `400 not-a-photo` (no es un JPEG por sus primeros bytes), `422 unreadable` (el contenedor `images` no la pudo abrir), `413 too-large` (2 MB la parte o 20 MB el ticket), `409 not-sending` (el ticket ya no espera partes). Una parte que ya llegó se reemplaza |
-| `POST /receipts/:id/retry` | — | reintenta mandar o leer (R1.4, 02 · R5.2) |
-| `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | «Sacar otra»: las fotos nuevas reemplazan a las fallidas (R2.7) |
+| `POST /receipts/:id/retry` | — | `204`: reintenta mandar o leer (R1.4, 02 · R5.2). `409 not-retryable` si fallaron las fotos (no es un ticket, borrosa o cortada: 02 · R5.1, se saca otra o se descarta), `409 not-sending` si no se estaba mandando ni había fallado |
+| `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | `204`. «Sacar otra», en un ticket de la cámara que no se pudo leer: vuelve a «mandándose» con las partes nuevas, se borran las fotos viejas y su lectura queda `discarded` (R2.7). `409 not-failed` si no es un ticket de la cámara que falló |
 | `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6) |
 | `POST /notices/seen` | `{ ids }` | `204` |
 | `GET /receipts/:id` | — | el ticket para revisar: `draft`, `checks` (la cuenta completa y las etiquetas, R4.2), las partes |

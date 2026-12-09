@@ -1,5 +1,5 @@
 // Las rutas de los tickets en curso (diseño de receipt-upload, «API»), todas con sesión: reservar un
-// ticket, mandar sus partes de a una, reintentar el envío y descartar.
+// ticket, mandar sus partes de a una, reintentar el envío o la lectura, «Sacar otra» y descartar.
 
 import { sniff } from '@carlos-illobre/images';
 import { fail, newId, readBody } from '@carlos-illobre/server-kit';
@@ -8,9 +8,18 @@ import { parseFiscalQr } from '@supermercado/shared/fiscal-qr';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
+import type { ReaderFailure } from '../receipt-reader/index.ts';
 import type { UploadContext } from './context.ts';
-import { deleteTicket, findTicket, insertTicket, partsOf, savePart, setState } from './data.ts';
-import { fitsInTicket } from './rules.ts';
+import {
+  deleteTicket,
+  findTicket,
+  insertTicket,
+  partsOf,
+  restartSending,
+  savePart,
+  setState,
+} from './data.ts';
+import { fitsInTicket, retryableRead } from './rules.ts';
 import { uploadSettings } from './settings.ts';
 
 const path = '/api/receipt-upload/receipts';
@@ -83,17 +92,45 @@ function addPart(platform: Platform, ctx: UploadContext) {
   });
 }
 
-// Reintentar el envío de un ticket que no se pudo mandar (R1.4): vuelve a «mandándose» y la
-// aplicación manda las partes de nuevo.
+// Reintentar (R1.4; 02 · R5.2): una lectura que no terminó vuelve a leerse; uno que no se pudo mandar
+// vuelve a «mandándose» y la aplicación manda las partes de nuevo. Si fallaron las fotos no se
+// reintenta: se saca otra o se descarta (R5.1).
 function addRetry({ http, sessions, clock }: Platform, ctx: UploadContext) {
   http.post(`${path}/:id/retry`, sessions.required, async (c) => {
     const id = idOf(c);
     const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
     if (ticket === undefined) return fail(c, 404, 'not-found');
-    const resumed = await setState(ctx.db, ticket.id, 'sending', ['sending', 'send-failed'], {
-      lastPartAt: clock.now(),
-    });
-    if (!resumed) return fail(c, 409, 'not-sending');
+    if (ticket.state === 'failed' && !retryableRead(ticket.failure as ReaderFailure)) {
+      return fail(c, 409, 'not-retryable');
+    }
+    if (await ctx.retryReading(ticket.id)) return c.body(null, 204);
+    return resend(c, ctx, ticket.id, clock.now());
+  });
+}
+
+// Uno que no se pudo mandar vuelve a esperar sus partes.
+async function resend(c: Context, ctx: UploadContext, id: string, now: Date) {
+  const resumed = await setState(ctx.db, id, 'sending', ['sending', 'send-failed'], {
+    lastPartAt: now,
+  });
+  if (!resumed) return fail(c, 409, 'not-sending');
+  await ctx.changed(id);
+  return c.body(null, 204);
+}
+
+// «Sacar otra» (R2.7), en un ticket de la cámara que no se pudo leer: las fotos nuevas reemplazan a
+// las de antes. Después llegan las partes como en uno nuevo.
+function addRetake({ http, sessions, clock }: Platform, ctx: UploadContext) {
+  http.put(`${path}/:id/parts`, sessions.required, reserve.step, async (c) => {
+    const id = idOf(c);
+    const ticket = id === undefined ? undefined : await findTicket(ctx.db, id);
+    if (ticket === undefined) return fail(c, 404, 'not-found');
+    const { partCount, qrText } = reserve.of(c);
+    const qr = qrText === null ? null : parseFiscalQr(qrText);
+    const removed = await restartSending(ctx.db, ticket.id, { partCount, qr, at: clock.now() });
+    if (removed === undefined) return fail(c, 409, 'not-failed');
+    await ctx.removeFiles(removed);
+    if (ticket.reading_id !== null) await ctx.reading.setEnding(ticket.reading_id, 'discarded');
     await ctx.changed(ticket.id);
     return c.body(null, 204);
   });
@@ -127,5 +164,6 @@ export function addRoutes(platform: Platform, ctx: UploadContext) {
   addReserve(platform, ctx);
   addPart(platform, ctx);
   addRetry(platform, ctx);
+  addRetake(platform, ctx);
   addDiscard(platform, ctx);
 }

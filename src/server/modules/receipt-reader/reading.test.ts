@@ -101,7 +101,7 @@ describe('leer un ticket', () => {
     expect(await read()).toMatchObject({ ok: false, partial: { totalCents: 7708215 } });
   });
 
-  it('una foto que no es un ticket es una lectura fallida, sin nada leído', async () => {
+  it('receipt-reader-E22: una foto que no es un ticket es una lectura fallida, sin nada leído', async () => {
     const { script, rows, read } = await setup();
     script.answer({
       ok: true,
@@ -115,6 +115,47 @@ describe('leer un ticket', () => {
       partial: null,
     });
     expect(await rows()).toMatchObject([{ outcome: 'not-a-receipt', ending: 'failed' }]);
+  });
+
+  it('receipt-reader-E23: una foto borrosa de la que se leyó el comercio y el total falla y devuelve lo leído', async () => {
+    const { script, rows, read } = await setup();
+    const blurred = diarcoTranscript.lines.map((line) => ({
+      ...line,
+      quantity: null,
+      unitPrice: null,
+      amount: null,
+    }));
+    script.answer({
+      ok: true,
+      transcript: { ...diarcoTranscript, date: null, lines: blurred },
+      costMicroUsd: 80,
+      model: 'm',
+    });
+    expect(await read()).toMatchObject({
+      ok: false,
+      failure: { kind: 'unreadable', detail: 'blurry' },
+      partial: { store: { tradeName: 'Diarco Barrio' }, totalCents: 7708215 },
+    });
+    expect(await rows()).toMatchObject([{ outcome: 'unreadable', ending: 'failed' }]);
+  });
+
+  it('sin renglones, comercio, fecha ni total la foto es borrosa; con renglones pero sin las puntas, cortada', async () => {
+    const { script, read } = await setup();
+    const edgeless = {
+      ...diarcoTranscript,
+      store: { tradeName: null, taxId: null },
+      date: null,
+      total: null,
+    };
+    script.answer({
+      ok: true,
+      transcript: { ...edgeless, lines: [] },
+      costMicroUsd: 0,
+      model: 'm',
+    });
+    script.answer({ ok: true, transcript: edgeless, costMicroUsd: 0, model: 'm' });
+    expect(await read()).toMatchObject({ failure: { kind: 'unreadable', detail: 'blurry' } });
+    expect(await read()).toMatchObject({ failure: { kind: 'unreadable', detail: 'cut' } });
   });
 
   it('corta la lectura al pasar el plazo (02 · R5.3)', async () => {

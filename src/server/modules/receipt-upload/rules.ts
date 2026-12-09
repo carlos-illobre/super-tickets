@@ -45,3 +45,8 @@ export const fitsInTicket = (otherBytes: number, newBytes: number, maxBytes: num
 // las veces del tope: ese falla, así un ticket que tumba el servidor no se paga en cada arranque.
 export const onRestart = (row: Pick<TicketRow, 'read_attempts'>, maxAttempts: number) =>
   row.read_attempts >= maxAttempts ? ('fail' as const) : ('read' as const);
+
+// Las lecturas que no terminaron se reintentan (02 · R5.2); una foto que no sirve, no: se saca otra
+// (R5.1).
+export const retryableRead = (failure: ReaderFailure): boolean =>
+  !['not-a-receipt', 'unreadable'].includes(failure.kind);

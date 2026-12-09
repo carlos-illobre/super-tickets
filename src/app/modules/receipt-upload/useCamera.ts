@@ -7,7 +7,7 @@ import { permissionHelp } from '@carlos-illobre/camera';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
 import { camera } from '../../platform/camera.ts';
 import { paths, router } from '../../platform/router.ts';
-import { enqueue } from './outbox.ts';
+import { enqueue, takeReplacing } from './outbox.ts';
 import {
   addPart,
   backToParts,
@@ -98,6 +98,8 @@ function useShutter(
 
 export function useCamera(): CameraModel {
   const [state, setState] = useState<CameraState>(initialCamera);
+  // El ticket que no se pudo leer y cuyas fotos se reemplazan («Sacar otra»), si se abrió por eso.
+  const [replaces] = useState(takeReplacing);
   const { attach, viewfinder } = useViewfinder(state, setState);
   const change = (next: CameraState) => {
     release(state.parts, next.parts);
@@ -121,7 +123,10 @@ export function useCamera(): CameraModel {
     removePart: (position) => change(removePart(state, position)),
     back: () => change(backToParts(state)),
     read() {
-      enqueue(state.parts.map((part) => part.photo));
+      enqueue(
+        state.parts.map((part) => part.photo),
+        replaces,
+      );
       release(state.parts);
       leave();
     },

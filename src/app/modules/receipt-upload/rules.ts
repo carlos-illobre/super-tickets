@@ -5,7 +5,7 @@ import { formatMoney } from '@supermercado/shared/format';
 import { localDate, localTime } from '@supermercado/shared/time';
 import { texts } from './texts.ts';
 
-export type CardAction = 'retry' | 'discard';
+export type CardAction = 'retry' | 'another' | 'discard';
 export type StepState = 'done' | 'now' | 'next';
 
 export type Card = {
@@ -27,6 +27,8 @@ export type LocalTicket = {
   partCount: number;
   status: 'sending' | 'failed';
   at: Date;
+  // El ticket que no se pudo leer y cuyas fotos reemplaza («Sacar otra», R2.7).
+  replaces: string | null;
 };
 
 const minute = 60_000;
@@ -77,6 +79,14 @@ function localCard(ticket: LocalTicket, now: Date): Card {
     : failed(ticket.key, meta, texts.sendFailed, ['retry', 'discard']);
 }
 
+// Si fallaron las fotos (02 · R5.1), se saca otra, solo si vinieron de la cámara, o se descarta; si
+// la lectura no terminó (R5.2), se reintenta.
+function failedActions(receipt: PendingReceipt): CardAction[] {
+  if (!['not-a-receipt', 'blurry', 'cut'].includes(receipt.failure ?? ''))
+    return ['retry', 'discard'];
+  return receipt.source === 'camera' ? ['another', 'discard'] : ['discard'];
+}
+
 function serverCard(receipt: PendingReceipt, now: Date): Card {
   const when = whenText(new Date(receipt.createdAt), now);
   const meta =
@@ -86,7 +96,12 @@ function serverCard(receipt: PendingReceipt, now: Date): Card {
   if (receipt.state === 'sending' || receipt.state === 'send-failed')
     return failed(receipt.id, meta, texts.closedWhileSending, ['discard']);
   if (receipt.state === 'failed')
-    return failed(receipt.id, meta, texts.readFailed[receipt.failure ?? 'invalid'], ['discard']);
+    return failed(
+      receipt.id,
+      meta,
+      texts.readFailed[receipt.failure ?? 'invalid'],
+      failedActions(receipt),
+    );
   const parts = [
     receipt.store,
     receipt.totalCents === null ? null : formatMoney(receipt.totalCents),
@@ -108,7 +123,8 @@ export function cardsOf(
   local: readonly LocalTicket[],
   now: Date,
 ): Card[] {
-  const here = new Set(local.map((ticket) => ticket.id));
+  // Uno que se manda desde acá, o cuyas fotos se están reemplazando, se ve como lo de acá.
+  const here = new Set(local.flatMap((ticket) => [ticket.id, ticket.replaces]));
   const fromServer = pending.filter((receipt) => !here.has(receipt.id));
   const all = [
     ...local.map((ticket) => ({ at: ticket.at.getTime(), card: localCard(ticket, now) })),

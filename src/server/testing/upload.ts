@@ -55,6 +55,8 @@ export async function uploadServer(outside: { images?: Images } = {}) {
     sendPart,
     pending,
     retry: (id: string) => json('POST', `${path}/${id}/retry`),
+    retake: (id: string, partCount: number, qrText: string | null = null) =>
+      json('PUT', `${path}/${id}/parts`, { partCount, qrText }),
     discard: (id: string) => json('DELETE', `${path}/${id}`),
   };
 }

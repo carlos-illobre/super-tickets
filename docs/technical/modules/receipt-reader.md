@@ -38,6 +38,19 @@ partial?: ReadPurchase; readingId }`. `ReadPurchase` y la lista de marcas (`flag
 módulo al terminar sus controles. Un lector con `reportsSteps: false` no informa nada y los tres se
 tildan juntos (R1.6; 03 · R2.9).
 
+## Una foto que no se pudo leer (`rules.ts`, `unreadable`)
+
+La transcripción de una foto que no sirve (ADR-010, «El tiempo y las fallas») se reconoce así, con
+los datos de los renglones que cuentan (descripción, cantidad, precio e importe):
+
+- **Borrosa** si más de la mitad de esos datos están vacíos, o si no hay ni renglones ni comercio,
+  fecha y total.
+- **Cortada** si hay renglones pero no se leyó ni el comercio ni la fecha ni el total (faltan las
+  puntas del ticket).
+
+La lectura queda fallida (`unreadable`, con su motivo) y lo que se leyó se devuelve aparte, para
+«Completar a mano» (02 · R5.1).
+
 ## Eventos
 
 No publica. Escucha de `purchases` «compra guardada» (pone `saved` y la compra), «compra borrada»

@@ -7,7 +7,7 @@ import type { Platform } from '../../platform/modules.ts';
 import { toReadPurchase } from './convert.ts';
 import { saveReading, updateEnding } from './data.ts';
 import type { ReaderFailure, ReaderResult, ReceiptInput, ReceiptReader } from './reader.ts';
-import { imageCount, missingSteps } from './rules.ts';
+import { imageCount, missingSteps, unreadable } from './rules.ts';
 import type { DB, ReceiptReaderEnding } from './tables.generated.ts';
 
 export type ReadingOutcome =
@@ -35,13 +35,20 @@ function stepper(onStep: (step: ReadingStep) => void) {
   return { step, finish: () => missingSteps(done).forEach(step) };
 }
 
-// Lo leído y cómo se registra: una foto que no es un ticket es una lectura fallida.
+// Una foto que no es un ticket, o que no se pudo leer (borrosa o cortada), es una lectura fallida
+// (02 · R5.1).
+function failureOf(result: ReaderResult, purchase: ReadPurchase | null): ReaderFailure | null {
+  if (!result.ok) return result.failure;
+  if (result.transcript.notAReceipt) return { kind: 'not-a-receipt' };
+  const detail = unreadable(purchase as ReadPurchase);
+  return detail === null ? null : { kind: 'unreadable', detail };
+}
+
+// Lo leído y cómo se registra.
 function conclude(result: ReaderResult) {
   const purchase = result.transcript ? toReadPurchase(result.transcript) : null;
-  if (result.ok && !result.transcript.notAReceipt) {
-    return { purchase, failure: null, ending: 'pending-review' as const };
-  }
-  const failure: ReaderFailure = result.ok ? { kind: 'not-a-receipt' } : result.failure;
+  const failure = failureOf(result, purchase);
+  if (failure === null) return { purchase, failure, ending: 'pending-review' as const };
   const partial = failure.kind === 'not-a-receipt' ? null : purchase;
   return { purchase: partial, failure, ending: 'failed' as const };
 }
