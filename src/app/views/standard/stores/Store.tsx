@@ -1,9 +1,8 @@
 // Un comercio (05 · pantalla 2; maqueta 3): su logo o su inicial y su nombre, con sus cadenas debajo si tiene más de una
 // (R1.7), su CUIT, y sus sucursales, cada una con cuántas compras y la última; las compras sin
-// sucursal, abajo. El nombre se toca para cambiarlo; cada sucursal, para su hoja (R1.3, R2.4).
+// sucursal, abajo. El nombre se toca para cambiarlo; cada sucursal, para su hoja (R1.3, R2.4, R2.5).
 import type { ShellModel } from '../../../modules/app/model.ts';
 import {
-  type BranchSheet,
   type StoreModel,
   type StoreView,
   texts,
@@ -11,10 +10,10 @@ import {
 } from '../../../modules/stores/model.ts';
 import { NameSheet } from '../app/NameSheet.tsx';
 import { Icon } from '../ui/Icon.tsx';
-import { ChoiceSheet } from '../ui/Sheet.tsx';
 import '../purchases/Editing.css';
 import { SubPage } from '../app/SubPage.tsx';
 import { StoreMark } from '../ui/StoreMark.tsx';
+import { BranchSheetView } from './BranchSheet.tsx';
 import './Stores.css';
 
 const Body = ({ view, model }: { view: StoreView; model: StoreModel }) => (
@@ -62,19 +61,10 @@ const Body = ({ view, model }: { view: StoreView; model: StoreModel }) => (
   </>
 );
 
-const BranchActions = ({ sheet }: { sheet: BranchSheet }) => (
-  <ChoiceSheet title={sheet.title} close={texts.close} onClose={sheet.close}>
-    <button type="button" class="btn block" onClick={sheet.rename}>
-      <Icon name="pen" />
-      {texts.renameBranch}
-    </button>
-  </ChoiceSheet>
-);
-
 const Sheets = ({ model }: { model: StoreModel }) => (
   <>
     {model.sheet && <NameSheet sheet={model.sheet} />}
-    {model.branchSheet && <BranchActions sheet={model.branchSheet} />}
+    {model.branchSheet && <BranchSheetView sheet={model.branchSheet} />}
   </>
 );
 

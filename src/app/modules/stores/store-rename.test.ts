@@ -112,7 +112,7 @@ describe('cambiar el nombre de una sucursal', () => {
     const server = await openDiarco();
     await storeKit.openBranch('Quilmes');
     expect(storeKit.sheet()).toBe('Quilmes');
-    expect(storeKit.actions()).toEqual(['Cambiar nombre']);
+    expect(storeKit.actions()).toEqual(['Cambiar nombre', 'Unir con otra sucursal']);
     await storeKit.act('Cambiar nombre');
     expect(storeKit.sheet()).toBe('Nombre de la sucursal');
     await storeKit.typeName('Quilmes centro');

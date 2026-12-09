@@ -10,7 +10,7 @@ import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ProductEvents, ProductItem, ProductStats, Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
-import type { BranchStats, StoreStats, Stores } from '../stores/index.ts';
+import type { BranchStats, StoreEvents, StoreStats, Stores } from '../stores/index.ts';
 import { correctPurchase } from './correct.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
@@ -22,7 +22,7 @@ import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
 import { purchasesSchema } from './schema.ts';
-import { branchStats, storeStats } from './store-facts.ts';
+import { branchStats, moveBranch, storeStats } from './store-facts.ts';
 
 export type { PurchaseEvents } from './events.ts';
 export type { SavedSummary, SaveInput } from './save.ts';
@@ -75,6 +75,8 @@ export type PurchasesDeps = {
   products: Products;
   // Al unir dos productos, sus ítems pasan al que queda (06 · R3.4).
   productEvents: Events<ProductEvents>;
+  // Al unir dos sucursales, sus compras pasan a la que queda (05 · R2.5).
+  storeEvents: Events<StoreEvents>;
   settings: Settings;
 };
 
@@ -177,6 +179,10 @@ export function purchasesModule(deps: PurchasesDeps) {
       registered = createPurchases(deps, db, platform.clock);
       deps.productEvents.on('products-merged', async ({ keepId, removeId }, trx) => {
         await moveItems(trx as Db, removeId, keepId);
+        return undefined;
+      });
+      deps.storeEvents.on('branches-merged', async ({ keepId, removeId }, trx) => {
+        await moveBranch(trx as Db, removeId, keepId);
         return undefined;
       });
       addRoutes(platform, db, {

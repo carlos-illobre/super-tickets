@@ -3,7 +3,8 @@
 // tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
 // Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`,
 // `PurchaseFacts`), el bus de los eventos de las compras, que publica purchases y escucha
-// receipt-reader, y el de los productos, que publica products al unir y escucha purchases.
+// receipt-reader, y los de los productos y las sucursales, que publican products y stores al unir y
+// escucha purchases.
 import { createEvents } from '@carlos-illobre/server-kit';
 import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
@@ -13,7 +14,7 @@ import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reade
 import { receiptUploadModule } from './modules/receipt-upload/index.ts';
 import { settingsModule } from './modules/settings/index.ts';
 import { type SignInOptions, signInModule } from './modules/sign-in/index.ts';
-import { storesModule } from './modules/stores/index.ts';
+import { type StoreEvents, storesModule } from './modules/stores/index.ts';
 import type { ServerModule } from './platform/modules.ts';
 
 export type ModulesOptions = {
@@ -41,7 +42,8 @@ export function wireModules(options: ModulesOptions) {
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
   const facts = factsOf(() => purchases.purchases);
   const settings = settingsModule(reading.reading, { summaries: facts.summaries });
-  const stores = storesModule({ facts: facts.stores });
+  const storeEvents = createEvents<StoreEvents>();
+  const stores = storesModule({ facts: facts.stores, events: storeEvents });
   const productEvents = createEvents<ProductEvents>();
   const products = productsModule({
     stores: stores.stores,
@@ -53,6 +55,7 @@ export function wireModules(options: ModulesOptions) {
     stores: stores.stores,
     products: products.products,
     productEvents,
+    storeEvents,
     settings: settings.settings,
   });
   const upload = receiptUploadModule(reading.reading, {

@@ -24,3 +24,74 @@
     margin: 8px 2px 0;
   }
 }
+
+/* Elegir el nombre que queda al unir dos sucursales, como en la maqueta 3: cada nombre en un botón
+   con su círculo, el elegido lleno. */
+@layer screens {
+  .sheet .radio {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line-2);
+    border-bottom-width: 2px;
+    border-radius: var(--r-btn);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .sheet .names {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sheet .names legend {
+    font-size: 15px;
+    color: var(--ink-2);
+    margin-bottom: 16px;
+  }
+
+  .sheet .radio input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sheet .radio:has(input:focus-visible) {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  .sheet .radio i {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--line-2);
+    flex: none;
+  }
+
+  .sheet .radio.on {
+    border-color: var(--violet);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .sheet .radio.on i {
+    border: 6px solid var(--accent-ink);
+  }
+
+  .sheet .consequence {
+    margin: 8px 0 0;
+  }
+
+  .sheet .consequence b {
+    color: var(--ink);
+  }
+}

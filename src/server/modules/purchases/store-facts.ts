@@ -55,3 +55,12 @@ export async function branchStats(db: Db, storeId: string): Promise<BranchStats>
     withoutBranchCount: without?.purchase_count ?? 0,
   };
 }
+
+// Al unir dos sucursales, las compras de una pasan a la otra (05 · R2.5).
+export async function moveBranch(db: Db, fromBranchId: string, toBranchId: string) {
+  await db
+    .updateTable('purchases.purchases')
+    .set({ branch_id: toBranchId })
+    .where('branch_id', '=', fromBranchId)
+    .execute();
+}

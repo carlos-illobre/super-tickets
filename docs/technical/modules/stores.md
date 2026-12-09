@@ -49,7 +49,7 @@ sucursales.
 | `GET /:id` | — | `{ today, store: { id, name, taxId \| null, mark, chains, version }, branches: [{ id, name, purchaseCount, lastPurchaseDate, version }], withoutBranchCount }` (05 · pantalla 2): `chains`, los nombres de las cadenas de sus compras como las muestra cada compra (R1.7), por nombre; las sucursales, por nombre. Sin la lista de compras, que la pantalla no muestra. Uno sin compras o que no existe: `404 not-found` |
 | `PATCH /:id` | `{ name, version }` | `{ store: { id, name, version }, undo: { name, version } }` (R1.3): el nombre de 1 a 80 caracteres; otra versión, `409 stale`; uno sin compras o que no existe, `404 not-found`. No cambia lo que leen los tickets (`read_name`, `name_key`): ningún ticket nuevo se lo vuelve a cambiar y la cadena que lo creó se sigue reconociendo (R1.7) |
 | `PATCH /branches/:id` | `{ name, version }` | `{ branch: { id, name, version }, undo }` (R2.4), igual |
-| `POST /branches/merge` | `{ keepId, removeId, keepName }` | `{ branch }`: la sucursal unida, con el nombre elegido, que tiene que ser el de una de las dos (R2.5); `422 not-mergeable` si son de comercios distintos o la misma. Sin deshacer: pide confirmación en la aplicación |
+| `POST /branches/merge` | `{ keepId, removeId, keepName }` | `{ branch: { id, name, version } }`: la sucursal unida, con el nombre elegido, que tiene que ser el de una de las dos (R2.5), y las claves de las dos; `422 not-mergeable` si son de comercios distintos, la misma o el nombre no es de ninguna; una que no existe, `404 not-found`. Sin deshacer: pide confirmación en la aplicación |
 
 ## Eventos
 

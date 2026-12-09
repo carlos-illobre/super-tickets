@@ -1,8 +1,9 @@
 // Las rutas de los comercios, con sesión (diseño de stores, «API»): la lista para elegir el comercio
 // de un ticket en la revisión (R1.4; 03 · R4.3), Comercios y un comercio (05 · pantallas 1 y 2), y
-// cambiar el nombre de un comercio o de una sucursal (R1.3, R2.4).
-import { type Clock, fail, readBody } from '@carlos-illobre/server-kit';
+// cambiar el nombre de un comercio o de una sucursal (R1.3, R2.4) y unir dos sucursales (R2.5).
+import { type Clock, type Events, fail, readBody } from '@carlos-illobre/server-kit';
 import {
+  mergeBranchesBody,
   renameBody,
   type StoreChoice,
   type StoreDetail,
@@ -13,15 +14,18 @@ import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
 import { allStores } from './data.ts';
+import type { StoreEvents } from './events.ts';
 import { type ListDeps, storeDetail, storeList } from './list.ts';
+import { mergeBranches } from './merge.ts';
 import { rename } from './rename.ts';
 
 const path = '/api/stores';
 const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
 
 const renameStep = readBody(renameBody);
+const mergeStep = readBody(mergeBranchesBody);
 
-type Deps = ListDeps & { clock: Clock };
+type Deps = ListDeps & { clock: Clock; events: Events<StoreEvents> };
 
 export function addRoutes({ http, sessions }: Platform, deps: Deps) {
   const today = () => localDate(deps.clock.now());
@@ -55,4 +59,7 @@ export function addRoutes({ http, sessions }: Platform, deps: Deps) {
       const { renamed, undo } = await rename(deps.db, table, id, renameStep.of(c));
       return c.json({ [key]: renamed, undo });
     });
+  http.post(`${path}/branches/merge`, sessions.required, mergeStep.step, async (c) =>
+    c.json(await mergeBranches(deps, mergeStep.of(c))),
+  );
 }

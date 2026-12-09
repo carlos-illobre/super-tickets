@@ -1,8 +1,9 @@
 // La fachada de los comercios (diseño de stores): busca o crea el comercio y la sucursal de una
 // compra al guardarla, con la transacción de quien guarda (05 · R1.1, R1.2, R2.1–R2.3), y lo que
 // hace falta para mostrarlos en otras pantallas. Registra las rutas de Comercios (05 · pantallas 1 y
-// 2): lo que lee de las compras llega por su puerto (`PurchaseFacts`).
-import type { Clock } from '@carlos-illobre/server-kit';
+// 2): lo que lee de las compras llega por su puerto (`PurchaseFacts`); al unir dos sucursales publica
+// «sucursales unidas».
+import type { Clock, Events } from '@carlos-illobre/server-kit';
 import { normalizeText } from '@supermercado/shared/text';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
@@ -22,6 +23,7 @@ import {
   withoutTaxIdNamed,
   withTaxId,
 } from './data.ts';
+import type { StoreEvents } from './events.ts';
 import type { PurchaseFacts } from './facts.ts';
 import { addRoutes } from './routes.ts';
 import {
@@ -34,10 +36,12 @@ import {
 } from './rules.ts';
 import { storesSchema } from './schema.ts';
 
+export type { StoreEvents } from './events.ts';
 export type { BranchStats, PurchaseFacts, StoreStats } from './facts.ts';
 export { type Chain, chainOf, type StoreInput, type StoreSummary } from './rules.ts';
 
-export type StoresDeps = { facts: PurchaseFacts };
+// Al unir dos sucursales, publica «sucursales unidas» (R2.5).
+export type StoresDeps = { facts: PurchaseFacts; events: Events<StoreEvents> };
 
 export type Stores = {
   resolve(
@@ -132,7 +136,7 @@ export function storesModule(deps: StoresDeps) {
       registered.jobs.add('stores-orphans', () =>
         purgeOrphans(db, new Date(clock.now().getTime() - orphanLifeMs)),
       );
-      addRoutes(registered, { ...platform, facts: deps.facts });
+      addRoutes(registered, { ...platform, ...deps });
     },
   };
   return { module, stores };

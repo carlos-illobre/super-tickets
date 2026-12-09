@@ -7,10 +7,10 @@ import type { ComponentChildren } from 'preact';
 import { Icon } from './Icon.tsx';
 import './Sheet.css';
 
-// El fondo, que cierra al tocarlo, y el panel con su título.
+// El fondo, que cierra al tocarlo, y el panel con su título; lo demás lo pone cada hoja.
 type PanelProps = { title: string; close: string; onClose(): void; children: ComponentChildren };
 
-const Panel = (props: PanelProps) => (
+export const Panel = (props: PanelProps) => (
   <div class="sheet">
     <button
       type="button"

@@ -59,5 +59,17 @@ export const storeKit = {
     ),
   act: (name: string) =>
     userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name })),
+  // Unir: la otra sucursal, el nombre que queda y la consecuencia.
+  question: () => text(screen.getByRole('dialog'), '.q'),
+  others: () =>
+    [...screen.getByRole('dialog').querySelectorAll('.list .row b')].map(
+      (name) => name.textContent,
+    ),
+  names: () =>
+    screen
+      .getAllByRole('radio')
+      .map((radio) => [radio.closest('label')?.textContent, (radio as HTMLInputElement).checked]),
+  keep: (name: string) => userEvent.click(screen.getByRole('radio', { name })),
+  consequence: () => text(screen.getByRole('dialog'), '.consequence'),
   ...nameSheetKit,
 };

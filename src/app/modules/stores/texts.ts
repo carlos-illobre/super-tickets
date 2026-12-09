@@ -22,6 +22,17 @@ export const texts = {
   renameBranchLabel: 'Cómo querés verla',
   renameBranch: 'Cambiar nombre',
   close: 'Cerrar',
+  mergeBranch: 'Unir con otra sucursal',
+  mergeQuestion: (name: string) => `¿Cuál es el mismo local que «${name}»?`,
+  mergeTitle: '¿Unir las dos sucursales?',
+  mergeKeep: 'Elegí el nombre que queda.',
+  mergeConsequence: (count: number) =>
+    `Las ${count} compras quedan en una sola sucursal. No se pierde ninguna compra.`,
+  mergeForever: 'No se pueden separar después.',
+  merge: 'Unir',
+  cancel: 'Cancelar',
+  merged: (name: string) => `Sucursales unidas en «${name}»`,
+  mergeFailed: 'No se pudo unir. Revisá la conexión.',
   renameFailed: 'No se pudo cambiar el nombre. Revisá la conexión.',
   changedElsewhere: 'Cambió en otro celular: se ve como quedó.',
   withoutBranch: (count: number) =>

@@ -68,3 +68,13 @@ const renamed = z.object({ id: z.string(), name: z.string(), version: z.number()
 export const renameStoreResult = z.object({ store: renamed, undo: renameBody });
 export const renameBranchResult = z.object({ branch: renamed, undo: renameBody });
 export type Renamed = z.infer<typeof renamed>;
+
+// POST /branches/merge: las compras de `removeId` pasan a `keepId`, que queda con `keepName`, el
+// nombre de una de las dos (R2.5).
+export const mergeBranchesBody = z.object({
+  keepId: z.uuid(),
+  removeId: z.uuid(),
+  keepName: z.string(),
+});
+export type MergeBranchesBody = z.infer<typeof mergeBranchesBody>;
+export const mergeBranchesResult = z.object({ branch: renamed });
