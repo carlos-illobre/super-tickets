@@ -1,0 +1,68 @@
+/* Los botones de la maqueta 2: el común, el principal con el naranja de marca y el ancho completo. */
+@layer pieces {
+  .btn {
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.08s,
+      opacity 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    border-color: transparent;
+    color: var(--on-accent);
+    font-weight: 800;
+  }
+
+  .btn.block {
+    display: flex;
+    width: 100%;
+  }
+
+  .btn.small {
+    min-height: 44px;
+    font-size: 14px;
+    padding: 0 14px;
+    border-radius: 12px;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .err {
+    font-size: 14px;
+    color: var(--danger);
+    font-weight: 600;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .err.quiet {
+    color: var(--ink-2);
+  }
+
+  .err .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+}

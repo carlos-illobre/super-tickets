@@ -8,7 +8,7 @@ export type ShowGoogle = {
   clientId: string;
   nonce: string;
   width: number;
-  theme: 'filled_blue' | 'outline';
+  theme: 'filled_blue' | 'filled_black' | 'outline';
   forgetChoice: boolean;
 };
 

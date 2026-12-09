@@ -73,5 +73,7 @@
       "Space Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas,
       monospace;
     --radius: 16px;
+    /* El alto del menú de abajo. */
+    --tab: 60px;
   }
 }

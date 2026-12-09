@@ -45,7 +45,11 @@ importers:
         specifier: 5.0.5
         version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2))
 
-  packages/app-kit: {}
+  packages/app-kit:
+    dependencies:
+      preact:
+        specifier: 11.0.2
+        version: 11.0.2
 
   packages/audit: {}
 

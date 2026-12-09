@@ -8,10 +8,12 @@ import './Home.css';
 export function Home() {
   const { dark, chooseDark } = useTheme();
   return (
-    <header class="brand">
-      <Logo />
-      <h1>{texts.appName}</h1>
-      <ThemeSwitch label={texts.darkTheme} dark={dark} onChange={chooseDark} />
-    </header>
+    <main aria-label={texts.home}>
+      <header class="brand">
+        <Logo />
+        <h1>{texts.appName}</h1>
+        <ThemeSwitch label={texts.darkTheme} dark={dark} onChange={chooseDark} />
+      </header>
+    </main>
   );
 }

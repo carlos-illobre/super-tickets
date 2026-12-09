@@ -1,0 +1,74 @@
+/* El aviso al pie, como en la maqueta 2: oscuro sobre claro (y al revés), arriba del menú, con la
+   barra naranja que se achica en lo que dura (5 u 8 segundos). */
+@layer pieces {
+  .toast {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--tab) + 10px + env(safe-area-inset-bottom));
+    max-width: 540px;
+    margin: 0 auto;
+    z-index: 25;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 14px;
+    padding: 6px 6px 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+    animation: toast-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .toast span {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 0;
+  }
+
+  .toast button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--bg);
+    background: color-mix(in srgb, var(--bg) 16%, transparent);
+    cursor: pointer;
+  }
+
+  .toast-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    animation: toast-shrink linear forwards;
+  }
+
+  .toast-5000 {
+    animation-duration: 5s;
+  }
+
+  .toast-8000 {
+    animation-duration: 8s;
+  }
+
+  @keyframes toast-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-shrink {
+    to {
+      transform: scaleX(0);
+    }
+  }
+}

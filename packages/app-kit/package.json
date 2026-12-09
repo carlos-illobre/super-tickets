@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./api": "./src/api.ts",
+    "./notices": "./src/notices.ts",
+    "./router": "./src/router.ts",
     "./service-worker": "./src/service-worker/index.ts",
+    "./store": "./src/store.ts",
     "./update": "./src/update.ts"
+  },
+  "dependencies": {
+    "preact": "11.0.2"
   }
 }

@@ -9,14 +9,27 @@ Las piezas comunes de una aplicación web instalable (PWA), sin nada de ningún 
 - `./update`: `takeWaitingVersion`, que le pide a la versión que espera que tome el lugar y recarga
   cuando lo toma.
 
+- `./store`: `createStore` y `useStore`, un valor que avisa cuando cambia y que una vista de Preact
+  sigue.
+- `./api`: `createApi`, el único punto por donde la aplicación habla con su servidor: manda la
+  versión del contrato, valida cada respuesta, se entera de si hay conexión y de cuándo contestó
+  bien por última vez, y avisa si la sesión se cerró o si hace falta la versión nueva. Los errores
+  llegan como un código.
+- `./router`: `createRouter`, la ruta actual del navegador y cómo ir a otra.
+- `./notices`: `createNotices`, un solo aviso a la vez, con un botón opcional («Deshacer») y un
+  tiempo para irse.
+
 El `sw.ts` de cada aplicación solo conecta estas funciones con los eventos del navegador.
 
 ## De dónde sale
 
-De `src/app/platform/offline/worker.ts` y `src/app/modules/frame/notices/update/` de Ferrebress.
+De `src/app/platform/offline/worker.ts`, `src/app/modules/frame/notices/update/`, `router.ts`,
+`server/api.ts`, `view/notify.ts` y `store.ts` de Ferrebress.
 Qué cambió:
 
 - El nombre de la caché lo da la aplicación.
 - Sin lo que Ferrebress guarda para trabajar sin conexión (acá sin conexión no se entra).
-- Todavía no vienen el router, la carga diferida, las pantallas abiertas, la llamada al servidor ni
-  los avisos: llegan con la entrega 2, cuando hay más de una pantalla.
+- La llamada al servidor no reintenta ni encola: sin conexión contesta `offline` y cada pantalla
+  decide.
+- Un solo aviso a la vez, sin pila.
+- Todavía no vienen la carga diferida ni las pantallas abiertas.
