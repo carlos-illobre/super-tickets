@@ -40,6 +40,13 @@ export const texts = {
   changedElsewhere: 'La compra cambió en otro celular: se ve como quedó.',
   amountRequired: 'Falta un importe. Sigue lo de antes.',
   addItem: 'Agregar ítem',
+  // Borrar (R5).
+  remove: 'Borrar compra',
+  removeQuestion: (store: string, date: string, total: string) =>
+    `¿Borrar la compra de ${store} del ${date} por ${total}?`,
+  removeDetail: 'No se puede recuperar.',
+  cancel: 'Cancelar',
+  removeFailed: 'No se pudo borrar la compra. Revisá la conexión.',
   missing: 'Esta compra ya no existe',
   failed: 'No se pudo traer la compra. Revisá la conexión.',
   retry: 'Reintentar',

@@ -7,6 +7,9 @@ import * as z from 'zod/mini';
 export const contractVersion = 2;
 export const contractHeader = 'X-Contract-Version';
 
+// Lo que vuelve sin cuerpo (204).
+export const noContent = z.null();
+
 // Los topes de lo que escribe Carlos al corregir (la revisión, una compra): textos de hasta 200
 // letras e importes de hasta mil millones de pesos, en centavos; vacíos, nulos.
 const maxCents = 100_000_000_000;

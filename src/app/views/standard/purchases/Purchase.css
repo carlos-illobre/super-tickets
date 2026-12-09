@@ -213,4 +213,10 @@
     gap: 12px;
     justify-items: center;
   }
+
+  /* «Borrar compra», lejos de lo demás (R5.1). */
+  .purchase .remove {
+    text-align: center;
+    margin-top: 28px;
+  }
 }

@@ -41,7 +41,8 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
   se reemplaza.
 - `correct(id, version, change)`: corrige en una transacción con el bus de eventos y publica «compra
   corregida»; devuelve el cambio inverso (`correct.ts`).
-- `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
+- `remove(id, version)`: borra con la versión que se vio (`404`, `409 stale`); el reemplazo (03 ·
+  R5.4) usa lo mismo sin versión, dentro de su transacción (`remove.ts`).
 - Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
   to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
   último precio, comercios, última compra), `storeStats(storeId)` (compras por sucursal y sin
@@ -59,7 +60,7 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 | `GET /:id` | — | el detalle (R3.1, contrato `purchaseDetail`): la cadena con su inicial y su color (el logo llega con T062), sucursal, fecha, hora, número, ítems con su producto, lo pagado y si el renglón no da (`flagged`), los descuentos sobre la compra entera, importes, ahorro, total, `notBalancedByCents`, `copyCount`, `version` |
 | `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=31536000, immutable`: una copia nunca cambia (si la compra se reemplaza, la nueva tiene otro `id`), así volver a mirarla no gasta datos. Se pide recién con «Ver ticket» |
 | `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de (contrato `purchaseChange`): `date`, `time`, `receiptNumber`, `total` (`{ value }`); `branch` (`{ number, address }`: la sucursal del comercio que coincide, o una nueva; vacía, «sin sucursal»); `store` (`{ storeId }`); `item` (`{ index, line }`: los descuentos del ítem van dentro de `line`), `addItem`, `removeItem`; `purchaseDiscount`, `addPurchaseDiscount`, `removePurchaseDiscount`. `undo` es el cambio inverso, listo para mandar: lleva los identificadores de lo de antes (`restoreBranch { branchId }`, `restoreStore { storeId, branchId, tradeName, productIds }`, `productId` en `item` y `addItem`) |
-| `DELETE /:id` | `{ version }` | `204` (R5) |
+| `DELETE /:id` | `{ version }` (contrato `deleteBody`) | `204` (R5): con sus copias; publica `purchase-deleted` y lo que solo ella usaba queda sin compras |
 
 Errores: `409 stale`, `422 required` (R4.7: fecha, total o un importe vacíos; el dato queda como
 estaba), `404`. La compra se traba (`for update`) mientras se corrige.

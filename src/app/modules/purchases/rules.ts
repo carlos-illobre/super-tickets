@@ -49,6 +49,8 @@ export type PurchaseView = {
   // «no cierra por $ 300,00», o nada si cierra (R1.4).
   notBalanced: string | null;
   copyCount: number;
+  // La confirmación de «Borrar compra» (R5.1).
+  removeQuestion: string;
 };
 
 const discountLine = (discount: { name: string | null; amountCents: number }): DiscountLine => ({
@@ -118,5 +120,10 @@ export function purchaseView(detail: PurchaseDetail, today: string): PurchaseVie
         ? null
         : texts.notBalanced(formatMoney(detail.notBalancedByCents)),
     copyCount: detail.copyCount,
+    removeQuestion: texts.removeQuestion(
+      detail.store.name,
+      formatListDate(detail.date, today),
+      formatMoney(detail.totalCents),
+    ),
   };
 }

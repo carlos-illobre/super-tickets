@@ -1,7 +1,7 @@
 // La fachada de las compras (diseño de purchases): guardar una compra leída en una transacción con
 // el candado de guardar (save.ts) y publicar «compra guardada» (arquitectura, «Los eventos»); y lo
 // que otros muestran de una compra.
-import type { Clock, Events } from '@carlos-illobre/server-kit';
+import { type Clock, type Events, Refused } from '@carlos-illobre/server-kit';
 import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import type { Kysely, Transaction } from 'kysely';
@@ -14,6 +14,7 @@ import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
 import { monthList } from './list.ts';
+import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
 import { purchasesSchema } from './schema.ts';
@@ -41,6 +42,8 @@ export type Purchases = {
   hasAny(): Promise<boolean>;
   // Corrige un dato con la versión que se vio (04 · R4) y devuelve el cambio inverso.
   correct(id: string, version: number, change: PurchaseChange): Promise<PurchaseChange>;
+  // Borra la compra con la versión que se vio (04 · R5): 404 si no está, 409 si cambió.
+  remove(id: string, version: number): Promise<void>;
 };
 
 export type DuplicateQuery = Pick<
@@ -57,26 +60,35 @@ export type PurchasesDeps = {
   settings: Settings;
 };
 
+// Guarda en la transacción del bus: si es repetida, no queda nada escrito.
+async function savePurchase(
+  deps: PurchasesDeps,
+  db: Db,
+  clock: Clock,
+  input: SaveInput,
+  also?: AlsoInSave,
+): Promise<SaveResult> {
+  try {
+    const saved = await deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
+      const { replaced, ...done } = await writePurchase(trx, input, { ...deps, clock });
+      await also?.(trx, done);
+      await publish('purchase-saved', {
+        purchaseId: done.purchaseId,
+        readingId: input.readingId,
+      });
+      if (replaced !== null) await publish('purchase-deleted', { purchaseId: replaced });
+      return done;
+    });
+    return { saved: true, ...saved };
+  } catch (error) {
+    if (error instanceof Duplicate) return { saved: false, duplicateOf: error.purchaseId };
+    throw error;
+  }
+}
+
 function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
   return {
-    async save(input, also) {
-      try {
-        const saved = await deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
-          const { replaced, ...done } = await writePurchase(trx, input, { ...deps, clock });
-          await also?.(trx, done);
-          await publish('purchase-saved', {
-            purchaseId: done.purchaseId,
-            readingId: input.readingId,
-          });
-          if (replaced !== null) await publish('purchase-deleted', { purchaseId: replaced });
-          return done;
-        });
-        return { saved: true, ...saved };
-      } catch (error) {
-        if (error instanceof Duplicate) return { saved: false, duplicateOf: error.purchaseId };
-        throw error;
-      }
-    },
+    save: (input, also) => savePurchase(deps, db, clock, input, also),
     async findDuplicate(read, except = null) {
       const { taxId, tradeName } = read.store;
       const storeId = await deps.stores.find(taxId, tradeName);
@@ -103,6 +115,11 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
         await publish('purchase-changed', { purchaseId: id, ...changed });
         return undo;
       }),
+    remove: (id, version) =>
+      deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
+        if (!(await dropPurchase(trx, id, deps, version))) throw new Refused(404, 'not-found');
+        await publish('purchase-deleted', { purchaseId: id });
+      }),
   };
 }
 
@@ -118,6 +135,7 @@ export function purchasesModule(deps: PurchasesDeps) {
     summaries: (ids) => ready().summaries(ids),
     hasAny: () => ready().hasAny(),
     correct: (id, version, change) => ready().correct(id, version, change),
+    remove: (id, version) => ready().remove(id, version),
   };
   const module: ServerModule = {
     name: 'purchases',
@@ -128,6 +146,7 @@ export function purchasesModule(deps: PurchasesDeps) {
       addRoutes(platform, db, {
         detail: purchases.detail,
         correct: purchases.correct,
+        remove: purchases.remove,
         month: (month, today) => monthList(db, deps, month, today),
       });
     },

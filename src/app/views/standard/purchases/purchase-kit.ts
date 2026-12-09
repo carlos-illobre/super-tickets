@@ -1,6 +1,6 @@
 // El conductor del detalle de una compra para las pruebas (ADR-005): lo que se ve y se toca, como lo
 // ve la persona.
-import { screen } from '@testing-library/preact';
+import { screen, within } from '@testing-library/preact';
 import { userEvent } from '@testing-library/user-event';
 import { editingKit } from '../receipt-upload/editing-kit.ts';
 
@@ -43,6 +43,29 @@ export const purchaseKit = {
   captions: () => texts(viewer() as HTMLElement, '.cap'),
   zoom: () => ((viewer() as HTMLElement).querySelector('.in') as HTMLElement).style.width,
   receiptFailed: () => viewer()?.querySelector('.viewer-failed') !== null && viewer() !== null,
+  // «Borrar compra» y su confirmación (R5.1).
+  remove: () =>
+    userEvent.click(
+      within(main()).getAllByRole('button', { name: 'Borrar compra' })[0] as HTMLElement,
+    ),
+  confirmation: () => {
+    const dialog = screen.queryByRole('dialog', { name: /^¿Borrar/ });
+    return (
+      dialog && [dialog.querySelector('h3')?.textContent, dialog.querySelector('.q')?.textContent]
+    );
+  },
+  confirmRemove: () =>
+    userEvent.click(
+      within(screen.getByRole('dialog', { name: /^¿Borrar/ })).getByRole('button', {
+        name: 'Borrar compra',
+      }),
+    ),
+  cancelRemove: () =>
+    userEvent.click(
+      within(screen.getByRole('dialog', { name: /^¿Borrar/ })).getByRole('button', {
+        name: 'Cancelar',
+      }),
+    ),
   can: (name: string) => !screen.getByRole('button', { name }).hasAttribute('disabled'),
   press: (name: string) => userEvent.click(screen.getByRole('button', { name })),
 };

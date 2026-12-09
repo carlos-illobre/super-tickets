@@ -1,9 +1,10 @@
 // Las rutas de las compras, con sesión (diseño de purchases, «API»): la lista de un mes (04 · R2), el
-// detalle de una compra (R3.1), corregirla (R4) y sus copias chicas, que se piden recién con «Ver
+// detalle de una compra (R3.1), corregirla (R4), borrarla (R5) y sus copias chicas, que se piden recién con «Ver
 // ticket» (R3.2).
 import { fail, readBody } from '@carlos-illobre/server-kit';
 import {
   changeBody,
+  deleteBody,
   type PurchaseChange,
   type PurchaseDetail,
   type PurchasesMonth,
@@ -26,9 +27,11 @@ export type Readers = {
   detail(id: string): Promise<PurchaseDetail | undefined>;
   month(month: string, today: string): Promise<PurchasesMonth>;
   correct(id: string, version: number, change: PurchaseChange): Promise<PurchaseChange>;
+  remove(id: string, version: number): Promise<void>;
 };
 
 const changeStep = readBody(changeBody);
+const deleteStep = readBody(deleteBody);
 
 export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Readers) {
   http.get(path, sessions.required, async (c) => {
@@ -50,6 +53,13 @@ export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Rea
     const { version, change } = changeStep.of(c);
     const undo = await read.correct(id, version, change);
     return c.json({ purchase: await read.detail(id), undo });
+  });
+  // Borrar (R5), con la versión que se vio.
+  http.delete(`${path}/:id`, sessions.required, deleteStep.step, async (c) => {
+    const id = idOf(c);
+    if (id === undefined) return fail(c, 404, 'not-found');
+    await read.remove(id, deleteStep.of(c).version);
+    return c.body(null, 204);
   });
   // Una copia nunca cambia: si la compra se reemplaza, la nueva tiene otro id. Así volver a mirarla
   // no gasta datos. Hoy todas son WebP: las de texto llegan con los tickets por mail.

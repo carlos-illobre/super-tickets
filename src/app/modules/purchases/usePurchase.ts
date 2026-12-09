@@ -1,7 +1,8 @@
 // El modelo del detalle de una compra (04 · pantalla 2; diseño de purchases, «2 · El detalle»): se
 // trae al abrirse y al volver la conexión. Tocar un dato, un ítem o un descuento abre la hoja para
 // corregirlo, la misma de la revisión, y tocar el comercio, la lista para elegir otro; al tocar «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y
-// aparece «Deshacer» (00 · R3.5). Sin conexión se mira pero no se corrige (R4.5).
+// aparece «Deshacer» (00 · R3.5). «Borrar compra» pide confirmación (R5.1). Sin conexión se mira
+// pero no se corrige ni se borra (R4.5).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
@@ -39,6 +40,15 @@ export type PurchaseModel = {
   // Tocar el comercio abre la lista para elegir otro (R4.3).
   pickStore(): void;
   stores: StorePickerModel | null;
+  remove: RemoveModel;
+};
+
+// «Borrar compra» (R5): pide confirmación, porque no se recupera; borrada, vuelve a donde estaba.
+export type RemoveModel = {
+  asking: boolean;
+  ask(): void;
+  confirm(): void;
+  cancel(): void;
 };
 
 // La compra y sus correcciones: cada una se manda con la versión que se ve; si otro celular la
@@ -81,13 +91,31 @@ function useDetail(id: string, online: boolean) {
     notices.notify(result.error === 'required' ? texts.amountRequired : reviewTexts.notSaved);
   }
 
-  return { detail, failure, load, send };
+  return { detail, failure, load, send, version: () => version.current };
+}
+
+function useRemove(id: string, version: () => number, load: () => Promise<void>): RemoveModel {
+  const [asking, setAsking] = useState(false);
+  async function confirm() {
+    setAsking(false);
+    const result = await purchasesApi.remove(id, version());
+    if (result.ok) return history.back();
+    if (result.error !== 'stale') return notices.notify(texts.removeFailed);
+    notices.notify(texts.changedElsewhere);
+    await load();
+  }
+  return {
+    asking,
+    ask: () => setAsking(true),
+    confirm: () => void confirm(),
+    cancel: () => setAsking(false),
+  };
 }
 
 export function usePurchase(): PurchaseModel {
   const id = purchaseIdOf(useStore(router.route));
   const online = useStore(api.online);
-  const { detail, failure, load, send } = useDetail(id, online);
+  const { detail, failure, load, send, version } = useDetail(id, online);
   const [form, setForm] = useState<Form | null>(null);
   const receipt = useReceipt(id, detail?.copyCount ?? 0);
   const draft = detail && draftOf(detail);
@@ -115,5 +143,6 @@ export function usePurchase(): PurchaseModel {
         : null,
     pickStore: stores.open,
     stores: stores.picker,
+    remove: useRemove(id, version, load),
   };
 }

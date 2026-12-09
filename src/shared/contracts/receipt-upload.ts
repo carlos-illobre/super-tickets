@@ -19,8 +19,7 @@ export const reserveBody = z.object({
 // `duplicateOf`: la compra guardada de la que es repetido, si lo dijo el QR (R5.2).
 export const reserveResponse = z.object({ id: z.string(), duplicateOf: z.nullable(z.string()) });
 
-// Lo que vuelve sin cuerpo (204).
-export const noContent = z.null();
+export { noContent } from './index.ts';
 
 // Por qué no se pudo leer o mandar (02 · R5; 03 · R1.3).
 export const failureCode = z.enum([

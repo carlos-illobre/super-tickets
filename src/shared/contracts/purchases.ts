@@ -137,6 +137,8 @@ export type PurchaseChange = z.infer<typeof purchaseChange>;
 
 // PATCH /:id: la versión que se vio, para no pisar un cambio con otro viejo.
 export const changeBody = z.object({ version: z.int(), change: purchaseChange });
+// Borrar (04 · R5) con la versión que se vio.
+export const deleteBody = z.object({ version: z.int() });
 export type ChangeBody = z.infer<typeof changeBody>;
 
 // Lo que devuelve: la compra como quedó y el cambio inverso, listo para mandar con «Deshacer».
