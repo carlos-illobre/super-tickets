@@ -76,6 +76,16 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/realtime:
+    dependencies:
+      hono:
+        specifier: 4.13.18
+        version: 4.13.18
+    devDependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/server-kit:
     dependencies:
       hono:
@@ -143,6 +153,9 @@ importers:
       '@carlos-illobre/camera':
         specifier: workspace:*
         version: link:../../packages/camera
+      '@carlos-illobre/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@carlos-illobre/sign-in':
         specifier: workspace:*
         version: link:../../packages/sign-in
@@ -186,6 +199,9 @@ importers:
       '@carlos-illobre/images':
         specifier: workspace:*
         version: link:../../packages/images
+      '@carlos-illobre/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@carlos-illobre/server-kit':
         specifier: workspace:*
         version: link:../../packages/server-kit

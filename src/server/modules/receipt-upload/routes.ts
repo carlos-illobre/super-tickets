@@ -94,7 +94,7 @@ function addRetry({ http, sessions, clock }: Platform, ctx: UploadContext) {
       lastPartAt: clock.now(),
     });
     if (!resumed) return fail(c, 409, 'not-sending');
-    ctx.changed();
+    await ctx.changed(ticket.id);
     return c.body(null, 204);
   });
 }
@@ -110,7 +110,7 @@ function addDiscard({ http, sessions }: Platform, ctx: UploadContext) {
     await deleteTicket(ctx.db, ticket.id);
     await ctx.removeFiles(hashes);
     if (ticket.reading_id !== null) await ctx.reading.setEnding(ticket.reading_id, 'discarded');
-    ctx.changed();
+    await ctx.changed(ticket.id);
     return c.body(null, 204);
   });
 }

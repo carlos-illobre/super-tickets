@@ -13,4 +13,7 @@ export const platformSettings = {
   shutdownWaitMs: 145_000,
   // Lo que se espera al contenedor de las imágenes: sharp y poppler cortan a los 30 segundos.
   imagesTimeMs: 60_000,
+  // El canal en tiempo real (ADR-017): el latido cada 25 s, para que el proxy no lo corte, y lo que
+  // puede quedar sin leer en un canal antes de cerrarlo.
+  realtime: { beatEveryMs: 25_000, maxPendingBytes: 256 * 1024 },
 };

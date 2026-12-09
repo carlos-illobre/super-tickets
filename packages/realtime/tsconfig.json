@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/types/realtime",
+    "rootDir": ".",
+    "types": ["node"],
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

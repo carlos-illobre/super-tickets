@@ -1,6 +1,11 @@
-// La fachada de los tickets en curso (diseño de receipt-upload): el módulo con su esquema y sus rutas,
-// y lo que usa Inicio (los tickets en curso). Lee con la fachada de receipt-reader.
-import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+// La fachada de los tickets en curso (diseño de receipt-upload): el módulo con su esquema, sus rutas
+// y el tema del canal en tiempo real, y lo que usa Inicio (los tickets en curso). Lee con la fachada
+// de receipt-reader.
+import {
+  type PendingReceipt,
+  receiptChanged,
+  receiptUploadTopic,
+} from '@supermercado/shared/contracts/receipt-upload';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';
@@ -16,6 +21,7 @@ export function receiptUploadModule(reading: ReceiptReading) {
     name: 'receipt-upload',
     schema: receiptUploadSchema,
     async register(platform: Platform) {
+      platform.realtime.topic(receiptUploadTopic, receiptChanged);
       ctx = createUploadContext(platform, reading);
       addRoutes(platform, ctx);
       await ctx.recover();

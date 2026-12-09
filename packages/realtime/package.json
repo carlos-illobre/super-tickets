@@ -1,0 +1,15 @@
+{
+  "name": "@carlos-illobre/realtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./browser": "./src/browser.ts"
+  },
+  "dependencies": {
+    "hono": "4.13.18"
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
+  }
+}

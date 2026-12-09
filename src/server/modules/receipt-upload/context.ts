@@ -1,5 +1,6 @@
 // Lo que comparten las rutas, la lectura y el arranque de los tickets en curso: la base, el lector,
 // la cola de lecturas y las fotos del almacén.
+import { receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
 import type { Platform } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import {
@@ -7,6 +8,7 @@ import {
   allTickets,
   type Db,
   expireSending,
+  findTicket,
   hashesInUse,
   setState,
   ticketsIn,
@@ -16,11 +18,19 @@ import { createReadJob } from './read.ts';
 import { onRestart, toPendingReceipt } from './rules.ts';
 import { uploadSettings } from './settings.ts';
 
+// Avisa por el canal en tiempo real cómo quedó un ticket que cambió (ADR-017).
+const notifier = (platform: Platform, db: Db) => async (id: string) => {
+  const row = await findTicket(db, id);
+  platform.realtime.publish(
+    receiptUploadTopic,
+    row === undefined ? { removed: id } : { receipt: toPendingReceipt(row) },
+  );
+};
+
 export function createUploadContext(platform: Platform, reading: ReceiptReading) {
   const db = platform.db as Db;
   const { clock, files } = platform;
-  // Avisa que cambió un ticket; el canal en tiempo real se engancha acá (ADR-017).
-  const changed = () => undefined;
+  const changed = notifier(platform, db);
   const queue = createReadQueue(
     platform.tasks,
     uploadSettings.parallelReads,
@@ -41,7 +51,7 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading)
     },
     async startReading(id: string) {
       if (await setState(db, id, 'reading', ['sending'])) queue.add(id);
-      changed();
+      await changed(id);
     },
     // Los tickets en curso, el más nuevo arriba; los que se quedaron mandándose ya no se mandan.
     async pending() {

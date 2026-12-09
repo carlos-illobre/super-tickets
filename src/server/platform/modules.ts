@@ -2,6 +2,7 @@
 // registrarse y lo que tiene que dar.
 import type { Audit } from '@carlos-illobre/audit';
 import type { Images } from '@carlos-illobre/images';
+import type { EventShape } from '@carlos-illobre/realtime/server';
 import type { Clock, Http, RateLimiter, Shutdown } from '@carlos-illobre/server-kit';
 import type { FileStore, ModuleSchema } from '@carlos-illobre/storage';
 import type { Kysely } from 'kysely';
@@ -24,6 +25,11 @@ export type Platform = {
   // Las fotos de los tickets en curso, por su huella, y el contenedor aislado que las abre (ADR-011).
   files: FileStore;
   images: Images;
+  // El canal en tiempo real (ADR-017): declarar un tema y publicar en él.
+  realtime: {
+    topic(name: string, shape: EventShape): void;
+    publish(name: string, data: unknown): number;
+  };
 };
 
 // Un módulo del servidor: su esquema, si guarda algo, y su registro (rutas, eventos que escucha).

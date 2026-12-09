@@ -60,6 +60,15 @@ export type PendingReceipt = z.infer<typeof pendingReceipt>;
 // GET /pending: los tickets en curso, el más nuevo arriba (R2.2).
 export const pendingResponse = z.object({ receipts: z.array(pendingReceipt) });
 
+// El tema `receipt-upload` del canal en tiempo real (ADR-017): cada ticket que cambia, como lo ve
+// Inicio, o el que ya no está en curso.
+export const receiptUploadTopic = 'receipt-upload';
+export const receiptChanged = z.union([
+  z.object({ receipt: pendingReceipt }),
+  z.object({ removed: z.string() }),
+]);
+export type ReceiptChanged = z.infer<typeof receiptChanged>;
+
 export type ReceiptUploadErrorCode =
   | 'not-found'
   | 'not-sending'

@@ -5,11 +5,15 @@ import type { Platform } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { addStep, type Db, finishReading, partsOf, startReading } from './data.ts';
 
-export function createReadJob(platform: Platform, reading: ReceiptReading, onChange: () => void) {
+export function createReadJob(
+  platform: Platform,
+  reading: ReceiptReading,
+  onChange: (id: string) => Promise<void>,
+) {
   const db = platform.db as Db;
   return async (id: string) => {
     await startReading(db, id);
-    onChange();
+    await onChange(id);
     const parts = await partsOf(db, id);
     const images = await Promise.all(parts.map((part) => platform.files.read(part.file_hash)));
     // Los pasos se guardan en orden, uno detrás del otro.
@@ -22,7 +26,7 @@ export function createReadJob(platform: Platform, reading: ReceiptReading, onCha
       {
         pendingReceiptId: id,
         onStep: (step) => {
-          steps = steps.then(() => addStep(db, id, step)).then(onChange);
+          steps = steps.then(() => addStep(db, id, step)).then(() => onChange(id));
         },
       },
     );
@@ -33,6 +37,6 @@ export function createReadJob(platform: Platform, reading: ReceiptReading, onCha
       failure: outcome.ok ? null : outcome.failure,
       readingId: outcome.readingId,
     });
-    onChange();
+    await onChange(id);
   };
 }

@@ -36,8 +36,10 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 
 ## Eventos
 
-No publica eventos de módulo. Por el canal en tiempo real manda `receipt-changed` (estado y pasos de
-un ticket), `notice` (el aviso nuevo) y `purchases-changed`. Llama a `purchases.save(…)` dentro de su
+No publica eventos de módulo. Por el canal en tiempo real, en el tema `receipt-upload`, manda cada
+ticket que cambia como lo ve Inicio (`{ receipt }`, con su estado y sus pasos) o el que ya no está en
+curso (`{ removed }`) (contrato `receiptChanged`); el aviso nuevo y «cambiaron las compras» se suman
+con el guardado (E4). Hoy el canal lo pide Inicio mientras algún ticket se manda o se lee. Llama a `purchases.save(…)` dentro de su
 transacción.
 
 ## El camino de un ticket (`rules.ts`)

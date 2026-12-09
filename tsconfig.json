@@ -5,6 +5,7 @@
     { "path": "packages/checks" },
     { "path": "packages/audit" },
     { "path": "packages/server-kit" },
+    { "path": "packages/realtime" },
     { "path": "packages/storage" },
     { "path": "packages/sign-in" },
     { "path": "packages/theme" },
