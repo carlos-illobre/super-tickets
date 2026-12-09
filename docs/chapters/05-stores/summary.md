@@ -7,6 +7,8 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Lo confirmado
 
+- **Cambiarle el nombre a un comercio** cambia cómo se muestran las compras de la cadena que le dio
+  ese nombre; las de otras cadenas del mismo CUIT siguen con el suyo (R1.7).
 - **Cada compra muestra el nombre y el logo de la cadena impresa en su ticket,** aunque el comercio
   sea uno por CUIT: Jumbo, Disco y Vea son un solo comercio, y solo las compras de Disco llevan el
   logo de Disco (R1.7). Los CUIT de los logos: Carrefour (INC S.A.) 30-68731043-4, Disco (Jumbo Retail
@@ -23,8 +25,6 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 
 ## Propuesto, a confirmar
 
-- Cambiarle el nombre a un comercio cambia cómo se muestran las compras de la cadena que le dio ese
-  nombre; las de otras cadenas del mismo CUIT siguen con el suyo (R1.7).
 - La sucursal se reconoce por su número o, sin número, por su dirección; sin local en el ticket,
   «sin sucursal» (R2.2, R2.3).
 - Un ticket sin CUIT pasa por revisión, y ahí se elige el comercio o se crea uno por su nombre
