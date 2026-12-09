@@ -1,6 +1,6 @@
 // Al terminar de leer (diseño de receipt-upload, «El camino de un ticket», 4): con el QR aplicado
 // (02 · R2.2), si la compra cierra se guarda sola (03 · R2.3) con sus copias chicas, armadas antes de
-// abrir la transacción (R6.2); en esa misma transacción quedan el aviso y el fin del ticket en curso.
+// abrir la transacción (R6.2: de cada foto o página, o el texto del mail); en esa misma transacción quedan el aviso y el fin del ticket en curso.
 // Después se borran sus fotos (R6.1) y la aplicación recibe el aviso. Si es repetida queda
 // «Repetido» (R5.1); si no cierra, para revisar.
 import { newId } from '@carlos-illobre/server-kit';
@@ -10,7 +10,7 @@ import type { FiscalQr } from '@supermercado/shared/fiscal-qr';
 import { applyQr, checkPurchase } from '@supermercado/shared/receipt';
 import { localDate } from '@supermercado/shared/time';
 import type { Platform } from '../../platform/modules.ts';
-import type { Purchases } from '../purchases/index.ts';
+import type { Purchases, ReceiptCopy } from '../purchases/index.ts';
 import type { Settings } from '../settings/index.ts';
 import type { Stores } from '../stores/index.ts';
 import { type Db, deleteTicket, findTicket, partsOf } from './data.ts';
@@ -23,7 +23,6 @@ export type Finished = {
   id: string;
   read: ReadPurchase;
   readingId: string | null;
-  images: Uint8Array[];
   // El comercio elegido en la revisión (05 · R1.4).
   storeId?: string | null;
   // La compra repetida que reemplaza, después de «Reemplazar» (R5.4).
@@ -53,9 +52,26 @@ async function checked(platform: Platform, db: Db, deps: SaveDeps, finished: Fin
   return { read, closes, replaces: ticket?.replaces ?? null };
 }
 
-async function copiesOf(platform: Platform, images: Uint8Array[]) {
-  const copies = await Promise.all(images.map((image) => platform.images.copy(image)));
-  return copies.filter((copy): copy is Uint8Array => copy !== 'unreadable');
+// Las copias chicas de lo que llegó (R6.2), en orden: de cada foto o página del PDF, una en WebP; de un
+// ticket que vino en el texto de un mail, ese texto. Una foto que ya no está, o que no se puede
+// abrir, no tiene copia.
+async function copiesOf({ images, files }: Platform, db: Db, id: string): Promise<ReceiptCopy[]> {
+  const text = (await findTicket(db, id))?.mail_text ?? null;
+  if (text !== null) return [{ kind: 'text', text }];
+  const stored = await Promise.all(
+    (await partsOf(db, id)).map(async (part) => ({
+      kind: part.kind,
+      bytes: await files.read(part.file_hash),
+    })),
+  );
+  const opened = await Promise.all(
+    stored
+      .filter((one): one is { kind: typeof one.kind; bytes: Uint8Array } => one.bytes !== undefined)
+      .map((one) => (one.kind === 'pdf' ? images.pdfPages(one.bytes) : [one.bytes])),
+  );
+  const pages = opened.filter((each) => Array.isArray(each)).flat();
+  const copies = await Promise.all(pages.map((page) => images.copy(page)));
+  return copies.filter((bytes) => bytes !== 'unreadable').map((bytes) => ({ kind: 'webp', bytes }));
 }
 
 export type Saved = { saved: true; notice: Notice } | { saved: false; duplicateOf: string };
@@ -71,7 +87,7 @@ export async function saveTicket(
 ): Promise<Saved> {
   const db = platform.db as Db;
   const hashes = (await partsOf(db, finished.id)).map((part) => part.file_hash);
-  const copies = await copiesOf(platform, finished.images);
+  const copies = await copiesOf(platform, db, finished.id);
   let notice: Notice | undefined;
   const result = await deps.purchases.save(
     {

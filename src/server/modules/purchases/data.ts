@@ -57,6 +57,10 @@ export type ItemRecord = {
   discounts: DiscountRow[];
 };
 
+// Una copia de lo que llegó (03 · R6.2): la de una foto o una página, en WebP; la de un ticket que vino
+// en el texto de un mail, ese texto.
+export type ReceiptCopy = { kind: 'webp'; bytes: Uint8Array } | { kind: 'text'; text: string };
+
 export type PurchaseRecord = {
   id: string;
   storeId: string;
@@ -72,7 +76,7 @@ export type PurchaseRecord = {
   createdAt: Date;
   items: ItemRecord[];
   purchaseDiscounts: DiscountRow[];
-  copies: Uint8Array[];
+  copies: ReceiptCopy[];
 };
 
 const positioned = <T>(rows: T[]) => rows.map((row, index) => ({ ...row, position: index + 1 }));
@@ -101,11 +105,12 @@ export async function insertPurchase(db: Db, record: PurchaseRecord) {
     await db
       .insertInto('purchases.receipt_copies')
       .values(
-        record.copies.map((bytes, index) => ({
+        record.copies.map((copy, index) => ({
           purchase_id: record.id,
           position: index + 1,
-          kind: 'webp',
-          bytes,
+          kind: copy.kind,
+          bytes: copy.kind === 'webp' ? copy.bytes : null,
+          text: copy.kind === 'text' ? copy.text : null,
         })),
       )
       .execute();

@@ -72,7 +72,9 @@ function addPhoto({ http, sessions, files }: Platform, ctx: UploadContext) {
     const ticket = await reviewable(c, ctx);
     if (ticket instanceof Response) return ticket;
     const position = Number(c.req.param('position'));
-    const part = (await partsOf(ctx.db, ticket.id)).find((each) => each.position === position);
+    const part = (await partsOf(ctx.db, ticket.id)).find(
+      (each) => each.position === position && each.kind === 'image',
+    );
     const bytes = part && (await files.read(part.file_hash));
     return bytes ? photoOf(c, bytes) : fail(c, 404, 'not-found');
   });
@@ -97,13 +99,6 @@ function addDraft({ http, sessions }: Platform, ctx: UploadContext) {
   });
 }
 
-// Las fotos de las partes, para las copias chicas; una que ya no está en el almacén no tiene copia.
-export async function imagesOf({ files }: Platform, ctx: UploadContext, id: string) {
-  const parts = await partsOf(ctx.db, id);
-  const images = await Promise.all(parts.map((part) => files.read(part.file_hash)));
-  return images.filter((image) => image !== undefined);
-}
-
 // «Guardar» (R4.4): guarda la compra aunque no cierre, con lo que se ve en la revisión. Sin
 // comercio, fecha, total o algún importe no se guarda, y se dice qué falta.
 function addSave(platform: Platform, ctx: UploadContext) {
@@ -114,12 +109,10 @@ function addSave(platform: Platform, ctx: UploadContext) {
     const read = ticket.draft as ReviewResponse['draft'];
     const missing = missingToSave(read);
     if (missing.length > 0) return fail(c, 422, 'missing', { missing });
-    const images = await imagesOf(platform, ctx, ticket.id);
     const result = await saveTicket(platform, ctx.deps, ctx.removeFiles, {
       id: ticket.id,
       read,
       readingId: ticket.reading_id,
-      images,
       storeId: read.storeId ?? null,
       replaces: ticket.replaces,
     });

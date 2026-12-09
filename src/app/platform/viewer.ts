@@ -1,12 +1,14 @@
 // Ver imágenes a pantalla completa (04 · R3.2; 03 · R4.2): una debajo de la otra, con zoom de 1 a 3
 // veces. Se piden recién al abrir y se sueltan al cerrar o al salir de la pantalla. Quien lo usa dice
-// cómo traerlas y cómo se rotula cada una.
+// cómo traerlas y cómo se rotula cada una. Lo que llega como texto (la copia de un ticket que vino en
+// el texto de un mail, 03 · R6.2) se muestra como texto.
 import type { ApiResult } from '@carlos-illobre/app-kit/api';
 import { useEffect, useState } from 'preact/hooks';
 
 export type ViewerModel = {
   state: 'closed' | 'loading' | 'failed' | 'ready';
-  images: { url: string; caption: string | null }[];
+  // Una imagen trae `url`; un texto, `text`.
+  images: { url: string | null; text: string | null; caption: string | null }[];
   // «100%» a «300%».
   zoom: string;
   canZoomOut: boolean;
@@ -31,7 +33,7 @@ export function useViewer(source: ViewerSource): ViewerModel {
   const [zoom, setZoom] = useState(1);
   useEffect(
     () => () => {
-      for (const image of images) URL.revokeObjectURL(image.url);
+      for (const image of images) if (image.url !== null) URL.revokeObjectURL(image.url);
     },
     [images],
   );
@@ -46,11 +48,9 @@ export function useViewer(source: ViewerSource): ViewerModel {
       setState('loading');
       const blobs = await source.load();
       if (blobs === undefined) return setState('failed');
+      const shown = await Promise.all(blobs.map(shownOf));
       setImages(
-        blobs.map((blob, index) => ({
-          url: URL.createObjectURL(blob),
-          caption: source.caption(index + 1, blobs.length),
-        })),
+        shown.map((one, index) => ({ ...one, caption: source.caption(index + 1, blobs.length) })),
       );
       setState('ready');
     },
@@ -62,6 +62,11 @@ export function useViewer(source: ViewerSource): ViewerModel {
     zoomIn: () => setZoom(zoom + 1),
   };
 }
+
+const shownOf = async (blob: Blob) =>
+  blob.type.startsWith('text/')
+    ? { url: null, text: await blob.text() }
+    : { url: URL.createObjectURL(blob), text: null };
 
 // Todas las imágenes de 1 a `count`, o nada si alguna no llegó.
 export async function loadAll(

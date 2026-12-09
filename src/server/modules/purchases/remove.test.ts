@@ -17,7 +17,7 @@ describe('borrar una compra', () => {
     const before = await tools.monthTotal('2026-12');
     const { totalCents, version } = await tools.detail();
     const { purchaseId } = (await tools.save({ ...diarcoRead(), receiptNumber: '1-2' }, [
-      new Uint8Array([1, 2, 3]),
+      { kind: 'webp', bytes: new Uint8Array([1, 2, 3]) },
     ])) as { purchaseId: string };
     expect((await tools.get(`/api/purchases/${purchaseId}/copies/1`)).status).toBe(200);
     const response = await remove(tools, 1, purchaseId);

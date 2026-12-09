@@ -59,5 +59,7 @@ export const texts = {
   copy: (number: number, count: number) => `Copia ${number} de ${count}`,
   copyAlt: 'Copia chica del ticket, en blanco y negro',
   copyNote: 'Copia chica, en blanco y negro. La foto original no se guarda.',
+  // La de un ticket que vino en el texto de un mail (03 · R6.2).
+  mailCopyNote: 'Llegó por mail: la copia es lo que traía el mail.',
   receiptFailed: 'No se pudo traer el ticket. Revisá la conexión.',
 };

@@ -107,6 +107,7 @@ export function Purchase({ shell }: { shell: ShellModel }) {
           title: texts.receipt,
           alt: texts.copyAlt,
           note: texts.copyNote,
+          textNote: texts.mailCopyNote,
           failed: texts.receiptFailed,
           close: texts.close,
           zoomOut: texts.zoomOut,

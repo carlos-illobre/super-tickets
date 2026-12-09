@@ -62,15 +62,16 @@ export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Rea
     return c.body(null, 204);
   });
   // Una copia nunca cambia: si la compra se reemplaza, la nueva tiene otro id. Así volver a mirarla
-  // no gasta datos. Hoy todas son WebP: las de texto llegan con los tickets por mail.
+  // no gasta datos. La de un ticket que vino en el texto de un mail es ese texto.
   http.get(`${path}/:id/copies/:position`, sessions.required, async (c) => {
     const id = idOf(c);
     const position = positionOf(c);
     if (id === undefined || position === undefined) return fail(c, 404, 'not-found');
     const copy = await copyOf(db, id, position);
     if (copy === undefined) return fail(c, 404, 'not-found');
-    return c.body(copy.bytes as Uint8Array<ArrayBuffer>, 200, {
-      'Content-Type': 'image/webp',
+    const text = copy.kind === 'text';
+    return c.body((text ? copy.text : copy.bytes) as string, 200, {
+      'Content-Type': text ? 'text/plain; charset=utf-8' : 'image/webp',
       'Cache-Control': 'private, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
     });

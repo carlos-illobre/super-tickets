@@ -6,6 +6,7 @@ import {
   purchaseDetail,
 } from '@supermercado/shared/contracts/purchases';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReceiptCopy } from '../modules/purchases/index.ts';
 import { toReadPurchase } from '../modules/receipt-reader/convert.ts';
 import { wireModules } from '../modules.ts';
 import { scriptedReader } from './reader.ts';
@@ -23,7 +24,7 @@ export async function purchasesServer() {
   });
   const server = await testServer(wired.modules);
   const { cookie } = await signInWithGoogle(server);
-  const save = (read: ReadPurchase, copies: Uint8Array[] = []) =>
+  const save = (read: ReadPurchase, copies: ReceiptCopy[] = []) =>
     wired.purchases.save({ read, readingId: null, copies, storeId: null, replaces: null });
   const get = async (path: string) => server.request(path, { headers: { Cookie: cookie } });
   // Mandar por la API, con sesión: corregir, cambiar un nombre, unir o borrar.

@@ -8,9 +8,11 @@ import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';
-import { type Db, findDuplicate, insertPurchase, lockSaving } from './data.ts';
+import { type Db, findDuplicate, insertPurchase, lockSaving, type ReceiptCopy } from './data.ts';
 import { dropPurchase } from './remove.ts';
 import { itemDiscounts, notBalancedBy, purchaseOf } from './rules.ts';
+
+export type { ReceiptCopy };
 
 export type SaveInput = {
   // Una compra leída que cierra: con comercio, fecha y total.
@@ -21,7 +23,7 @@ export type SaveInput = {
   // La compra repetida que reemplaza (03 · R5.4): se borra después de guardar esta.
   replaces: string | null;
   // Las copias chicas, armadas antes de abrir la transacción.
-  copies: Uint8Array[];
+  copies: ReceiptCopy[];
 };
 
 // Lo que dice el aviso «Guardada…» (03 · R2.3).

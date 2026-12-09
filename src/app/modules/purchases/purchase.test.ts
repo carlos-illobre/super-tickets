@@ -167,6 +167,24 @@ describe('el detalle de una compra', () => {
     expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12');
   });
 
+  it('receipt-upload-E13: la copia de un ticket que vino en el texto de un mail se ve como texto', async () => {
+    await openPurchase({
+      'GET /api/purchases/p1': [200, diarcoPurchase({ copyCount: 1 })],
+      'GET /api/purchases/p1/copies/1': () =>
+        new Response('DIARCO BARRIO\nTOTAL 77.082,15', {
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        }),
+    });
+    await waitFor(() => expect(purchaseKit.canSeeReceipt()).toBe(true));
+    await purchaseKit.seeReceipt();
+    await waitFor(() =>
+      expect(purchaseKit.textCopies()).toEqual(['DIARCO BARRIO\nTOTAL 77.082,15']),
+    );
+    expect(purchaseKit.copies()).toBe(0);
+    expect(purchaseKit.captions()).toEqual(['Llegó por mail: la copia es lo que traía el mail.']);
+    await purchaseKit.press('Cerrar');
+  });
+
   it('con una sola copia no dice «Copia 1 de 1»; si no llega, lo dice', async () => {
     const server = await openPurchase({
       'GET /api/purchases/p1': [200, diarcoPurchase({ copyCount: 1 })],

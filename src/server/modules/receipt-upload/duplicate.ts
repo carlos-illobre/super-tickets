@@ -12,7 +12,6 @@ import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
 import type { UploadContext } from './context.ts';
 import { type Db, findTicket, finishReading } from './data.ts';
-import { imagesOf } from './review.ts';
 import { settle } from './save.ts';
 
 const path = '/api/receipt-upload/receipts';
@@ -93,12 +92,10 @@ function addReplace(platform: Platform, ctx: UploadContext) {
     const replaces = ticket.duplicate_of as string;
     await setReplaces(ctx.db, ticket.id, replaces);
     const { closes } = checkPurchase(read, ctx.checkOptions());
-    const images = await imagesOf(platform, ctx, ticket.id);
     const end = await settle(platform, ctx.deps, ctx.removeFiles, {
       id: ticket.id,
       read,
       readingId: ticket.reading_id,
-      images,
       storeId: read.storeId ?? null,
       replaces,
       closes,

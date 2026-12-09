@@ -122,7 +122,8 @@ describe('las copias chicas (03 · R6.2)', () => {
   it('se sirven solo con sesión, como imagen WebP que nunca cambia', async () => {
     const { save, get, server } = await purchasesServer();
     const copy = new Uint8Array([82, 73, 70, 70, 1, 2, 3]);
-    const { purchaseId } = (await save(diarcoRead(), [copy, copy])) as { purchaseId: string };
+    const webp = { kind: 'webp', bytes: copy } as const;
+    const { purchaseId } = (await save(diarcoRead(), [webp, webp])) as { purchaseId: string };
     expect((await detailOf(get, purchaseId)).copyCount).toBe(2);
     const response = await get(`/api/purchases/${purchaseId}/copies/2`);
     expect(response.status).toBe(200);
@@ -132,6 +133,17 @@ describe('las copias chicas (03 · R6.2)', () => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(copy);
     expect((await get(`/api/purchases/${purchaseId}/copies/3`)).status).toBe(404);
     expect((await server.request(`/api/purchases/${purchaseId}/copies/1`)).status).toBe(401);
+  });
+
+  it('receipt-upload-E13: la de un ticket que vino en el texto de un mail es ese texto', async () => {
+    const { save, get } = await purchasesServer();
+    const text = 'DIARCO BARRIO\nTOTAL 77.082,15 ñ';
+    const { purchaseId } = (await save(diarcoRead(), [{ kind: 'text', text }])) as {
+      purchaseId: string;
+    };
+    const response = await get(`/api/purchases/${purchaseId}/copies/1`);
+    expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+    expect(await response.text()).toBe(text);
   });
 
   it('una compra que no existe, o un id que no es de una compra, es 404', async () => {

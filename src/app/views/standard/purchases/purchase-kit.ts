@@ -43,6 +43,8 @@ export const purchaseKit = {
   // «Ver ticket»: cuántas copias se ven, sus rótulos, el zoom y sus botones.
   copies: () => viewer()?.querySelectorAll('img').length ?? 0,
   captions: () => texts(viewer() as HTMLElement, '.cap'),
+  // La copia en texto de un ticket que vino en el texto de un mail.
+  textCopies: () => texts(viewer() as HTMLElement, '.text-copy'),
   zoom: () => ((viewer() as HTMLElement).querySelector('.in') as HTMLElement).style.width,
   receiptFailed: () => viewer()?.querySelector('.viewer-failed') !== null && viewer() !== null,
   // «Borrar compra» y su confirmación (R5.1).

@@ -132,6 +132,8 @@ export function Review({ shell }: { shell: ShellModel }) {
           title: texts.photo,
           alt: texts.photoAlt,
           note: texts.photoNote,
+          // Las fotos de la revisión son siempre fotos de la cámara.
+          textNote: texts.photoNote,
           failed: texts.photoFailed,
           close: texts.close,
           zoomOut: texts.zoomOut,

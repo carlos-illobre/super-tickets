@@ -63,15 +63,16 @@ aviso y el fin del ticket en curso.
    `failed`) en la misma transacción que anota el `Message-ID` en `mail_seen` (`mail-tickets.ts`);
    una tarea de cada minuto borra los de más de 90 días.
 3. **Leer** (tarea en segundo plano, una a la vez por ticket, hasta 2 lecturas en paralelo dentro de
-   la cola de ADR-003): `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo
+   la cola de ADR-003; al lector van las fotos, el PDF entero o el texto del mail): `receiptReader.read(…)`, con los pasos al canal. Cada ticket sigue solo
    (R2.2): la tarea no depende de la aplicación. Cada envío a leer suma `read_attempts`.
 4. **Al terminar:** sin comercio, fecha o total, con marcas, con fecha dudosa, sin CUIT y sin comercio
    sin CUIT del mismo nombre, o con el QR corrigiendo algo → `to-review` (R4.1). Si es repetido →
    `duplicate` (R5.1), con `duplicate_of`: se busca antes que lo demás, porque un ticket ya cargado no
    se revisa; sin número hacen falta la fecha y el total para saberlo. Si cierra → guardar solo (R2.3): en una transacción, `purchases.save` (que
    crea comercio, sucursal y productos, y vuelve a buscar el repetido con el candado de guardar), las
-   copias (`images.copy`, armadas **antes** de abrir la transacción, para no tenerla abierta mientras
-   trabaja `images`), el aviso `saved` y el fin de la lectura; después se borran las partes (R6.1).
+   copias (`images.copy` de cada foto o de cada página del PDF, que abre `images.pdfPages`; la de un
+   ticket que vino en el texto de un mail es ese texto; armadas **antes** de abrir la transacción,
+   para no tenerla abierta mientras trabaja `images`), el aviso `saved` y el fin de la lectura; después se borran las partes (R6.1).
    Si falla → `failed` con su motivo (02 · R5).
 5. **Reemplazar:** el ticket nuevo se lee si hace falta y se guarda como siempre; la compra anterior se
    borra en la misma transacción en que la nueva queda guardada, **primero guardar la nueva y después

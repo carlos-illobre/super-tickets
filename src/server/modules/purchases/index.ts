@@ -25,7 +25,7 @@ import { purchasesSchema } from './schema.ts';
 import { branchStats, moveBranch, storeStats } from './store-facts.ts';
 
 export type { PurchaseEvents } from './events.ts';
-export type { SavedSummary, SaveInput } from './save.ts';
+export type { ReceiptCopy, SavedSummary, SaveInput } from './save.ts';
 
 export type SaveResult =
   | { saved: true; purchaseId: string; summary: SavedSummary }
