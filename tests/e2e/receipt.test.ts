@@ -10,7 +10,7 @@
 // corregir el total de la que no cierra con «Deshacer» y borrarla. Y Gastos (E8): desde Inicio, el
 // mes con lo que queda y sus compras. Y Productos (E9): buscar la leche, su evolución, cambiarle el
 // nombre con «Deshacer» a mano, y de su compra al producto otra vez. Al final, los tickets por mail
-// (E11).
+// (E11) y Configuración (E12).
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +20,7 @@ import sharp from 'sharp';
 import { prepare, signIn } from './browser.ts';
 import { mailTickets } from './mail.ts';
 import { productsAndStores } from './products-and-stores.ts';
+import { settings } from './settings.ts';
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM;
 // Chrome filma un MJPEG, y una foto JPEG sola ya lo es, de un cuadro. Achicada como la de un celular:
@@ -244,3 +245,5 @@ test('app-E01, analysis-E03, E07: el gasto del mes en Inicio lleva a Gastos, y d
 productsAndStores();
 // Y los tickets por mail (mail.ts).
 mailTickets();
+// Y Configuración (settings.ts).
+settings();

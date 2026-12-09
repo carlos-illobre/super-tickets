@@ -85,7 +85,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | E9 · Productos | Buscar, ver la evolución del precio, renombrar, unir | T054–T058 | Programada: falta desplegar y que Carlos la pruebe |
 | E10 · Comercios | La lista con logos, renombrar, unir sucursales | T059–T062 | Programada: falta desplegar y que Carlos la pruebe |
 | E11 · Los tickets por mail | Reenvía un ticket y aparece guardado al abrir; uno de otra dirección no aparece | T063–T068 | Programada: falta que Carlos cree la casilla de Gmail y cargue sus variables ([deploy](../operations/deploy.md), §8), desplegar y que la pruebe |
-| E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Pendiente |
+| E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Programada: falta desplegar y que Carlos la pruebe |
 | E13 · Exportar | Baja la planilla y la abre en Google Sheets | T072–T074 | Pendiente |
 
 La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 1.
