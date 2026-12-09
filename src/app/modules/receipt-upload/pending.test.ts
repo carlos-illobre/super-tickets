@@ -59,9 +59,11 @@ describe('los tickets en curso', () => {
   });
 
   it('uno que no se pudo leer dice por qué (02 · R5)', async () => {
+    // Del mismo momento, para que el orden no dependa del reloj.
+    const createdAt = new Date().toISOString();
     await openWith([
-      receipt({ id: 'a', state: 'failed', failure: 'no-credit' }),
-      receipt({ id: 'b', state: 'failed', failure: null, source: 'mail' }),
+      receipt({ id: 'a', state: 'failed', failure: 'no-credit', createdAt }),
+      receipt({ id: 'b', state: 'failed', failure: null, source: 'mail', createdAt }),
     ]);
     expect(pendingKit.titles()).toEqual([
       'No se pudo leer: la cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar',
