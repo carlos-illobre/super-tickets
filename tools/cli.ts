@@ -1,0 +1,74 @@
+// Punto de entrada de los controles propios de pnpm check (ADR-007): elige el control, lo llama con
+// las carpetas y los límites de Supermercado y sale con su resultado. Los controles viven, con sus
+// pruebas, en packages/checks y packages/storage; este archivo queda fuera de la cobertura
+// (vitest.config.ts, ADR-006) porque no tiene lógica propia.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  findBrokenLinks,
+  findCrowdedFolders,
+  findFilesWithoutHeader,
+  findHeavyBoot,
+  findHtmlInTests,
+  findLogicInViews,
+  findLongFiles,
+  findPhotoMetadata,
+  findRawHtml,
+  findUnexplainedExclusions,
+} from '@carlos-illobre/checks';
+import {
+  findStaleTableTypes,
+  type TableTypesTarget,
+  writeTableTypes,
+} from '@carlos-illobre/storage/table-types';
+
+const root = process.cwd();
+// Las carpetas con código: las que miran los controles de tamaño y de comentario de cabecera.
+const codeFolders = ['src', 'packages', 'tools', 'tests', 'deploy', '.github'];
+const viewFolder = 'src/app/views';
+// Cada módulo del servidor suma acá su esquema cuando nace (el primero, sign-in, en T011).
+const tableTypes: TableTypesTarget[] = [];
+
+function boot(): string[] {
+  const dist = join(mkdtempSync(join(tmpdir(), 'supermercado-boot-')), 'app');
+  const vite = join(root, 'src/app/node_modules/vite/bin/vite.js');
+  execFileSync(process.execPath, [vite, 'build', '--outDir', dist], {
+    cwd: join(root, 'src/app'),
+    stdio: 'ignore',
+  });
+  return findHeavyBoot(dist, 60 * 1024);
+}
+
+const checks: Record<string, () => string[] | Promise<string[]>> = {
+  links: () => findBrokenLinks(root, ['.']),
+  sizes: () => [
+    ...findLongFiles(root, {
+      folders: ['src', 'packages', 'tools', 'tests'],
+      extensions: ['.ts', '.tsx', '.css'],
+      max: 250,
+    }),
+    ...findCrowdedFolders(root, { folders: ['src', 'packages', 'tools', 'tests'], max: 20 }),
+  ],
+  headers: () => findFilesWithoutHeader(root, codeFolders),
+  views: () => [
+    ...findLogicInViews(root, viewFolder),
+    ...findHtmlInTests(root, 'src/app', `${viewFolder}/standard/ui`),
+    ...findRawHtml(root, ['src/app', 'src/shared']),
+  ],
+  photos: () => findPhotoMetadata(root, 'tests/receipts'),
+  coverage: () => findUnexplainedExclusions(root, 'vitest.config.ts'),
+  boot,
+  'db-types': async () => {
+    if (!process.argv.includes('--write')) return findStaleTableTypes(root, tableTypes);
+    await writeTableTypes(root, tableTypes);
+    return [];
+  },
+};
+
+const problems = (await checks[process.argv[2] ?? '']?.()) ?? [
+  `control desconocido: ${process.argv[2]}`,
+];
+for (const problem of problems) console.error(problem);
+process.exitCode = problems.length > 0 ? 1 : 0;

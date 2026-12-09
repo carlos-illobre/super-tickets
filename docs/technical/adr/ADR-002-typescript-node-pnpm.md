@@ -27,8 +27,10 @@ cierre, lo pagado, la inflación personal, la forma de la API.
   `onlyBuiltDependencies` (con un comentario de por qué); `pnpm audit --prod` corre en cada `pnpm
   check` (ADR-007). Cada dependencia nueva del servidor que toca algo de afuera (fotos, PDF, mails)
   se decide en su ADR.
-- Las dependencias que vienen de GitHub van fijadas a un commit: `selector-nocturno` como
-  `github:carlos-illobre/selector-nocturno#8f0aad90da8a6345b6d37147cbc30ae4273de8d5`.
+- Las dependencias que vienen de GitHub van fijadas a un commit y por HTTPS: `selector-nocturno` como
+  `git+https://github.com/carlos-illobre/selector-nocturno.git#8f0aad90da8a6345b6d37147cbc30ae4273de8d5`.
+  Con `github:`, pnpm anota en el lockfile la dirección por SSH, que pide una llave; por HTTPS la
+  baja cualquiera. La imagen que arma la aplicación necesita `git` para bajarla.
 
 ## Consecuencias
 

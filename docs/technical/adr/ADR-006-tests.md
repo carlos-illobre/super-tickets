@@ -34,6 +34,7 @@ punta.
   |---|---|
   | `src/server/main.ts` | Solo arranca: lee el `.env`, conecta los adaptadores y escucha. Lo que arma está probado en el servidor de prueba |
   | `src/app/main.ts` | Solo monta la aplicación en la página |
+  | `tools/cli.ts` | Solo elige el control de `pnpm check` y lo llama con las carpetas de Supermercado; los controles se prueban en `packages/checks` y `packages/storage` |
   | `src/app/sw.ts` | El service worker: lo corre el navegador, no happy-dom. Qué se guarda de antemano es una lista probada aparte |
   | `packages/camera/src/device.ts` | Solo habla con la cámara (`getUserMedia`, `ImageCapture`) y el canvas. Leer el QR, el tamaño y el orden de las partes se prueban aparte |
   | `packages/images/src/worker-entry.ts` | La entrada del contenedor `images`: solo llama a sharp y poppler. Lo que decide (formatos, topes, calidad) se prueba aparte |

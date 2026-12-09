@@ -1,0 +1,45 @@
+{
+  "name": "supermercado",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "pnpm db:types:check && pnpm types && pnpm lint && pnpm imports && pnpm repeated && pnpm secrets && pnpm vulnerable && pnpm sizes && pnpm headers && pnpm links && pnpm photos && pnpm coverage-list && pnpm boot && pnpm test",
+    "types": "tsc --build",
+    "lint": "biome check . && node tools/cli.ts views",
+    "format": "biome check --write .",
+    "imports": "depcruise src packages tools --config .dependency-cruiser.cjs",
+    "repeated": "jscpd src packages tools",
+    "secrets": "secretlint \"**/*\"",
+    "vulnerable": "pnpm audit --prod --audit-level moderate",
+    "sizes": "node tools/cli.ts sizes",
+    "headers": "node tools/cli.ts headers",
+    "links": "node tools/cli.ts links",
+    "photos": "node tools/cli.ts photos",
+    "coverage-list": "node tools/cli.ts coverage",
+    "boot": "node tools/cli.ts boot",
+    "test": "vitest run --coverage",
+    "e2e": "playwright test -c tests/e2e/playwright.config.ts --trace off",
+    "db:types": "node tools/cli.ts db-types --write",
+    "db:types:check": "node tools/cli.ts db-types",
+    "dev:server": "pnpm --filter @supermercado/server dev",
+    "dev:app": "pnpm --filter @supermercado/app dev"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@carlos-illobre/checks": "workspace:*",
+    "@carlos-illobre/storage": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
+    "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "5.0.5",
+    "dependency-cruiser": "18.7.0",
+    "jscpd": "5.4.2",
+    "secretlint": "13.1.0",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  }
+}

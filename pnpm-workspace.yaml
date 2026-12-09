@@ -1,0 +1,10 @@
+# Los paquetes del espacio de trabajo (ADR-002): lo compartido, el servidor y la aplicación, y las
+# capas sin nada del negocio, en packages/ (ADR-008).
+packages:
+  - packages/*
+  - src/shared
+  - src/server
+  - src/app
+# Ninguna dependencia corre sus guiones de instalación salvo las que se nombran acá, una por una y
+# con su porqué (ADR-002). Hoy no hace falta ninguna.
+onlyBuiltDependencies: []

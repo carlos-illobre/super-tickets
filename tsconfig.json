@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "src/shared" },
+    { "path": "packages/checks" },
+    { "path": "packages/server-kit" },
+    { "path": "packages/storage" },
+    { "path": "packages/theme" },
+    { "path": "packages/app-kit" },
+    { "path": "src/server" },
+    { "path": "src/app" },
+    { "path": "tools" },
+    { "path": "tests/e2e" }
+  ]
+}

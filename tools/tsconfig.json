@@ -1,0 +1,25 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/tools",
+    "rootDir": "..",
+    "types": ["node"]
+  },
+  "include": [
+    "**/*.ts",
+    "../vitest.config.ts",
+    "../src/app/vite.config.ts",
+    "../src/app/platform/theme-options.ts"
+  ],
+  "references": [
+    {
+      "path": "../packages/checks"
+    },
+    {
+      "path": "../packages/storage"
+    },
+    {
+      "path": "../packages/theme"
+    }
+  ]
+}
