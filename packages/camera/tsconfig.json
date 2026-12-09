@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/types/camera",
+    "rootDir": ".",
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

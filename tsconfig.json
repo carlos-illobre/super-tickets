@@ -9,6 +9,7 @@
     { "path": "packages/sign-in" },
     { "path": "packages/theme" },
     { "path": "packages/app-kit" },
+    { "path": "packages/camera" },
     { "path": "src/server" },
     { "path": "src/app" },
     { "path": "tools" },

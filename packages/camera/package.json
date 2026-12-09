@@ -1,0 +1,12 @@
+{
+  "name": "@carlos-illobre/camera",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./device": "./src/device.ts"
+  },
+  "dependencies": {
+    "@zxing/library": "0.23.0"
+  }
+}

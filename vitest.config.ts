@@ -39,6 +39,9 @@ export default defineConfig({
         'src/app/google-button.ts',
         // Solo arranca el servidor de las pruebas de punta a punta, con un Google de prueba.
         'src/server/testing/e2e.ts',
+        // Solo habla con la cámara (getUserMedia, ImageCapture) y el canvas. Leer el QR, el tamaño y
+        // el orden de las partes se prueban aparte.
+        'packages/camera/src/device.ts',
         // Solo elige el control de pnpm check y sale con su resultado; los controles se prueban.
         'tools/cli.ts',
         '**/*.config.ts',
