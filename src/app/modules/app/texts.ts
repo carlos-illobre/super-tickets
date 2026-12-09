@@ -22,7 +22,7 @@ export const texts = {
   stores: 'Comercios',
   storesSummary: 'Dónde comprás y sus sucursales',
   settings: 'Configuración',
-  settingsSummary: 'La huella de los celulares',
+  settingsSummary: 'Tolerancia, lecturas, mail y huella',
   signOut: 'Salir',
   back: 'Volver',
   // Una pantalla que todavía no se bajó, sin conexión.

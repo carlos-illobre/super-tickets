@@ -1,11 +1,13 @@
 // El modelo de Configuración (08 · pantalla 1): todo llega de un solo pedido, al abrirse y al volver
 // la conexión, y se vuelve a traer después de cada cambio. La tolerancia (R2), el gasto del mes en
-// lecturas con el acceso a su pantalla (R3) y los celulares con la huella (R4).
+// lecturas con el acceso a su pantalla (R3), la dirección de los tickets por mail con «Copiar» (R5;
+// si el servidor no tiene buzón, no está) y los celulares con la huella (R4).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import type { SettingsResponse } from '@supermercado/shared/contracts/settings';
 import { formatDollars } from '@supermercado/shared/format';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
+import { notices } from '../../platform/notices.ts';
 import { paths, router } from '../../platform/router.ts';
 import { settingsApi } from './api.ts';
 import { monthName } from './rules.ts';
@@ -23,6 +25,8 @@ export type CostsSummaryModel = {
   open(): void;
 };
 
+export type MailModel = { address: string; copy(): void };
+
 export type SettingsModel = {
   state: 'loading' | 'failed' | 'ready';
   retry(): void;
@@ -30,8 +34,19 @@ export type SettingsModel = {
   canChange: boolean;
   tolerance: ToleranceModel;
   costs: CostsSummaryModel;
+  mail: MailModel | null;
   devices: TrustedDevicesModel;
 };
+
+// «Copiar» (E08): al portapapeles, para pegarla en el mail.
+const copy = (address: string) =>
+  navigator.clipboard.writeText(address).then(
+    () => notices.notify(texts.copied),
+    () => notices.notify(texts.copyFailed),
+  );
+
+const mailOf = (address: string | null | undefined): MailModel | null =>
+  address ? { address, copy: () => void copy(address) } : null;
 
 const costsOf = (loaded: SettingsResponse | undefined): CostsSummaryModel => {
   const count = loaded?.readingCountThisMonth ?? 0;
@@ -69,6 +84,7 @@ export function useSettings(): SettingsModel {
     canChange: online,
     tolerance,
     costs: costsOf(loaded),
+    mail: mailOf(loaded?.receiptsAddress),
     devices: useTrustedDevices(loaded?.devices, load, online),
   };
 }

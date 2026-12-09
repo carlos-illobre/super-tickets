@@ -39,6 +39,10 @@ export const settingsKit = {
   tolerance: () => String(toleranceButton().textContent),
   editTolerance: () => userEvent.click(toleranceButton()),
   canEditTolerance: () => !toleranceButton().hasAttribute('disabled'),
+  // La dirección de los tickets por mail (R5), si está, con su línea; y «Copiar».
+  mailAddress: () => document.querySelector('.mail-address p')?.textContent ?? null,
+  mailHint: () => String(document.querySelector('.mail-address + .settings-hint')?.textContent),
+  copyAddress: () => userEvent.click(screen.getByRole('button', { name: 'Copiar' })),
   toleranceNote: () => String(screen.getByRole('dialog').querySelector('.q')?.textContent),
   // Lo que cuesta leer tickets: el renglón de Configuración y su pantalla.
   waitForCosts: () =>

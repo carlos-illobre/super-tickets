@@ -1,6 +1,6 @@
 /* Configuración, como en la maqueta 3: la barra de arriba con «volver», los rótulos de sección en
-   violeta y mayúsculas, la tolerancia grande con su lápiz y su línea de ayuda, y cada celular con su
-   «Quitar». */
+   violeta y mayúsculas, la tolerancia grande con su lápiz y su línea de ayuda, la dirección de los
+   mails en letra de máquina para copiarla, y cada celular con su «Quitar». */
 @layer screens {
   .sub-header {
     position: sticky;
@@ -74,6 +74,19 @@
     font-size: 13px;
     color: var(--ink-2);
     margin: 8px 2px 0;
+  }
+
+  .mail-address {
+    margin-top: 0;
+  }
+
+  .mail-address p {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+    user-select: all;
   }
 
   .trust-here {

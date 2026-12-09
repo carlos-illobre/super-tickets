@@ -1,10 +1,12 @@
 // Configuración (08 · pantalla 1; maqueta 3), de arriba abajo: la tolerancia, que se toca para
-// cambiarla; lo que cuesta leer tickets en el mes, que abre su pantalla; y los celulares con la
-// huella, con «Quitar» en cada uno y «Usar la huella en este celular» si corresponde.
+// cambiarla; lo que cuesta leer tickets en el mes, que abre su pantalla; la dirección de los tickets
+// por mail con «Copiar»; y los celulares con la huella, con «Quitar» en cada uno y «Usar la huella en
+// este celular» si corresponde.
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   type CostsSummaryModel,
   type DeviceRow,
+  type MailModel,
   type SettingsModel,
   type TrustedDevicesModel,
   texts,
@@ -103,6 +105,19 @@ const Tolerance = ({ model }: { model: SettingsModel }) => (
   </>
 );
 
+const Mail = ({ model }: { model: MailModel }) => (
+  <>
+    <div class="card mail-address">
+      <p>{model.address}</p>
+      <button type="button" class="btn small block" onClick={model.copy}>
+        <Icon name="copy" />
+        {texts.copy}
+      </button>
+    </div>
+    <p class="settings-hint">{texts.mailHint}</p>
+  </>
+);
+
 function Content() {
   const model = useSettings();
   if (model.state === 'loading') return <div class="list settings-skeleton" />;
@@ -113,6 +128,8 @@ function Content() {
       <Tolerance model={model} />
       <h2 class="section">{texts.costs}</h2>
       <CostsSummary model={model.costs} />
+      {model.mail && <h2 class="section">{texts.mail}</h2>}
+      {model.mail && <Mail model={model.mail} />}
       <h2 class="section">{texts.trustedDevices}</h2>
       <TrustedDevices model={model.devices} />
     </>

@@ -40,6 +40,7 @@ const paths = {
   trash: ['M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'],
   tag: ['M3 12V4h8l10 10-8 8z'],
   search: ['M16 16l4.5 4.5'],
+  copy: ['M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'],
   link: ['M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8'],
   store: [
     'M4 10l1.5-5h13L20 10',
@@ -63,6 +64,7 @@ const shapes: Partial<Record<IconName, JSX.Element>> = {
   mail: <rect x="3" y="5" width="18" height="14" rx="2" />,
   camera: <circle cx="12" cy="13" r="3.5" />,
   dup: <rect x="4" y="4" width="11" height="14" rx="1.5" />,
+  copy: <rect x="8" y="8" width="12" height="12" rx="2" />,
   img: (
     <>
       <rect x="4" y="4" width="16" height="16" rx="2" />

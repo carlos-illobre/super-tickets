@@ -42,5 +42,12 @@ export const texts = {
   changedElsewhere: 'Cambió en otro celular: se ve como quedó.',
   done: 'Listo',
   close: 'Cerrar',
+  // Los tickets por mail (08 · R5.1; maqueta 3).
+  mail: 'Tickets por mail',
+  copy: 'Copiar',
+  mailHint:
+    'Reenviá a esta dirección el mail del ticket. Solo se aceptan los que reenviás desde tu dirección; si el mail trae PDF, cada PDF es un ticket.',
+  copied: 'Dirección copiada',
+  copyFailed: 'No se pudo copiar: tocá la dirección y copiala a mano.',
   costsFailed: 'No se pudo traer lo que cuesta leer tickets. Revisá la conexión.',
 };
