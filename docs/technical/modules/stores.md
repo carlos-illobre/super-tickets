@@ -24,6 +24,9 @@ sucursales.
 - `summaries(ids)`: el nombre y la cadena que lo creó (`readName`); con `chainOf(summary,
   tradeName)`, cada compra muestra su cadena (R1.7) con su inicial y su color. `branchNames(ids)`:
   el nombre de cada sucursal.
+- `branchIn(branchId, storeId, tx)`: al cambiar el comercio de una compra (04 · R4.3), la sucursal
+  del comercio nuevo que reconoce alguna de las claves de la de antes (el número primero, R2.2); si
+  no hay, la crea con el mismo nombre y las mismas claves.
 - `markOrphaned({ storeIds, branchIds }, tx)`: lo llama `purchases` con lo que se quedó sin compras;
   una tarea lo borra al minuto si sigue igual (R1.5, R2.6). `resolve` reutiliza lo marcado solo con
   el `storeId` y el `branchId` del cambio inverso de «Deshacer»; con un ticket nuevo, borra lo

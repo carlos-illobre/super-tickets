@@ -1,35 +1,8 @@
 // Corregir los datos de una compra (04 · R4.1, R4.2, R4.4, R4.7; E09, E11, E17, E20): cada cambio
 // devuelve la compra como quedó, con las marcas calculadas de nuevo, y el cambio inverso para
 // «Deshacer»; con la versión vieja, 409; lo obligatorio vacío, 422 y queda como estaba.
-import {
-  type ChangeResult,
-  changeResult,
-  purchaseDetail,
-} from '@supermercado/shared/contracts/purchases';
 import { describe, expect, it } from 'vitest';
-import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
-
-async function saved(read = diarcoRead()) {
-  const tools = await purchasesServer();
-  const { purchaseId } = (await tools.save(read)) as { purchaseId: string };
-  const path = `/api/purchases/${purchaseId}`;
-  const detail = async () => purchaseDetail.parse(await (await tools.get(path)).json());
-  const correct = async (
-    change: unknown,
-    version?: number,
-  ): Promise<Partial<ChangeResult> & { status: number; error?: string }> => {
-    const response = await tools.send('PATCH', path, {
-      version: version ?? (await detail()).version,
-      change,
-    });
-    return response.ok
-      ? { status: response.status, ...changeResult.parse(await response.json()) }
-      : { status: response.status, error: (await response.json()).error };
-  };
-  const monthTotal = async (month: string) =>
-    (await (await tools.get(`/api/purchases?month=${month}`)).json()).totalCents;
-  return { ...tools, purchaseId, path, detail, correct, monthTotal };
-}
+import { diarcoRead, savedPurchase as saved } from '../../testing/purchases.ts';
 
 describe('corregir los datos de una compra', () => {
   it('purchases-E09: corregir el total que estaba mal saca la marca «no cierra»; «Deshacer» la vuelve a poner', async () => {

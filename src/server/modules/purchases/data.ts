@@ -96,19 +96,7 @@ export async function insertPurchase(db: Db, record: PurchaseRecord) {
     })
     .execute();
   await insertItems(db, record.id, record.items);
-  const discounts = positioned(record.purchaseDiscounts);
-  if (discounts.length > 0)
-    await db
-      .insertInto('purchases.purchase_discounts')
-      .values(
-        discounts.map((discount) => ({
-          purchase_id: record.id,
-          position: discount.position,
-          name: discount.name,
-          amount_cents: discount.amountCents,
-        })),
-      )
-      .execute();
+  await insertPurchaseDiscounts(db, record.id, record.purchaseDiscounts);
   if (record.copies.length > 0)
     await db
       .insertInto('purchases.receipt_copies')
@@ -123,7 +111,23 @@ export async function insertPurchase(db: Db, record: PurchaseRecord) {
       .execute();
 }
 
-async function insertItems(db: Db, purchaseId: string, items: ItemRecord[]) {
+export async function insertPurchaseDiscounts(db: Db, purchaseId: string, rows: DiscountRow[]) {
+  const discounts = positioned(rows);
+  if (discounts.length === 0) return;
+  await db
+    .insertInto('purchases.purchase_discounts')
+    .values(
+      discounts.map((discount) => ({
+        purchase_id: purchaseId,
+        position: discount.position,
+        name: discount.name,
+        amount_cents: discount.amountCents,
+      })),
+    )
+    .execute();
+}
+
+export async function insertItems(db: Db, purchaseId: string, items: ItemRecord[]) {
   if (items.length === 0) return;
   await db
     .insertInto('purchases.items')
@@ -156,7 +160,7 @@ async function insertItems(db: Db, purchaseId: string, items: ItemRecord[]) {
     await db.insertInto('purchases.item_discounts').values(discounts).execute();
 }
 
-const purchaseRow = (db: Db, id: string) =>
+export const purchaseRow = (db: Db, id: string) =>
   db
     .selectFrom('purchases.purchases')
     .select([
@@ -180,7 +184,7 @@ const purchaseRow = (db: Db, id: string) =>
     .where('id', '=', id)
     .executeTakeFirst();
 
-const itemsOf = (db: Db, id: string) =>
+export const itemsOf = (db: Db, id: string) =>
   Promise.all([
     db
       .selectFrom('purchases.items')
@@ -202,16 +206,6 @@ const itemsOf = (db: Db, id: string) =>
       .orderBy('position')
       .execute(),
   ]);
-
-// La compra con todo lo suyo, para el detalle.
-export async function purchaseById(db: Db, id: string) {
-  const purchase = await purchaseRow(db, id);
-  if (purchase === undefined) return undefined;
-  const [items, itemDiscounts, purchaseDiscounts] = await itemsOf(db, id);
-  return { purchase, items, itemDiscounts, purchaseDiscounts };
-}
-
-export type PurchaseRows = NonNullable<Awaited<ReturnType<typeof purchaseById>>>;
 
 export const copyOf = (db: Db, purchaseId: string, position: number) =>
   db

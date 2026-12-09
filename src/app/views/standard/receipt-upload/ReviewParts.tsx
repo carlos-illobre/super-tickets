@@ -1,7 +1,12 @@
 // Lo que se corrige en la revisión y en el detalle de una compra (03 · pantalla 3, R4.3; 04 · R4.1;
 // maqueta 3): los datos, los renglones con lo marcado, los descuentos sobre la compra entera y el
 // total, cada uno con su lápiz. Sin conexión, se ven pero no se tocan (03 · R4.7; 04 · R4.5).
-import { type LineView, reviewTexts as texts } from '../../../modules/receipt-upload/model.ts';
+import {
+  type FieldName,
+  type FormKind,
+  type LineView,
+  reviewTexts as texts,
+} from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 
 // Cada dato suelto, con su marca y su etiqueta si la tiene.
@@ -17,7 +22,7 @@ export type FactLike = {
 
 type Editing = { canEdit: boolean };
 
-export const Facts = (props: Editing & { facts: FactLike[]; edit(field: string): void }) => (
+const Facts = (props: Editing & { facts: FactLike[]; edit(field: string): void }) => (
   <div class="list facts">
     {props.facts.map((fact) => (
       <button
@@ -96,7 +101,7 @@ type LinesProps = Editing & {
   edit(index: number | null): void;
 };
 
-export const Lines = (props: LinesProps) => (
+const Lines = (props: LinesProps) => (
   <>
     <SectionTitle
       id="sec-lines"
@@ -127,7 +132,7 @@ type DiscountsProps = Editing & {
   edit(index: number | null): void;
 };
 
-export const Discounts = (props: DiscountsProps) => (
+const Discounts = (props: DiscountsProps) => (
   <>
     <SectionTitle
       id="sec-discounts"
@@ -166,7 +171,7 @@ type TotalsProps = Editing & {
   edit(): void;
 };
 
-export const Totals = (props: TotalsProps) => (
+const Totals = (props: TotalsProps) => (
   <div class="totals-card">
     <div class="ticketcard totals">
       {props.totals.map((line) => (
@@ -197,4 +202,44 @@ export const Totals = (props: TotalsProps) => (
     </div>
     <div class="zig" />
   </div>
+);
+
+type EditingModel = { canEdit: boolean; edit(kind: FormKind): void; pickStore(): void };
+
+type EditableProps = {
+  facts: FactLike[];
+  lines: Pick<LinesProps, 'title' | 'add' | 'none' | 'lines'>;
+  discounts: DiscountsProps['discounts'];
+  totals: Pick<TotalsProps, 'totals' | 'total' | 'mark'>;
+  model: EditingModel;
+};
+
+// Todo lo que se corrige, en orden: los datos, los renglones, los descuentos y los totales.
+export const Editable = ({ facts, lines, discounts, totals, model }: EditableProps) => (
+  <>
+    <Facts
+      facts={facts}
+      canEdit={model.canEdit}
+      edit={(field) =>
+        field === 'store'
+          ? model.pickStore()
+          : model.edit({ kind: 'field', field: field as FieldName })
+      }
+    />
+    <Lines
+      {...lines}
+      canEdit={model.canEdit}
+      edit={(index) => model.edit({ kind: 'line', index })}
+    />
+    <Discounts
+      discounts={discounts}
+      canEdit={model.canEdit}
+      edit={(index) => model.edit({ kind: 'discount', index })}
+    />
+    <Totals
+      {...totals}
+      canEdit={model.canEdit}
+      edit={() => model.edit({ kind: 'field', field: 'totalCents' })}
+    />
+  </>
 );

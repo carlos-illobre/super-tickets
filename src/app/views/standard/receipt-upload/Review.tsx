@@ -4,7 +4,6 @@
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
   texts as cardTexts,
-  type FieldName,
   type FinishModel,
   type ReviewModel,
   type ReviewView,
@@ -15,7 +14,7 @@ import { Icon } from '../ui/Icon.tsx';
 import { ImageViewer } from '../ui/ImageViewer.tsx';
 import { NotReady } from '../ui/NotReady.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
-import { Discounts, Facts, Lines, Totals } from './ReviewParts.tsx';
+import { Editable } from './ReviewParts.tsx';
 import { ReviewSheet } from './ReviewSheet.tsx';
 import { StorePicker } from './StorePicker.tsx';
 import '../settings/Settings.css';
@@ -73,33 +72,12 @@ const Account = ({ view }: { view: ReviewView }) => (
 const Body = ({ view, model }: { view: ReviewView; model: ReviewModel }) => (
   <>
     <Account view={view} />
-    <Facts
+    <Editable
       facts={view.facts}
-      canEdit={model.canEdit}
-      edit={(field) =>
-        field === 'store'
-          ? model.pickStore()
-          : model.edit({ kind: 'field', field: field as FieldName })
-      }
-    />
-    <Lines
-      title={texts.lines}
-      add={texts.addLine}
-      none={texts.noLines}
-      lines={view.lines}
-      canEdit={model.canEdit}
-      edit={(index) => model.edit({ kind: 'line', index })}
-    />
-    <Discounts
+      lines={{ title: texts.lines, add: texts.addLine, none: texts.noLines, lines: view.lines }}
       discounts={view.purchaseDiscounts}
-      canEdit={model.canEdit}
-      edit={(index) => model.edit({ kind: 'discount', index })}
-    />
-    <Totals
-      totals={view.totals}
-      total={view.total}
-      canEdit={model.canEdit}
-      edit={() => model.edit({ kind: 'field', field: 'totalCents' })}
+      totals={{ totals: view.totals, total: view.total }}
+      model={model}
     />
   </>
 );

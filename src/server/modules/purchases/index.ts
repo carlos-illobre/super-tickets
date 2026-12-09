@@ -98,8 +98,9 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     hasAny: async () => (await anyPurchase(db)) !== undefined,
     correct: (id, version, change) =>
       deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
-        const { undo, months } = await correctPurchase(trx, id, version, change, deps);
-        await publish('purchase-changed', { purchaseId: id, months, productIds: [] });
+        const corrected = await correctPurchase(trx, id, version, change, { ...deps, clock });
+        const { undo, ...changed } = corrected;
+        await publish('purchase-changed', { purchaseId: id, ...changed });
         return undo;
       }),
   };

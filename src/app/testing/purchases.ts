@@ -1,10 +1,18 @@
-// La compra de Diarco Barrio como la manda el servidor, para las pruebas de la aplicación.
+// La compra de Diarco Barrio como la manda el servidor, y abrirla para corregirla, para las pruebas
+// de la aplicación.
 import type {
   PurchaseDetail,
   PurchaseItem,
   PurchaseRow,
   PurchasesMonth,
 } from '@supermercado/shared/contracts/purchases';
+import { waitFor } from '@testing-library/preact';
+import { expect } from 'vitest';
+import { frameKit } from '../views/standard/app/frame-kit.ts';
+import { purchaseKit } from '../views/standard/purchases/purchase-kit.ts';
+import { openSignedIn } from './open.ts';
+import { homeWith, savedNotice } from './receipts.ts';
+import { type FakeServer, fakeServer, type Route, type Routes } from './server.ts';
 
 const item = (change: Partial<PurchaseItem>): PurchaseItem => ({
   productId: 'pr1',
@@ -81,3 +89,24 @@ export const purchaseRowOf = (change: Partial<PurchaseRow> = {}): PurchaseRow =>
   notBalancedByCents: null,
   ...change,
 });
+
+const patch = 'PATCH /api/purchases/p1';
+
+// Abre la compra con «Ver» del aviso de guardado; `correct` contesta cada corrección.
+export async function openPurchase(detail: PurchaseDetail, correct: Route, routes: Routes = {}) {
+  const server = fakeServer({
+    'GET /api/home': [200, homeWith([], [savedNotice()])],
+    'POST /api/receipt-upload/notices/seen': [204, null],
+    'GET /api/purchases/p1': [200, detail],
+    [patch]: correct,
+    ...routes,
+  });
+  await openSignedIn();
+  await frameKit.act('Ver');
+  await waitFor(() => expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12'));
+  return server;
+}
+
+// Lo que se mandó para corregir, en orden.
+export const sent = (server: FakeServer) =>
+  server.calls.filter((call) => call.route === patch).map((call) => call.body);

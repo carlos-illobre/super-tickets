@@ -1,21 +1,24 @@
 // El modelo del detalle de una compra (04 · pantalla 2; diseño de purchases, «2 · El detalle»): se
-// trae al abrirse y al volver la conexión. Tocar un dato abre la hoja para corregirlo, la misma de la
-// revisión; al tocar «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y
+// trae al abrirse y al volver la conexión. Tocar un dato, un ítem o un descuento abre la hoja para
+// corregirlo, la misma de la revisión, y tocar el comercio, la lista para elegir otro; al tocar «Listo» se guarda, la compra se ve como quedó con las marcas de nuevo (R4.2) y
 // aparece «Deshacer» (00 · R3.5). Sin conexión se mira pero no se corrige (R4.5).
 import { useStore } from '@carlos-illobre/app-kit/store';
 import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
 import { localDate } from '@supermercado/shared/time';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { notices } from '../../platform/notices.ts';
 import { purchaseIdOf, router } from '../../platform/router.ts';
 import {
-  type FieldName,
   type Form,
+  type FormKind,
   openForm,
   reviewTexts,
   type SheetModel,
+  type StorePickerModel,
   sheetModel,
+  useStorePicker,
 } from '../receipt-upload/index.ts';
 import { purchasesApi } from './api.ts';
 import { changeOf, draftOf, errorOf } from './edit.ts';
@@ -30,8 +33,12 @@ export type PurchaseModel = {
   receipt: ReceiptModel;
   // Con conexión se corrige; sin ella, solo se mira (R4.5).
   canEdit: boolean;
-  edit(field: FieldName): void;
+  // Un dato, un ítem o un descuento: abre su hoja.
+  edit(kind: FormKind): void;
   sheet: SheetModel | null;
+  // Tocar el comercio abre la lista para elegir otro (R4.3).
+  pickStore(): void;
+  stores: StorePickerModel | null;
 };
 
 // La compra y sus correcciones: cada una se manda con la versión que se ve; si otro celular la
@@ -71,7 +78,7 @@ function useDetail(id: string, online: boolean) {
       notices.notify(texts.changedElsewhere);
       return load();
     }
-    notices.notify(reviewTexts.notSaved);
+    notices.notify(result.error === 'required' ? texts.amountRequired : reviewTexts.notSaved);
   }
 
   return { detail, failure, load, send };
@@ -84,23 +91,29 @@ export function usePurchase(): PurchaseModel {
   const [form, setForm] = useState<Form | null>(null);
   const receipt = useReceipt(id, detail?.copyCount ?? 0);
   const draft = detail && draftOf(detail);
+  const stores = useStorePicker({
+    draft,
+    change: (next, notice) => void send({ kind: 'store', storeId: next.storeId as string }, notice),
+    newStore: null,
+  });
   return {
     state: failure ?? (detail ? 'ready' : 'loading'),
     view: detail && purchaseView(detail, localDate(new Date())),
     retry: () => void load(),
     receipt,
     canEdit: online,
-    edit: (field) =>
-      setForm(openForm(draft as NonNullable<typeof draft>, { kind: 'field', field })),
+    edit: (kind) => setForm(openForm(draft as ReviewDraft, kind)),
     sheet:
       form && draft
         ? sheetModel(
             form,
             draft,
             setForm,
-            (next, notice) => void send(changeOf(form as Form & { kind: 'field' }, next), notice),
+            (next, notice) => void send(changeOf(form, draft, next), notice),
             errorOf,
           )
         : null,
+    pickStore: stores.open,
+    stores: stores.picker,
   };
 }

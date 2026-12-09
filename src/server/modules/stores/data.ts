@@ -61,6 +61,22 @@ export async function createBranch(
   return id;
 }
 
+// Una sucursal con su nombre y lo que la reconoce: primero el número (el orden del tipo).
+export async function branchWithKeys(db: Db, branchId: string) {
+  const branch = await db
+    .selectFrom('stores.branches')
+    .select('name')
+    .where('id', '=', branchId)
+    .executeTakeFirstOrThrow();
+  const keys = await db
+    .selectFrom('stores.branch_keys')
+    .select(['kind', 'key'])
+    .where('branch_id', '=', branchId)
+    .orderBy('kind')
+    .execute();
+  return { name: branch.name, keys: keys as BranchKey[] };
+}
+
 // La sucursal del comercio que reconoce alguna de esas claves, la del número primero.
 export async function branchByKeys(db: Db, storeId: string, keys: BranchKey[]) {
   for (const key of keys) {

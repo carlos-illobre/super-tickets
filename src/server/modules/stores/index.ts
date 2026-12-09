@@ -6,7 +6,10 @@ import { normalizeText } from '@supermercado/shared/text';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import {
+  branchByKeys,
   branchesById,
+  branchWithKeys,
+  createBranch,
   type Db,
   findOrCreateBranch,
   findOrCreateStore,
@@ -35,6 +38,9 @@ export type Stores = {
   // Con la transacción de quien guarda, ve el comercio recién creado.
   summaries(ids: readonly string[], trx?: Kysely<unknown>): Promise<Map<string, StoreSummary>>;
   branchNames(ids: readonly string[]): Promise<Map<string, string>>;
+  // La sucursal de otro comercio que coincide con esta (su número o, sin número, su dirección), o
+  // una nueva igual: al cambiar el comercio de una compra (04 · R4.3; R2.2).
+  branchIn(branchId: string, storeId: string, trx: Kysely<unknown>): Promise<string>;
   // El comercio sin CUIT de ese nombre, si hay: un ticket sin CUIT que lo nombra no pasa por
   // revisión por eso (03 · R4.1; R1.4).
   findWithoutTaxIdByName(name: string): Promise<string | null>;
@@ -71,6 +77,12 @@ export function storesModule() {
       if (ids.length === 0) return new Map();
       const rows = await branchesById(ready().db, ids);
       return new Map(rows.map((row) => [row.id, row.name]));
+    },
+    async branchIn(branchId, storeId, trx) {
+      const db = trx as Db;
+      const { name, keys } = await branchWithKeys(db, branchId);
+      const found = await branchByKeys(db, storeId, keys);
+      return found ?? (await createBranch(db, ready().clock, storeId, name, keys));
     },
     findWithoutTaxIdByName: async (name) =>
       (await withoutTaxIdNamed(ready().db, normalizeText(name)))?.id ?? null,

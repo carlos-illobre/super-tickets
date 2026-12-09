@@ -1,7 +1,7 @@
 // La forma de lo que entra y sale por /api/purchases (diseño de purchases): la lista del mes, el
 // detalle de una compra (04 · R2, R3.1) y sus correcciones. Lo valida la aplicación al leer la respuesta.
 import * as z from 'zod/mini';
-import { limitedCents, limitedText } from './index.ts';
+import { limitedCents, limitedDiscount, limitedQuantity, limitedText } from './index.ts';
 
 const discount = z.object({ name: z.nullable(z.string()), amountCents: z.number() });
 
@@ -79,9 +79,22 @@ export type PurchasesMonth = z.infer<typeof purchasesMonth>;
 const text = limitedText;
 const cents = limitedCents;
 const id = z.uuid();
+const index = z.int().check(z.minimum(0), z.maximum(299));
 // Un día que existe: el 31/02 no.
 const isRealDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).getUTCDate() === Number(date.slice(8, 10));
+const changeDiscount = limitedDiscount;
+export const changeLine = z.object({
+  description: text(),
+  code: text(),
+  quantityMilli: limitedQuantity,
+  unit: z.enum(['unit', 'kg']),
+  unitPriceCents: cents,
+  amountCents: cents,
+  discounts: z.array(changeDiscount).check(z.maxLength(50)),
+});
+export type ChangeLine = z.infer<typeof changeLine>;
+
 export const purchaseChange = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('date'),
@@ -95,6 +108,30 @@ export const purchaseChange = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('total'), value: cents }),
   z.object({ kind: z.literal('branch'), number: text(), address: text() }),
   z.object({ kind: z.literal('restoreBranch'), branchId: z.nullable(id) }),
+  z.object({ kind: z.literal('store'), storeId: id }),
+  z.object({
+    kind: z.literal('restoreStore'),
+    storeId: id,
+    branchId: z.nullable(id),
+    tradeName: text(),
+    productIds: z.array(id).check(z.maxLength(300)),
+  }),
+  z.object({ kind: z.literal('item'), index, line: changeLine, productId: z.optional(id) }),
+  z.object({
+    kind: z.literal('addItem'),
+    line: changeLine,
+    index: z.optional(index),
+    productId: z.optional(id),
+    mergedLineCount: z.optional(z.int().check(z.minimum(1), z.maximum(300))),
+  }),
+  z.object({ kind: z.literal('removeItem'), index }),
+  z.object({ kind: z.literal('purchaseDiscount'), index, discount: changeDiscount }),
+  z.object({
+    kind: z.literal('addPurchaseDiscount'),
+    discount: changeDiscount,
+    index: z.optional(index),
+  }),
+  z.object({ kind: z.literal('removePurchaseDiscount'), index }),
 ]);
 export type PurchaseChange = z.infer<typeof purchaseChange>;
 

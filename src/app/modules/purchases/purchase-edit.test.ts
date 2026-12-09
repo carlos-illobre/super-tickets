@@ -1,34 +1,11 @@
 // Corregir los datos de una compra (04 · R4.1, R4.2, R4.7; E09, E11, E17): tocar un dato abre su hoja,
 // «Listo» lo guarda, la compra se ve como quedó y aparece «Deshacer»; lo obligatorio vacío no se
 // guarda y sigue lo de antes; si otro celular la cambió, se trae como quedó.
-
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
-import { openSignedIn } from '../../testing/open.ts';
-import { diarcoPurchase } from '../../testing/purchases.ts';
-import { homeWith, savedNotice } from '../../testing/receipts.ts';
-import { fakeServer, type Route } from '../../testing/server.ts';
+import { diarcoPurchase, openPurchase, sent } from '../../testing/purchases.ts';
 import { frameKit } from '../../views/standard/app/frame-kit.ts';
 import { purchaseKit } from '../../views/standard/purchases/purchase-kit.ts';
-
-const patch = 'PATCH /api/purchases/p1';
-
-async function openPurchase(detail: PurchaseDetail, correct: Route) {
-  const server = fakeServer({
-    'GET /api/home': [200, homeWith([], [savedNotice()])],
-    'POST /api/receipt-upload/notices/seen': [204, null],
-    'GET /api/purchases/p1': [200, detail],
-    [patch]: correct,
-  });
-  await openSignedIn();
-  await frameKit.act('Ver');
-  await waitFor(() => expect(purchaseKit.title()).toBe('Diarco Barrio · 06/12'));
-  return server;
-}
-
-const sent = (server: ReturnType<typeof fakeServer>) =>
-  server.calls.filter((call) => call.route === patch).map((call) => call.body);
 
 describe('corregir los datos de una compra', () => {
   it('purchases-E09: corregir el total que estaba mal saca la marca «no cierra»; «Deshacer» la vuelve a poner', async () => {

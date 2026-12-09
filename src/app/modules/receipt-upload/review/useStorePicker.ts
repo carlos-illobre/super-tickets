@@ -26,8 +26,9 @@ export type StorePickerModel = {
 type Picker = {
   draft: ReviewDraft | undefined;
   change(next: ReviewDraft, notice: string): void;
-  // La hoja del nombre del comercio nuevo.
-  newStore(): void;
+  // La hoja del nombre del comercio nuevo; nada si no se puede crear uno: una compra guardada solo
+  // pasa a un comercio que ya existe (04 · R4.3).
+  newStore: (() => void) | null;
 };
 
 // El elegido: el de la lista o, si no se eligió, el del CUIT leído.
@@ -58,7 +59,7 @@ export function useStorePicker({ draft, change, newStore }: Picker) {
               store.taxId === null ? texts.withoutTaxId : texts.withTaxId(formatTaxId(store.taxId)),
             chosen: isChosen(current, store),
           })),
-          canCreate: current.store.taxId === null,
+          canCreate: newStore !== null && current.store.taxId === null,
           choose(id) {
             const store = (choices as StoreChoice[]).find((each) => each.id === id) as StoreChoice;
             close();
@@ -66,7 +67,7 @@ export function useStorePicker({ draft, change, newStore }: Picker) {
           },
           create() {
             close();
-            newStore();
+            (newStore as () => void)();
           },
           retry: () => void load(),
           close,

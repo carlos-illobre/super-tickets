@@ -24,7 +24,7 @@ export const texts = {
   discount: 'Descuento',
   // Cantidad por precio no da el importe (02 · R3.4).
   lineMismatch: (line: string, gives: string, amount: string) =>
-    `${line} da ${gives}, no ${amount}.`,
+    `${line} da ${gives}, no ${amount}. Tocá para corregir.`,
   purchaseDiscounts: 'Descuentos sobre la compra entera',
   none: 'Ninguno.',
   amounts: 'Importes',
@@ -38,6 +38,8 @@ export const texts = {
   totalRequired: 'Falta el total. Sigue el de antes.',
   offline: 'Sin conexión se puede mirar, pero no corregir.',
   changedElsewhere: 'La compra cambió en otro celular: se ve como quedó.',
+  amountRequired: 'Falta un importe. Sigue lo de antes.',
+  addItem: 'Agregar ítem',
   missing: 'Esta compra ya no existe',
   failed: 'No se pudo traer la compra. Revisá la conexión.',
   retry: 'Reintentar',

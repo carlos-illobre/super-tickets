@@ -119,7 +119,9 @@ describe('el detalle de una compra', () => {
       ['Comprobante', 'sin número'],
     ]);
     expect(purchaseKit.items()[0]?.slice(1, 3)).toEqual(['sin código', 'sin leer × sin leer']);
-    expect(purchaseKit.items()[1]?.at(-1)).toBe('1 un. × $ 10,00 da $ 10,00, no $ 15,00.');
+    expect(purchaseKit.items()[1]?.at(-1)).toBe(
+      '1 un. × $ 10,00 da $ 10,00, no $ 15,00. Tocá para corregir.',
+    );
     expect(purchaseKit.flaggedItems()).toEqual(['Yerba']);
     expect(purchaseKit.purchaseDiscounts()).toEqual(['Cupón −$ 1.000,00', 'Descuento −$ 5,00']);
     expect(purchaseKit.notBalanced()).toBe('no cierra por $ 300,00');
