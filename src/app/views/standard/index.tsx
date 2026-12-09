@@ -36,6 +36,9 @@ const screens = {
   accumulated: lazy('accumulated', () =>
     import('./analysis/Accumulated.tsx').then((loaded) => loaded.Accumulated),
   ),
+  products: lazy('products', () =>
+    import('./products/Products.tsx').then((loaded) => loaded.Products),
+  ),
   more: () => <More />,
   settings: lazy('settings', () =>
     import('./settings/Settings.tsx').then((loaded) => loaded.Settings),

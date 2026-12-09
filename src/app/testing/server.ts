@@ -5,8 +5,10 @@ import { vi } from 'vitest';
 
 export type Reply = [status: number, body: unknown];
 // `offline`: el pedido no llega (se cortó la conexión en ese momento).
-// Una respuesta armada entera (el canal en tiempo real, que no es JSON).
-export type Route = Reply | 'offline' | ((body: unknown) => Reply | 'offline' | Response);
+// Una respuesta armada entera (el canal en tiempo real, que no es JSON), o una que llega cuando la
+// prueba quiere (un pedido en vuelo).
+type Answer = Reply | 'offline' | Response;
+export type Route = Reply | 'offline' | ((body: unknown) => Answer | Promise<Answer>);
 export type Routes = Record<string, Route>;
 
 // Lo que contesta el servidor de verdad al entrar, salvo lo que la prueba cambie.
@@ -45,7 +47,7 @@ export function fakeServer(routes: Routes = {}) {
     const body = bodyOf(init.body);
     if (!online) throw new TypeError('Failed to fetch');
     calls.push({ route, body });
-    const result = replyOf(all[route], route, body);
+    const result = await replyOf(all[route], route, body);
     if (result === 'offline') throw new TypeError('Failed to fetch');
     if (result instanceof Response) return result;
     const [status, reply] = result;

@@ -29,6 +29,19 @@ describe('la base', () => {
     await db.destroy();
   });
 
+  it('PGlite trae pg_trgm: una migración crea un índice de trigramas y la búsqueda por partes anda', async () => {
+    const db = await openDatabase<unknown>(inMemoryUrl);
+    await sql`create extension if not exists pg_trgm`.execute(db);
+    await sql`create table words (text text)`.execute(db);
+    await sql`create index words_trgm on words using gin (text gin_trgm_ops)`.execute(db);
+    await sql`insert into words values ('leche la serenisima'), ('yerba')`.execute(db);
+    const { rows } = await sql<{
+      text: string;
+    }>`select text from words where text like '%seren%'`.execute(db);
+    expect(rows).toEqual([{ text: 'leche la serenisima' }]);
+    await db.destroy();
+  });
+
   it('una migración que falla frena todo', async () => {
     const db = await openDatabase<unknown>(inMemoryUrl);
     const broken: ModuleSchema = {

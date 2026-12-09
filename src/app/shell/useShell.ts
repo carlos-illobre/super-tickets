@@ -11,7 +11,7 @@ import './lock.ts';
 import { signedIn } from './session.ts';
 
 // Los destinos del menú que ya existen (00 · R1.3), en su orden.
-export const tabs = ['home', 'purchases', 'spending', 'more'] as const;
+export const tabs = ['home', 'purchases', 'spending', 'products', 'more'] as const;
 export type Tab = (typeof tabs)[number];
 
 router.navigate(paths.home, { replace: true });

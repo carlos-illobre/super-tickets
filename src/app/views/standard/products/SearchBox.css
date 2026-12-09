@@ -1,0 +1,45 @@
+/* La caja para buscar de la maqueta 3: gris claro, con el borde de 2 px abajo y el foco violeta. */
+@layer pieces {
+  .search {
+    position: sticky;
+    top: 56px;
+    z-index: 4;
+    background: var(--bg);
+    margin: 0 -16px;
+    padding: 0 16px 12px;
+  }
+
+  .search .box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-bottom-width: 2px;
+    border-radius: var(--r-btn);
+    padding: 0 6px 0 12px;
+    min-height: 48px;
+    color: var(--ink-2);
+  }
+
+  .search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    min-height: 46px;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search .box:focus-within {
+    border-color: var(--violet);
+    box-shadow: var(--focus);
+  }
+}

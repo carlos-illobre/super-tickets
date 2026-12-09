@@ -38,6 +38,8 @@ const paths = {
   zout: ['M16 16l4.5 4.5M8.5 11h5'],
   pen: ['M4 20l1-4L16 5l3 3L8 19z'],
   trash: ['M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'],
+  tag: ['M3 12V4h8l10 10-8 8z'],
+  search: ['M16 16l4.5 4.5'],
 };
 
 // Lo que no es un trazo: los círculos y rectángulos de algunos íconos.
@@ -63,6 +65,8 @@ const shapes: Partial<Record<IconName, JSX.Element>> = {
   ),
   zin: <circle cx="11" cy="11" r="6.5" />,
   zout: <circle cx="11" cy="11" r="6.5" />,
+  tag: <circle cx="7.5" cy="8.5" r="1.3" />,
+  search: <circle cx="11" cy="11" r="6.5" />,
 };
 
 export type IconName = keyof typeof paths;

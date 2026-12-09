@@ -1,8 +1,9 @@
 // Los módulos del servidor, en el orden en que migran y se registran (arquitectura, «El código»).
 // Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
 // tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
-// Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`) y el bus
-// de los eventos de las compras, que publica purchases y escucha receipt-reader.
+// Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`,
+// `PurchaseFacts`) y el bus de los eventos de las compras, que publica purchases y escucha
+// receipt-reader.
 import { createEvents } from '@carlos-illobre/server-kit';
 import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
@@ -29,7 +30,11 @@ export function wireModules(options: ModulesOptions) {
     summaries: (ids) => purchases.purchases.summaries(ids),
   });
   const stores = storesModule();
-  const products = productsModule();
+  // Lo que products lee de las compras, pedido recién al contestar.
+  const products = productsModule({
+    stores: stores.stores,
+    facts: { productStats: (ids) => purchases.purchases.productStats(ids) },
+  });
   const purchases = purchasesModule({
     events,
     stores: stores.stores,

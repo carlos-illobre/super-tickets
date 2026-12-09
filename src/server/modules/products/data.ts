@@ -1,6 +1,6 @@
 // Las consultas de los productos (diseño de products). Reciben la transacción de quien guarda la
 // compra.
-import type { Kysely } from 'kysely';
+import { type Kysely, sql } from 'kysely';
 import type { ProductKey } from './rules.ts';
 import type { DB } from './tables.generated.ts';
 
@@ -98,3 +98,31 @@ export const productsById = (db: Db, ids: readonly string[]) =>
     .select(['id', 'name', 'unit'])
     .where('id', 'in', ids)
     .execute();
+
+// Lo que muestran la lista y el detalle de un producto (06 · R4.3; pantalla 2), sin los marcados sin
+// compras, que ya no existen para Carlos.
+const shown = (db: Db) =>
+  db
+    .selectFrom('products.products')
+    .select(['id', 'name', 'unit', 'barcode', 'store_id', 'search_text', 'version'])
+    .where('orphaned_at', 'is', null);
+
+export type ProductRecord = Awaited<ReturnType<ReturnType<typeof shown>['execute']>>[number];
+
+// R4.1: cada palabra es el comienzo de alguna palabra de lo que encuentra la búsqueda. El primer
+// `like` usa el índice de trigramas; el segundo mira que empiece una palabra. Las palabras ya vienen
+// normalizadas: solo letras y números, sin comodines de `like`.
+export const searchProducts = (db: Db, words: readonly string[]) =>
+  shown(db)
+    .where((eb) =>
+      eb.and(
+        words.flatMap((word) => [
+          eb('search_text', 'like', `%${word}%`),
+          eb(sql<string>`' ' || search_text`, 'like', `% ${word}%`),
+        ]),
+      ),
+    )
+    .execute();
+
+export const shownById = (db: Db, ids: readonly string[]) =>
+  ids.length === 0 ? Promise.resolve([]) : shown(db).where('id', 'in', ids).execute();

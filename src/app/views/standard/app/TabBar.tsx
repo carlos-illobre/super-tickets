@@ -6,6 +6,7 @@ const icons: Record<Tab, IconName> = {
   home: 'home',
   purchases: 'receipt',
   spending: 'chart',
+  products: 'tag',
   more: 'more',
 };
 

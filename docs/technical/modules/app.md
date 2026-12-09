@@ -31,7 +31,7 @@ pedir la pantalla a la vista.
   candado de los 5 minutos), o el menú con la pantalla de la ruta. Lleva el tema (`packages/theme`),
   la conexión (`platform/connectivity`: `online`, `lastUpdatedAt`) y el aviso único con «Deshacer»
   (`platform/notices`: uno a la vez, 5 segundos; el de guardado, 8 segundos, 03 · R2.3).
-- **Menú:** Inicio, Compras, Gastos y Más. Fuera de Inicio y Más, cada pantalla se baja recién al
+- **Menú:** Inicio, Compras, Gastos, Productos y Más. Fuera de Inicio y Más, cada pantalla se baja recién al
   abrirla (`platform/lazy`, `views/standard/app/Lazy.tsx`); si todavía no se bajó y no hay conexión,
   dice «Sin conexión no se puede abrir esta pantalla.».
 - **1 · Inicio (`useHome`):** `{ canUpload, uploadDisabledText, monthlySpending, firstTime,

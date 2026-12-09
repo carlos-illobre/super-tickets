@@ -1,5 +1,5 @@
-// Lo que decide el módulo de los productos, sin tecnología: qué reconoce a un producto (06 · R1.1–R1.3)
-// y con qué nombre nace (R2.1).
+// Lo que decide el módulo de los productos, sin tecnología: qué reconoce a un producto (06 · R1.1–R1.3),
+// con qué nombre nace (R2.1), qué encuentra la búsqueda (R4.1) y en qué orden va la lista (R4.2).
 import { classifyCode } from '@supermercado/shared/barcode';
 import { normalizeText } from '@supermercado/shared/text';
 
@@ -35,6 +35,17 @@ export const newProductName = (item: ProductInput) =>
 // Lo que encuentra la búsqueda (R4.1): el nombre, la descripción y el código, normalizados.
 export const searchText = (item: ProductInput) =>
   normalizeText([newProductName(item), item.description ?? '', item.code ?? ''].join(' '));
+
+// Las palabras que se buscan, normalizadas: cada una tiene que ser el comienzo de alguna palabra de lo
+// que encuentra la búsqueda, en cualquier orden (R4.1).
+export const searchWords = (query: string) => normalizeText(query).split(' ').filter(Boolean);
+
+// Hasta cuántos productos trae la lista (diseño de products, «API»).
+export const maxListed = 50;
+
+// Del comprado más recientemente al más viejo (R4.2); los de la misma compra, por nombre.
+export const byNewest = <T extends { lastBought: string; name: string }>(a: T, b: T) =>
+  b.lastBought.localeCompare(a.lastBought) || a.name.localeCompare(b.name);
 
 // Lo que quedó sin compras se borra pasado un minuto: así «Deshacer» lo recupera (R1.7).
 export const orphanLifeMs = 60_000;

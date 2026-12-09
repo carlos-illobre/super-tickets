@@ -4,6 +4,7 @@
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../../testing/server.ts';
+import { storesModule } from '../stores/index.ts';
 import { type ProductInput, productsModule } from './index.ts';
 import type { DB } from './tables.generated.ts';
 
@@ -24,7 +25,10 @@ const steak: ProductInput = {
 };
 
 async function setup() {
-  const { module, products } = productsModule();
+  const { module, products } = productsModule({
+    stores: storesModule().stores,
+    facts: { productStats: async () => [] },
+  });
   const server = await testServer([module]);
   const db = server.platform.db as Kysely<DB>;
   const resolve = (items: ProductInput[], storeId: string) =>

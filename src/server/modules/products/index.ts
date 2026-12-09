@@ -1,9 +1,11 @@
 // La fachada de los productos (diseño de products): une cada ítem de una compra con su producto, o lo
 // crea, con la transacción de quien guarda (06 · R1.1–R1.4, R2), y da el nombre y la unidad para
-// mostrarlos en otras pantallas.
+// mostrarlos en otras pantallas. Registra las rutas de Productos (R4): lo que lee de las compras llega
+// por su puerto (`PurchaseFacts`).
 import { type Clock, newId } from '@carlos-illobre/server-kit';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
+import type { Stores } from '../stores/index.ts';
 import {
   type Db,
   deleteProducts,
@@ -14,6 +16,8 @@ import {
   purgeOrphans,
   setOrphaned,
 } from './data.ts';
+import type { PurchaseFacts } from './facts.ts';
+import { addRoutes } from './routes.ts';
 import {
   keyText,
   newProductName,
@@ -25,7 +29,10 @@ import {
 } from './rules.ts';
 import { productsSchema } from './schema.ts';
 
+export type { ProductStats, PurchaseFacts } from './facts.ts';
 export type { ProductInput } from './rules.ts';
+
+export type ProductsDeps = { facts: PurchaseFacts; stores: Stores };
 
 export type ProductSummary = { name: string; unit: 'unit' | 'kg' };
 
@@ -91,7 +98,7 @@ async function resolveMany(db: Db, clock: Clock, items: ProductInput[], storeId:
   return ids;
 }
 
-export function productsModule() {
+export function productsModule(deps: ProductsDeps) {
   let platform: { db: Db; clock: Clock } | undefined;
   const ready = () => platform as { db: Db; clock: Clock };
   const products: Products = {
@@ -112,6 +119,7 @@ export function productsModule() {
     register(registered: Platform) {
       platform = { db: registered.db as Db, clock: registered.clock };
       purgeEveryMinute(registered, platform.db);
+      addRoutes(registered, { ...deps, ...platform });
     },
   };
   return { module, products };

@@ -4,7 +4,13 @@ export const texts = {
   // El nombre del selector de día y noche para los lectores de pantalla (maqueta 3).
   darkTheme: 'Tema oscuro',
   menu: 'Menú',
-  tabs: { home: 'Inicio', purchases: 'Compras', spending: 'Gastos', more: 'Más' },
+  tabs: {
+    home: 'Inicio',
+    purchases: 'Compras',
+    spending: 'Gastos',
+    products: 'Productos',
+    more: 'Más',
+  },
   home: 'Inicio',
   loading: 'Cargando Inicio',
   homeFailed: 'No se pudo traer Inicio. Revisá la conexión.',

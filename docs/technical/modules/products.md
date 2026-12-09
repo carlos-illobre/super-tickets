@@ -6,7 +6,7 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 
 | Tabla | Columnas |
 |---|---|
-| `products` | `id`, `barcode` (13 dígitos, único, nulo), `store_id` (nulo si tiene código de barras; obligatorio si no, R1.2), `name`, `unit` (`unit` \| `kg`), `search_text` (nombre, descripciones y códigos normalizados, con índice `pg_trgm`), `orphaned_at`, `version` |
+| `products` | `id`, `barcode` (13 dígitos, único, nulo), `store_id` (nulo si tiene código de barras; obligatorio si no, R1.2), `name`, `unit` (`unit` \| `kg`), `search_text` (nombre, descripciones y códigos normalizados, con índice `pg_trgm`: la extensión la crea la migración; PGlite la trae en las pruebas, `packages/storage`), `orphaned_at`, `version` |
 | `product_keys` | `product_id`, `store_id`, `kind` (`internal-code` \| `description`), `key` (normalizado): lo que reconoce un producto sin código de barras, también de los unidos (R3.4). Único por `(store_id, kind, key)` |
 
 ## La fachada (`index.ts`)
@@ -21,7 +21,8 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 - `reclaim(ids, tx)`: lo llama `purchases` al aplicar el cambio inverso de «Deshacer», que trae el
   `productId`; les saca la marca y dice si siguen todos (si la tarea ya los borró, la compra responde
   `409 stale`).
-- **Lo que lee de las compras** lo declara como `PurchaseFacts` (`itemsOfProduct`, `productStats`) y
+- **Lo que lee de las compras** lo declara como `PurchaseFacts` (`itemsOfProduct`, `productStats(ids |
+  null)`: cuántas veces, el último precio no vacío, los comercios y la última compra) y
   lo conecta `main.ts` con la fachada de `purchases`: no la importa, porque `purchases` depende de
   `products` (ver [la arquitectura](../architecture.md)).
 
@@ -29,7 +30,7 @@ Qué es el mismo producto, su nombre y su unidad, unir dos productos y la evoluc
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `GET /?q=texto` | — | hasta 50 `[{ id, name, store \| 'several', lastUnitPriceCents, unit, purchaseCount }]`; sin `q`, por compra más reciente (R4) |
+| `GET /?q=texto` | — | `{ products }`: hasta 50 `{ id, name, unit, storeName, lastUnitPriceCents, purchaseCount, searchText }`, del comprado más recientemente al más viejo (R4.2). `storeName` es nulo si tiene código de barras y se compró en más de un comercio («varios comercios», R4.3); `searchText` es lo que encuentra la búsqueda, para buscar sin conexión en lo último visto. `q` de más de 100 caracteres: `422 bad-query`. Tres consultas: los productos (o, sin `q`, las compras primero), las compras y los comercios |
 | `GET /:id` | — | el producto, sus precios de los últimos 12 meses con sus cambios y sus compras (R5) |
 | `PATCH /:id` | `{ name, version }` | `{ product, undo }` (R2.1) |
 | `GET /:id/merge-candidates` | — | los productos del mismo comercio sin código de barras (R3.1) |
@@ -48,8 +49,11 @@ porque se calculan al pedirlas (R3.4).
 
 ## Pantallas
 
-- **1 · Productos (`useProducts`):** el buscador con espera de 250 ms entre teclas y un solo pedido en
-  vuelo; `search(text)`, `open(id)`. Sin conexión, busca en lo último visto.
+- **1 · Productos (`useProducts`):** un destino del menú (00 · R1.3). El buscador con espera de 250 ms
+  entre teclas y un solo pedido en vuelo (lo que se escribe mientras tanto se pide al volver); mientras
+  llega lo nuevo se ve lo anterior. `search(text)`, `clear()`, `open(id)`. Sin conexión, busca en lo
+  último visto: la lista sin nada escrito, filtrada en la aplicación con su `searchText` y las mismas
+  palabras empezadas. Sin ningún producto, «Cargar ticket».
 - **2 · El detalle (`useProduct`):** el gráfico de los precios por mes, «+8,2 % contra noviembre ·
   +41,0 % en 12 meses», la lista de compras (`openPurchase(id)`), `rename(name)` con «Deshacer» y
   `startMerge()` con la confirmación de R3.4.
@@ -61,8 +65,11 @@ porque se calculan al pedirlas (R3.4).
   redondeado). Los ítems en negativo no cuentan.
 - **Los cambios** (R5.3): contra el mes anterior con compras y contra el primero de los 12 meses, en
   porcentaje con un decimal.
-- **La búsqueda** (R4.1): cada palabra normalizada debe ser comienzo de alguna palabra de
-  `search_text` (`ILIKE` con prefijos sobre el índice trigram); con unos miles de productos alcanza.
+- **La búsqueda** (R4.1): cada palabra normalizada (`src/shared/text`, así no lleva comodines) debe ser
+  comienzo de alguna palabra de `search_text`: `search_text like '%palabra%'` (usa el índice de
+  trigramas) y `' ' || search_text like '% palabra%'` (que empiece una palabra). Con unos miles de
+  productos alcanza. `search_text` nace con el nombre limpio, la descripción y el código de la primera
+  compra; suma el nombre que le pone Carlos (R2.1) y lo del producto que se le une (R3.4).
 
 ## Seguridad
 

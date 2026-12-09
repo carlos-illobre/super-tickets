@@ -15,6 +15,8 @@ export const paths = {
   // De dónde sale la inflación de un mes, y la acumulada abierta en sus meses (07 · pantalla 2).
   inflation: (month: string) => `/spending/inflation/${month}`,
   accumulated: '/spending/inflation',
+  // Productos (06 · pantalla 1).
+  products: '/products',
   review: (id: string) => `/review/${id}`,
   duplicate: (id: string) => `/duplicate/${id}`,
 } as const;

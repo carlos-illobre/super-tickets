@@ -1,0 +1,21 @@
+/* La lista de productos de la maqueta 3: cada uno con su comercio y cuántas veces se compró, y a la
+   derecha su último precio, por unidad o por kilo. */
+@layer screens {
+  .products .row .end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: none;
+    text-align: right;
+  }
+
+  .products .row .end b {
+    font-weight: 600;
+  }
+
+  .products-skeleton {
+    height: 360px;
+    animation: appear 0s 0.5s both;
+  }
+}
