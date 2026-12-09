@@ -13,8 +13,16 @@ describe('parseMoney', () => {
     expect(parseMoney('-1.973,81')).toBe(-197_381);
   });
 
+  it('lee los descuentos como los imprime Diarco: punto decimal y el signo al final', () => {
+    expect(parseMoney('1973.81-')).toBe(-197_381);
+    expect(parseMoney('4135,66-')).toBe(-413_566);
+    expect(parseMoney('12014,86')).toBe(1_201_486);
+    expect(parseMoney('992.81')).toBe(99_281);
+    expect(parseMoney('$ 1.973,81 -')).toBe(-197_381);
+  });
+
   it('no inventa: lo que no es un importe queda sin leer', () => {
-    for (const text of ['', 'abc', '1,234', '1.23,45', '12,3,4', '$', '1.2345,00'])
+    for (const text of ['', 'abc', '1,234', '1.23,45', '12,3,4', '$', '1.2345,00', '-1,00-', '1.2'])
       expect(parseMoney(text)).toBeUndefined();
   });
 });
