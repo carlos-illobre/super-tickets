@@ -1,0 +1,64 @@
+# Supermercado en la máquina (ADR-001). Las imágenes propias las fija deploy.sh por su huella; la de
+# PostgreSQL, este archivo. Cada contenedor recibe solo sus variables, nunca el .env entero, y
+# ningún proceso puede ganar privilegios adentro del suyo.
+name: supermercado
+# Los registros de cada servicio, con tope: un pedido repetido no puede llenar el disco de la VM,
+# que es compartida.
+x-logging: &logging
+  options: { max-size: 10m, max-file: "3" }
+services:
+  web:
+    image: ${WEB_IMAGE:?falta WEB_IMAGE}
+    restart: unless-stopped
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    ports: ["127.0.0.1:${WEB_PORT:?falta WEB_PORT}:80"]
+    depends_on:
+      server: { condition: service_healthy }
+    networks:
+      internal: { ipv4_address: 172.31.0.10 }
+  server:
+    image: ${SERVER_IMAGE:?falta SERVER_IMAGE}
+    restart: unless-stopped
+    logging: *logging
+    # El servidor corre como el usuario node y no necesita ningún permiso del sistema.
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    # Un tope de memoria: si algo se pasa, muere el servidor y Docker lo levanta, sin llevarse la
+    # base ni a Ferrebress, que comparte la máquina.
+    mem_limit: 512m
+    # Dos minutos y medio para apagarse: un despliegue espera la lectura en curso (ADR-003).
+    stop_grace_period: 2m30s
+    environment:
+      PORT: "3000"
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?falta PUBLIC_ORIGIN}
+      DATABASE_URL: ${DATABASE_URL:?falta DATABASE_URL}
+      # El Caddy de Supermercado: solo a él se le cree la dirección del celular (X-Real-IP).
+      TRUSTED_PROXY: 172.31.0.10
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+  db:
+    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+    restart: unless-stopped
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: supermercado
+      POSTGRES_USER: supermercado
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "supermercado"]
+      interval: 5s
+      retries: 12
+    networks: [internal]
+volumes:
+  db-data:
+networks:
+  internal:
+    ipam:
+      # Las direcciones automáticas van de .128 en adelante; .10 queda fija para el Caddy. Otra red
+      # que la de Ferrebress (172.30.0.0/24), que corre en la misma máquina.
+      config: [{ subnet: 172.31.0.0/24, ip_range: 172.31.0.128/25 }]

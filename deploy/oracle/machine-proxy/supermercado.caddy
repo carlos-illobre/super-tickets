@@ -1,0 +1,6 @@
+# El dominio de Supermercado en el proxy de la máquina (ADR-001). Va en /etc/caddy/sitios/ y lo
+# instala un administrador (install.sh). Solo pasa el dominio al Caddy de Supermercado, que escucha
+# en un puerto local; HTTPS y el certificado los maneja este proxy.
+supermercado.duckdns.org {
+	reverse_proxy 127.0.0.1:8092
+}

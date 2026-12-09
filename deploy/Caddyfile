@@ -1,0 +1,68 @@
+# El Caddy de Supermercado (ADR-001, ADR-005): sirve la aplicación, pone las cabeceras de seguridad
+# (diseño de app, «Seguridad») y pasa /api al servidor. HTTPS lo atiende el proxy de la máquina, que
+# le pasa la dirección real en X-Forwarded-For; solo se le cree a quien llega por la red local, y de
+# la lista se toma la primera que no es de confianza empezando por la derecha (la que agregó el
+# proxy), así lo que mande el navegador no cuenta. Al servidor le llega esa sola, en X-Real-IP.
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
+	}
+}
+
+:80 {
+	# Aparte del borrado de Server: un bloque con un borrado se aplica recién al escribir la
+	# respuesta, y los errores (un 404) salían sin estas dos.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+	}
+	header -Server
+
+	# Lo que solo sirve en una página. Las respuestas de /api, que son JSON y no se dibujan, llevan
+	# solo su política mínima: cada pedido viaja más liviano.
+	@page not path /api/*
+	header @page {
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(self), geolocation=(), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+	}
+	@api path /api/*
+	header @api Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+
+	handle /api/* {
+		# El servidor corta antes, con su propio tope (ADR-003); este es el de la puerta.
+		request_body {
+			max_size 64KB
+		}
+		# Las respuestas JSON viajan comprimidas: en el celular cada byte se paga con datos.
+		encode zstd gzip {
+			minimum_length 256
+			match {
+				header Content-Type application/json*
+			}
+		}
+		# flush_interval -1: el avance de la lectura (ADR-017) no acumula respuestas.
+		reverse_proxy server:3000 {
+			flush_interval -1
+			header_up X-Real-IP {client_ip}
+		}
+	}
+
+	handle {
+		root * /srv
+		encode zstd gzip
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		# Todo lo demás (la página, el service worker, el manifiesto, los íconos) se revisa siempre:
+		# así llega cada versión y nada queda guardado de más.
+		@fresh not path /assets/*
+		header @fresh Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
