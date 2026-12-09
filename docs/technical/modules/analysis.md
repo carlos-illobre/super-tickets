@@ -33,17 +33,24 @@ Ninguno.
 
 ## Cuentas (en `src/shared/analysis/`, puras)
 
-- **`monthlySpending`** (R1.1): Σ totales impresos de las compras del mes calendario.
-- **`soFar`** (R1.3): lo gastado el mes anterior del día 1 al mismo día de hoy (o su último día) y
-  el cambio en porcentaje; con `src/shared/time/`.
-- **`monthlyPrice`** (R2.2): la misma que usa `products` (06 · R5.2).
-- **`personalInflation(previous, current)`** (R2.1, R2.3, R2.4): los productos comprados en los dos
+- **`monthlySpending(purchases, month)`** (R1.1): Σ totales impresos de las compras del mes
+  calendario.
+- **`lastMonths(today, firstMonth)`** (R1.2): hasta 12 meses, el en curso incluido, sin los
+  anteriores a la primera compra.
+- **`soFar(purchases, today)`** (R1.3): lo gastado el mes anterior del día 1 al mismo día de hoy (o
+  su último día, `sameDayLastMonth` de `src/shared/time/`) y el cambio en porcentaje (sin nada el mes
+  pasado, sin cambio).
+- **`monthlyPrice`** (R2.2): Σ importes antes de descuentos ÷ Σ cantidades; la misma que usará
+  `products` (06 · R5.2). Un ítem sin cantidad suma importe pero no precio.
+- **`personalInflation(items, month)`** (R2.1, R2.3, R2.4): los productos comprados en los dos
   meses (la identidad de producto ya junta el código de barras entre comercios); para cada uno
   `p₁/p₀ − 1`; promedio ponderado por lo gastado el mes anterior (Σ importes antes de descuentos);
   cobertura = importes del mes de los productos comparados ÷ todos los importes del mes. Los ítems en
-  negativo no cuentan. Sin productos comparables, `null` (R2.5). Con el ejemplo de R2.3 da +9,1 %.
-- **`accumulated`** (R2.6): `Π(1 + i) − 1` de los meses con número, y cuántos son.
-- Los porcentajes se redondean a un decimal solo al mostrarlos.
+  negativo no cuentan. Sin productos comparables, `percent: null` (R2.5). Cada producto lleva su
+  aporte (lo que pesa por cuánto cambió), y van ordenados por aporte (R2.8). Con el ejemplo de R2.3
+  da +9,1 %.
+- **`accumulated(percents)`** (R2.6): `Π(1 + i) − 1` de los meses con número, y cuántos son.
+- Los porcentajes se redondean a un decimal solo al mostrarlos (`formatPercent`).
 
 ## Seguridad
 
