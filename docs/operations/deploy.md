@@ -214,6 +214,49 @@ cuesta).
 5. Sin saldo: con la clave de un saldo en cero, el ticket queda «No se pudo leer: la cuenta de la IA
    no tiene saldo…» con «Reintentar»; después de cargar saldo, «Reintentar» lo lee.
 
+## 8. Los tickets por mail
+
+Carlos reenvía el mail de un ticket a una casilla de Gmail que es solo de Supermercado, y el servidor
+lo toma de ahí ([ADR-013](../technical/adr/ADR-013-inbound-mail.md)). Se hace una sola vez. Sin estas
+variables la aplicación anda igual, pero no recibe mails ni muestra la dirección.
+
+### La casilla
+
+1. En [accounts.google.com](https://accounts.google.com), con la sesión de Google cerrada (o en una
+   ventana de incógnito), **Crear cuenta** → «Para uso personal». Un nombre que diga qué es, por
+   ejemplo «Tickets Supermercado». Anotar la dirección nueva: es la de los tickets.
+2. En esa cuenta, **Seguridad** → **Verificación en 2 pasos**: activarla (con el celular de Carlos).
+3. En **Seguridad**, buscar **Contraseñas de aplicaciones** (si no aparece, escribirlo en el buscador
+   de la cuenta). Nombre: `Supermercado`. **Crear**. Copiar las 16 letras, sin los espacios: se ven
+   una sola vez.
+4. No hace falta nada más en Gmail: el servidor la lee por IMAP, que Gmail tiene prendido. No
+   reenviarle a esta casilla nada que no sea un ticket: cada mail que llega se lee y después va a la
+   Papelera.
+
+### Las variables en la VM
+
+1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+
+   ```bash
+   nano ~/supermercado/.env
+   ```
+
+2. Completar estas cinco líneas (si no están, agregarlas al final). Van las cinco o ninguna:
+
+   ```text
+   MAILBOX_HOST=imap.gmail.com
+   MAILBOX_USER=<la dirección de la casilla del paso 1>
+   MAILBOX_PASSWORD=<las 16 letras del paso 3, sin espacios>
+   RECEIPTS_ADDRESS=<la dirección de la casilla del paso 1>
+   OWNER_MAIL_ADDRESS=<la dirección desde la que Carlos reenvía los tickets>
+   ```
+
+   Las direcciones y la contraseña van solo acá: nunca en el repositorio, ni en un mail, ni en un
+   chat. Solo se aceptan los mails que llegan desde `OWNER_MAIL_ADDRESS`, firmados por su proveedor
+   (Gmail, por ejemplo, los firma siempre); los de cualquier otra dirección se tiran sin leerlos.
+   Guardar con Ctrl+O, Enter, y salir con Ctrl+X.
+3. Bajar la última versión: `./deploy.sh`.
+
 ## Si algo no anda
 
 Entrar como el usuario de Supermercado:

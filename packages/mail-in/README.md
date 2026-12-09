@@ -9,6 +9,8 @@ Recibir mails de un buzón y creerles solo a los de un remitente, sin servidor d
   no, va a la Papelera, que se busca por su marca `\Trash` (Gmail le cambia el nombre según el
   idioma); si `onMail` falla, queda en la bandeja para la próxima vuelta. Si la conexión se corta,
   vuelve a conectar con una espera que crece de `retry.firstMs` a `retry.maxMs`. `stop()` corta todo.
+- `imapConnection({ host, port?, user, password })` (`imap.ts`): el `connect` de `listenMailbox` para
+  un buzón de verdad, por TLS (993) y sin registro.
 - `verifyMail(raw, { sender, recipient, receivedBy, resolver? })` (`verify.ts`, con `mailauth`), sobre
   el mail crudo y sin abrir sus partes:
   1. un solo remitente en `From`, igual a `sender` (sin distinguir mayúsculas);

@@ -27,15 +27,16 @@ export const testConfig: Config = {
   IMAGES_URL: 'http://no-se-usa.test',
 };
 
-// Las imágenes, en el mismo proceso; una prueba puede darle las suyas.
+// Las imágenes, en el mismo proceso; una prueba puede darle las suyas, y sumar configuración (el
+// buzón).
 export async function testServer(
   modules: ServerModule[] = createModules({ receiptReader: scriptedReader().reader }),
-  { images = localImages() }: { images?: Images } = {},
+  { images = localImages(), config = {} }: { images?: Images; config?: Partial<Config> } = {},
 ) {
   const clock = fixedClock(new Date('2026-12-08T15:00:00Z'));
   let queries = 0;
   const files = memoryFiles();
-  const server = await createServer(testConfig, modules, {
+  const server = await createServer({ ...testConfig, ...config }, modules, {
     clock,
     onQuery: () => (queries += 1),
     files,

@@ -1,9 +1,9 @@
 // Cargar tickets en las pruebas del servidor (diseño de receipt-upload): entrar, reservar un ticket,
 // mandar sus partes como las manda la aplicación y mirar los tickets en curso. El lector es uno
 // armado (reader.ts) que la prueba prepara.
-import type { Images } from '@carlos-illobre/images';
 import { plain } from '@carlos-illobre/images/testing';
 import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type { ModulesOptions } from '../modules.ts';
 import { scriptedReader } from './reader.ts';
 import { testConfig } from './server.ts';
 import { signInServer, signInWithGoogle } from './sign-in.ts';
@@ -18,9 +18,12 @@ export const photo = async (seed = 0) =>
       .toBuffer(),
   );
 
-export async function uploadServer(outside: { images?: Images } = {}) {
+export async function uploadServer(
+  outside: Parameters<typeof signInServer>[1] = {},
+  options: Partial<ModulesOptions> = {},
+) {
   const script = scriptedReader();
-  const server = await signInServer({ receiptReader: script.reader }, outside);
+  const server = await signInServer({ receiptReader: script.reader, ...options }, outside);
   const { cookie } = await signInWithGoogle(server);
   const json = (method: string, url: string, body?: unknown) =>
     server.request(url, {

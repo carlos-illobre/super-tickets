@@ -1,6 +1,7 @@
 // Recibir mails de un buzón y creerles solo a los de un remitente (ver el README).
 
 export type { DNSResolver } from 'mailauth';
+export { type ImapAccount, imapConnection } from './imap.ts';
 export { type ImapClient, type ListenOptions, listenMailbox } from './listener.ts';
 export {
   type Attachment,

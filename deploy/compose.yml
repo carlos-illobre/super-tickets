@@ -44,6 +44,12 @@ services:
       # «Falta configurar la clave de la IA en el servidor» (02 · R7.3); el modelo es obligatorio.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       RECEIPT_READER_MODEL: ${RECEIPT_READER_MODEL:?falta RECEIPT_READER_MODEL}
+      # Los tickets por mail (ADR-013): todas o ninguna. Sin ellas el servidor arranca sin buzón.
+      MAILBOX_HOST: ${MAILBOX_HOST:-}
+      MAILBOX_USER: ${MAILBOX_USER:-}
+      MAILBOX_PASSWORD: ${MAILBOX_PASSWORD:-}
+      RECEIPTS_ADDRESS: ${RECEIPTS_ADDRESS:-}
+      OWNER_MAIL_ADDRESS: ${OWNER_MAIL_ADDRESS:-}
       # Las fotos de los tickets en curso, en su volumen, y el contenedor que las abre (ADR-011).
       FILES_PATH: /data/files
       IMAGES_URL: http://images:3100

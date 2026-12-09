@@ -1,6 +1,7 @@
 // La fachada de los tickets en curso (diseño de receipt-upload): el módulo con su esquema, sus rutas
 // y el tema del canal en tiempo real, y lo que usa Inicio (los tickets en curso y los avisos). Lee
-// con la fachada de receipt-reader y guarda lo que cierra con la de purchases.
+// con la fachada de receipt-reader y guarda lo que cierra con la de purchases. Escucha el buzón que
+// le da main.ts (el puerto `Mailbox`).
 import {
   type Notice,
   type PendingReceipt,
@@ -11,6 +12,7 @@ import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';
 import { addDuplicateRoutes } from './duplicate.ts';
+import { listenMail, type MailOptions } from './mail.ts';
 import { addReviewRoutes } from './review.ts';
 import { addRoutes } from './routes.ts';
 import type { SaveDeps } from './save.ts';
@@ -20,7 +22,9 @@ export type ReceiptUpload = {
   pending(): Promise<{ receipts: PendingReceipt[]; notices: Notice[] }>;
 };
 
-export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps) {
+export type { Mailbox, MailHandlers, MailOptions } from './mail.ts';
+
+export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps, mail?: MailOptions) {
   let ctx: UploadContext | undefined;
   const upload: ReceiptUpload = { pending: () => (ctx as UploadContext).pending() };
   const module: ServerModule = {
@@ -33,6 +37,8 @@ export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps) {
       addReviewRoutes(platform, ctx);
       addDuplicateRoutes(platform, ctx);
       await ctx.recover();
+      // Los mails verificados se toman con su entrega (T065).
+      listenMail(platform, mail, async () => undefined);
     },
   };
   return { module, upload };

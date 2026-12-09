@@ -214,6 +214,9 @@ importers:
       '@carlos-illobre/images':
         specifier: workspace:*
         version: link:../../packages/images
+      '@carlos-illobre/mail-in':
+        specifier: workspace:*
+        version: link:../../packages/mail-in
       '@carlos-illobre/realtime':
         specifier: workspace:*
         version: link:../../packages/realtime

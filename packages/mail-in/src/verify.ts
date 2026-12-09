@@ -13,7 +13,7 @@ export type VerifyOptions = {
   // Quién recibió el mail (el `authserv-id` de su Authentication-Results, `mx.google.com` en Gmail).
   receivedBy: string;
   // El DNS de las llaves DKIM; en las pruebas, uno armado.
-  resolver?: DNSResolver;
+  resolver?: DNSResolver | undefined;
 };
 
 // Por qué no se acepta: otro remitente (o más de uno), lo que dijo quien lo recibió, sin una firma

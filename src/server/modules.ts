@@ -1,6 +1,7 @@
 // Los módulos del servidor, en el orden en que migran y se registran (arquitectura, «El código»).
 // Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
-// tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
+// tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado), las llaves de Google y el
+// buzón de los tickets por mail.
 // Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`,
 // `PurchaseFacts`), el bus de los eventos de las compras, que publica purchases y escucha
 // receipt-reader, y los de los productos y las sucursales, que publican products y stores al unir y
@@ -11,7 +12,7 @@ import { appModule } from './modules/app/index.ts';
 import { type ProductEvents, productsModule } from './modules/products/index.ts';
 import { type PurchaseEvents, type Purchases, purchasesModule } from './modules/purchases/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
-import { receiptUploadModule } from './modules/receipt-upload/index.ts';
+import { type MailOptions, receiptUploadModule } from './modules/receipt-upload/index.ts';
 import { settingsModule } from './modules/settings/index.ts';
 import { type SignInOptions, signInModule } from './modules/sign-in/index.ts';
 import { type StoreEvents, storesModule } from './modules/stores/index.ts';
@@ -20,6 +21,8 @@ import type { ServerModule } from './platform/modules.ts';
 export type ModulesOptions = {
   receiptReader: ReceiptReader;
   signIn?: SignInOptions;
+  // El buzón de los tickets por mail, si main.ts lo conecta.
+  mail?: MailOptions;
 };
 
 // Lo que settings, stores y products leen de las compras: se pide recién al contestar, cuando
@@ -58,11 +61,12 @@ export function wireModules(options: ModulesOptions) {
     storeEvents,
     settings: settings.settings,
   });
-  const upload = receiptUploadModule(reading.reading, {
-    purchases: purchases.purchases,
-    settings: settings.settings,
-    stores: stores.stores,
-  });
+  const saveDeps = { purchases: purchases.purchases, settings: settings.settings };
+  const upload = receiptUploadModule(
+    reading.reading,
+    { ...saveDeps, stores: stores.stores },
+    options.mail,
+  );
   const analysis = analysisModule({ purchases: purchases.purchases, products: products.products });
   const modules: ServerModule[] = [
     signInModule(options.signIn),

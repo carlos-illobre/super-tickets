@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, readConfig } from './config.ts';
+import { ConfigError, mailboxOf, readConfig } from './config.ts';
 
 const env = {
   VERSION: 'abc',
@@ -35,6 +35,31 @@ describe('la configuración', () => {
     expect(() => readConfig(wrong)).toThrow(ConfigError);
     expect(() => readConfig(wrong)).toThrow(
       'Faltan o están mal estas variables del .env: PUBLIC_ORIGIN, DATABASE_URL, OWNER_GOOGLE_EMAIL',
+    );
+  });
+
+  it('el buzón: todas sus variables o ninguna (vacías cuentan como ninguna), y las direcciones bien', () => {
+    expect(mailboxOf(readConfig(env))).toBeNull();
+    const empty = { MAILBOX_HOST: '', MAILBOX_USER: '', MAILBOX_PASSWORD: '' };
+    expect(mailboxOf(readConfig({ ...env, ...empty, RECEIPTS_ADDRESS: '' }))).toBeNull();
+    const mailbox = {
+      MAILBOX_HOST: 'imap.example.com',
+      MAILBOX_USER: 'tickets@example.net',
+      MAILBOX_PASSWORD: 'clave',
+      RECEIPTS_ADDRESS: 'tickets@example.net',
+      OWNER_MAIL_ADDRESS: 'carlos@example.com',
+    };
+    expect(mailboxOf(readConfig({ ...env, ...mailbox }))).toEqual({
+      host: 'imap.example.com',
+      user: 'tickets@example.net',
+      password: 'clave',
+      receiptsAddress: 'tickets@example.net',
+      ownerAddress: 'carlos@example.com',
+    });
+    expect(() =>
+      readConfig({ ...env, MAILBOX_HOST: 'imap.example.com', RECEIPTS_ADDRESS: 'no-es' }),
+    ).toThrow(
+      'Faltan o están mal estas variables del .env: MAILBOX_USER, MAILBOX_PASSWORD, OWNER_MAIL_ADDRESS, RECEIPTS_ADDRESS',
     );
   });
 });

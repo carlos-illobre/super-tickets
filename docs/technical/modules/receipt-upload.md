@@ -147,7 +147,11 @@ aviso y el fin del ticket en curso.
     servidor: van al contenedor `images` aislado (ADR-011). El texto del QR, hasta 512 caracteres, se
     vuelve a interpretar en el servidor y su dirección nunca se visita.
   - **Mails:** solo los que pasan la verificación de ADR-013 (DKIM alineado con la dirección de
-    Carlos); los demás se borran sin abrir sus adjuntos ni leerlos (R3.2). Tope de 25 MB por mail y de
+    Carlos); los demás se borran sin abrir sus adjuntos ni leerlos (R3.2), y quedan en la auditoría
+    (`mail-discarded`, con el remitente y el motivo: `sender`, `receiver`, `signature`, `recipient` o
+    `too-large`) una vez por hora por remitente; las fallas del buzón (`mailbox-failed`), una por hora.
+    El buzón es un puerto (`Mailbox`, en `mail.ts`) que conecta main.ts con el adaptador de IMAP
+    (`src/server/adapters/mailbox/imap/`) solo si el `.env` trae sus cinco variables. Tope de 25 MB por mail y de
     10 adjuntos; solo PDF, JPEG, PNG y WebP; el texto, como texto plano (el HTML se pasa a texto, sin
     cargar nada externo), hasta 50.000 caracteres: un ticket entra de sobra, y un boletín reenviado
     sin adjuntos no se convierte en una lectura cara.

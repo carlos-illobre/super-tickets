@@ -11,4 +11,13 @@ export const uploadSettings = {
   // Las fotos del almacén que no son de ningún ticket se borran al arrancar si tienen más de una
   // hora: las más nuevas pueden ser de una parte que está llegando.
   orphanFileAgeMs: 60 * 60 * 1000,
+  // Los tickets por mail (ADR-013).
+  mail: {
+    // Un mail de más de 25 MB se tira sin bajarlo.
+    maxBytes: 25 * 1024 * 1024,
+    // El receptor al que se le cree el resultado de DMARC: Gmail.
+    receivedBy: 'mx.google.com',
+    // Cada remitente descartado, o cada falla del buzón, se anota una vez por hora como mucho.
+    auditEveryMs: 60 * 60 * 1000,
+  },
 };
