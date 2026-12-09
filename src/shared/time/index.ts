@@ -46,3 +46,28 @@ export function sameDayLastMonth(date: LocalDate): LocalDate {
   const month = previousMonth(monthOf(date));
   return `${month}-${pad(Math.min(dayOfMonth(date), daysIn(month)))}`;
 }
+
+const datePattern = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/;
+const timePattern = /^(\d{1,2}):(\d{2})(?::\d{2})?$/;
+
+// Una fecha como la imprime un ticket o la escribe Carlos: «06/12/2026» o «06/12/26» → «2026-12-06»;
+// un día que no existe, nada.
+export function parseReceiptDate(text: string): LocalDate | undefined {
+  const found = datePattern.exec(text.trim());
+  if (!found) return undefined;
+  const [, day = '', month = '', year = ''] = found;
+  const fullYear = year.length === 2 ? 2000 + Number(year) : Number(year);
+  const date = new Date(Date.UTC(fullYear, Number(month) - 1, Number(day)));
+  if (date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day))
+    return undefined;
+  return `${fullYear}-${pad(Number(month))}-${pad(Number(day))}`;
+}
+
+// «18:54:54» o «18:54» → «18:54».
+export function parseReceiptTime(text: string): string | undefined {
+  const found = timePattern.exec(text.trim());
+  if (!found) return undefined;
+  const [, hours = '', minutes = ''] = found;
+  if (Number(hours) > 23 || Number(minutes) > 59) return undefined;
+  return `${pad(Number(hours))}:${minutes}`;
+}

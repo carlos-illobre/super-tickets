@@ -8,6 +8,18 @@ const texts = (root: Element, selector: string) =>
   [...root.querySelectorAll(selector)].map((element) => String(element.textContent));
 const viewer = () => screen.queryByRole('dialog', { name: 'Ticket' });
 
+// Cada ítem (o renglón, en la revisión): el producto, la descripción y el código, el renglón, el
+// importe, cada descuento y lo pagado (o lo que no da).
+export const itemsIn = (root: Element) =>
+  [...root.querySelectorAll('.item')].map((item) => [
+    String(item.querySelector('.nm')?.textContent),
+    String(item.querySelector('.mono')?.textContent),
+    ...texts(item, '.ln.main span'),
+    ...[...item.querySelectorAll('.ln:not(.main), .err')].map((line) =>
+      texts(line, 'span').join(' '),
+    ),
+  ]);
+
 export const purchaseKit = {
   title: () => main().querySelector('h1')?.textContent,
   facts: () =>
@@ -18,17 +30,7 @@ export const purchaseKit = {
   // Sin lápices ni «Borrar compra»: todavía no se corrige.
   canEdit: () => screen.queryByRole('button', { name: /Borrar compra|Corregir/ }) !== null,
   itemsTitle: () => main().querySelector('.items')?.getAttribute('aria-label'),
-  // Cada ítem: el producto, la descripción y el código, el renglón, el importe, cada descuento y lo
-  // pagado (o lo que no da).
-  items: () =>
-    [...main().querySelectorAll('.item')].map((item) => [
-      String(item.querySelector('.nm')?.textContent),
-      String(item.querySelector('.mono')?.textContent),
-      ...texts(item, '.ln.main span'),
-      ...[...item.querySelectorAll('.ln:not(.main), .err')].map((line) =>
-        texts(line, 'span').join(' '),
-      ),
-    ]),
+  items: () => itemsIn(main()),
   flaggedItems: () => texts(main(), '.item.flag .nm'),
   purchaseDiscounts: () => {
     const none = main().querySelector('.none');

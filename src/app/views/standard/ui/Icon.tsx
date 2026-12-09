@@ -33,6 +33,8 @@ const paths = {
   img: ['M4 16l4.5-4.5 4 4 2.5-2.5 5 5'],
   zin: ['M16 16l4.5 4.5M11 8.5v5M8.5 11h5'],
   zout: ['M16 16l4.5 4.5M8.5 11h5'],
+  pen: ['M4 20l1-4L16 5l3 3L8 19z'],
+  trash: ['M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'],
 };
 
 // Lo que no es un trazo: los círculos y rectángulos de algunos íconos.

@@ -25,6 +25,9 @@ export type Http = Hono<{ Variables: HttpVariables }> & {
   // como cuerpo crudo (`application/octet-stream`) con su propio tope, que la ruta lee como flujo.
   // Lo demás (el origen, la versión del contrato, el límite de pedidos) sigue igual.
   upload(path: string, maxBytes: number, ...handlers: Handler[]): void;
+  // Un camino (PUT) que recibe JSON más grande que el tope común, con su propio tope (413
+  // `too-large`): por ejemplo, un borrador entero. Lo demás sigue igual.
+  largeJson(path: string, maxBytes: number, ...handlers: Handler[]): void;
 };
 
 export type HttpOptions = {
@@ -75,21 +78,25 @@ const limitOf = (maxSize: number) =>
   bodyLimit({ maxSize, onError: (c) => fail(c, 413, 'too-large') });
 
 export function createHttp(options: HttpOptions): Http {
-  const uploads: { path: RegExp; limit: MiddlewareHandler }[] = [];
-  const uploadOf = (c: Context) =>
-    c.req.method === 'PUT' ? uploads.find((upload) => upload.path.test(c.req.path)) : undefined;
+  const own: { path: RegExp; limit: MiddlewareHandler; upload: boolean }[] = [];
+  const ownOf = (c: Context) =>
+    c.req.method === 'PUT' ? own.find((each) => each.path.test(c.req.path)) : undefined;
+  const put = (path: string, maxBytes: number, upload: boolean, handlers: Handler[]) => {
+    own.push({ path: pattern(path), limit: limitOf(maxBytes), upload });
+    http.put(path, ...(handlers as [Handler]));
+  };
   const http: Http = Object.assign(new Hono<{ Variables: HttpVariables }>(), {
-    upload(path: string, maxBytes: number, ...handlers: Handler[]) {
-      uploads.push({ path: pattern(path), limit: limitOf(maxBytes) });
-      http.put(path, ...(handlers as [Handler]));
-    },
+    upload: (path: string, maxBytes: number, ...handlers: Handler[]) =>
+      put(path, maxBytes, true, handlers),
+    largeJson: (path: string, maxBytes: number, ...handlers: Handler[]) =>
+      put(path, maxBytes, false, handlers),
   });
   const common = bodyLimit({
     maxSize: options.bodyLimitBytes,
     onError: (c) => fail(c, 400, 'bad-request'),
   });
-  const limit: MiddlewareHandler = (c, next) => (uploadOf(c)?.limit ?? common)(c, next);
-  const guarded = guard(options, (c) => uploadOf(c) !== undefined);
+  const limit: MiddlewareHandler = (c, next) => (ownOf(c)?.limit ?? common)(c, next);
+  const guarded = guard(options, (c) => ownOf(c)?.upload === true);
   http.use('/api/*', identify(options), noStore, limit, guarded, throttle(options));
   http.notFound((c) => fail(c, 404, 'not-found'));
   http.onError((error, c) => {

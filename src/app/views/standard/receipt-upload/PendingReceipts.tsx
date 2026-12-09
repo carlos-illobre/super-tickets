@@ -1,5 +1,6 @@
 // Los tickets en curso (03 · pantalla 2; maqueta 3), en Inicio: cada uno con su estado, cuándo se
-// cargó y, si no se pudo leer o mandar, sus opciones. «Descartar» pide confirmación (R2.8).
+// cargó y, si no se pudo leer o mandar, sus opciones; uno para revisar abre la revisión. «Descartar»
+// pide confirmación (R2.8).
 import {
   type Card,
   type PendingModel,
@@ -54,18 +55,32 @@ const Actions = ({ card, model }: { card: Card; model: PendingModel }) => {
   );
 };
 
+const Top = ({ card }: { card: Card }) => (
+  <>
+    <span class={`ic ${card.look}`}>
+      <Icon name={icons[card.look]} class={card.look === 'reading' ? 'spin' : ''} />
+    </span>
+    <div class={`st ${card.look}`}>
+      {card.title}
+      {card.detail === null ? null : <small>{card.detail}</small>}
+      <small>{card.meta}</small>
+    </div>
+  </>
+);
+
+// Uno para revisar se toca entero y abre la revisión.
 const PendingCard = ({ card, model }: { card: Card; model: PendingModel }) => (
   <li class="pt" aria-label={card.title}>
-    <div class="top">
-      <span class={`ic ${card.look}`}>
-        <Icon name={icons[card.look]} class={card.look === 'reading' ? 'spin' : ''} />
-      </span>
-      <div class={`st ${card.look}`}>
-        {card.title}
-        {card.detail === null ? null : <small>{card.detail}</small>}
-        <small>{card.meta}</small>
+    {card.look === 'review' ? (
+      <button type="button" class="top open" onClick={() => model.open(card.key)}>
+        <Top card={card} />
+        <Icon name="chev" class="chev" />
+      </button>
+    ) : (
+      <div class="top">
+        <Top card={card} />
       </div>
-    </div>
+    )}
     {card.steps === null ? null : <Steps card={card} />}
     {card.actions.length === 0 ? null : <Actions card={card} model={model} />}
   </li>

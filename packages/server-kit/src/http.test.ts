@@ -35,6 +35,9 @@ function server(overrides: Partial<HttpOptions> = {}) {
   http.upload('/api/files/:id', 100, async (c) =>
     c.json({ id: c.req.param('id'), size: (await c.req.arrayBuffer()).byteLength }),
   );
+  http.largeJson('/api/drafts/:id', 200, body.step, async (c) =>
+    c.json({ hello: body.of(c).name }),
+  );
   addHealth(http, 'abc123', async () => undefined);
   return { http, logError };
 }
@@ -166,5 +169,27 @@ describe('la salud', () => {
     const { http } = server();
     const response = await http.request('/api/health');
     expect(await response.json()).toEqual({ ok: true, version: 'abc123' });
+  });
+});
+
+describe('un camino con JSON más grande', () => {
+  const put = (http: ReturnType<typeof server>['http'], name: string, headers = change) =>
+    http.request('/api/drafts/1', {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ name }),
+    });
+
+  it('acepta JSON más grande que el tope común, hasta el suyo', async () => {
+    const { http } = server();
+    const response = await put(http, 'x'.repeat(150));
+    expect(response.status).toBe(200);
+    expect(await put(http, 'x'.repeat(250))).toMatchObject({ status: 413 });
+  });
+
+  it('sigue pidiendo JSON y el origen de la aplicación', async () => {
+    const { http } = server();
+    const raw = { ...change, 'Content-Type': 'application/octet-stream' };
+    expect((await put(http, 'x', raw)).status).toBe(400);
   });
 });

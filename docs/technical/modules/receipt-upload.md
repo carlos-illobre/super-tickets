@@ -25,9 +25,9 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | `PUT /receipts/:id/parts` | `{ partCount, qrText }` y después las partes | `204`. «Sacar otra», en un ticket de la cámara que no se pudo leer: vuelve a «mandándose» con las partes nuevas, se borran las fotos viejas y su lectura queda `discarded` (R2.7). `409 not-failed` si no es un ticket de la cámara que falló |
 | `GET /pending` | — | `{ receipts: PendingReceipt[], notices: Notice[] }`: los tickets en curso y los avisos sin ver, resumidos (R2.6); uno para revisar trae su primer motivo (`reason`: R4.1, en el orden de `reviewReasons` de `src/shared/receipt/`) |
 | `POST /notices/seen` | `{ ids }` | `204` |
-| `GET /receipts/:id` | — | el ticket para revisar: `draft`, `checks` (la cuenta completa y las etiquetas, R4.2), las partes |
+| `GET /receipts/:id` | — | el ticket para revisar: `{ id, source, partCount, version, draft, toleranceCents }`; la cuenta completa y las etiquetas (R4.2) las arma el celular con `src/shared/receipt/` y la tolerancia vigente. `409 not-to-review` si no está para revisar |
 | `GET /receipts/:id/parts/:position` | — | la imagen normalizada (400 a 700 KB), recién cuando Carlos toca «Ver foto», para comparar con zoom; la pantalla la guarda en memoria mientras está abierta. `Cache-Control: private, no-store`: la foto original no queda en el celular (constitución, V) |
-| `PUT /receipts/:id/draft` | `{ draft, version }` | `{ checks, version }`: guarda lo corregido sin guardar la compra (R4.3, R4.5) |
+| `PUT /receipts/:id/draft` | `{ draft, version }`, hasta 256 KB (`largeJson` de server-kit) | `{ version }`: guarda lo corregido sin guardar la compra (R4.3, R4.5) y avisa por el canal cómo quedó su tarjeta. `409 stale` si otro celular lo cambió desde esa versión, `413 too-large` |
 | `POST /receipts/:id/save` | `{ version }` | `{ purchaseId }`, `422 missing` (qué falta, R4.4) o `409 duplicate` (R5.7) |
 | `POST /receipts/:id/manual` | — | «Completar a mano»: pasa a `to-review` con lo leído (02 · R5.1) |
 | `POST /receipts/:id/replace` | — | «Reemplazar» (R5.4) |
@@ -99,7 +99,10 @@ aviso y el fin del ticket en curso.
   Total leído, diferencia), las etiquetas con el lugar al que llevan, los datos y renglones con lo
   marcado, y «Ver foto», que recién entonces pide las fotos, con zoom. Cada cambio recalcula en el
   celular con `src/shared/receipt/` (se ve enseguida si cierra, R4.3) y se guarda en el borrador
-  (`PUT /draft`) al confirmar el campo, no con cada tecla. Acciones: `edit(field, value)`,
+  (`PUT /draft`) al tocar «Listo» en su hoja, no con cada tecla, con «Deshacer» (00 · R3.5). Lo que
+  Carlos corrige pierde sus marcas de lectura («sin leer», «según el QR»); los controles se vuelven a
+  hacer. Si otro celular cambió el borrador, se trae como quedó; si no se pudo guardar, vuelve a como
+  estaba. Acciones: `edit(field, value)`,
   `addLine()`, `removeLine(i)`, `addDiscount()`, `chooseStore(id)`, `newStore(name)`, `save()`,
   `discard()`, `goTo(flag)`. Sin conexión, se mira pero `save` está apagado (R4.7).
 - **4 · Repetido (`useDuplicate`):** la compra guardada y el ticket nuevo lado a lado (comercio,

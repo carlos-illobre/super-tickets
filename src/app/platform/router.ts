@@ -8,9 +8,12 @@ export const paths = {
   readingCosts: '/settings/reading-costs',
   camera: '/camera',
   purchase: (id: string) => `/purchases/${id}`,
+  review: (id: string) => `/review/${id}`,
 } as const;
 
 // El id de la compra de `/purchases/:id`.
 export const purchaseIdOf = (path: string) => path.slice(paths.purchase('').length);
+// El id del ticket de `/review/:id`.
+export const reviewIdOf = (path: string) => path.slice(paths.review('').length);
 
 export const router = createRouter();

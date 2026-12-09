@@ -7,7 +7,8 @@ Las piezas comunes de un servidor Hono sobre Node, sin nada de ningún negocio:
   (la cabecera con la versión; una vieja recibe 426 `update-required`), que los cambios vengan del
   origen público y con JSON, y el límite de pedidos (429 con `Retry-After`). `upload(ruta, tope,
   …)` es un `PUT` que recibe un archivo crudo (`application/octet-stream`) con su propio tope (413
-  `too-large`).
+  `too-large`). `largeJson(ruta, tope, …)` es un `PUT` con JSON más grande que el tope común, con
+  su propio tope.
 - `fail`, `Refused`: los errores como `{ error: código }`.
 - `addHealth`: `/api/health`, que solo dice la versión.
 - `readBody`: valida el cuerpo con un esquema (zod u otro con `safeParse`).
@@ -25,7 +26,7 @@ De `src/server/platform/` de Ferrebress (`http.ts`, `guards.ts`, `limits/rate-li
 - Sin la cabecera propia de Ferrebress: el nombre de la cabecera del contrato, su versión mínima, el
   origen y los topes se pasan al armarlo.
 - Los eventos son genéricos: el proyecto dice qué eventos hay y qué lleva cada uno.
-- `upload` es nuevo: Ferrebress no recibe archivos.
+- `upload` y `largeJson` son nuevos: Ferrebress no recibe archivos ni borradores grandes.
 - El apagado ordenado es nuevo (Supermercado espera una lectura en curso antes de apagarse).
 - Todavía no vienen `device.ts`, `device-names.ts` ni los límites de un solo uso: llegan con la
   entrada (sign-in).

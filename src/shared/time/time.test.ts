@@ -6,6 +6,8 @@ import {
   localTime,
   monthOf,
   nextMonth,
+  parseReceiptDate,
+  parseReceiptTime,
   previousMonth,
   sameDayLastMonth,
   timeZone,
@@ -36,5 +38,22 @@ describe('los meses', () => {
     expect(sameDayLastMonth('2026-03-31')).toBe('2026-02-28');
     expect(sameDayLastMonth('2024-03-30')).toBe('2024-02-29');
     expect(sameDayLastMonth('2027-01-15')).toBe('2026-12-15');
+  });
+});
+
+describe('la fecha y la hora del ticket', () => {
+  it('lee la fecha con año de cuatro o dos cifras', () => {
+    expect(parseReceiptDate('06/12/2026')).toBe('2026-12-06');
+    expect(parseReceiptDate('6-12-26')).toBe('2026-12-06');
+    expect(parseReceiptDate('29/02/2026')).toBeUndefined();
+    expect(parseReceiptDate('06/13/2026')).toBeUndefined();
+    expect(parseReceiptDate('ayer')).toBeUndefined();
+  });
+
+  it('lee la hora con o sin segundos', () => {
+    expect(parseReceiptTime('18:54:54')).toBe('18:54');
+    expect(parseReceiptTime('8:05')).toBe('08:05');
+    expect(parseReceiptTime('18:60')).toBeUndefined();
+    expect(parseReceiptTime('mediodía')).toBeUndefined();
   });
 });

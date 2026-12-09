@@ -19,6 +19,24 @@
     align-items: flex-start;
   }
 
+  .pt .open {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .pt .open .chev {
+    width: 20px;
+    height: 20px;
+    color: var(--ink-3);
+    align-self: center;
+  }
+
   .pt .st {
     font-weight: 600;
     font-size: 15px;

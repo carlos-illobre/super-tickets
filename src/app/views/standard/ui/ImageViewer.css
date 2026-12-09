@@ -1,5 +1,5 @@
-/* «Ver ticket», como la capa de la maqueta 3: ocupa toda la pantalla, oscura, con la barra de
-   arriba y las copias que se agrandan con el zoom. */
+/* Las imágenes a pantalla completa («Ver ticket», «Ver foto»), como la capa de la maqueta 3: oscura,
+   con la barra de arriba y las imágenes que se agrandan con el zoom. */
 @layer screens {
   .viewer {
     position: fixed;

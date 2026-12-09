@@ -10,6 +10,7 @@ import {
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';
+import { addReviewRoutes } from './review.ts';
 import { addRoutes } from './routes.ts';
 import type { SaveDeps } from './save.ts';
 import { receiptUploadSchema } from './schema.ts';
@@ -28,6 +29,7 @@ export function receiptUploadModule(reading: ReceiptReading, deps: SaveDeps) {
       platform.realtime.topic(receiptUploadTopic, receiptChanged);
       ctx = createUploadContext(platform, reading, deps);
       addRoutes(platform, ctx);
+      addReviewRoutes(platform, ctx);
       await ctx.recover();
     },
   };

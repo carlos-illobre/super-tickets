@@ -1,9 +1,12 @@
 // Las llamadas de cargar un ticket al servidor (diseño de receipt-upload, «API»), validadas con sus
 // contratos.
 import {
+  draftResponse,
   noContent,
   pendingResponse,
+  type ReviewDraft,
   reserveResponse,
+  reviewResponse,
 } from '@supermercado/shared/contracts/receipt-upload';
 import { api } from '../../platform/api.ts';
 
@@ -25,6 +28,14 @@ export const uploadApi = {
     }),
   retry: (id: string) => api.call(`${base}/receipts/${id}/retry`, noContent, { method: 'POST' }),
   discard: (id: string) => api.call(`${base}/receipts/${id}`, noContent, { method: 'DELETE' }),
+  // La revisión (pantalla 3).
+  review: (id: string) => api.call(`${base}/receipts/${id}`, reviewResponse),
+  photo: (id: string, position: number) => api.file(`${base}/receipts/${id}/parts/${position}`),
+  saveDraft: (id: string, draft: ReviewDraft, version: number) =>
+    api.call(`${base}/receipts/${id}/draft`, draftResponse, {
+      method: 'PUT',
+      body: { draft, version },
+    }),
   seen: (ids: string[]) =>
     api.call(`${base}/notices/seen`, noContent, { method: 'POST', body: { ids } }),
 };

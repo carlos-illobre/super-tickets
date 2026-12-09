@@ -1,6 +1,11 @@
 // Tickets en curso como los manda el servidor, para las pruebas de la aplicación.
 import type { HomeResponse } from '@supermercado/shared/contracts/app';
-import type { Notice, PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type {
+  Notice,
+  PendingReceipt,
+  ReviewResponse,
+} from '@supermercado/shared/contracts/receipt-upload';
+import { diarcoRead } from '@supermercado/shared/testing';
 
 export const receipt = (change: Partial<PendingReceipt> = {}): PendingReceipt => ({
   id: 'r1',
@@ -38,4 +43,18 @@ export const savedNotice = (change: Partial<Notice> = {}): Notice => ({
     notBalancedByCents: null,
   },
   ...change,
+});
+
+// El ticket de Diarco para revisar: no cierra por $ 1.250 (03, E46), con lo que la prueba cambie.
+export const reviewTicket = (
+  change: Partial<ReviewResponse['draft']> = {},
+  ticket: Partial<Omit<ReviewResponse, 'draft'>> = {},
+): ReviewResponse => ({
+  id: 'r1',
+  source: 'camera',
+  partCount: 1,
+  version: 3,
+  toleranceCents: 0,
+  draft: { ...diarcoRead, totalCents: 7_583_215, ...change },
+  ...ticket,
 });

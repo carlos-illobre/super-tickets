@@ -32,6 +32,8 @@ export const pendingKit = {
     userEvent.click(within(card(index)).getByRole('button', { name: 'Reintentar' })),
   another: (index = 0) =>
     userEvent.click(within(card(index)).getByRole('button', { name: 'Sacar otra' })),
+  // Tocar uno para revisar.
+  open: (index = 0) => userEvent.click(within(card(index)).getByRole('button')),
   discard: (index = 0) =>
     userEvent.click(within(card(index)).getByRole('button', { name: 'Descartar' })),
   canAct: (index = 0) =>

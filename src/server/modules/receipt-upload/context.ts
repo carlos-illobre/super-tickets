@@ -62,17 +62,14 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading,
   return {
     db,
     reading,
+    deps,
+    // La tolerancia vigente y hoy, para controlar un ticket para revisar.
+    checkOptions: options,
     changed,
     expireSending: expire,
     removeFiles,
     ...readings(db, queue, changed),
-    // Los tickets en curso, el más nuevo arriba (los que se quedaron mandándose ya no se mandan), y
-    // los avisos sin ver.
-    async pending() {
-      await expire();
-      const [tickets, notices] = await Promise.all([allTickets(db), unseenNotices(db)]);
-      return { receipts: tickets.map((row) => toPendingReceipt(row, options())), notices };
-    },
+    pending: () => pendingOf(db, expire, options),
     // Al arrancar (00 · R1.5): lo que quedó leyéndose se vuelve a leer, lo que quedó mandándose ya no
     // se manda y las fotos que no son de ningún ticket se borran.
     async recover() {
@@ -87,6 +84,14 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading,
       }
     },
   };
+}
+
+// Los tickets en curso, el más nuevo arriba (los que se quedaron mandándose ya no se mandan), y los
+// avisos sin ver.
+async function pendingOf(db: Db, expire: () => Promise<unknown>, options: () => CheckOptions) {
+  await expire();
+  const [tickets, notices] = await Promise.all([allTickets(db), unseenNotices(db)]);
+  return { receipts: tickets.map((row) => toPendingReceipt(row, options())), notices };
 }
 
 // Empezar a leer un ticket que terminó de llegar, o volver a leer uno cuya lectura no terminó.

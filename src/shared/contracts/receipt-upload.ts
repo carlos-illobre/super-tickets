@@ -4,7 +4,7 @@
 import * as z from 'zod/mini';
 import { maxQrTextLength } from '../fiscal-qr/index.ts';
 import { reviewReasonCodes } from '../receipt/review.ts';
-import { readingSteps } from './receipt-reader.ts';
+import { flagReason, readingSteps } from './receipt-reader.ts';
 
 // Hasta 20 fotos por ticket, de hasta 2 MB cada una (03 · R1.3).
 export const maxParts = 20;
@@ -99,8 +99,62 @@ export const receiptChanged = z.union([
 ]);
 export type ReceiptChanged = z.infer<typeof receiptChanged>;
 
+// Lo corregido en la revisión (R4.3, R4.5): la compra leída, con los topes de una compra para que un
+// borrador no crezca sin límite (diseño de receipt-upload, «Seguridad»).
+const maxCents = 100_000_000_000;
+const text = (max = 200) => z.nullable(z.string().check(z.maxLength(max)));
+const cents = z.nullable(z.int().check(z.minimum(-maxCents), z.maximum(maxCents)));
+const draftDiscount = z.object({ name: text(), amountCents: cents });
+const draftLine = z.object({
+  description: text(),
+  code: text(),
+  codeKind: z.nullable(z.enum(['barcode', 'internal'])),
+  quantityMilli: z.nullable(z.int().check(z.minimum(-1_000_000_000), z.maximum(1_000_000_000))),
+  unit: z.enum(['unit', 'kg']),
+  unitPriceCents: cents,
+  amountCents: cents,
+  discounts: z.array(draftDiscount).check(z.maxLength(50)),
+  cleanName: text(),
+});
+export const reviewDraft = z.object({
+  store: z.object({ tradeName: text(), taxId: text(13) }),
+  branch: z.object({ number: text(), address: text() }),
+  date: z.nullable(z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/))),
+  time: z.nullable(z.string().check(z.regex(/^\d{2}:\d{2}$/))),
+  receiptNumber: text(),
+  lines: z.array(draftLine).check(z.maxLength(300)),
+  footerDiscounts: z.array(draftDiscount).check(z.maxLength(50)),
+  subtotalCents: cents,
+  totalCents: cents,
+  unitCount: z.nullable(z.int().check(z.minimum(0), z.maximum(100_000))),
+  flags: z
+    .array(z.object({ field: z.string().check(z.maxLength(64)), reason: flagReason }))
+    .check(z.maxLength(2000)),
+});
+export type ReviewDraft = z.infer<typeof reviewDraft>;
+// Un borrador de 300 renglones entra de sobra.
+export const maxDraftBytes = 256 * 1024;
+
+// GET /receipts/:id: el ticket para revisar, con la tolerancia vigente para controlarlo en el
+// celular (R4.2, R4.3).
+export const reviewResponse = z.object({
+  id: z.string(),
+  source: z.enum(['camera', 'mail']),
+  partCount: z.number(),
+  version: z.number(),
+  draft: reviewDraft,
+  toleranceCents: z.number(),
+});
+export type ReviewResponse = z.infer<typeof reviewResponse>;
+
+// PUT /receipts/:id/draft: lo corregido, sobre la versión que se tenía.
+export const draftBody = z.object({ draft: reviewDraft, version: z.int() });
+export const draftResponse = z.object({ version: z.number() });
+
 export type ReceiptUploadErrorCode =
   | 'not-found'
+  | 'not-to-review'
+  | 'stale'
   | 'not-sending'
   | 'not-a-photo'
   | 'unreadable'

@@ -11,7 +11,7 @@ import {
   usePurchase,
 } from '../../../modules/purchases/model.ts';
 import { Icon } from '../ui/Icon.tsx';
-import { ReceiptViewer } from './ReceiptViewer.tsx';
+import { ImageViewer } from '../ui/ImageViewer.tsx';
 import '../settings/Settings.css';
 import '../ui/Button.css';
 import '../ui/List.css';
@@ -140,7 +140,18 @@ export function Purchase({ shell }: { shell: ShellModel }) {
           </button>
         </div>
       )}
-      <ReceiptViewer model={model.receipt} />
+      <ImageViewer
+        model={model.receipt}
+        texts={{
+          title: texts.receipt,
+          alt: texts.copyAlt,
+          note: texts.copyNote,
+          failed: texts.receiptFailed,
+          close: texts.close,
+          zoomOut: texts.zoomOut,
+          zoomIn: texts.zoomIn,
+        }}
+      />
     </main>
   );
 }

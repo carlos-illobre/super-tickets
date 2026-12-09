@@ -14,6 +14,7 @@ import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
 import { Purchase } from './purchases/Purchase.tsx';
 import { Camera } from './receipt-upload/Camera.tsx';
+import { Review } from './receipt-upload/Review.tsx';
 import { ReadingCosts } from './settings/ReadingCosts.tsx';
 import { Settings } from './settings/Settings.tsx';
 import { OfferPasskey } from './sign-in/OfferPasskey.tsx';
@@ -27,6 +28,7 @@ const screens = {
   readingCosts: (shell: ShellModel) => <ReadingCosts shell={shell} />,
   camera: () => <Camera />,
   purchase: (shell: ShellModel) => <Purchase shell={shell} />,
+  review: (shell: ShellModel) => <Review shell={shell} />,
 };
 
 // La cámara ocupa toda la pantalla, sin el menú (03 · pantalla 1). El canal de los tickets lo pide

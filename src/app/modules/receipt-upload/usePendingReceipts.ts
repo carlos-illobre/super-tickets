@@ -18,6 +18,8 @@ export type PendingModel = {
   // «Sacar otra»: la cámara, para reemplazar las fotos de uno que no se pudo leer.
   takeAnother(key: string): void;
   askDiscard(key: string): void;
+  // Abrir uno para revisar (pantalla 3).
+  open(key: string): void;
   // Si se está pidiendo la confirmación de «Descartar».
   confirming: boolean;
   confirmDiscard(): void;
@@ -61,6 +63,7 @@ export function usePendingReceipts(): PendingModel {
       router.navigate(paths.camera);
     },
     askDiscard: setAsking,
+    open: (key) => router.navigate(paths.review(key)),
     confirming: asking !== null,
     // Solo se puede confirmar con la pregunta a la vista.
     confirmDiscard: () => {

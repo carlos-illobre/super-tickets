@@ -12,36 +12,11 @@ import type {
 import { parseMoney } from '@supermercado/shared/money';
 import { parseQuantity, thousandths } from '@supermercado/shared/quantity';
 import { parseTaxId } from '@supermercado/shared/tax-id';
+import { parseReceiptDate, parseReceiptTime } from '@supermercado/shared/time';
 
 type Mark = (field: string) => void;
 type Discount = Transcript['footerDiscounts'][number];
 type Line = Transcript['lines'][number];
-
-const datePattern = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/;
-const timePattern = /^(\d{1,2}):(\d{2})(?::\d{2})?$/;
-
-const two = (value: number) => String(value).padStart(2, '0');
-
-// «06/12/2026» o «06/12/26» → «2026-12-06»; un día que no existe, nada.
-export function parseReceiptDate(text: string): string | undefined {
-  const found = datePattern.exec(text.trim());
-  if (!found) return undefined;
-  const [, day = '', month = '', year = ''] = found;
-  const fullYear = year.length === 2 ? 2000 + Number(year) : Number(year);
-  const date = new Date(Date.UTC(fullYear, Number(month) - 1, Number(day)));
-  if (date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day))
-    return undefined;
-  return `${fullYear}-${two(Number(month))}-${two(Number(day))}`;
-}
-
-// «18:54:54» o «18:54» → «18:54».
-export function parseReceiptTime(text: string): string | undefined {
-  const found = timePattern.exec(text.trim());
-  if (!found) return undefined;
-  const [, hours = '', minutes = ''] = found;
-  if (Number(hours) > 23 || Number(minutes) > 59) return undefined;
-  return `${two(Number(hours))}:${minutes}`;
-}
 
 // Una cantidad con signo: una anulación puede venir en negativo.
 function parseSignedQuantity(text: string): number | undefined {

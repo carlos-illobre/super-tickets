@@ -24,16 +24,20 @@ function lineTotals(lines: readonly ReadLine[]): Map<string, number> {
 export function splitFooterDiscounts(
   lines: readonly ReadLine[],
   footer: readonly Discount[],
-): { purchaseDiscounts: Discount[]; mismatched: number[] } {
+): { purchaseDiscounts: Discount[]; purchaseIndexes: number[]; mismatched: number[] } {
   const totals = [...lineTotals(lines)];
   const purchaseDiscounts: Discount[] = [];
+  // Dónde está en el pie cada uno de la compra entera, para corregirlo.
+  const purchaseIndexes: number[] = [];
   const mismatched: number[] = [];
   footer.forEach((discount, index) => {
     const key = discount.name === null ? null : normalizeText(discount.name);
     const found = key === null ? undefined : totals.find(([name]) => sameName(key, name));
-    if (found === undefined) purchaseDiscounts.push(discount);
-    else if (discount.amountCents !== null && discount.amountCents !== found[1])
+    if (found === undefined) {
+      purchaseDiscounts.push(discount);
+      purchaseIndexes.push(index);
+    } else if (discount.amountCents !== null && discount.amountCents !== found[1])
       mismatched.push(index);
   });
-  return { purchaseDiscounts, mismatched };
+  return { purchaseDiscounts, purchaseIndexes, mismatched };
 }
