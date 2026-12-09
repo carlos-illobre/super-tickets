@@ -27,7 +27,8 @@ export type Stores = {
     input: StoreInput,
     trx: Kysely<unknown>,
   ): Promise<{ storeId: string; branchId: string | null }>;
-  summaries(ids: readonly string[]): Promise<Map<string, StoreSummary>>;
+  // Con la transacción de quien guarda, ve el comercio recién creado.
+  summaries(ids: readonly string[], trx?: Kysely<unknown>): Promise<Map<string, StoreSummary>>;
   branchNames(ids: readonly string[]): Promise<Map<string, string>>;
 };
 
@@ -52,9 +53,9 @@ export function storesModule() {
             });
       return { storeId, branchId };
     },
-    async summaries(ids) {
+    async summaries(ids, trx) {
       if (ids.length === 0) return new Map();
-      const rows = await storesById(ready().db, ids);
+      const rows = await storesById((trx as Db | undefined) ?? ready().db, ids);
       return new Map(rows.map((row) => [row.id, { name: row.name, readName: row.read_name }]));
     },
     async branchNames(ids) {

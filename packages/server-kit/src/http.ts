@@ -102,9 +102,10 @@ export function createHttp(options: HttpOptions): Http {
   return http;
 }
 
+// Salvo que la ruta diga otra cosa: una imagen que nunca cambia se puede guardar.
 const noStore: MiddlewareHandler = async (c, next) => {
   await next();
-  c.header('Cache-Control', 'no-store');
+  if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
 };
 
 // Una IPv4 que llega por un socket IPv6 viene escrita «::ffff:172.30.0.10».

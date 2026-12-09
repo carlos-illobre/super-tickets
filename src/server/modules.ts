@@ -1,8 +1,12 @@
 // Los módulos del servidor, en el orden en que migran y se registran (arquitectura, «El código»).
 // Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
 // tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado) y las llaves de Google.
+// Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`) y el bus
+// de los eventos de las compras, que publica purchases y escucha receipt-reader.
+import { createEvents } from '@carlos-illobre/server-kit';
 import { appModule } from './modules/app/index.ts';
 import { productsModule } from './modules/products/index.ts';
+import { type PurchaseEvents, purchasesModule } from './modules/purchases/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { receiptUploadModule } from './modules/receipt-upload/index.ts';
 import { settingsModule } from './modules/settings/index.ts';
@@ -15,19 +19,32 @@ export type ModulesOptions = {
   signIn?: SignInOptions;
 };
 
-export function createModules(options: ModulesOptions): ServerModule[] {
-  const reading = receiptReaderModule({ reader: options.receiptReader });
+// Los módulos y las fachadas que las pruebas usan directo.
+export function wireModules(options: ModulesOptions) {
+  const events = createEvents<PurchaseEvents>();
+  const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
   const settings = settingsModule(reading.reading);
-  const upload = receiptUploadModule(reading.reading);
   const stores = storesModule();
   const products = productsModule();
-  return [
+  const purchases = purchasesModule({
+    events,
+    stores: stores.stores,
+    products: products.products,
+    settings: settings.settings,
+  });
+  const upload = receiptUploadModule(reading.reading);
+  const modules: ServerModule[] = [
     signInModule(options.signIn),
     settings.module,
     reading.module,
     stores.module,
     products.module,
+    purchases.module,
     upload.module,
     appModule(upload.upload),
   ];
+  return { modules, purchases: purchases.purchases };
 }
+
+export const createModules = (options: ModulesOptions): ServerModule[] =>
+  wireModules(options).modules;

@@ -1,9 +1,11 @@
+import { createEvents } from '@carlos-illobre/server-kit';
 import type { ReadingStep } from '@supermercado/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { scriptedReader } from '../../testing/reader.ts';
 import { diarcoTranscript } from '../../testing/receipts.ts';
 import { testServer } from '../../testing/server.ts';
+import type { PurchaseEvents } from '../purchases/index.ts';
 import { type ReceiptInput, receiptReaderModule } from './index.ts';
 import type { DB } from './tables.generated.ts';
 
@@ -18,14 +20,23 @@ const pendingReceiptId = '0190a0b0-0000-7000-8000-000000000001';
 
 async function setup({ reportsSteps = true, limitMs = 120_000 } = {}) {
   const script = scriptedReader({ reportsSteps });
-  const { module, reading } = receiptReaderModule({ reader: script.reader, limitMs });
+  const purchaseEvents = createEvents<PurchaseEvents>();
+  const { module, reading } = receiptReaderModule({
+    reader: script.reader,
+    limitMs,
+    purchaseEvents,
+  });
   const server = await testServer([module]);
   const db = server.platform.db as Kysely<DB>;
   const rows = () => db.selectFrom('receipt_reader.readings').selectAll().execute();
   const steps: ReadingStep[] = [];
   const read = (input: ReceiptInput = photos) =>
     reading.read(input, { onStep: (step) => steps.push(step), pendingReceiptId });
-  return { script, reading, server, rows, steps, read };
+  const publishSaved = (payload: PurchaseEvents['purchase-saved']) =>
+    purchaseEvents.transaction(server.platform.db, (_trx, publish) =>
+      publish('purchase-saved', payload),
+    );
+  return { script, reading, server, rows, steps, read, publishSaved };
 }
 
 describe('leer un ticket', () => {
@@ -191,12 +202,14 @@ describe('leer un ticket', () => {
     await expect(read()).rejects.toThrow('Una lectura que la prueba no preparó');
   });
 
-  it('dice cómo terminó el ticket de cada lectura', async () => {
-    const { script, reading, rows, read } = await setup();
+  it('dice cómo terminó el ticket de cada lectura: con «compra guardada», en la transacción de guardar (08 · R3.2)', async () => {
+    const { script, reading, rows, read, publishSaved } = await setup();
     script.answer({ ok: true, transcript: diarcoTranscript, costMicroUsd: 0, model: 'm' });
     const { readingId } = await read();
     const purchaseId = '0190a0b0-0000-7000-8000-000000000002';
-    await reading.setEnding(readingId, 'saved', purchaseId);
+    await publishSaved({ purchaseId, readingId: null });
+    expect(await rows()).toMatchObject([{ ending: 'pending-review', purchase_id: null }]);
+    await publishSaved({ purchaseId, readingId });
     expect(await rows()).toMatchObject([{ ending: 'saved', purchase_id: purchaseId }]);
     await reading.setEnding(readingId, 'discarded');
     expect(await rows()).toMatchObject([{ ending: 'discarded', purchase_id: null }]);

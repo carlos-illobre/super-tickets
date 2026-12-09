@@ -1,0 +1,88 @@
+// La fachada de las compras (diseño de purchases): guardar una compra leída en una transacción con
+// el candado de guardar (save.ts) y publicar «compra guardada» (arquitectura, «Los eventos»); y lo
+// que otros muestran de una compra.
+import type { Clock, Events } from '@carlos-illobre/server-kit';
+import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { Kysely, Transaction } from 'kysely';
+import type { Platform, ServerModule } from '../../platform/modules.ts';
+import type { Products } from '../products/index.ts';
+import type { Settings } from '../settings/index.ts';
+import type { Stores } from '../stores/index.ts';
+import { anyPurchase, type Db } from './data.ts';
+import { loadDetail } from './detail.ts';
+import type { PurchaseEvents } from './events.ts';
+import { addRoutes } from './routes.ts';
+import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
+import { purchasesSchema } from './schema.ts';
+
+export type { PurchaseEvents } from './events.ts';
+export type { SavedSummary, SaveInput } from './save.ts';
+
+export type SaveResult =
+  | { saved: true; purchaseId: string; summary: SavedSummary }
+  | { saved: false; duplicateOf: string };
+
+// Lo que guarda quien llama, en la misma transacción.
+export type AlsoInSave = (
+  trx: Transaction<unknown>,
+  saved: { purchaseId: string; summary: SavedSummary },
+) => Promise<void>;
+
+export type Purchases = {
+  save(input: SaveInput, also?: AlsoInSave): Promise<SaveResult>;
+  detail(id: string): Promise<PurchaseDetail | undefined>;
+  hasAny(): Promise<boolean>;
+};
+
+export type PurchasesDeps = {
+  events: Events<PurchaseEvents>;
+  stores: Stores;
+  products: Products;
+  settings: Settings;
+};
+
+function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
+  return {
+    async save(input, also) {
+      try {
+        const saved = await deps.events.transaction(db as Kysely<unknown>, async (trx, publish) => {
+          const done = await writePurchase(trx, input, { ...deps, clock });
+          await also?.(trx, done);
+          await publish('purchase-saved', {
+            purchaseId: done.purchaseId,
+            readingId: input.readingId,
+          });
+          return done;
+        });
+        return { saved: true, ...saved };
+      } catch (error) {
+        if (error instanceof Duplicate) return { saved: false, duplicateOf: error.purchaseId };
+        throw error;
+      }
+    },
+    detail: (id) => loadDetail(db, deps, id),
+    hasAny: async () => (await anyPurchase(db)) !== undefined,
+  };
+}
+
+// El módulo y su fachada. La fachada se puede pasar a otro módulo antes de registrar; se usa recién
+// cuando la plataforma está armada.
+export function purchasesModule(deps: PurchasesDeps) {
+  let registered: Purchases | undefined;
+  const ready = () => registered as Purchases;
+  const purchases: Purchases = {
+    save: (input, also) => ready().save(input, also),
+    detail: (id) => ready().detail(id),
+    hasAny: () => ready().hasAny(),
+  };
+  const module: ServerModule = {
+    name: 'purchases',
+    schema: purchasesSchema,
+    register(platform: Platform) {
+      const db = platform.db as Db;
+      registered = createPurchases(deps, db, platform.clock);
+      addRoutes(platform, db, purchases.detail);
+    },
+  };
+  return { module, purchases };
+}

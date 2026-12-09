@@ -7,7 +7,7 @@ borrarlas.
 
 | Tabla | Columnas |
 |---|---|
-| `purchases` | `id`, `store_id`, `branch_id` (nulo: «sin sucursal», 05 · R2.3), `date`, `time` (nulo), `receipt_number` (nulo), `total_cents`, `unit_count` (nulo), `lines_total_cents` y `discounts_total_cents` (guardados para listar rápido; se recalculan con cada cambio), `created_at`, `version` |
+| `purchases` | `id`, `store_id`, `branch_id` (nulo: «sin sucursal», 05 · R2.3), `trade_name` (la cadena impresa, 05 · R1.7), `date`, `time` (nulo), `receipt_number` (nulo), `total_cents`, `unit_count` (nulo), `lines_total_cents` y `discounts_total_cents` (guardados para listar rápido; se recalculan con cada cambio), `created_at`, `version` |
 | `items` | `id`, `purchase_id`, `position`, `product_id`, `description`, `code` (nulo), `code_kind` (`barcode` \| `internal` \| nulo), `quantity_milli`, `unit` (`unit` \| `kg`), `unit_price_cents` (nulo), `amount_cents`, `merged_line_count` (para la tolerancia de 04 · R4.2) |
 | `item_discounts` | `item_id`, `position`, `name`, `amount_cents` |
 | `purchase_discounts` | `purchase_id`, `position`, `name`, `amount_cents` |
@@ -19,14 +19,19 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 
 ## La fachada (`index.ts`)
 
-- `save(draft, tx)`: crea la compra desde una compra leída o revisada: pide a `stores` el comercio y
-  la sucursal (`stores.resolve`), a `products` el producto de cada ítem (`products.resolveMany`), y
-  publica «compra guardada». **Antes de escribir toma un candado de la base**
-  (`pg_advisory_xact_lock`, uno solo para guardar compras) y vuelve a buscar el repetido dentro de la
-  transacción: dos tickets iguales que terminan de leerse a la vez (dos PDF iguales en un mail, el
-  mismo ticket por la cámara y por mail) no quedan guardados dos veces; el segundo queda repetido
-  (03 · R5.1).
-- `findDuplicate({ taxId, storeId, receiptNumber, date, time, totalCents })` (03 · R5.1).
+- `save({ read, readingId, copies }, also?)`: guarda una compra leída que cierra. Abre la transacción
+  con el bus de eventos, pide a `stores` el comercio y la sucursal (`stores.resolve`), a `products`
+  el producto de cada ítem (`products.resolveMany`), escribe la compra con los renglones juntados
+  (`merged_line_count`) y las copias, corre `also(tx, { purchaseId, summary })` (lo que guarda quien
+  llama: el aviso y el fin del ticket en curso) y publica «compra guardada». **Antes de escribir toma
+  un candado de la base** (`pg_advisory_xact_lock`, uno solo para guardar compras) y busca el
+  repetido dentro de la transacción: dos tickets iguales que terminan de leerse a la vez (dos PDF
+  iguales en un mail, el mismo ticket por la cámara y por mail) no quedan guardados dos veces; el
+  segundo devuelve `{ saved: false, duplicateOf }` y no escribe nada (03 · R5.1). `summary` es lo
+  que dice el aviso «Guardada…»: la cadena, la fecha, el total, cuántos productos y si cierra.
+- `detail(id)`: el detalle, el mismo de `GET /:id`. `hasAny()`: si hay alguna compra.
+- `findDuplicate({ taxId, storeId, receiptNumber, date, time, totalCents })` (03 · R5.1): por el
+  comercio (su CUIT) y el número; sin número, por la fecha, la hora y el total.
 - `delete(id, tx)` (lo usa también el reemplazo, 03 · R5.4).
 - Para `analysis`, `export` y, por su `PurchaseFacts`, `products` y `stores`: `monthTotals(from,
   to)`, `itemsForMonths(from, to)`, `itemsOfProduct(productId)`, `productStats(ids)` (cuántas veces,
@@ -42,7 +47,7 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 | Ruta | Entra | Sale |
 |---|---|---|
 | `GET /?month=YYYY-MM` | — | `{ month, count, totalCents, isCurrent, purchases: [{ id, store, branch, date, time, totalCents, notBalancedByCents }] }` (R2) |
-| `GET /:id` | — | el detalle (R3.1): comercio con logo, sucursal, fecha, hora, número, ítems con producto, lo pagado, descuentos, total, ahorro, marcas, `version`, `copyCount` |
+| `GET /:id` | — | el detalle (R3.1, contrato `purchaseDetail`): la cadena con su inicial y su color (el logo llega con T062), sucursal, fecha, hora, número, ítems con su producto, lo pagado y si el renglón no da (`flagged`), los descuentos sobre la compra entera, importes, ahorro, total, `notBalancedByCents`, `copyCount`, `version` |
 | `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=31536000, immutable`: una copia nunca cambia (si la compra se reemplaza, la nueva tiene otro `id`), así volver a mirarla no gasta datos. Se pide recién con «Ver ticket» |
 | `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de: `field` (comercio, sucursal, fecha, hora, número, total), `item` (cambiar uno), `addItem`, `removeItem`, `itemDiscount`, `purchaseDiscount`. `undo` es el cambio inverso, listo para mandar |
 | `DELETE /:id` | `{ version }` | `204` (R5) |

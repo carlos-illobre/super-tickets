@@ -3,7 +3,7 @@
 Las piezas comunes de un servidor Hono sobre Node, sin nada de ningún negocio:
 
 - `createHttp`: Hono armado con lo que necesita toda API `/api/*`: la dirección real del celular
-  (solo se le cree al proxy de confianza), `Cache-Control: no-store`, el tope del cuerpo, el contrato
+  (solo se le cree al proxy de confianza), `Cache-Control: no-store` (salvo que la ruta ponga el suyo), el tope del cuerpo, el contrato
   (la cabecera con la versión; una vieja recibe 426 `update-required`), que los cambios vengan del
   origen público y con JSON, y el límite de pedidos (429 con `Retry-After`). `upload(ruta, tope,
   …)` es un `PUT` que recibe un archivo crudo (`application/octet-stream`) con su propio tope (413

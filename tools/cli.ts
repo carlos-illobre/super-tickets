@@ -24,6 +24,7 @@ import {
   writeTableTypes,
 } from '@carlos-illobre/storage/table-types';
 import { productsSchema } from '../src/server/modules/products/schema.ts';
+import { purchasesSchema } from '../src/server/modules/purchases/schema.ts';
 import { receiptReaderSchema } from '../src/server/modules/receipt-reader/schema.ts';
 import { receiptUploadSchema } from '../src/server/modules/receipt-upload/schema.ts';
 import { settingsSchema } from '../src/server/modules/settings/schema.ts';
@@ -40,6 +41,7 @@ const tableTypes: TableTypesTarget[] = [
   { schema: settingsSchema, path: 'src/server/modules/settings/tables.generated.ts' },
   { schema: storesSchema, path: 'src/server/modules/stores/tables.generated.ts' },
   { schema: productsSchema, path: 'src/server/modules/products/tables.generated.ts' },
+  { schema: purchasesSchema, path: 'src/server/modules/purchases/tables.generated.ts' },
   {
     schema: receiptReaderSchema,
     path: 'src/server/modules/receipt-reader/tables.generated.ts',

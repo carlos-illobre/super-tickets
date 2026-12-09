@@ -50,6 +50,15 @@ describe('los pedidos de la aplicación', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
 
+  it('una ruta puede decir que lo suyo se guarda, como una imagen que nunca cambia', async () => {
+    const { http } = server();
+    http.get('/api/forever', (c) =>
+      c.body('x', 200, { 'Cache-Control': 'private, max-age=31536000, immutable' }),
+    );
+    const response = await http.request('/api/forever', { headers: app });
+    expect(response.headers.get('Cache-Control')).toBe('private, max-age=31536000, immutable');
+  });
+
   it('sin la versión del contrato no vienen de la aplicación; con una vieja, 426', async () => {
     const { http } = server();
     expect((await http.request('/api/where')).status).toBe(400);
