@@ -42,7 +42,7 @@ describe('los celulares con la huella', () => {
     await openSettings({ [`GET ${path}`]: [200, listOf([pixel, moto])] });
     await settingsKit.waitForList();
     expect(frameKit.screen()).toBe('Configuración');
-    expect(frameKit.tabs()[1]).toEqual({ name: 'Más', current: true });
+    expect(frameKit.tabs()[2]).toEqual({ name: 'Más', current: true });
     expect(settingsKit.devices()).toEqual([
       'Pixel 8esteHabilitado el 02/03/2026Último uso: hoy, 21:10',
       'Moto G54Habilitado el 14/08/2026Último uso: 29/11/2026',

@@ -1,5 +1,5 @@
-// La forma de lo que sale por /api/purchases (diseño de purchases): por ahora, el detalle de una
-// compra para mirarlo (04 · R3.1). Lo valida la aplicación al leer la respuesta.
+// La forma de lo que entra y sale por /api/purchases (diseño de purchases): la lista del mes, el
+// detalle de una compra (04 · R2, R3.1) y sus correcciones. Lo valida la aplicación al leer la respuesta.
 import * as z from 'zod/mini';
 
 const discount = z.object({ name: z.nullable(z.string()), amountCents: z.number() });
@@ -44,3 +44,28 @@ export const purchaseDetail = z.object({
   version: z.number(),
 });
 export type PurchaseDetail = z.infer<typeof purchaseDetail>;
+
+// Una compra en la lista del mes (R2.1).
+export const purchaseRow = z.object({
+  id: z.string(),
+  store: chain,
+  branch: z.nullable(z.string()),
+  date: z.string(),
+  time: z.nullable(z.string()),
+  totalCents: z.number(),
+  notBalancedByCents: z.nullable(z.number()),
+});
+export type PurchaseRow = z.infer<typeof purchaseRow>;
+
+// GET /?month=YYYY-MM: las compras del mes, la más nueva arriba, con cuántas son y el gasto del mes
+// (R2.2). `firstMonth`: el mes de la primera compra, o nada si no hay ninguna (R2.3; 04 · pantalla 1).
+export const purchasesMonth = z.object({
+  today: z.string(),
+  month: z.string(),
+  isCurrent: z.boolean(),
+  firstMonth: z.nullable(z.string()),
+  count: z.number(),
+  totalCents: z.number(),
+  purchases: z.array(purchaseRow),
+});
+export type PurchasesMonth = z.infer<typeof purchasesMonth>;

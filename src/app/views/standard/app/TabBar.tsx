@@ -2,7 +2,7 @@
 import { type ShellModel, type Tab, tabs, texts } from '../../../modules/app/model.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 
-const icons: Record<Tab, IconName> = { home: 'home', more: 'more' };
+const icons: Record<Tab, IconName> = { home: 'home', purchases: 'receipt', more: 'more' };
 
 export const TabBar = ({ shell }: { shell: ShellModel }) => (
   <nav class="tabbar" aria-label={texts.menu}>

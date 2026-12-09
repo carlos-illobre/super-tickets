@@ -1,0 +1,19 @@
+/* El trazo del dibujo del ticket: en el color de acento, con el papel lila y la lente en blanco. */
+@layer pieces {
+  .ticket-art {
+    flex: none;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ticket-art .paper {
+    fill: var(--accent-soft);
+  }
+
+  .ticket-art .lens {
+    fill: var(--surface);
+  }
+}

@@ -1,0 +1,48 @@
+/* Los 8 colores de las marcas de los comercios de la maqueta 3, cada uno con su letra legible. */
+@layer pieces {
+  .store-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-weight: 600;
+    font-size: 18px;
+    color: #191326;
+  }
+
+  .store-mark.c0 {
+    background: #1fc7d4;
+  }
+
+  .store-mark.c1 {
+    background: #7645d9;
+    color: #fff;
+  }
+
+  .store-mark.c2 {
+    background: #31d0aa;
+  }
+
+  .store-mark.c3 {
+    background: #ffb237;
+  }
+
+  .store-mark.c4 {
+    background: #66599a;
+    color: #fff;
+  }
+
+  .store-mark.c5 {
+    background: #d7caec;
+  }
+
+  .store-mark.c6 {
+    background: #4ba0e7;
+  }
+
+  .store-mark.c7 {
+    background: #ed4b9e;
+  }
+}

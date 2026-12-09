@@ -28,7 +28,5 @@ export const texts = {
     discarded: 'Descartado',
     'purchase-deleted': 'Compra borrada',
   },
-  previousMonth: 'Mes anterior',
-  nextMonth: 'Mes siguiente',
   costsFailed: 'No se pudo traer lo que cuesta leer tickets. Revisá la conexión.',
 };

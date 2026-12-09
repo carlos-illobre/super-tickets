@@ -1,7 +1,8 @@
-// Las rutas de las compras, con sesión (diseño de purchases, «API»): el detalle de una compra para
-// mirarlo (04 · R3.1) y sus copias chicas, que se piden recién con «Ver ticket» (R3.2).
+// Las rutas de las compras, con sesión (diseño de purchases, «API»): la lista de un mes (04 · R2), el
+// detalle de una compra (R3.1) y sus copias chicas, que se piden recién con «Ver ticket» (R3.2).
 import { fail } from '@carlos-illobre/server-kit';
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseDetail, PurchasesMonth } from '@supermercado/shared/contracts/purchases';
+import { localDate, monthOf } from '@supermercado/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
@@ -12,14 +13,24 @@ const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
 const positionOf = (c: Context) =>
   z.coerce.number().check(z.int(), z.minimum(1)).safeParse(c.req.param('position')).data;
 
-export function addRoutes(
-  { http, sessions }: Platform,
-  db: Db,
-  detail: (id: string) => Promise<PurchaseDetail | undefined>,
-) {
+// Un mes que existe y no es posterior al en curso (R2.3).
+const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export type Readers = {
+  detail(id: string): Promise<PurchaseDetail | undefined>;
+  month(month: string, today: string): Promise<PurchasesMonth>;
+};
+
+export function addRoutes({ http, sessions, clock }: Platform, db: Db, read: Readers) {
+  http.get(path, sessions.required, async (c) => {
+    const today = localDate(clock.now());
+    const month = c.req.query('month') ?? monthOf(today);
+    if (!monthPattern.test(month) || month > monthOf(today)) return fail(c, 422, 'bad-month');
+    return c.json(await read.month(month, today));
+  });
   http.get(`${path}/:id`, sessions.required, async (c) => {
     const id = idOf(c);
-    const found = id === undefined ? undefined : await detail(id);
+    const found = id === undefined ? undefined : await read.detail(id);
     if (found === undefined) return fail(c, 404, 'not-found');
     return c.json(found satisfies PurchaseDetail);
   });

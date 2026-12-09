@@ -53,7 +53,7 @@ leer con la tolerancia vigente (R1.4; 08 · R2.2).
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `GET /?month=YYYY-MM` | — | `{ month, count, totalCents, isCurrent, purchases: [{ id, store, branch, date, time, totalCents, notBalancedByCents }] }` (R2) |
+| `GET /?month=YYYY-MM` | — (sin mes, el en curso) | `{ today, month, isCurrent, firstMonth, count, totalCents, purchases: [{ id, store, branch, date, time, totalCents, notBalancedByCents }] }` (R2). `firstMonth` es el mes de la primera compra (nulo sin ninguna): hasta ahí llega «anterior». Un mes mal escrito o posterior al en curso: `422 bad-month` |
 | `GET /:id` | — | el detalle (R3.1, contrato `purchaseDetail`): la cadena con su inicial y su color (el logo llega con T062), sucursal, fecha, hora, número, ítems con su producto, lo pagado y si el renglón no da (`flagged`), los descuentos sobre la compra entera, importes, ahorro, total, `notBalancedByCents`, `copyCount`, `version` |
 | `GET /:id/copies/:position` | — | la copia chica (WebP o texto), `Cache-Control: private, max-age=31536000, immutable`: una copia nunca cambia (si la compra se reemplaza, la nueva tiene otro `id`), así volver a mirarla no gasta datos. Se pide recién con «Ver ticket» |
 | `PATCH /:id` | `{ version, change }` | `{ purchase, undo }`. `change` es uno de: `field` (comercio, sucursal, fecha, hora, número, total), `item` (cambiar uno), `addItem`, `removeItem`, `itemDiscount`, `purchaseDiscount`. `undo` es el cambio inverso, listo para mandar |
@@ -82,9 +82,11 @@ uno al otro, 06 · R3.4) y `branches-merged { keepId, removeId }` (pasa las comp
 
 ## Pantallas
 
-- **1 · Compras (`usePurchases`):** `{ monthLabel, summary, purchases, canGoNext, empty }`. Arranca en
-  el mes en curso o en el que pasó Gastos (R2.3); no hay «siguiente» en el mes en curso. Acciones:
-  `previous()`, `next()`, `open(id)`.
+- **1 · Compras (`usePurchases`, con `list.ts`):** `{ state, view: { title, summary, canGoPrevious,
+  canGoNext, rows, empty } }`. `/purchases` es el mes en curso; `/purchases/month/YYYY-MM`, el mes
+  que se pasó o que tocó Gastos (R2.3). Pasar de mes reemplaza la dirección, sin dejar cada paso en el
+  historial. No hay «siguiente» en el mes en curso ni «anterior» antes de la primera compra. Sin
+  ninguna compra, «Cargar ticket». Acciones: `previous()`, `next()`, `open(id)`, `upload()`.
 - **2 · El detalle (`usePurchase`, con `state.ts`):** los datos listos para mostrar y, en cada campo,
   su marca. Corregir es en el lugar: `edit(field, value)` guarda al confirmar el campo; si queda vacío
   un dato obligatorio, dice qué falta y vuelve al anterior (R4.7). Cada cambio muestra «Deshacer»

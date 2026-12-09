@@ -1,0 +1,32 @@
+/* El mes con sus flechas de la maqueta 3: el mes al centro, en grande, y su resumen debajo. */
+@layer screens {
+  .monthnav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px -8px 12px;
+  }
+
+  .monthnav .mid {
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .monthnav .mid b {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .monthnav .mid span {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .monthnav .icon-button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+}

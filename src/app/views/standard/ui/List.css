@@ -81,3 +81,24 @@
     color: var(--ink-3);
   }
 }
+
+/* La marca ámbar de la maqueta 3 («no cierra por $ 300,00»), con su ícono chico. */
+@layer pieces {
+  .tag.warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-line);
+  }
+
+  .tag .icon {
+    width: 13px;
+    height: 13px;
+  }
+}

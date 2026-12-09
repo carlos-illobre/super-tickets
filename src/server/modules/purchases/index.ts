@@ -12,6 +12,7 @@ import type { Stores } from '../stores/index.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
 import type { PurchaseEvents } from './events.ts';
+import { monthList } from './list.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
 import { purchasesSchema } from './schema.ts';
@@ -113,7 +114,10 @@ export function purchasesModule(deps: PurchasesDeps) {
     register(platform: Platform) {
       const db = platform.db as Db;
       registered = createPurchases(deps, db, platform.clock);
-      addRoutes(platform, db, purchases.detail);
+      addRoutes(platform, db, {
+        detail: purchases.detail,
+        month: (month, today) => monthList(db, deps, month, today),
+      });
     },
   };
   return { module, purchases };

@@ -16,6 +16,7 @@ describe('el menú', () => {
     expect(frameKit.screen()).toBe('Inicio');
     expect(frameKit.tabs()).toEqual([
       { name: 'Inicio', current: true },
+      { name: 'Compras', current: false },
       { name: 'Más', current: false },
     ]);
   });
@@ -31,7 +32,7 @@ describe('el menú', () => {
     await openSignedIn();
     await frameKit.go('Más');
     expect(frameKit.screen()).toBe('Más');
-    expect(frameKit.tabs()[1]).toEqual({ name: 'Más', current: true });
+    expect(frameKit.tabs()[2]).toEqual({ name: 'Más', current: true });
     await frameKit.go('Inicio');
     expect(frameKit.screen()).toBe('Inicio');
     await frameKit.go('Más');

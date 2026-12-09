@@ -1,5 +1,13 @@
-// Los textos del detalle de una compra (04 · pantalla 2; maqueta 3), en castellano.
+// Los textos de las compras (04 · pantallas 1 y 2; maqueta 3), en castellano.
 export const texts = {
+  // La lista del mes (pantalla 1).
+  list: 'Compras',
+  listLoading: 'Cargando las compras',
+  listFailed: 'No se pudo traer las compras. Revisá la conexión.',
+  noPurchases: 'Todavía no cargaste ningún ticket',
+  emptyMonth: (month: string) => `No hay compras en ${month}`,
+  purchaseCount: (count: number) => `${count} ${count === 1 ? 'compra' : 'compras'}`,
+  // El detalle (pantalla 2).
   screen: 'Compra',
   store: 'Comercio',
   branch: 'Sucursal',

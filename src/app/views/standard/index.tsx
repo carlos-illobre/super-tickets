@@ -13,6 +13,7 @@ import { More } from './app/More.tsx';
 import { OfflineBanner } from './app/OfflineBanner.tsx';
 import { TabBar } from './app/TabBar.tsx';
 import { Purchase } from './purchases/Purchase.tsx';
+import { Purchases } from './purchases/Purchases.tsx';
 import { Camera } from './receipt-upload/Camera.tsx';
 import { Duplicate } from './receipt-upload/Duplicate.tsx';
 import { Review } from './receipt-upload/Review.tsx';
@@ -24,6 +25,8 @@ import { Toast } from './ui/Toast.tsx';
 
 const screens = {
   home: () => <Home />,
+  purchases: () => <Purchases />,
+  purchasesOf: () => <Purchases />,
   more: () => <More />,
   settings: (shell: ShellModel) => <Settings shell={shell} />,
   readingCosts: (shell: ShellModel) => <ReadingCosts shell={shell} />,

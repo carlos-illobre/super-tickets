@@ -1,0 +1,47 @@
+/* La lista de las compras de la maqueta 3: el mes al centro entre las flechas, los renglones con la
+   marca del comercio y, a la derecha, el total y cuándo; la marca «no cierra» en ámbar. */
+@layer screens {
+  .purchases .row .end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: none;
+    text-align: right;
+  }
+
+  .purchases .row .end b {
+    font-weight: 600;
+  }
+
+  .purchases .tag.warn {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  .purchases-skeleton {
+    height: 320px;
+    animation: appear 0s 0.5s both;
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 32px 12px;
+  }
+
+  .empty .art {
+    width: 96px;
+    height: 96px;
+  }
+
+  .empty p {
+    font-size: 18px;
+    font-weight: 600;
+    max-width: 270px;
+    line-height: 1.3;
+  }
+}

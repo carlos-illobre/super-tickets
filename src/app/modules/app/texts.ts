@@ -4,7 +4,7 @@ export const texts = {
   // El nombre del selector de día y noche para los lectores de pantalla (maqueta 3).
   darkTheme: 'Tema oscuro',
   menu: 'Menú',
-  tabs: { home: 'Inicio', more: 'Más' },
+  tabs: { home: 'Inicio', purchases: 'Compras', more: 'Más' },
   home: 'Inicio',
   loading: 'Cargando Inicio',
   homeFailed: 'No se pudo traer Inicio. Revisá la conexión.',
@@ -15,4 +15,7 @@ export const texts = {
   settingsSummary: 'La huella de los celulares',
   signOut: 'Salir',
   back: 'Volver',
+  // Las flechas de los meses (Compras, Gastos y lo que cuesta leer tickets).
+  previousMonth: 'Mes anterior',
+  nextMonth: 'Mes siguiente',
 };

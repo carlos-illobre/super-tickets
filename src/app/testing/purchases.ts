@@ -1,5 +1,10 @@
 // La compra de Diarco Barrio como la manda el servidor, para las pruebas de la aplicación.
-import type { PurchaseDetail, PurchaseItem } from '@supermercado/shared/contracts/purchases';
+import type {
+  PurchaseDetail,
+  PurchaseItem,
+  PurchaseRow,
+  PurchasesMonth,
+} from '@supermercado/shared/contracts/purchases';
 
 const item = (change: Partial<PurchaseItem>): PurchaseItem => ({
   productId: 'pr1',
@@ -49,3 +54,29 @@ export const diarcoPurchase = (change: Partial<PurchaseDetail> = {}): PurchaseDe
 });
 
 export { item as purchaseItem };
+
+// Un mes de la lista como lo manda el servidor: diciembre de 2026, en curso, desde noviembre.
+export const purchasesMonthOf = (
+  purchases: PurchaseRow[],
+  change: Partial<PurchasesMonth> = {},
+): PurchasesMonth => ({
+  today: '2026-12-08',
+  month: '2026-12',
+  isCurrent: true,
+  firstMonth: '2026-11',
+  count: purchases.length,
+  totalCents: purchases.reduce((total, purchase) => total + purchase.totalCents, 0),
+  purchases,
+  ...change,
+});
+
+export const purchaseRowOf = (change: Partial<PurchaseRow> = {}): PurchaseRow => ({
+  id: 'p1',
+  store: { name: 'Diarco Barrio', initial: 'D', color: 3 },
+  branch: '383 · Av. San Martín 546',
+  date: '2026-12-06',
+  time: '18:54',
+  totalCents: 7_708_215,
+  notBalancedByCents: null,
+  ...change,
+});

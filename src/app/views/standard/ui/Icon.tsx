@@ -5,6 +5,7 @@ import './Icon.css';
 
 const paths = {
   home: ['M4 11.5 12 4l8 7.5', 'M6 10v9h12v-9'],
+  receipt: ['M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z', 'M9 8h6M9 12h6'],
   more: [],
   finger: [
     'M7 19c1-2 1.5-4 1.5-7a3.5 3.5 0 0 1 7 0c0 3-.3 5-1 7',
@@ -22,6 +23,7 @@ const paths = {
   ],
   phone: ['M11 18h2'],
   back: ['M15 5l-7 7 7 7'],
+  prev: ['M15 5l-7 7 7 7'],
   chev: ['M9 5l7 7-7 7'],
   mail: ['M3 7l9 6 9-6'],
   camera: ['M4 8h3l2-3h6l2 3h3v11H4z'],

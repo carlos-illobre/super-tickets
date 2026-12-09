@@ -1,36 +1,5 @@
-/* Lo que cuesta leer tickets, como en la maqueta 3: el mes en el medio con sus flechas, y cada
-   lectura con su costo a la derecha. */
+/* Lo que cuesta leer tickets, como en la maqueta 3: cada lectura con su costo a la derecha. */
 @layer screens {
-  .monthnav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: 12px -8px;
-  }
-
-  .monthnav .mid {
-    flex: 1;
-    min-width: 0;
-    text-align: center;
-  }
-
-  .monthnav .mid b {
-    display: block;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .monthnav .mid span {
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-
-  .monthnav .icon-button:disabled {
-    color: var(--ink-3);
-    cursor: default;
-  }
-
   div.reading {
     cursor: default;
   }

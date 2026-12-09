@@ -8,38 +8,12 @@ import {
   useReadingCosts,
 } from '../../../modules/settings/model.ts';
 import { Icon } from '../ui/Icon.tsx';
+import { MonthNav } from '../ui/MonthNav.tsx';
 import { LoadFailed } from './LoadFailed.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';
 import './Settings.css';
 import './ReadingCosts.css';
-
-const MonthNav = ({ model }: { model: ReadingCostsModel }) => (
-  <div class="monthnav">
-    <button
-      type="button"
-      class="icon-button"
-      aria-label={texts.previousMonth}
-      disabled={!model.canGoBack}
-      onClick={model.previous}
-    >
-      <Icon name="back" />
-    </button>
-    <div class="mid">
-      <b>{model.title}</b>
-      {model.state === 'ready' && <span class="num">{model.summary}</span>}
-    </div>
-    <button
-      type="button"
-      class="icon-button"
-      aria-label={texts.nextMonth}
-      disabled={!model.canGoForward}
-      onClick={model.next}
-    >
-      <Icon name="chev" />
-    </button>
-  </div>
-);
 
 const Reading = ({ row }: { row: CostRow }) => (
   <>
@@ -95,7 +69,14 @@ export function ReadingCosts({ shell }: { shell: ShellModel }) {
         </button>
         <h1>{texts.costs}</h1>
       </header>
-      <MonthNav model={model} />
+      <MonthNav
+        title={model.title}
+        summary={model.state === 'ready' ? model.summary : null}
+        canGoPrevious={model.canGoBack}
+        canGoNext={model.canGoForward}
+        previous={model.previous}
+        next={model.next}
+      />
       <Readings model={model} />
     </main>
   );
