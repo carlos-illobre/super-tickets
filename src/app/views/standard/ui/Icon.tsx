@@ -41,6 +41,11 @@ const paths = {
   tag: ['M3 12V4h8l10 10-8 8z'],
   search: ['M16 16l4.5 4.5'],
   link: ['M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8'],
+  store: [
+    'M4 10l1.5-5h13L20 10',
+    'M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10',
+    'M5.5 12.5V20h13v-7.5',
+  ],
 };
 
 // Lo que no es un trazo: los círculos y rectángulos de algunos íconos.

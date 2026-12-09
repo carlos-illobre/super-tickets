@@ -44,7 +44,7 @@ sucursales.
 
 | Ruta | Entra | Sale |
 |---|---|---|
-| `GET /` | — | `{ stores: [{ id, name, mark, purchaseCount, lastPurchaseDate }] }`, por nombre, solo los que tienen compras (05 · pantalla 1). `mark` es `{ logo \| null, initial, color }` |
+| `GET /` | — | `{ today, stores: [{ id, name, mark, purchaseCount, lastPurchaseDate }] }`, por nombre, solo los que tienen compras (05 · pantalla 1). `mark` es `{ logo \| null, initial, color }` |
 | `GET /choices` | — | `{ stores: [{ id, name, taxId \| null }] }`, por nombre: la lista para elegir el comercio de un ticket en la revisión (R1.4; 03 · R4.3) |
 | `GET /:id` | — | `{ today, store: { id, name, taxId \| null, mark, chains, version }, branches: [{ id, name, purchaseCount, lastPurchaseDate, version }], withoutBranchCount }` (05 · pantalla 2): `chains`, los nombres de las cadenas de sus compras como las muestra cada compra (R1.7), por nombre; las sucursales, por nombre. Sin la lista de compras, que la pantalla no muestra. Uno sin compras o que no existe: `404 not-found` |
 | `PATCH /:id` | `{ name, version }` | `{ store, undo }` (R1.3): el nombre de 1 a 80 caracteres; otra versión, `409 stale` |

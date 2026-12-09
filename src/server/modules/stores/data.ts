@@ -169,3 +169,21 @@ export const storesById = (db: Db, ids: readonly string[]) =>
 
 export const branchesById = (db: Db, ids: readonly string[]) =>
   db.selectFrom('stores.branches').select(['id', 'name']).where('id', 'in', ids).execute();
+
+// Los que se ven (sin la marca de sin compras), de esos ids o, sin ids, todos.
+export const shownStores = (db: Db, ids: readonly string[] | null) =>
+  db
+    .selectFrom('stores.stores')
+    .select(['id', 'name', 'tax_id', 'read_name', 'version'])
+    .where('orphaned_at', 'is', null)
+    .$if(ids !== null, (q) => q.where('id', 'in', ids as string[]))
+    .execute();
+
+// Las sucursales que se ven de un comercio.
+export const shownBranches = (db: Db, storeId: string) =>
+  db
+    .selectFrom('stores.branches')
+    .select(['id', 'name', 'version'])
+    .where('store_id', '=', storeId)
+    .where('orphaned_at', 'is', null)
+    .execute();

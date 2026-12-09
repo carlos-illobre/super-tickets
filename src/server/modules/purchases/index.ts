@@ -10,7 +10,7 @@ import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ProductEvents, ProductItem, ProductStats, Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
-import type { Stores } from '../stores/index.ts';
+import type { BranchStats, StoreStats, Stores } from '../stores/index.ts';
 import { correctPurchase } from './correct.ts';
 import { anyPurchase, type Db, findDuplicate } from './data.ts';
 import { loadDetail, summariesOf } from './detail.ts';
@@ -22,6 +22,7 @@ import { dropPurchase } from './remove.ts';
 import { addRoutes } from './routes.ts';
 import { Duplicate, type SavedSummary, type SaveInput, writePurchase } from './save.ts';
 import { purchasesSchema } from './schema.ts';
+import { branchStats, storeStats } from './store-facts.ts';
 
 export type { PurchaseEvents } from './events.ts';
 export type { SavedSummary, SaveInput } from './save.ts';
@@ -56,6 +57,9 @@ export type Purchases = {
   // Para products (su `PurchaseFacts`, 06 · R4, R5).
   productStats(ids: readonly string[] | null): Promise<ProductStats[]>;
   itemsOfProduct(productId: string): Promise<ProductItem[]>;
+  // Para stores (su `PurchaseFacts`, 05 · pantallas 1 y 2).
+  storeStats(ids: readonly string[] | null): Promise<StoreStats[]>;
+  branchStats(storeId: string): Promise<BranchStats>;
 };
 
 export type DuplicateQuery = Pick<
@@ -139,6 +143,8 @@ function createPurchases(deps: PurchasesDeps, db: Db, clock: Clock): Purchases {
     items: (from, to) => itemsBetween(db, from, to),
     productStats: (ids) => productStats(db, ids),
     itemsOfProduct: (id) => itemsOfProduct(db, id),
+    storeStats: (ids) => storeStats(db, ids),
+    branchStats: (id) => branchStats(db, id),
   };
 }
 
@@ -160,6 +166,8 @@ export function purchasesModule(deps: PurchasesDeps) {
     items: (from, to) => ready().items(from, to),
     productStats: (ids) => ready().productStats(ids),
     itemsOfProduct: (id) => ready().itemsOfProduct(id),
+    storeStats: (ids) => ready().storeStats(ids),
+    branchStats: (id) => ready().branchStats(id),
   };
   const module: ServerModule = {
     name: 'purchases',

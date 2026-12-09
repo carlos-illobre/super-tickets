@@ -1,0 +1,26 @@
+/* Un comercio, como en la maqueta 3: su marca junto al nombre, las cadenas debajo del nombre, en chico, y lo que dice de las
+   compras sin sucursal debajo de la lista. */
+@layer screens {
+  .store .named {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .store .named .name {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .store .chains,
+  .store .note {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .store .note {
+    margin: 8px 2px 0;
+  }
+}

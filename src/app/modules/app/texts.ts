@@ -17,6 +17,8 @@ export const texts = {
   retry: 'Reintentar',
   firstTicket: 'Sacale una foto a tu primer ticket',
   more: 'Más',
+  stores: 'Comercios',
+  storesSummary: 'Dónde comprás y sus sucursales',
   settings: 'Configuración',
   settingsSummary: 'La huella de los celulares',
   signOut: 'Salir',

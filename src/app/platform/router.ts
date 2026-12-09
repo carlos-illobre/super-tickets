@@ -21,6 +21,9 @@ export const paths = {
   product: (id: string) => `/products/${id}`,
   // Unir un producto con otro (06 · pantalla 2, «Unir con otro»).
   merge: (id: string) => `/products/${id}/merge`,
+  // Comercios y un comercio (05 · pantallas 1 y 2), desde Más.
+  stores: '/stores',
+  store: (id: string) => `/stores/${id}`,
   review: (id: string) => `/review/${id}`,
   duplicate: (id: string) => `/duplicate/${id}`,
 } as const;
@@ -37,6 +40,8 @@ export const purchaseIdOf = (path: string) => path.slice(paths.purchase('').leng
 // El id del producto de `/products/:id`.
 export const productIdOf = (path: string) =>
   path.slice(paths.product('').length).split('/')[0] as string;
+// El id del comercio de `/stores/:id`.
+export const storeIdOf = (path: string) => path.slice(paths.store('').length);
 // El id del ticket de `/review/:id`.
 export const reviewIdOf = (path: string) => path.slice(paths.review('').length);
 

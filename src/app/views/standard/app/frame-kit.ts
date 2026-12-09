@@ -28,5 +28,6 @@ export const frameKit = {
   act: async (name: string) => userEvent.click(await screen.findByRole('button', { name })),
   undo: () => userEvent.click(screen.getByRole('button', { name: 'Deshacer' })),
   openSettings: () => userEvent.click(screen.getByRole('button', { name: /^Configuración/ })),
+  openStores: () => userEvent.click(screen.getByRole('button', { name: /^Comercios/ })),
   signOut: () => userEvent.click(screen.getByRole('button', { name: 'Salir' })),
 };

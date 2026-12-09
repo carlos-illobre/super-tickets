@@ -10,10 +10,12 @@ import {
   useProduct,
 } from '../../../modules/products/model.ts';
 import { NameSheet } from '../app/NameSheet.tsx';
+import { SubPage } from '../app/SubPage.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { PriceChart } from './PriceChart.tsx';
-import { ProductScreen } from './ProductScreen.tsx';
 import '../analysis/Spending.css';
+import './Products.css';
+import './Product.css';
 import '../purchases/Editing.css';
 
 const Facts = ({ view, model }: { view: ProductView; model: ProductModel }) => (
@@ -139,15 +141,20 @@ const Body = ({ view, model }: { view: ProductView; model: ProductModel }) => (
 export function Product({ shell }: { shell: ShellModel }) {
   const model = useProduct();
   return (
-    <ProductScreen
+    <SubPage
       shell={shell}
       title={texts.product}
-      loading={texts.productLoading}
+      class="products product"
+      texts={{
+        loading: texts.productLoading,
+        failed: texts.productFailed,
+        gone: texts.productGone,
+      }}
       state={model.state}
       retry={model.retry}
       after={model.sheet && <NameSheet sheet={model.sheet} />}
     >
       {() => <Body view={model.view as ProductView} model={model} />}
-    </ProductScreen>
+    </SubPage>
   );
 }

@@ -5,6 +5,7 @@ import { createEvents } from '@carlos-illobre/server-kit';
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../../testing/server.ts';
+import { noStoreFacts } from '../../testing/stores.ts';
 import { storesModule } from '../stores/index.ts';
 import { type ProductEvents, type ProductInput, productsModule } from './index.ts';
 import type { DB } from './tables.generated.ts';
@@ -27,7 +28,7 @@ const steak: ProductInput = {
 
 async function setup() {
   const { module, products } = productsModule({
-    stores: storesModule().stores,
+    stores: storesModule(noStoreFacts).stores,
     facts: { productStats: async () => [], itemsOfProduct: async () => [] },
     events: createEvents<ProductEvents>(),
   });

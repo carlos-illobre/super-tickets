@@ -8,7 +8,7 @@ import { createEvents } from '@carlos-illobre/server-kit';
 import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
 import { type ProductEvents, productsModule } from './modules/products/index.ts';
-import { type PurchaseEvents, purchasesModule } from './modules/purchases/index.ts';
+import { type PurchaseEvents, type Purchases, purchasesModule } from './modules/purchases/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { receiptUploadModule } from './modules/receipt-upload/index.ts';
 import { settingsModule } from './modules/settings/index.ts';
@@ -21,24 +21,32 @@ export type ModulesOptions = {
   signIn?: SignInOptions;
 };
 
+// Lo que settings, stores y products leen de las compras: se pide recién al contestar, cuando
+// `purchases` ya está armado.
+const factsOf = (purchases: () => Purchases) => ({
+  summaries: (ids: string[]) => purchases().summaries(ids),
+  stores: {
+    storeStats: (ids: string[] | null) => purchases().storeStats(ids),
+    branchStats: (id: string) => purchases().branchStats(id),
+  },
+  products: {
+    productStats: (ids: string[]) => purchases().productStats(ids),
+    itemsOfProduct: (id: string) => purchases().itemsOfProduct(id),
+  },
+});
+
 // Los módulos y las fachadas que las pruebas usan directo.
 export function wireModules(options: ModulesOptions) {
   const events = createEvents<PurchaseEvents>();
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
-  // Las compras se piden recién al contestar, cuando `purchases` ya está armado.
-  const settings = settingsModule(reading.reading, {
-    summaries: (ids) => purchases.purchases.summaries(ids),
-  });
-  const stores = storesModule();
+  const facts = factsOf(() => purchases.purchases);
+  const settings = settingsModule(reading.reading, { summaries: facts.summaries });
+  const stores = storesModule({ facts: facts.stores });
   const productEvents = createEvents<ProductEvents>();
-  // Lo que products lee de las compras, pedido recién al contestar.
   const products = productsModule({
     stores: stores.stores,
     events: productEvents,
-    facts: {
-      productStats: (ids) => purchases.purchases.productStats(ids),
-      itemsOfProduct: (id) => purchases.purchases.itemsOfProduct(id),
-    },
+    facts: facts.products,
   });
   const purchases = purchasesModule({
     events,

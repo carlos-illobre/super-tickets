@@ -42,6 +42,8 @@ const screens = {
   product: lazy('product', () => import('./products/Product.tsx').then((loaded) => loaded.Product)),
   merge: lazy('merge', () => import('./products/Merge.tsx').then((loaded) => loaded.Merge)),
   more: () => <More />,
+  stores: lazy('stores', () => import('./stores/Stores.tsx').then((loaded) => loaded.Stores)),
+  store: lazy('store', () => import('./stores/Store.tsx').then((loaded) => loaded.Store)),
   settings: lazy('settings', () =>
     import('./settings/Settings.tsx').then((loaded) => loaded.Settings),
   ),

@@ -1,0 +1,41 @@
+// El conductor de Comercios y de un comercio para las pruebas (ADR-005): lo que se ve y se toca, como
+// lo ve la persona.
+import { screen, within } from '@testing-library/preact';
+import { userEvent } from '@testing-library/user-event';
+
+const text = (root: Element | null | undefined, selector: string) =>
+  root?.querySelector(selector)?.textContent ?? null;
+const storesMain = () => screen.getByRole('main', { name: 'Comercios' });
+const storeMain = () => screen.getAllByRole('main')[0] as HTMLElement;
+
+export const storesKit = {
+  // Cada comercio: su marca, su nombre y cuántas compras y la última.
+  rows: () =>
+    [...storesMain().querySelectorAll('.list .row')].map((row) => [
+      text(row, '.store-mark'),
+      text(row, '.main b'),
+      text(row, '.main small'),
+    ]),
+  message: () => text(storesMain(), '.empty p, .purchase-empty p'),
+  open: (name: string) =>
+    userEvent.click(within(storesMain()).getByRole('button', { name: new RegExp(name) })),
+  retry: () => userEvent.click(within(storesMain()).getByRole('button', { name: 'Reintentar' })),
+  back: () => userEvent.click(screen.getByRole('button', { name: 'Volver' })),
+};
+
+export const storeKit = {
+  title: () => text(storeMain(), 'h1'),
+  // La marca, el nombre y el CUIT.
+  mark: () => text(storeMain(), '.named .store-mark'),
+  name: () => text(storeMain(), '.named .name > span'),
+  taxId: () => text(storeMain(), '.facts .v.num'),
+  chains: () => text(storeMain(), '.chains'),
+  branches: () =>
+    [...storeMain().querySelectorAll('.branches .row')].map((row) => [
+      text(row, '.main b'),
+      text(row, '.main small'),
+    ]),
+  notes: () => [...storeMain().querySelectorAll('.note')].map((note) => note.textContent),
+  message: () => text(storeMain(), '.purchase-empty p'),
+  retry: () => userEvent.click(within(storeMain()).getByRole('button', { name: 'Reintentar' })),
+};

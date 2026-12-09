@@ -7,11 +7,13 @@ import {
   texts,
   useMerge,
 } from '../../../modules/products/model.ts';
+import { SubPage } from '../app/SubPage.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
 import { ProductRow } from './ProductRow.tsx';
-import { ProductScreen } from './ProductScreen.tsx';
 import { SearchArt } from './SearchArt.tsx';
 import { SearchBox } from './SearchBox.tsx';
+import './Products.css';
+import './Product.css';
 
 const Body = ({ view, model }: { view: MergeView; model: MergeModel }) => (
   <>
@@ -52,14 +54,15 @@ const Body = ({ view, model }: { view: MergeView; model: MergeModel }) => (
 export function Merge({ shell }: { shell: ShellModel }) {
   const model = useMerge();
   return (
-    <ProductScreen
+    <SubPage
       shell={shell}
       title={texts.merge}
-      loading={texts.mergeLoading}
+      class="products product"
+      texts={{ loading: texts.mergeLoading, failed: texts.productFailed, gone: texts.productGone }}
       state={model.state}
       retry={model.retry}
     >
       {() => <Body view={model.view as MergeView} model={model} />}
-    </ProductScreen>
+    </SubPage>
   );
 }

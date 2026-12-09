@@ -5,6 +5,7 @@
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../../testing/server.ts';
+import { noStoreFacts } from '../../testing/stores.ts';
 import { type StoreInput, storesModule } from './index.ts';
 import type { DB } from './tables.generated.ts';
 
@@ -16,7 +17,7 @@ const diarco: StoreInput = {
 };
 
 async function setup() {
-  const { module, stores } = storesModule();
+  const { module, stores } = storesModule(noStoreFacts);
   const server = await testServer([module]);
   const db = server.platform.db as Kysely<DB>;
   const resolve = (input: StoreInput) => stores.resolve(input, server.platform.db);
