@@ -52,7 +52,7 @@ describe('una lectura que falla', () => {
   it('receipt-reader-E24: sin saldo, «Reintentar» la vuelve a leer', async () => {
     const server = await openWith([receipt({ state: 'failed', failure: 'no-credit' })], {
       [`POST ${base}/receipts/r1/retry`]: [204, null],
-      [`GET ${base}/pending`]: [200, { receipts: [reading] }],
+      [`GET ${base}/pending`]: [200, { receipts: [reading], notices: [] }],
     });
     expect(card()).toEqual([
       'No se pudo leer: la cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar',
@@ -75,7 +75,7 @@ describe('«Sacar otra» (03 · R2.7)', () => {
     const server = await openWith([blurry], {
       [`PUT ${base}/receipts/r1/parts`]: [204, null],
       [`PUT ${base}/receipts/r1/parts/1`]: [204, null],
-      [`GET ${base}/pending`]: [200, { receipts: [reading] }],
+      [`GET ${base}/pending`]: [200, { receipts: [reading], notices: [] }],
     });
     await pendingKit.another();
     await cameraKit.waitForOpen();
@@ -93,7 +93,7 @@ describe('«Sacar otra» (03 · R2.7)', () => {
     const server = await openWith([blurry], {
       [`POST ${base}/receipts`]: [200, { id: 'r2' }],
       [`PUT ${base}/receipts/r2/parts/1`]: [204, null],
-      [`GET ${base}/pending`]: [200, { receipts: [blurry] }],
+      [`GET ${base}/pending`]: [200, { receipts: [blurry], notices: [] }],
     });
     await pendingKit.another();
     await cameraKit.waitForOpen();
@@ -113,7 +113,7 @@ describe('«Sacar otra» (03 · R2.7)', () => {
     const server = await openWith([blurry], {
       [`PUT ${base}/receipts/r1/parts`]: [409, { error: 'not-failed' }],
       [`DELETE ${base}/receipts/r1`]: [204, null],
-      [`GET ${base}/pending`]: [200, { receipts: [] }],
+      [`GET ${base}/pending`]: [200, { receipts: [], notices: [] }],
     });
     await pendingKit.another();
     await cameraKit.waitForOpen();

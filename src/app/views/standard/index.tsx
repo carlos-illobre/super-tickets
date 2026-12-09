@@ -5,6 +5,7 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import { type ShellModel, useShell } from '../../modules/app/model.ts';
+import { useReceiptChannel } from '../../modules/receipt-upload/model.ts';
 import { useOfferPasskey } from '../../modules/sign-in/model.ts';
 import './app/Frame.css';
 import { Home } from './app/Home.tsx';
@@ -26,9 +27,11 @@ const screens = {
   camera: () => <Camera />,
 };
 
-// La cámara ocupa toda la pantalla, sin el menú (03 · pantalla 1).
-const Frame = ({ shell }: { shell: ShellModel }) =>
-  shell.screen === 'camera' ? (
+// La cámara ocupa toda la pantalla, sin el menú (03 · pantalla 1). El canal de los tickets lo pide
+// el marco, así sus avisos llegan en cualquier pantalla.
+function Frame({ shell }: { shell: ShellModel }) {
+  useReceiptChannel();
+  return shell.screen === 'camera' ? (
     screens.camera()
   ) : (
     <div class="frame">
@@ -38,6 +41,7 @@ const Frame = ({ shell }: { shell: ShellModel }) =>
       <Toast shell={shell} />
     </div>
   );
+}
 
 export function StandardApp() {
   const shell = useShell();

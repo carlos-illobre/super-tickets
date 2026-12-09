@@ -1,14 +1,14 @@
 // Cargar un ticket desde la cámara, del lado del servidor (03 · R1, R2; diseño de receipt-upload).
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
-import { diarcoTranscript } from '../../testing/receipts.ts';
+import { unbalancedTranscript } from '../../testing/receipts.ts';
 import { photo, uploadServer } from '../../testing/upload.ts';
 import type { ReaderFailure, ReaderResult } from '../receipt-reader/index.ts';
 import type { DB } from './tables.generated.ts';
 
 const read: ReaderResult = {
   ok: true,
-  transcript: diarcoTranscript,
+  transcript: unbalancedTranscript,
   costMicroUsd: 2100,
   model: 'claude-haiku-5-5',
 };
@@ -52,12 +52,13 @@ describe('cargar un ticket', () => {
           stepsDone: ['store-and-date', 'lines-and-discounts', 'total-check'],
           failure: null,
           store: 'Diarco Barrio',
-          totalCents: 7708215,
+          totalCents: 7583215,
         },
       ]),
     );
     expect(await (await upload.json('GET', '/api/receipt-upload/pending')).json()).toEqual({
       receipts: await upload.pending(),
+      notices: [],
     });
     // Las fotos van normalizadas al almacén (ADR-011), no como llegaron.
     const stored = await parts(upload.server);
@@ -96,7 +97,7 @@ describe('cargar un ticket', () => {
       await first.promise;
       return read;
     });
-    upload.script.answer({ ...read, transcript: { ...diarcoTranscript, total: '10,00' } });
+    upload.script.answer({ ...read, transcript: { ...unbalancedTranscript, total: '10,00' } });
     const a = await upload.reserve(1);
     await upload.sendPart(a, 1, await photo(1));
     const b = await upload.reserve(1);

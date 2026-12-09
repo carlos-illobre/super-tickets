@@ -82,3 +82,13 @@ export const diarcoTranscript: Transcript = {
   total: '77.082,15',
   unitCount: '9',
 };
+
+// El mismo ticket con el total mal leído: no cierra por $ 1.250 y queda para revisar (03 · R2.4).
+export const unbalancedTranscript: Transcript = { ...diarcoTranscript, total: '75.832,15' };
+
+// El texto del QR fiscal del ticket de Diarco, con lo que la prueba cambie.
+export function diarcoQrText(changes: Record<string, unknown> = {}): string {
+  const data = { ver: 1, fecha: '2026-12-06', cuit: 30607371799, ptoVta: 2809, tipoCmp: 6 };
+  const p = Buffer.from(JSON.stringify({ ...data, nroCmp: 202637, importe: 77082.15, ...changes }));
+  return `https://www.afip.gob.ar/fe/qr/?p=${p.toString('base64')}`;
+}

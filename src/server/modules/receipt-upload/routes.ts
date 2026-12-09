@@ -3,7 +3,12 @@
 
 import { sniff } from '@carlos-illobre/images';
 import { fail, newId, readBody } from '@carlos-illobre/server-kit';
-import { maxPartBytes, reserveBody } from '@supermercado/shared/contracts/receipt-upload';
+import {
+  maxPartBytes,
+  type PendingResponse,
+  reserveBody,
+  seenBody,
+} from '@supermercado/shared/contracts/receipt-upload';
 import { parseFiscalQr } from '@supermercado/shared/fiscal-qr';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
@@ -19,11 +24,13 @@ import {
   savePart,
   setState,
 } from './data.ts';
+import { markSeen } from './notices.ts';
 import { fitsInTicket, retryableRead } from './rules.ts';
 import { uploadSettings } from './settings.ts';
 
 const path = '/api/receipt-upload/receipts';
 const reserve = readBody(reserveBody);
+const seen = readBody(seenBody);
 const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
 const positionOf = (c: Context, count: number) =>
   z.coerce
@@ -152,11 +159,16 @@ function addDiscard({ http, sessions }: Platform, ctx: UploadContext) {
   });
 }
 
-// Los tickets en curso (03 · pantalla 2): Inicio los trae con /api/home; esto, al cambiar alguno.
-function addPending({ http, sessions }: Platform, ctx: UploadContext) {
+// Los tickets en curso y los avisos sin ver (03 · pantalla 2, R2.6): Inicio los trae con /api/home;
+// esto, al cambiar alguno. Los avisos que la aplicación ya mostró no vuelven.
+function addPending({ http, sessions, clock }: Platform, ctx: UploadContext) {
   http.get('/api/receipt-upload/pending', sessions.required, async (c) =>
-    c.json({ receipts: await ctx.pending() }),
+    c.json((await ctx.pending()) satisfies PendingResponse),
   );
+  http.post('/api/receipt-upload/notices/seen', sessions.required, seen.step, async (c) => {
+    await markSeen(ctx.db, seen.of(c).ids, clock.now());
+    return c.body(null, 204);
+  });
 }
 
 export function addRoutes(platform: Platform, ctx: UploadContext) {

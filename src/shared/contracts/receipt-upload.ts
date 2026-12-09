@@ -57,15 +57,42 @@ export const pendingReceipt = z.object({
 });
 export type PendingReceipt = z.infer<typeof pendingReceipt>;
 
-// GET /pending: los tickets en curso, el más nuevo arriba (R2.2).
-export const pendingResponse = z.object({ receipts: z.array(pendingReceipt) });
+// Un aviso sin ver (R2.3, R2.6): por ahora, el de un ticket que se guardó solo, con lo que dice
+// «Guardada: Diarco Barrio · 06/12 · $ 77.082,15 · 5 productos · Las cuentas cierran».
+export const notice = z.object({
+  id: z.string(),
+  kind: z.literal('saved'),
+  purchaseId: z.string(),
+  summary: z.object({
+    storeName: z.string(),
+    // `YYYY-MM-DD`
+    date: z.string(),
+    totalCents: z.number(),
+    productCount: z.number(),
+    notBalancedByCents: z.nullable(z.number()),
+  }),
+});
+export type Notice = z.infer<typeof notice>;
+
+// GET /pending: los tickets en curso, el más nuevo arriba (R2.2), y los avisos sin ver, el más viejo
+// primero.
+export const pendingResponse = z.object({
+  receipts: z.array(pendingReceipt),
+  notices: z.array(notice),
+});
+
+export type PendingResponse = z.infer<typeof pendingResponse>;
+
+// POST /notices/seen: los avisos que ya se mostraron.
+export const seenBody = z.object({ ids: z.array(z.uuid()).check(z.maxLength(100)) });
 
 // El tema `receipt-upload` del canal en tiempo real (ADR-017): cada ticket que cambia, como lo ve
-// Inicio, o el que ya no está en curso.
+// Inicio, el que ya no está en curso, o el aviso de uno que se guardó.
 export const receiptUploadTopic = 'receipt-upload';
 export const receiptChanged = z.union([
   z.object({ receipt: pendingReceipt }),
   z.object({ removed: z.string() }),
+  z.object({ notice }),
 ]);
 export type ReceiptChanged = z.infer<typeof receiptChanged>;
 

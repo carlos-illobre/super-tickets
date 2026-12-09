@@ -1,15 +1,14 @@
 // El modelo de los tickets en curso (03 · pantalla 2): las tarjetas de Inicio y sus opciones, al día
-// con el canal en tiempo real mientras alguno se manda o se lee (R2.9; ADR-017).
+// con el canal en tiempo real que pide el marco (useReceiptChannel.ts) mientras alguno se manda o se
+// lee (R2.9; ADR-017).
 // «Descartar» pide confirmación (R2.8; 00 · R3.6); sin conexión, las opciones están apagadas.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import { receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
-import { realtime } from '../../platform/realtime.ts';
 import { paths, router } from '../../platform/router.ts';
 import { uploadApi } from './api.ts';
 import { drop, outbox, replaceNext, retrySending } from './outbox.ts';
-import { applyChange, awaiting, pending, refreshPending } from './pending.ts';
+import { pending, refreshPending } from './pending.ts';
 import { type Card, cardsOf } from './rules.ts';
 
 export type PendingModel = {
@@ -44,12 +43,6 @@ export function usePendingReceipts(): PendingModel {
   const sending = useStore(outbox);
   const online = useStore(api.online);
   const [asking, setAsking] = useState<string | null>(null);
-  // Mientras algo se manda o se lee, el canal en tiempo real trae cada cambio (ADR-017).
-  const waiting = awaiting(receipts, sending.length);
-  useEffect(
-    () => (waiting ? realtime.want(receiptUploadTopic, applyChange) : undefined),
-    [waiting],
-  );
   const local = sending.map(({ key, id, photos, status, at, replaces }) => ({
     key,
     id,

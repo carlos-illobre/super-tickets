@@ -5,7 +5,7 @@ export const platformSettings = {
   // las fotos) lo dicen en su diseño.
   bodyLimitBytes: 64 * 1024,
   // La versión de los contratos más vieja que el servidor todavía entiende.
-  minContractVersion: 1,
+  minContractVersion: 2,
   // 300 pedidos por minuto: de sobra para una persona y corto para un pase robado o un bucle.
   requests: { max: 300, windowMs: 60_000 },
   // Al apagarse espera las lecturas en curso hasta 2 minutos y 25 segundos: el compose le da 2 y

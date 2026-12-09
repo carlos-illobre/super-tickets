@@ -1,4 +1,9 @@
 // Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
+import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import { formatListDate, formatMoney } from '@supermercado/shared/format';
+
+const products = (count: number) => `${count} ${count === 1 ? 'producto' : 'productos'}`;
+
 export const texts = {
   appName: 'Supermercado',
   upload: 'Cargar ticket',
@@ -56,4 +61,17 @@ export const texts = {
   discardQuestion: '¿Descartar este ticket?',
   discardDetail: 'Se borra la foto y no se guarda nada.',
   discardCancel: 'Cancelar',
+  // El aviso de lo que se guardó solo (R2.3, R2.6).
+  saved: (summary: Notice['summary'], today: string) =>
+    [
+      `Guardada: ${summary.storeName}`,
+      formatListDate(summary.date, today),
+      formatMoney(summary.totalCents),
+      products(summary.productCount),
+      summary.notBalancedByCents === null
+        ? 'Las cuentas cierran'
+        : `No cierra por ${formatMoney(summary.notBalancedByCents)}`,
+    ].join(' · '),
+  savedMany: (count: number) => `Se guardaron ${count} tickets`,
+  see: 'Ver',
 };

@@ -64,7 +64,7 @@ describe('los tickets en curso', () => {
     const failed = receipt({ id: 'r1', state: 'failed', failure: 'blurry' });
     const server = await openWith([failed], {
       [`DELETE ${base}/receipts/r1`]: [204, null],
-      [`GET ${base}/pending`]: [200, { receipts: [] }],
+      [`GET ${base}/pending`]: [200, { receipts: [], notices: [] }],
     });
     await pendingKit.discard();
     expect(pendingKit.confirming()).toBe(true);

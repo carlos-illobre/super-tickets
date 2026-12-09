@@ -18,6 +18,8 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
+export type ReceiptUploadNoticeKind = "saved";
+
 export type ReceiptUploadPartKind = "image" | "pdf";
 
 export type ReceiptUploadSource = "camera" | "mail";
@@ -25,6 +27,15 @@ export type ReceiptUploadSource = "camera" | "mail";
 export type ReceiptUploadState = "duplicate" | "failed" | "reading" | "send-failed" | "sending" | "to-review";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface ReceiptUploadNotices {
+  created_at: Timestamp;
+  id: string;
+  kind: ReceiptUploadNoticeKind;
+  purchase_id: string;
+  seen_at: Timestamp | null;
+  summary: Json;
+}
 
 export interface ReceiptUploadPendingReceipts {
   created_at: Timestamp;
@@ -52,6 +63,7 @@ export interface ReceiptUploadReceiptParts {
 }
 
 export interface DB {
+  "receipt_upload.notices": ReceiptUploadNotices;
   "receipt_upload.pending_receipts": ReceiptUploadPendingReceipts;
   "receipt_upload.receipt_parts": ReceiptUploadReceiptParts;
 }

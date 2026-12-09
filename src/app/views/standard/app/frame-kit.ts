@@ -19,6 +19,11 @@ export const frameKit = {
   screen: () => screen.getByRole('main').getAttribute('aria-label'),
   offline: () => screen.queryByText(/^Sin conexión/)?.textContent ?? null,
   notice: () => document.querySelector('.toast span')?.textContent ?? null,
+  // Cuánto dura el aviso, por la barra que se achica: 5000 u 8000.
+  noticeMs: () => Number(document.querySelector('.toast-bar')?.className.match(/toast-(\d+)/)?.[1]),
+  // El botón del aviso que no es «Deshacer»: «Ver».
+  noticeAction: () => document.querySelector('.toast button')?.textContent ?? null,
+  act: async (name: string) => userEvent.click(await screen.findByRole('button', { name })),
   undo: () => userEvent.click(screen.getByRole('button', { name: 'Deshacer' })),
   openSettings: () => userEvent.click(screen.getByRole('button', { name: /^Configuración/ })),
   signOut: () => userEvent.click(screen.getByRole('button', { name: 'Salir' })),

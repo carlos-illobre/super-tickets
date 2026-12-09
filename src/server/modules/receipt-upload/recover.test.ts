@@ -53,7 +53,12 @@ describe('al arrancar', () => {
       partial: null,
       readingId: '0190a0b0-0000-7000-8000-00000000000a',
     }));
-    const ctx = createUploadContext(server.platform, { read, setEnding: vi.fn() });
+    // Sin lecturas que cierren, no se guarda nada: no hacen falta compras ni ajustes.
+    const ctx = createUploadContext(
+      server.platform,
+      { read, setEnding: vi.fn() },
+      { purchases: {} as never, settings: {} as never },
+    );
     await ctx.recover();
     await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
     await vi.waitFor(async () => {

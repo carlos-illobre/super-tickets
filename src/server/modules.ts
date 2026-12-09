@@ -32,7 +32,10 @@ export function wireModules(options: ModulesOptions) {
     products: products.products,
     settings: settings.settings,
   });
-  const upload = receiptUploadModule(reading.reading);
+  const upload = receiptUploadModule(reading.reading, {
+    purchases: purchases.purchases,
+    settings: settings.settings,
+  });
   const modules: ServerModule[] = [
     signInModule(options.signIn),
     settings.module,
@@ -41,7 +44,7 @@ export function wireModules(options: ModulesOptions) {
     products.module,
     purchases.module,
     upload.module,
-    appModule(upload.upload),
+    appModule(upload.upload, purchases.purchases),
   ];
   return { modules, purchases: purchases.purchases };
 }

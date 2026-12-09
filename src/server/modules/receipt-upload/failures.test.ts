@@ -2,14 +2,14 @@
 // no terminó y «Sacar otra» en un ticket de la cámara cuyas fotos no se pudieron leer.
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
-import { diarcoTranscript } from '../../testing/receipts.ts';
+import { unbalancedTranscript } from '../../testing/receipts.ts';
 import { photo, type UploadServer, uploadServer } from '../../testing/upload.ts';
 import type { ReaderFailure, ReaderResult } from '../receipt-reader/index.ts';
 import type { DB } from './tables.generated.ts';
 
 const read: ReaderResult = {
   ok: true,
-  transcript: diarcoTranscript,
+  transcript: unbalancedTranscript,
   costMicroUsd: 2100,
   model: 'claude-haiku-5-5',
 };

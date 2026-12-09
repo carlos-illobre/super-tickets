@@ -1,7 +1,7 @@
 // El avance de la lectura por el canal en tiempo real (03 · R2.9, E43; ADR-017): cada ticket que
 // cambia llega con su estado y sus pasos; el que se descarta, como quitado. Sin sesión no se abre.
 import { describe, expect, it, vi } from 'vitest';
-import { diarcoTranscript } from '../../testing/receipts.ts';
+import { diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';
 import { photo, uploadServer } from '../../testing/upload.ts';
 
 // Lee los eventos del canal a medida que llegan.
@@ -31,7 +31,11 @@ async function listen(upload: Awaited<ReturnType<typeof uploadServer>>) {
 const states = (events: { type: string; data: unknown }[]) =>
   events.flatMap(({ type, data }) => {
     if (type !== 'receipt-upload') return [];
-    const changed = data as { receipt?: { state: string; stepsDone: string[] }; removed?: string };
+    const changed = data as {
+      receipt?: { state: string; stepsDone: string[] };
+      notice?: { summary: { storeName: string } };
+    };
+    if (changed.notice) return [`notice ${changed.notice.summary.storeName}`];
     return changed.receipt
       ? [`${changed.receipt.state} ${changed.receipt.stepsDone.join(',')}`.trim()]
       : ['removed'];
@@ -44,7 +48,7 @@ describe('el canal en tiempo real', () => {
     upload.script.next(async (_input, { onStep }) => {
       onStep('store-and-date');
       onStep('lines-and-discounts');
-      return { ok: true, transcript: diarcoTranscript, costMicroUsd: 1, model: 'm' };
+      return { ok: true, transcript: unbalancedTranscript, costMicroUsd: 1, model: 'm' };
     });
     const id = await upload.reserve(1);
     await upload.sendPart(id, 1, await photo());
@@ -61,6 +65,19 @@ describe('el canal en tiempo real', () => {
     expect(channel.events[0]?.type).toBe('hello');
     await upload.discard(id);
     await vi.waitFor(() => expect(states(channel.events).at(-1)).toBe('removed'));
+    await channel.stop();
+    await upload.server.close();
+  });
+
+  it('receipt-upload-E09: el ticket que se guarda solo llega como aviso y sale de los tickets en curso', async () => {
+    const upload = await uploadServer();
+    const channel = await listen(upload);
+    upload.script.answer({ ok: true, transcript: diarcoTranscript, costMicroUsd: 1, model: 'm' });
+    const id = await upload.reserve(1);
+    await upload.sendPart(id, 1, await photo());
+    await vi.waitFor(() =>
+      expect(states(channel.events).slice(-2)).toEqual(['notice Diarco Barrio', 'removed']),
+    );
     await channel.stop();
     await upload.server.close();
   });

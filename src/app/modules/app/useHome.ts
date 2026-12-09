@@ -32,7 +32,7 @@ export function useHome(): HomeModel {
     const result = await fetchHome();
     if (!result.ok) return setFailed(true);
     setHome(result.data);
-    showPending(result.data.pending.receipts);
+    showPending(result.data.pending.receipts, result.data.pending.notices);
   }
 
   useEffect(() => {

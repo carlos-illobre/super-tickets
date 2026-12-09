@@ -14,9 +14,11 @@ import {
   setState,
   ticketsIn,
 } from './data.ts';
+import { unseenNotices } from './notices.ts';
 import { createReadQueue, type ReadQueue } from './queue.ts';
 import { createReadJob } from './read.ts';
 import { onRestart, toPendingReceipt } from './rules.ts';
+import { createAutoSave, type SaveDeps } from './save.ts';
 import { uploadSettings } from './settings.ts';
 
 // Avisa por el canal en tiempo real cómo quedó un ticket que cambió (ADR-017).
@@ -28,14 +30,22 @@ const notifier = (platform: Platform, db: Db) => async (id: string) => {
   );
 };
 
-export function createUploadContext(platform: Platform, reading: ReceiptReading) {
+export function createUploadContext(platform: Platform, reading: ReceiptReading, deps: SaveDeps) {
   const db = platform.db as Db;
   const { clock, files } = platform;
   const changed = notifier(platform, db);
+  // Borra del almacén las fotos que ya no son de ninguna parte.
+  async function removeFiles(hashes: readonly string[]) {
+    const used = await hashesInUse(db, hashes);
+    for (const hash of new Set(hashes)) if (!used.has(hash)) await files.remove(hash);
+  }
   const queue = createReadQueue(
     platform.tasks,
     uploadSettings.parallelReads,
-    createReadJob(platform, reading, changed),
+    createReadJob(platform, reading, {
+      changed,
+      save: createAutoSave(platform, deps, removeFiles),
+    }),
   );
   const expire = () => expireOld(db, clock.now());
 
@@ -44,16 +54,14 @@ export function createUploadContext(platform: Platform, reading: ReceiptReading)
     reading,
     changed,
     expireSending: expire,
-    // Borra del almacén las fotos que ya no son de ninguna parte.
-    async removeFiles(hashes: readonly string[]) {
-      const used = await hashesInUse(db, hashes);
-      for (const hash of new Set(hashes)) if (!used.has(hash)) await files.remove(hash);
-    },
+    removeFiles,
     ...readings(db, queue, changed),
-    // Los tickets en curso, el más nuevo arriba; los que se quedaron mandándose ya no se mandan.
+    // Los tickets en curso, el más nuevo arriba (los que se quedaron mandándose ya no se mandan), y
+    // los avisos sin ver.
     async pending() {
       await expire();
-      return (await allTickets(db)).map(toPendingReceipt);
+      const [tickets, notices] = await Promise.all([allTickets(db), unseenNotices(db)]);
+      return { receipts: tickets.map(toPendingReceipt), notices };
     },
     // Al arrancar (00 · R1.5): lo que quedó leyéndose se vuelve a leer, lo que quedó mandándose ya no
     // se manda y las fotos que no son de ningún ticket se borran.

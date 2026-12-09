@@ -10,7 +10,7 @@ los repetidos y la copia chica. Decisiones: ADR-011 (fotos, QR y copias), ADR-01
 |---|---|
 | `pending_receipts` | `id`, `source` (`camera` \| `mail`), `part_count` (las partes reservadas), `last_part_at` (cuándo llegó la última parte, o la reserva: cuenta para pasar a `send-failed`), `state` (`sending` \| `reading` \| `to-review` \| `duplicate` \| `failed` \| `send-failed`), `steps_done` (lista), `failure` (nulo o el motivo), `qr` (`jsonb`, nulo), `draft` (`jsonb`: la compra leída con lo que Carlos ya corrigió, R4.5), `duplicate_of` (nulo: la compra guardada), `replaces` (nulo: la compra que se reemplaza al guardar, R5.4), `reading_id`, `read_attempts` (cuántas veces se mandó a leer), `mail_text` (nulo), `created_at`, `version` |
 | `receipt_parts` | `pending_receipt_id`, `position`, `kind` (`image` \| `pdf`), `file_hash` (en el almacén de archivos), `byte_count` (cuánto ocupa normalizada: el tope de 20 MB por ticket), `page_count` |
-| `notices` | `id`, `kind` (`saved` \| `to-review` \| `failed` \| `duplicate`), `purchase_id`, `summary` (`jsonb`), `created_at`, `seen_at` |
+| `notices` | `id`, `kind` (`saved`; `to-review`, `failed` y `duplicate` se suman con los tickets por mail, que son los que llegan con la aplicación cerrada), `purchase_id`, `summary` (`jsonb`: la cadena, la fecha, el total, cuántos productos y si cierra), `created_at`, `seen_at` |
 | `mail_seen` | `message_id`, `received_at`: los mails ya tomados, 90 días (ADR-013) |
 
 Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
@@ -37,10 +37,12 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 ## Eventos
 
 No publica eventos de módulo. Por el canal en tiempo real, en el tema `receipt-upload`, manda cada
-ticket que cambia como lo ve Inicio (`{ receipt }`, con su estado y sus pasos) o el que ya no está en
-curso (`{ removed }`) (contrato `receiptChanged`); el aviso nuevo y «cambiaron las compras» se suman
-con el guardado (E4). Hoy el canal lo pide Inicio mientras algún ticket se manda o se lee. Llama a `purchases.save(…)` dentro de su
-transacción.
+ticket que cambia como lo ve Inicio (`{ receipt }`, con su estado y sus pasos), el que ya no está en
+curso (`{ removed }`) y el aviso de uno que se guardó solo (`{ notice }`) (contrato `receiptChanged`);
+«cambiaron las compras» se suma con las pantallas que las muestran. El canal lo pide el marco
+(`useReceiptChannel`) mientras algún ticket se manda o se lee, así el aviso llega en cualquier
+pantalla (R2.3, E09). Llama a `purchases.save(…)`, que abre la transacción, y escribe en ella el
+aviso y el fin del ticket en curso.
 
 ## El camino de un ticket (`rules.ts`)
 
@@ -102,8 +104,10 @@ transacción.
   `discard()`, `goTo(flag)`. Sin conexión, se mira pero `save` está apagado (R4.7).
 - **4 · Repetido (`useDuplicate`):** la compra guardada y el ticket nuevo lado a lado (comercio,
   sucursal, fecha, número, total); `replace()`, `discardNew()`, `openPrevious()`.
-- **El aviso de guardado** (R2.3, R2.6): lo arma el marco con los avisos sin ver; «Ver» abre la
-  compra.
+- **El aviso de guardado** (R2.3, R2.6; `notices.ts`): los avisos sin ver llegan con Inicio, con
+  los tickets en curso o por el canal; cada uno se muestra una sola vez, 8 segundos, y después se
+  marca visto (`POST /notices/seen`). Uno solo dice qué se guardó, con «Ver», que abre la compra;
+  varios juntos, «Se guardaron N tickets».
 
 ## Cuentas
 

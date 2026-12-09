@@ -25,4 +25,6 @@ export const uploadApi = {
     }),
   retry: (id: string) => api.call(`${base}/receipts/${id}/retry`, noContent, { method: 'POST' }),
   discard: (id: string) => api.call(`${base}/receipts/${id}`, noContent, { method: 'DELETE' }),
+  seen: (ids: string[]) =>
+    api.call(`${base}/notices/seen`, noContent, { method: 'POST', body: { ids } }),
 };

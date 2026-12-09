@@ -7,6 +7,7 @@ export const paths = {
   settings: '/settings',
   readingCosts: '/settings/reading-costs',
   camera: '/camera',
+  purchase: (id: string) => `/purchases/${id}`,
 } as const;
 
 export const router = createRouter();
