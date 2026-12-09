@@ -205,7 +205,12 @@ export const duplicateResponse = z.object({
   read: z.boolean(),
   // Nulo si la compra guardada ya no está.
   previous: z.nullable(
-    z.extend(duplicateSide, { purchaseId: z.string(), productCount: z.number() }),
+    z.extend(duplicateSide, {
+      purchaseId: z.string(),
+      date: z.string(),
+      totalCents: z.number(),
+      productCount: z.number(),
+    }),
   ),
   next: duplicateSide,
 });

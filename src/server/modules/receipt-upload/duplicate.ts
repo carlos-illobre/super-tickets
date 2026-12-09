@@ -6,8 +6,7 @@ import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
 import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
 import type { DuplicateResponse, ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
 import type { FiscalQr } from '@supermercado/shared/fiscal-qr';
-import { checkPurchase } from '@supermercado/shared/receipt';
-import { formatTaxId } from '@supermercado/shared/tax-id';
+import { branchText, checkPurchase, storeText } from '@supermercado/shared/receipt';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
@@ -48,9 +47,8 @@ const previousOf = (detail: PurchaseDetail) => ({
 });
 
 const nextOf = (read: ReadPurchase) => ({
-  store: read.store.tradeName ?? (read.store.taxId === null ? null : formatTaxId(read.store.taxId)),
-  branch:
-    [read.branch.number, read.branch.address].filter((part) => part !== null).join(' · ') || null,
+  store: storeText(read.store),
+  branch: branchText(read.branch),
   date: read.date,
   time: read.time,
   receiptNumber: read.receiptNumber,
@@ -89,10 +87,8 @@ function addReplace(platform: Platform, ctx: UploadContext) {
   platform.http.post(`${path}/:id/replace`, platform.sessions.required, async (c) => {
     const ticket = await duplicateTicket(c, ctx);
     if (ticket instanceof Response) return ticket;
-    if (ticket.draft === null) {
-      await ctx.replaceAndRead(ticket.id);
-      return c.body(null, 204);
-    }
+    // Uno sin leer se lee ahora.
+    if (await ctx.replaceAndRead(ticket.id)) return c.body(null, 204);
     const read = ticket.draft as ReviewDraft;
     const replaces = ticket.duplicate_of as string;
     await setReplaces(ctx.db, ticket.id, replaces);

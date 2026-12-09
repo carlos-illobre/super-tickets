@@ -22,7 +22,7 @@ export type PendingModel = {
   // «Completar a mano» (02 · R5.1): la revisión con lo leído.
   complete(key: string): void;
   askDiscard(key: string): void;
-  // Abrir uno para revisar (pantalla 3).
+  // Abrir uno para revisar (pantalla 3) o repetido (pantalla 4).
   open(key: string): void;
   // Si se está pidiendo la confirmación de «Descartar».
   confirming: boolean;
@@ -75,7 +75,12 @@ export function usePendingReceipts(): PendingModel {
     },
     complete: (key) => void complete(key),
     askDiscard: setAsking,
-    open: (key) => router.navigate(paths.review(key)),
+    open: (key) =>
+      router.navigate(
+        receipts.some((receipt) => receipt.id === key && receipt.state === 'duplicate')
+          ? paths.duplicate(key)
+          : paths.review(key),
+      ),
     confirming: asking !== null,
     // Solo se puede confirmar con la pregunta a la vista.
     confirmDiscard: () => {

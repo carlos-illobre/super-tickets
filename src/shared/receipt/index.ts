@@ -9,6 +9,7 @@ import { lineMatches, unitsMatch } from './lines.ts';
 import { mergeLines, type ReceiptItem } from './merge.ts';
 
 export { type Discount, splitFooterDiscounts } from './footer.ts';
+export { branchText, storeText } from './labels.ts';
 export { lineMatches, unitsMatch } from './lines.ts';
 export { mergeLines, type ReceiptItem } from './merge.ts';
 export { paidAmounts, savingsOf } from './paid.ts';

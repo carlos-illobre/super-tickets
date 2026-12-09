@@ -2,6 +2,7 @@
 // contratos.
 import {
   draftResponse,
+  duplicateResponse,
   noContent,
   pendingResponse,
   type ReviewDraft,
@@ -43,6 +44,10 @@ export const uploadApi = {
     api.call(`${base}/receipts/${id}/save`, saveResponse, { method: 'POST', body: { version } }),
   // Los comercios para elegir el de un ticket sin CUIT (05 · R1.4).
   storeChoices: () => api.call('/api/stores/choices', storeChoicesResponse),
+  // Un repetido (pantalla 4).
+  duplicate: (id: string) => api.call(`${base}/receipts/${id}/duplicate`, duplicateResponse),
+  replace: (id: string) =>
+    api.call(`${base}/receipts/${id}/replace`, noContent, { method: 'POST' }),
   seen: (ids: string[]) =>
     api.call(`${base}/notices/seen`, noContent, { method: 'POST', body: { ids } }),
 };

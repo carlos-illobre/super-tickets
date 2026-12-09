@@ -12,6 +12,7 @@ import {
 } from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { ImageViewer } from '../ui/ImageViewer.tsx';
+import { NotReady } from '../ui/NotReady.tsx';
 import { ConfirmSheet } from '../ui/Sheet.tsx';
 import { Discounts, Facts, Lines, Totals } from './ReviewParts.tsx';
 import { ReviewSheet } from './ReviewSheet.tsx';
@@ -99,19 +100,8 @@ const Foot = ({ finish, canEdit }: { finish: FinishModel; canEdit: boolean }) =>
 );
 
 function Content({ model }: { model: ReviewModel }) {
-  if (model.state === 'loading')
-    return <div class="list purchase-skeleton" role="status" aria-label={texts.loading} />;
   if (model.state === 'ready') return <Body view={model.view as ReviewView} model={model} />;
-  return (
-    <div class="purchase-empty">
-      <p>{model.state === 'missing' ? texts.missing : texts.failed}</p>
-      {model.state === 'failed' && (
-        <button type="button" class="btn" onClick={model.retry}>
-          {texts.retry}
-        </button>
-      )}
-    </div>
-  );
+  return <NotReady state={model.state} texts={texts} retry={model.retry} />;
 }
 
 export function Review({ shell }: { shell: ShellModel }) {

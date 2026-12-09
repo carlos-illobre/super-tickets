@@ -1,6 +1,9 @@
 // La fachada del módulo receipt-upload para la vista (ADR-005): la cámara, los tickets en curso, el
 // canal que pide el marco, la revisión y sus textos.
 
+export { duplicateTexts } from './duplicate/texts.ts';
+export { type DuplicateModel, useDuplicate } from './duplicate/useDuplicate.ts';
+export type { DuplicateRow, DuplicateView } from './duplicate/view.ts';
 export type { SheetInput } from './review/sheet.ts';
 export { reviewTexts } from './review/texts.ts';
 export type { FinishModel } from './review/useFinish.ts';

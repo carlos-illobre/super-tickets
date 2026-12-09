@@ -1,0 +1,31 @@
+// Los textos de un ticket repetido (03 · pantalla 4; maqueta 3), en castellano.
+export const duplicateTexts = {
+  screen: 'Ticket repetido',
+  loading: 'Cargando el ticket',
+  missing: 'Este ticket ya no está en curso',
+  failed: 'No se pudo traer el ticket. Revisá la conexión.',
+  retry: 'Reintentar',
+  headline: 'Ya cargaste este ticket',
+  previousGone: 'La compra guardada ya no está',
+  previous: 'Compra guardada',
+  next: 'Ticket nuevo',
+  store: 'Comercio',
+  branch: 'Sucursal',
+  date: 'Fecha',
+  receiptNumber: 'Comprobante',
+  total: 'Total',
+  withoutBranch: 'sin sucursal',
+  withoutNumber: 'sin número',
+  unread: 'todavía sin leer',
+  none: '—',
+  seePrevious: (count: number) =>
+    `Ver la anterior · ${count} ${count === 1 ? 'producto' : 'productos'}`,
+  byQr: 'Se reconoció por el QR, antes de leerlo: esta lectura no se paga.',
+  howItWorks:
+    'Si reemplazás, la compra anterior se borra con sus correcciones y su copia recién cuando la nueva queda guardada. Si descartás el nuevo, se borra su foto y no se guarda nada.',
+  replace: 'Reemplazar',
+  discardNew: 'Descartar el nuevo',
+  offline: 'Sin conexión se puede mirar, pero no elegir.',
+  replaceFailed: 'No se pudo reemplazar. Revisá la conexión.',
+  discardFailed: 'No se pudo descartar. Revisá la conexión.',
+};

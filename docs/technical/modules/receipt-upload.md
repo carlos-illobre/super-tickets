@@ -30,7 +30,8 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | `PUT /receipts/:id/draft` | `{ draft, version }`, hasta 256 KB (`largeJson` de server-kit) | `{ version }`: guarda lo corregido sin guardar la compra (R4.3, R4.5) y avisa por el canal cómo quedó su tarjeta. `409 stale` si otro celular lo cambió desde esa versión, `413 too-large` |
 | `POST /receipts/:id/save` | `{ version }` | `{ purchaseId, notice }`: guarda la compra aunque no cierre (R4.4), en la misma transacción que deja el aviso y borra el ticket; después borra las fotos y avisa por el canal. `422 missing` con `missing` (`store`, `date`, `totalCents`, `amounts`: qué falta, R4.4), `409 stale` si lo que se ve no es la última versión, `409 duplicate` (R5.7) |
 | `POST /receipts/:id/manual` | — | `204`, «Completar a mano»: pasa a `to-review` con lo leído, que ya trae lo que falta vacío y marcado «sin leer» (02 · R5.1; E23). Conserva `failure`, que es lo que lo distingue: su motivo es «lectura incompleta» (R4.1). `409 nothing-read` si de la foto no se leyó nada, `409 not-failed` si no está fallido |
-| `POST /receipts/:id/replace` | — | «Reemplazar» (R5.4) |
+| `GET /receipts/:id/duplicate` | — | `{ id, read, previous, next }`: la compra guardada (`previous`: comercio, sucursal, fecha y hora, número, total, cuántos productos; nula si ya no está) y el ticket nuevo (`next`) lado a lado (R5.3). Sin leer (`read: false`), el nuevo es lo que dice el QR, con el comercio de la compra guardada (mismo CUIT). `409 not-duplicate` si no es repetido |
+| `POST /receipts/:id/replace` | — | `204`, «Reemplazar» (R5.4): sigue con el nuevo y anota en `replaces` la compra que reemplaza. Sin leer, se lee ahora y termina como cualquier lectura; ya leído, se guarda solo si cierra o queda para revisar. La compra anterior se borra en la misma transacción en que se guarda la nueva, nunca antes (E25, E26); si al terminar de leer resulta repetido de otra compra, vuelve a `duplicate`. `409 not-duplicate` si no es repetido |
 | `DELETE /receipts/:id` | — | «Descartar» y «Descartar el nuevo» (R2.8, R4.6, R5.5); `409 reading` mientras se lee |
 | `GET /api/realtime?topics=receipt-upload` | — | el canal SSE mientras se lee (ADR-017) |
 
@@ -115,7 +116,11 @@ aviso y el fin del ticket en curso.
   también hacen falta para guardar, porque la compra no admite renglones ni descuentos sin importe.
   Sin conexión se mira, pero «Guardar» y «Descartar» están apagados (R4.7).
 - **4 · Repetido (`useDuplicate`):** la compra guardada y el ticket nuevo lado a lado (comercio,
-  sucursal, fecha, número, total); `replace()`, `discardNew()`, `openPrevious()`.
+  sucursal, fecha, número, total; lo que difiere, resaltado; lo que el nuevo todavía no tiene,
+  «todavía sin leer»); `seePrevious()` abre la compra guardada, y `replace()` y `discardNew()` son
+  la confirmación (00 · R3.6): eligen y vuelven a donde estaba con los tickets en curso al día. Si la
+  compra guardada ya no está, lo dice. Sin conexión se mira, pero no se elige. La tarjeta de un
+  repetido dice «Repetido: comercio · fecha · total» de la compra guardada y abre esta pantalla.
 - **El aviso de guardado** (R2.3, R2.6; `notices.ts`): los avisos sin ver llegan con Inicio, con
   los tickets en curso o por el canal; cada uno se muestra una sola vez, 8 segundos, y después se
   marca visto (`POST /notices/seen`). Uno solo dice qué se guardó, con «Ver», que abre la compra;

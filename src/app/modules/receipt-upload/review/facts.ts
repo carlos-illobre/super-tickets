@@ -4,7 +4,7 @@
 import type { Flag } from '@supermercado/shared/contracts/receipt-reader';
 import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
 import { formatDate, formatTime } from '@supermercado/shared/format';
-import { formatTaxId } from '@supermercado/shared/tax-id';
+import { branchText, storeText } from '@supermercado/shared/receipt';
 import type { FieldName } from './edit.ts';
 import { reviewTexts as texts } from './texts.ts';
 
@@ -57,12 +57,6 @@ function fact(
     tag: tagOf(flags, context.date, context.today),
   };
 }
-
-export const branchText = (branch: ReviewDraft['branch']) =>
-  [branch.number, branch.address].filter((part) => part !== null).join(' · ') || null;
-
-export const storeText = (store: ReviewDraft['store']) =>
-  store.tradeName ?? (store.taxId === null ? null : formatTaxId(store.taxId));
 
 export function factsOf(draft: ReviewDraft, flags: readonly Flag[], today: string): Fact[] {
   const context = { flags, date: draft.date, today };

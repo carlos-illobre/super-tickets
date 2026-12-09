@@ -1,10 +1,11 @@
 // Reconocer el repetido (03 · R5.1, R5.2): con el QR, antes de leerlo y sin pagar la lectura; si no,
 // después de leerlo. El ticket queda «Repetido», con la compra guardada en su tarjeta.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadPurchase, Transcript } from '@supermercado/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoQrText, diarcoTranscript } from '../../testing/receipts.ts';
 import { photo, type UploadServer, uploadServer } from '../../testing/upload.ts';
+import { type SaveDeps, settle } from './save.ts';
 
 const path = '/api/receipt-upload/receipts';
 const previous = { store: 'Diarco Barrio', date: '2026-12-06', totalCents: 7_708_215 };
@@ -99,6 +100,31 @@ describe('reconocer el repetido', () => {
       'to-review',
       'to-review',
     ]);
+    await upload.server.close();
+  });
+
+  it('si otra compra igual se guardó entre la búsqueda y el guardado, también queda repetido', async () => {
+    const upload = await uploadServer();
+    const deps = {
+      purchases: {
+        findDuplicate: async () => undefined,
+        save: async () => ({ saved: false, duplicateOf: 'p1' }),
+      },
+    } as unknown as SaveDeps;
+    const read = { ...diarcoTranscript } as unknown as ReadPurchase;
+    const finished = {
+      id: '00000000-0000-7000-8000-000000000001',
+      read,
+      readingId: null,
+      images: [],
+      closes: true,
+    };
+    expect(await settle(upload.server.platform, deps, async () => undefined, finished)).toEqual({
+      state: 'duplicate',
+      draft: read,
+      saved: false,
+      duplicateOf: 'p1',
+    });
     await upload.server.close();
   });
 });
