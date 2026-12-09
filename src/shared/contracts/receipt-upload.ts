@@ -3,7 +3,7 @@
 // al leer la respuesta.
 import * as z from 'zod/mini';
 import { maxQrTextLength } from '../fiscal-qr/index.ts';
-import { reviewReasonCodes } from '../receipt/review.ts';
+import { missingFields, reviewReasonCodes } from '../receipt/review.ts';
 import { flagReason, readingSteps } from './receipt-reader.ts';
 
 // Hasta 20 fotos por ticket, de hasta 2 MB cada una (03 · R1.3).
@@ -151,10 +151,21 @@ export type ReviewResponse = z.infer<typeof reviewResponse>;
 export const draftBody = z.object({ draft: reviewDraft, version: z.int() });
 export const draftResponse = z.object({ version: z.number() });
 
+// POST /receipts/:id/save: guardar desde la revisión (R4.4), sobre la versión que se ve; vuelve el
+// aviso «Guardada…» (R2.3). Si falta algo, `422 missing` dice qué.
+export const saveBody = z.object({ version: z.int() });
+export const saveResponse = z.object({ purchaseId: z.string(), notice });
+export const missingError = z.object({
+  error: z.literal('missing'),
+  missing: z.array(z.enum(missingFields)),
+});
+
 export type ReceiptUploadErrorCode =
   | 'not-found'
   | 'not-to-review'
   | 'stale'
+  | 'missing'
+  | 'duplicate'
   | 'not-sending'
   | 'not-a-photo'
   | 'unreadable'

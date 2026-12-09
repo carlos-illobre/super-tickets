@@ -14,6 +14,9 @@ export { mergeLines, type ReceiptItem } from './merge.ts';
 export { paidAmounts, savingsOf } from './paid.ts';
 export { applyQr } from './qr.ts';
 export {
+  type MissingField,
+  missingFields,
+  missingToSave,
   type ReasonInput,
   type ReviewReason,
   type ReviewReasonCode,

@@ -7,6 +7,7 @@ import {
   type ReviewDraft,
   reserveResponse,
   reviewResponse,
+  saveResponse,
 } from '@supermercado/shared/contracts/receipt-upload';
 import { api } from '../../platform/api.ts';
 
@@ -36,6 +37,8 @@ export const uploadApi = {
       method: 'PUT',
       body: { draft, version },
     }),
+  save: (id: string, version: number) =>
+    api.call(`${base}/receipts/${id}/save`, saveResponse, { method: 'POST', body: { version } }),
   seen: (ids: string[]) =>
     api.call(`${base}/notices/seen`, noContent, { method: 'POST', body: { ids } }),
 };

@@ -28,7 +28,7 @@ Las fotos están en el almacén de archivos (`FILES_PATH`), no en la base.
 | `GET /receipts/:id` | — | el ticket para revisar: `{ id, source, partCount, version, draft, toleranceCents }`; la cuenta completa y las etiquetas (R4.2) las arma el celular con `src/shared/receipt/` y la tolerancia vigente. `409 not-to-review` si no está para revisar |
 | `GET /receipts/:id/parts/:position` | — | la imagen normalizada (400 a 700 KB), recién cuando Carlos toca «Ver foto», para comparar con zoom; la pantalla la guarda en memoria mientras está abierta. `Cache-Control: private, no-store`: la foto original no queda en el celular (constitución, V) |
 | `PUT /receipts/:id/draft` | `{ draft, version }`, hasta 256 KB (`largeJson` de server-kit) | `{ version }`: guarda lo corregido sin guardar la compra (R4.3, R4.5) y avisa por el canal cómo quedó su tarjeta. `409 stale` si otro celular lo cambió desde esa versión, `413 too-large` |
-| `POST /receipts/:id/save` | `{ version }` | `{ purchaseId }`, `422 missing` (qué falta, R4.4) o `409 duplicate` (R5.7) |
+| `POST /receipts/:id/save` | `{ version }` | `{ purchaseId, notice }`: guarda la compra aunque no cierre (R4.4), en la misma transacción que deja el aviso y borra el ticket; después borra las fotos y avisa por el canal. `422 missing` con `missing` (`store`, `date`, `totalCents`, `amounts`: qué falta, R4.4), `409 stale` si lo que se ve no es la última versión, `409 duplicate` (R5.7) |
 | `POST /receipts/:id/manual` | — | «Completar a mano»: pasa a `to-review` con lo leído (02 · R5.1) |
 | `POST /receipts/:id/replace` | — | «Reemplazar» (R5.4) |
 | `DELETE /receipts/:id` | — | «Descartar» y «Descartar el nuevo» (R2.8, R4.6, R5.5); `409 reading` mientras se lee |
@@ -103,8 +103,13 @@ aviso y el fin del ticket en curso.
   Carlos corrige pierde sus marcas de lectura («sin leer», «según el QR»); los controles se vuelven a
   hacer. Si otro celular cambió el borrador, se trae como quedó; si no se pudo guardar, vuelve a como
   estaba. Acciones: `edit(field, value)`,
-  `addLine()`, `removeLine(i)`, `addDiscount()`, `chooseStore(id)`, `newStore(name)`, `save()`,
-  `discard()`, `goTo(flag)`. Sin conexión, se mira pero `save` está apagado (R4.7).
+  `addLine()`, `removeLine(i)`, `addDiscount()`, `chooseStore(id)`, `newStore(name)`, `goTo(flag)`
+  y, al pie (`useFinish`), `save()` y `discard()`. «Guardar» espera a que llegue lo último corregido
+  y guarda sobre esa versión; si falta algo (`missingToSave` de `src/shared/receipt/`) no lo manda y
+  lo dice al pie («Falta la fecha · Faltan importes») hasta que se completa. Guardado, muestra el
+  aviso de guardado y vuelve a donde estaba. «Descartar» pide la confirmación de R4.6. Los importes
+  también hacen falta para guardar, porque la compra no admite renglones ni descuentos sin importe.
+  Sin conexión se mira, pero «Guardar» y «Descartar» están apagados (R4.7).
 - **4 · Repetido (`useDuplicate`):** la compra guardada y el ticket nuevo lado a lado (comercio,
   sucursal, fecha, número, total); `replace()`, `discardNew()`, `openPrevious()`.
 - **El aviso de guardado** (R2.3, R2.6; `notices.ts`): los avisos sin ver llegan con Inicio, con

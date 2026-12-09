@@ -3,6 +3,8 @@
 // se tocan para corregirlos, los descuentos sobre la compra entera, los totales y «Ver foto».
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
 import {
+  texts as cardTexts,
+  type FinishModel,
   type ReviewModel,
   type ReviewView,
   reviewTexts as texts,
@@ -10,6 +12,7 @@ import {
 } from '../../../modules/receipt-upload/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { ImageViewer } from '../ui/ImageViewer.tsx';
+import { ConfirmSheet } from '../ui/Sheet.tsx';
 import { Discounts, Facts, Lines, Totals } from './ReviewParts.tsx';
 import { ReviewSheet } from './ReviewSheet.tsx';
 import '../settings/Settings.css';
@@ -73,6 +76,27 @@ const Body = ({ view, model }: { view: ReviewView; model: ReviewModel }) => (
   </>
 );
 
+// El pie: lo que falta para guardar, «Descartar» y «Guardar» (R4.4–R4.7).
+const Foot = ({ finish, canEdit }: { finish: FinishModel; canEdit: boolean }) => (
+  <div class="foot">
+    {finish.missing.length > 0 && (
+      <p class="err" role="alert">
+        <Icon name="alert" />
+        <span>{finish.missing.join(' · ')}</span>
+      </p>
+    )}
+    {!canEdit && <p class="hint">{texts.offline}</p>}
+    <div class="btns">
+      <button type="button" class="btn" disabled={!canEdit} onClick={finish.askDiscard}>
+        {cardTexts.discard}
+      </button>
+      <button type="button" class="btn primary" disabled={!canEdit} onClick={finish.save}>
+        {texts.save}
+      </button>
+    </div>
+  </div>
+);
+
 function Content({ model }: { model: ReviewModel }) {
   if (model.state === 'loading')
     return <div class="list purchase-skeleton" role="status" aria-label={texts.loading} />;
@@ -106,6 +130,7 @@ export function Review({ shell }: { shell: ShellModel }) {
         )}
       </header>
       <Content model={model} />
+      {model.state === 'ready' && <Foot finish={model.finish} canEdit={model.canEdit} />}
       <ImageViewer
         model={model.photo}
         texts={{
@@ -119,6 +144,16 @@ export function Review({ shell }: { shell: ShellModel }) {
         }}
       />
       {model.sheet && <ReviewSheet sheet={model.sheet} />}
+      {model.finish.confirming && (
+        <ConfirmSheet
+          question={cardTexts.discardQuestion}
+          detail={cardTexts.discardDetail}
+          confirm={cardTexts.discard}
+          cancel={cardTexts.discardCancel}
+          onConfirm={model.finish.confirmDiscard}
+          onCancel={model.finish.cancelDiscard}
+        />
+      )}
     </main>
   );
 }

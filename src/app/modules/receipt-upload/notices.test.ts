@@ -1,8 +1,7 @@
 // El aviso de lo que se guardó solo (03 · R2.3, R2.6, E07–E09, E45): aparece en cualquier pantalla,
 // dura 8 segundos y «Ver» abre la compra; varios juntos se resumen en uno. Cada aviso se muestra una
 // sola vez: después se le dice al servidor que ya se vio.
-import { screen, waitFor } from '@testing-library/preact';
-import { userEvent } from '@testing-library/user-event';
+import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';
 import { homeWith, receipt, savedNotice } from '../../testing/receipts.ts';

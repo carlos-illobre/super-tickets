@@ -122,5 +122,17 @@ export const reviewTexts = {
   discountFixed: 'Descuento corregido',
   discountRemoved: 'Descuento quitado',
   notSaved: 'No se pudo guardar el cambio. Revisá la conexión.',
+  // Terminar la revisión (R4.4–R4.6).
+  save: 'Guardar',
+  offline: 'Sin conexión se puede mirar, pero no guardar.',
+  missingToSave: {
+    store: 'Falta el comercio',
+    date: 'Falta la fecha',
+    totalCents: 'Falta el total',
+    amounts: 'Faltan importes',
+  },
+  saveFailed: 'No se pudo guardar. Revisá la conexión.',
+  duplicate: 'Ya cargaste este ticket',
+  discardFailed: 'No se pudo descartar. Revisá la conexión.',
   changedElsewhere: 'El ticket cambió en otro celular: se ve como quedó.',
 };

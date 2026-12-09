@@ -1,7 +1,7 @@
 // Por qué un ticket pasa por revisión (03 · R4.1), en el orden en que se dicen: el primero es el que
 // muestra su tarjeta en Inicio («Para revisar: no cierra por $ 1.250,00», E16). Sale de las marcas de
 // la compra leída y de sus controles (02 · R2.2, R3.1–R3.5, R3.8; 05 · R1.4).
-import type { Flag, FlagReason } from '../contracts/receipt-reader.ts';
+import type { Flag, FlagReason, ReadPurchase } from '../contracts/receipt-reader.ts';
 
 export const reviewReasonCodes = [
   'manual',
@@ -85,4 +85,28 @@ export function reviewReasons(input: ReasonInput): ReviewReason[] {
       code,
       cents: code === 'not-balanced' ? Math.abs(input.differenceCents as number) : null,
     }));
+}
+
+// Lo que hace falta para guardar desde la revisión (03 · R4.4): el comercio, la fecha y el total; y
+// cada importe de los renglones y de los descuentos, sin el que no hay compra que guardar.
+export const missingFields = ['store', 'date', 'totalCents', 'amounts'] as const;
+export type MissingField = (typeof missingFields)[number];
+
+type Saving = Pick<ReadPurchase, 'store' | 'date' | 'totalCents' | 'lines' | 'footerDiscounts'>;
+
+export function missingToSave(draft: Saving): MissingField[] {
+  const amounts = [
+    ...draft.lines.flatMap((line) => [
+      line.amountCents,
+      ...line.discounts.map((d) => d.amountCents),
+    ]),
+    ...draft.footerDiscounts.map((discount) => discount.amountCents),
+  ];
+  const absent: Record<MissingField, boolean> = {
+    store: draft.store.tradeName === null && draft.store.taxId === null,
+    date: draft.date === null,
+    totalCents: draft.totalCents === null,
+    amounts: amounts.some((amount) => amount === null),
+  };
+  return missingFields.filter((field) => absent[field]);
 }

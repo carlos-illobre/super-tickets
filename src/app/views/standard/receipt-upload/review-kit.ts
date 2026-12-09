@@ -77,6 +77,15 @@ export const reviewKit = {
   sheetPress: (name: string) => click(within(sheet()).getByRole('button', { name })),
   sheetError: () => screen.getByRole('alert').textContent,
   closeSheet: () => click(screen.getByRole('button', { name: 'Cerrar' })),
+  // El pie: «Guardar», «Descartar», lo que falta y si se puede.
+  save: () => click(within(main()).getByRole('button', { name: 'Guardar' })),
+  discard: () => click(within(main()).getByRole('button', { name: 'Descartar' })),
+  confirmDiscard: () => click(within(sheet()).getByRole('button', { name: 'Descartar' })),
+  cancelDiscard: () => click(within(sheet()).getByRole('button', { name: 'Cancelar' })),
+  missing: () => main().querySelector('.foot .err')?.textContent ?? null,
+  offlineHint: () => main().querySelector('.foot .hint')?.textContent ?? null,
+  canFinish: () =>
+    [...main().querySelectorAll('.foot .btn')].every((button) => !button.hasAttribute('disabled')),
   // «Ver foto».
   canSeePhoto: () => screen.queryByRole('button', { name: 'Ver foto' }) !== null,
   photos: () => (viewer() as HTMLElement).querySelectorAll('img').length,

@@ -1,7 +1,7 @@
 // Los controles de un ticket leído, juntar renglones, lo pagado y el ahorro (02 · R3, R4; 04 · R1.2,
 // R1.3), con el ticket de Diarco Barrio del 06/12/2026 ya convertido y sus variantes.
 import { describe, expect, it } from 'vitest';
-import type { ReadLine, ReadPurchase } from '../contracts/receipt-reader.ts';
+import type { ReadPurchase } from '../contracts/receipt-reader.ts';
 import { diarcoRead as diarco, line } from '../testing/index.ts';
 import {
   balanceOf,

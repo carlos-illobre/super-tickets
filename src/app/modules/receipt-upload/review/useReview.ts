@@ -15,6 +15,7 @@ import { uploadApi } from '../api.ts';
 import { applyForm, type Form, type FormKind, lineOf, openForm, removeOf } from './form.ts';
 import { type SheetView, sheetView } from './sheet.ts';
 import { reviewTexts as texts } from './texts.ts';
+import { type FinishModel, useFinish } from './useFinish.ts';
 import { type ReviewView, reviewView } from './view.ts';
 
 export type SheetModel = SheetView & {
@@ -38,6 +39,7 @@ export type ReviewModel = {
   edit(kind: FormKind): void;
   sheet: SheetModel | null;
   photo: ViewerModel;
+  finish: FinishModel;
 };
 
 type Loaded = Omit<ReviewResponse, 'draft'>;
@@ -125,13 +127,15 @@ function useDraft(id: string, online: boolean) {
     saving.current = saving.current.then(() => persist(next, previous, notice));
   }
 
-  return { ticket, draft, failure, load, change };
+  // Cuando llegó lo que todavía se está mandando: la versión que se ve.
+  const settled = () => saving.current.then(() => version.current);
+  return { ticket, draft, failure, load, change, settled };
 }
 
 export function useReview(): ReviewModel {
   const id = reviewIdOf(useStore(router.route));
   const online = useStore(api.online);
-  const { ticket, draft, failure, load, change } = useDraft(id, online);
+  const { ticket, draft, failure, load, change, settled } = useDraft(id, online);
   const [form, setForm] = useState<Form | null>(null);
   const photo = usePhoto(id, ticket);
   return {
@@ -143,5 +147,6 @@ export function useReview(): ReviewModel {
     edit: (kind) => setForm(openForm(draft as ReviewDraft, kind)),
     sheet: form && draft ? sheetModel(form, draft, setForm, change) : null,
     photo,
+    finish: useFinish({ id, draft, settled, load }),
   };
 }

@@ -198,4 +198,35 @@
       box-shadow: var(--focus);
     }
   }
+
+  /* El pie (R4.4–R4.7): lo que falta, «Descartar» y «Guardar». */
+  .review .foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .review .foot .err,
+  .review .foot .hint {
+    margin: 0;
+  }
+
+  .review .foot .hint {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .review .foot .btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .review .foot .btns .btn {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .review .foot .btns .btn:first-child {
+    flex: 0 1 auto;
+  }
 }

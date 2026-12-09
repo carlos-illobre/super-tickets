@@ -19,7 +19,12 @@ import { withoutTaxId } from './rules.ts';
 
 export type SaveDeps = { purchases: Purchases; settings: Settings; stores: Stores };
 
-export type Finished = { id: string; read: ReadPurchase; readingId: string; images: Uint8Array[] };
+export type Finished = {
+  id: string;
+  read: ReadPurchase;
+  readingId: string | null;
+  images: Uint8Array[];
+};
 
 // Lo leído con el QR del ticket aplicado, y si cierra.
 async function checked(platform: Platform, db: Db, deps: SaveDeps, finished: Finished) {
@@ -43,6 +48,35 @@ async function copiesOf(platform: Platform, images: Uint8Array[]) {
   return copies.filter((copy): copy is Uint8Array => copy !== 'unreadable');
 }
 
+export type Saved = { saved: true; notice: Notice } | { saved: false; duplicateOf: string };
+
+// Guarda la compra de un ticket con sus copias chicas, armadas antes de abrir la transacción; en
+// ella quedan el aviso «Guardada…» y el fin del ticket en curso. Después se borran sus fotos y la
+// aplicación recibe el aviso.
+export async function saveTicket(
+  platform: Platform,
+  deps: SaveDeps,
+  removeFiles: (hashes: readonly string[]) => Promise<void>,
+  finished: Finished,
+): Promise<Saved> {
+  const db = platform.db as Db;
+  const hashes = (await partsOf(db, finished.id)).map((part) => part.file_hash);
+  const copies = await copiesOf(platform, finished.images);
+  let notice: Notice | undefined;
+  const result = await deps.purchases.save(
+    { read: finished.read, readingId: finished.readingId, copies },
+    async (trx, { purchaseId, summary }) => {
+      notice = { id: newId(platform.clock), kind: 'saved', purchaseId, summary };
+      await insertNotice(trx as unknown as Db, notice, platform.clock.now());
+      await deleteTicket(trx as unknown as Db, finished.id);
+    },
+  );
+  if (!result.saved) return result;
+  await removeFiles(hashes);
+  platform.realtime.publish(receiptUploadTopic, { notice });
+  return { saved: true, notice: notice as Notice };
+}
+
 // Devuelve lo leído con el QR si queda para revisar, o nada si se guardó.
 export function createAutoSave(
   platform: Platform,
@@ -53,20 +87,7 @@ export function createAutoSave(
   return async (finished: Finished): Promise<ReadPurchase | undefined> => {
     const { read, closes } = await checked(platform, db, deps, finished);
     if (!closes) return read;
-    const hashes = (await partsOf(db, finished.id)).map((part) => part.file_hash);
-    const copies = await copiesOf(platform, finished.images);
-    let notice: Notice | undefined;
-    const result = await deps.purchases.save(
-      { read, readingId: finished.readingId, copies },
-      async (trx, { purchaseId, summary }) => {
-        notice = { id: newId(platform.clock), kind: 'saved', purchaseId, summary };
-        await insertNotice(trx as unknown as Db, notice, platform.clock.now());
-        await deleteTicket(trx as unknown as Db, finished.id);
-      },
-    );
-    if (!result.saved) return read;
-    await removeFiles(hashes);
-    platform.realtime.publish(receiptUploadTopic, { notice });
-    return undefined;
+    const result = await saveTicket(platform, deps, removeFiles, { ...finished, read });
+    return result.saved ? undefined : read;
   };
 }

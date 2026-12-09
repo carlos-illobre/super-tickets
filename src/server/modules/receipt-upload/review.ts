@@ -1,20 +1,24 @@
 // Las rutas de la revisión (03 · pantalla 3; diseño de receipt-upload, «API»): el ticket para revisar
-// con lo ya corregido, sus fotos para compararlas y guardar lo corregido sin guardar la compra (R4.3,
-// R4.5).
+// con lo ya corregido, sus fotos para compararlas, guardar lo corregido sin guardar la compra (R4.3,
+// R4.5) y guardar la compra (R4.4). «Descartar» es el de los tickets en curso (routes.ts).
 import { fail, readBody } from '@carlos-illobre/server-kit';
 import {
   draftBody,
   maxDraftBytes,
   type ReviewResponse,
+  saveBody,
 } from '@supermercado/shared/contracts/receipt-upload';
+import { missingToSave } from '@supermercado/shared/receipt';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';
 import type { UploadContext } from './context.ts';
 import { type Db, findTicket, partsOf } from './data.ts';
+import { saveTicket } from './save.ts';
 
 const path = '/api/receipt-upload/receipts';
 const draft = readBody(draftBody);
+const save = readBody(saveBody);
 const idOf = (c: Context) => z.uuid().safeParse(c.req.param('id')).data;
 
 // El ticket de la ruta, si está para revisar.
@@ -86,8 +90,39 @@ function addDraft({ http, sessions }: Platform, ctx: UploadContext) {
   });
 }
 
+// Las fotos de las partes, para las copias chicas; una que ya no está en el almacén no tiene copia.
+async function imagesOf({ files }: Platform, ctx: UploadContext, id: string) {
+  const parts = await partsOf(ctx.db, id);
+  const images = await Promise.all(parts.map((part) => files.read(part.file_hash)));
+  return images.filter((image) => image !== undefined);
+}
+
+// «Guardar» (R4.4): guarda la compra aunque no cierre, con lo que se ve en la revisión. Sin
+// comercio, fecha, total o algún importe no se guarda, y se dice qué falta.
+function addSave(platform: Platform, ctx: UploadContext) {
+  platform.http.post(`${path}/:id/save`, platform.sessions.required, save.step, async (c) => {
+    const ticket = await reviewable(c, ctx);
+    if (ticket instanceof Response) return ticket;
+    if (ticket.version !== save.of(c).version) return fail(c, 409, 'stale');
+    const read = ticket.draft as ReviewResponse['draft'];
+    const missing = missingToSave(read);
+    if (missing.length > 0) return fail(c, 422, 'missing', { missing });
+    const images = await imagesOf(platform, ctx, ticket.id);
+    const result = await saveTicket(platform, ctx.deps, ctx.removeFiles, {
+      id: ticket.id,
+      read,
+      readingId: ticket.reading_id,
+      images,
+    });
+    if (!result.saved) return fail(c, 409, 'duplicate', { duplicateOf: result.duplicateOf });
+    await ctx.changed(ticket.id);
+    return c.json({ purchaseId: result.notice.purchaseId, notice: result.notice });
+  });
+}
+
 export function addReviewRoutes(platform: Platform, ctx: UploadContext) {
   addTicket(platform, ctx);
   addPhoto(platform, ctx);
   addDraft(platform, ctx);
+  addSave(platform, ctx);
 }
