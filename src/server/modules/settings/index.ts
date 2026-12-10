@@ -9,10 +9,17 @@ import type { MailboxConfig } from '../../platform/config.ts';
 import { ConfigError } from '../../platform/config.ts';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import { type Db, readSetting } from './data.ts';
-import type { Confirmations, PurchaseSummaries, ReadingCosts, TrustedDevices } from './ports.ts';
+import type {
+  Confirmations,
+  PurchaseSummaries,
+  ReadingCosts,
+  ServiceChecks,
+  TrustedDevices,
+} from './ports.ts';
 import { addCostsRoute, addToleranceRoute } from './routes.ts';
 import { settingsSchema } from './schema.ts';
 import { addScreenRoute } from './screen.ts';
+import { addServiceCheckRoutes } from './services/checks.ts';
 import { addServiceSaveRoutes } from './services/routes.ts';
 import { createServiceStore, mailFields, type ServiceStore } from './services/store.ts';
 import { servicesViewOf } from './services/view.ts';
@@ -21,6 +28,7 @@ export type {
   Confirmations,
   PurchaseSummaries,
   ReadingCosts,
+  ServiceChecks,
   TrustedDevices,
 } from './ports.ts';
 
@@ -43,6 +51,7 @@ export type SettingsDeps = {
   confirmations: Confirmations;
   // Los modelos con precio del lector con IA (R7.1).
   aiModels: readonly string[];
+  checks: ServiceChecks;
 };
 
 export const toleranceKey = 'balance-tolerance-cents';
@@ -103,6 +112,7 @@ export function settingsModule(deps: SettingsDeps) {
         memory.toleranceCents = cents;
       });
       addServiceSaveRoutes(platform, { ...deps, store, mailboxChanged });
+      addServiceCheckRoutes(platform, { ...deps, store });
     },
   };
   return { module, settings };

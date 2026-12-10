@@ -25,6 +25,11 @@ que contesta y lo que costó:
   en base64), y `replayFetch` la repite según la huella de esa parte de texto: otra foto del mismo
   pedido usa la misma grabación; otro modelo, otra instrucción u otra cantidad de fotos, no. `testing.ts` arma respuestas a mano con el formato del flujo (eventos SSE).
 
+- Probar una clave (`check.ts`): `checkKey({ apiKey, model, timeoutMs?, fetch? })` consulta el
+  modelo (`GET /v1/models/{modelo}`), que no cobra, sin reintentos. Devuelve `{ ok: true }` o `{ ok:
+  false, problem }`: `rejected-key` (401 o 403), `unknown-model` (404) o `unreachable` (lo demás). No
+  dice si queda saldo.
+
 La dirección de la API va fija (`https://api.anthropic.com`), para que una variable del entorno no
 mande la clave a otro lado.
 

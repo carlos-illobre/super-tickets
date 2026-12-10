@@ -14,7 +14,7 @@ import { type ProductEvents, productsModule } from './modules/products/index.ts'
 import { type PurchaseEvents, type Purchases, purchasesModule } from './modules/purchases/index.ts';
 import { type ReceiptReader, receiptReaderModule } from './modules/receipt-reader/index.ts';
 import { type MailOptions, receiptUploadModule } from './modules/receipt-upload/index.ts';
-import { settingsModule } from './modules/settings/index.ts';
+import { type ServiceChecks, settingsModule } from './modules/settings/index.ts';
 import { type SignInOptions, signInModule } from './modules/sign-in/index.ts';
 import { type StoreEvents, storesModule } from './modules/stores/index.ts';
 import type { ServerModule } from './platform/modules.ts';
@@ -24,8 +24,9 @@ export type ModulesOptions = {
   signIn?: SignInOptions;
   // El buzón de los tickets por mail, si main.ts lo conecta.
   mail?: MailOptions;
-  // Lo de los servicios que viene de los adaptadores (ADR-018): los modelos con precio del lector.
-  services: { aiModels: readonly string[] };
+  // Lo de los servicios que viene de los adaptadores (ADR-018): los modelos con precio del lector y
+  // cómo probar la clave de la IA y la casilla.
+  services: { aiModels: readonly string[]; checks: ServiceChecks };
 };
 
 // Lo que settings, stores y products leen de las compras: se pide recién al contestar, cuando
@@ -53,7 +54,7 @@ function wireFacades(options: ModulesOptions) {
     purchases: { summaries: facts.summaries },
     devices: signIn.devices,
     confirmations: signIn.confirmations,
-    aiModels: options.services.aiModels,
+    ...options.services,
   });
   const [storeEvents, productEvents] = [createEvents<StoreEvents>(), createEvents<ProductEvents>()];
   const stores = storesModule({ facts: facts.stores, events: storeEvents });

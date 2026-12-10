@@ -1,4 +1,5 @@
 // Mandar imágenes, un PDF o un texto a la IA con un esquema de salida (ver el README).
+export { checkKey, type KeyCheck, type KeyCheckOptions, type KeyProblem } from './check.ts';
 export { type ModelPrice, type PriceTable, type Rates, responseCost, usageCost } from './cost.ts';
 export {
   createExtractor,

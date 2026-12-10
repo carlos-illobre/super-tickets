@@ -11,6 +11,9 @@ Recibir mails de un buzón y creerles solo a los de un remitente, sin servidor d
   vuelve a conectar con una espera que crece de `retry.firstMs` a `retry.maxMs`. `stop()` corta todo.
 - `imapConnection({ host, port?, user, password })` (`imap.ts`): el `connect` de `listenMailbox` para
   un buzón de verdad, por TLS (993) y sin registro.
+- `checkMailbox(connect, timeoutMs?)` (`check.ts`): entra y sale, para probar una casilla antes de
+  guardarla. `{ ok: true }` o `{ ok: false, problem }`: `rejected` si el servidor rechaza la entrada,
+  `unreachable` si no contesta, falla de otra forma o pasan los 20 segundos.
 - `verifyMail(raw, { sender, recipient, receivedBy, resolver? })` (`verify.ts`, con `mailauth`), sobre
   el mail crudo y sin abrir sus partes:
   1. un solo remitente en `From`, igual a `sender` (sin distinguir mayúsculas);

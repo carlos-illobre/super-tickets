@@ -32,7 +32,7 @@ describe('la tolerancia', () => {
         list: async () => ({ today: '2026-12-08', canTrustThisDevice: false, trustedDevices: [] }),
       },
       confirmations: { verify: async () => false },
-      aiModels: testServices.aiModels,
+      ...testServices,
     });
     const server = await testServer([module]);
     expect(settings.balanceToleranceCents()).toBe(10_000);

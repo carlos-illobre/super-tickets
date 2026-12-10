@@ -68,6 +68,8 @@ export const mailTestResponse = z.union([
   z.object({ ok: z.literal(false), problem: mailProblem }),
 ]);
 export type AiProblem = z.infer<typeof aiProblem>;
+export type AiTestResult = z.infer<typeof aiTestResponse>;
+export type MailTestResult = z.infer<typeof mailTestResponse>;
 export type MailProblem = z.infer<typeof mailProblem>;
 
 // Guardar (R7.5, R7.6): la clave sin mandar queda la que está; `null` borra la guardada (E19).

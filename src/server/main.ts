@@ -3,6 +3,8 @@
 // lecturas en curso antes de salir (ADR-003). Conecta el lector de tickets con IA (ADR-010) y
 // arranca las tareas de cada minuto. Si el .env configura el buzón, conecta el de Gmail (ADR-013) y lo
 // corta al apagar.
+import { checkKey } from '@carlos-illobre/ai-extract';
+import { checkMailbox, imapConnection } from '@carlos-illobre/mail-in';
 import { serve } from '@hono/node-server';
 import { createImapMailbox } from './adapters/mailbox/imap/index.ts';
 import { createClaudeReader } from './adapters/receipt-readers/claude/index.ts';
@@ -20,7 +22,13 @@ const account = mailboxOf(config);
 const imap = account === null ? undefined : createImapMailbox(account);
 const modules = createModules({
   receiptReader,
-  services: { aiModels: Object.keys(prices) },
+  services: {
+    aiModels: Object.keys(prices),
+    checks: {
+      ai: (input) => checkKey(input),
+      mail: (account) => checkMailbox(imapConnection(account)),
+    },
+  },
   ...(imap === undefined ? {} : { mail: { mailbox: imap.mailbox } }),
 });
 const { http, close, jobs } = await createServer(config, modules);

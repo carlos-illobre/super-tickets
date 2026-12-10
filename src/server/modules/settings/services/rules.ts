@@ -1,4 +1,5 @@
-// Las reglas de los servicios (08 · R7), sin tecnología: cómo se ve una clave y qué cambia al guardar.
+// Las reglas de los servicios (08 · R7), sin tecnología: cómo se ve una clave, qué cambia al guardar
+// y cuándo se puede probar con la contraseña guardada.
 
 // Los últimos cuatro caracteres de una clave (R7.2), solo si es lo bastante larga para que no
 // muestren casi toda la clave.
@@ -24,3 +25,9 @@ export function changesOf<F extends string>(
   }
   return { write, changed, cleared };
 }
+
+// La contraseña guardada solo se prueba en su servidor y con su casilla (R7.4, E21).
+export const canUseStoredPassword = (
+  current: { host: string | undefined; user: string | undefined },
+  asked: { host: string; user: string },
+): boolean => current.host === asked.host && current.user === asked.user;
