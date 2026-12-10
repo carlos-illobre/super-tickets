@@ -5,7 +5,7 @@ import type { Images } from '@carlos-illobre/images';
 import { localImages } from '@carlos-illobre/images/local';
 import { fixedClock } from '@carlos-illobre/server-kit';
 import { inMemoryUrl, memoryFiles } from '@carlos-illobre/storage';
-import { contractHeader, contractVersion } from '@supermercado/shared/contracts';
+import { contractHeader, contractVersion } from '@super-tickets/shared/contracts';
 import { createServer } from '../app.ts';
 import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
@@ -15,7 +15,7 @@ import { scriptedReader } from './reader.ts';
 export const testConfig: Config = {
   VERSION: 'test',
   PORT: 3000,
-  PUBLIC_ORIGIN: 'https://supermercado.test',
+  PUBLIC_ORIGIN: 'https://super-tickets.test',
   DATABASE_URL: inMemoryUrl,
   TRUSTED_PROXY: '172.30.0.10',
   AUDIT_PATH: inMemoryAudit,

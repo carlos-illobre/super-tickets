@@ -1,4 +1,4 @@
-// La versión nueva de la aplicación instalada (ADR-005 de Supermercado): el navegador la baja al
+// La versión nueva de la aplicación instalada (ADR-005 de Super Tickets): el navegador la baja al
 // abrir y la deja esperando, sin cortar lo que se está usando. Al abrir de nuevo, antes de mostrar
 // nada, si hay una esperando se activa y la página se recarga con ella: una aplicación instalada en
 // el celular casi nunca se cierra del todo, y así la versión nueva llega igual la próxima vez.

@@ -2,9 +2,9 @@
 // guardada y el ticket nuevo lado a lado, con lo que difiere marcado y lo que todavía no se leyó. El
 // comercio lleva su marca chica (05 · R1.6): la de la compra guardada y, en el ticket nuevo, la misma
 // si dice el mismo comercio (todavía no es una compra: no tiene la suya).
-import type { Chain } from '@supermercado/shared/contracts/purchases';
-import type { DuplicateResponse } from '@supermercado/shared/contracts/receipt-upload';
-import { formatDate, formatListDate, formatMoney, formatTime } from '@supermercado/shared/format';
+import type { Chain } from '@super-tickets/shared/contracts/purchases';
+import type { DuplicateResponse } from '@super-tickets/shared/contracts/receipt-upload';
+import { formatDate, formatListDate, formatMoney, formatTime } from '@super-tickets/shared/format';
 import { duplicateTexts as texts } from './texts.ts';
 
 type Side = DuplicateResponse['next'];

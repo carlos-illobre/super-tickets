@@ -1,6 +1,6 @@
 // La transcripción del ticket de Diarco Barrio del 06/12/2026 (02, los ejemplos), tal como la
 // devolvería un lector que lee bien: el texto impreso, sin convertir.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
 
 const wallets = '15% Billeteras Virtuales';
 const beef = '15% En Cortes de Carne Vacuna Seleccionada';

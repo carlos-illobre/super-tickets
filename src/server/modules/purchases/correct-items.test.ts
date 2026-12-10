@@ -1,7 +1,7 @@
 // Corregir los ítems, los descuentos y el comercio de una compra (04 · R4.1–R4.3; E08, E10, E16, E18):
 // cada cambio vuelve a hacer los controles, vuelve a unir el ítem con su producto si cambió lo que lo
 // reconoce y devuelve el inverso, que deja todo como estaba.
-import type { ChangeLine, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { ChangeLine, PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import { describe, expect, it } from 'vitest';
 import { diarcoRead, editing, savedPurchase as saved } from '../../testing/purchases.ts';
 

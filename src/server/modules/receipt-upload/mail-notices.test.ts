@@ -1,7 +1,7 @@
 // Los avisos de los tickets por mail (03 · R3.4, R3.6): llegan con la aplicación cerrada, así que
 // cada uno deja su aviso, se guarde, quede para revisar, sea repetido o no se pueda leer.
 import { blankPdf } from '@carlos-illobre/images/testing';
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import type { Notice } from '@super-tickets/shared/contracts/receipt-upload';
 import { describe, expect, it, vi } from 'vitest';
 import { mailServer } from '../../testing/mail.ts';
 import { diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';

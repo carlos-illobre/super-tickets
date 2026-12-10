@@ -1,8 +1,8 @@
 // Lo que decide el módulo de las compras, sin tecnología: qué se guarda de una compra leída (04 ·
 // R1.1, R1.2) y cómo se arma su detalle con lo pagado, el ahorro y la marca «no cierra por», que se
 // calcula siempre con la tolerancia vigente (R1.4).
-import type { Chain, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { Chain, PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import {
   balanceOf,
   checkPurchase,
@@ -11,7 +11,7 @@ import {
   paidAmounts,
   type ReceiptItem,
   savingsOf,
-} from '@supermercado/shared/receipt';
+} from '@super-tickets/shared/receipt';
 
 // Lo que guarda una compra leída que ya pasó los controles: sus ítems con los renglones juntados y
 // los descuentos que son de la compra entera.

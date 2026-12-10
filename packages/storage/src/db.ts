@@ -1,4 +1,4 @@
-// La base de datos (ADR-004 de Supermercado, ADR-009 de Ferrebress): abre PostgreSQL, o PGlite
+// La base de datos (ADR-004 de Super Tickets, ADR-009 de Ferrebress): abre PostgreSQL, o PGlite
 // dentro del proceso en las pruebas, y corre las migraciones de cada módulo en su propio esquema.
 import { Kysely, PostgresDialect, sql } from 'kysely';
 import { type Migration, Migrator } from 'kysely/migration';

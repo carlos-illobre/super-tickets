@@ -1,6 +1,6 @@
 // Exportar, del lado del servidor (09 · R1; ADR-016): cuántas compras e ítems, y la planilla con sus
 // dos hojas, que se lee de vuelta con SheetJS.
-import { exportSummary } from '@supermercado/shared/contracts/export';
+import { exportSummary } from '@super-tickets/shared/contracts/export';
 import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
@@ -40,13 +40,13 @@ const notBalanced = () => {
 };
 
 describe('la planilla', () => {
-  it('export-E01, E05: el ticket de Diarco en «Compras» y sus 5 ítems; se llama supermercado-2026-12-08.xlsx', async () => {
+  it('export-E01, E05: el ticket de Diarco en «Compras» y sus 5 ítems; se llama super-tickets-2026-12-08.xlsx', async () => {
     const tools = await purchasesServer();
     await tools.save(diarcoRead());
     const { response, book, rows } = await download(tools);
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Disposition')).toBe(
-      'attachment; filename="supermercado-2026-12-08.xlsx"',
+      'attachment; filename="super-tickets-2026-12-08.xlsx"',
     );
     expect(response.headers.get('Content-Type')).toBe(
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

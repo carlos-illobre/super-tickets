@@ -2,8 +2,8 @@
 // tolerancia con su versión (R2.1), lo que costaron las lecturas del mes en curso en la hora de
 // Argentina (R3.1), la dirección de los tickets por mail (R5.1) y los celulares con la huella de la
 // fachada de sign-in (R4.1).
-import type { SettingsResponse } from '@supermercado/shared/contracts/settings';
-import { localDate, monthOf } from '@supermercado/shared/time';
+import type { SettingsResponse } from '@super-tickets/shared/contracts/settings';
+import { localDate, monthOf } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import { type Db, readSetting } from './data.ts';
 import type { ReadingCosts, TrustedDevices } from './ports.ts';

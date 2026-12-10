@@ -1,8 +1,8 @@
 // Lo que otros leen de las compras para sus cuentas (diseño de purchases, «La fachada»): el mes de la
 // primera compra, los totales de un tramo de días y los ítems de un tramo de meses, cada uno en una
 // consulta, sin una por fila (07 · R1.1, R2.2).
-import type { PricedItem, PurchaseTotal } from '@supermercado/shared/analysis';
-import type { LocalDate, Month } from '@supermercado/shared/time';
+import type { PricedItem, PurchaseTotal } from '@super-tickets/shared/analysis';
+import type { LocalDate, Month } from '@super-tickets/shared/time';
 import { sql } from 'kysely';
 import type { Db } from './data.ts';
 

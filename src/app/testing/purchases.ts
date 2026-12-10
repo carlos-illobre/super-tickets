@@ -5,7 +5,7 @@ import type {
   PurchaseItem,
   PurchaseRow,
   PurchasesMonth,
-} from '@supermercado/shared/contracts/purchases';
+} from '@super-tickets/shared/contracts/purchases';
 import { waitFor } from '@testing-library/preact';
 import { expect } from 'vitest';
 import { frameKit } from '../views/standard/app/frame-kit.ts';

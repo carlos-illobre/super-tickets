@@ -3,8 +3,8 @@
 // devuelve el cambio inverso para «Deshacer». Las marcas («no cierra», el renglón que no da) no se
 // guarda: el detalle las vuelve a calcular con la tolerancia vigente (R4.2).
 import { Refused } from '@carlos-illobre/server-kit';
-import type { PurchaseChange } from '@supermercado/shared/contracts/purchases';
-import { monthOf } from '@supermercado/shared/time';
+import type { PurchaseChange } from '@super-tickets/shared/contracts/purchases';
+import { monthOf } from '@super-tickets/shared/time';
 import type { Transaction } from 'kysely';
 import { type Db, type Editable, editableOf, rewritePurchase } from './correct-data.ts';
 import {

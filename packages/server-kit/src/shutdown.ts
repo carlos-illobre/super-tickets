@@ -1,6 +1,6 @@
 // El apagado ordenado: al recibir la orden (un despliegue, SIGTERM), deja de tomar tareas nuevas y
 // espera a que terminen las que están en curso, hasta un tope. Así un despliegue no corta un
-// trabajo largo a la mitad (en Supermercado, la lectura de un ticket, que se paga).
+// trabajo largo a la mitad (en Super Tickets, la lectura de un ticket, que se paga).
 export type Shutdown = {
   // Corre una tarea larga si no se está apagando; si se está apagando, no la empieza y da false.
   run(task: () => Promise<unknown>): boolean;

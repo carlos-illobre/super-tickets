@@ -66,7 +66,7 @@ describe('habilitar la huella', () => {
   it('rechaza una respuesta de otro dispositivo, una que no cierra y un desafío usado', async () => {
     const server = await signInServer();
     const { cookie } = await signInWithGoogle(server, 'pc');
-    const authenticator = createAuthenticator('https://supermercado.test');
+    const authenticator = createAuthenticator('https://super-tickets.test');
     const options = async () =>
       (
         await post(server, `${path}/register-options`, { deviceId: 'pc', deviceName: 'PC' }, cookie)

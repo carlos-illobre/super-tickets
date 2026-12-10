@@ -1,11 +1,11 @@
 // Las hojas para corregir la revisión (03 · R4.3; maqueta 3, decisión 3), sin tecnología: qué campos
 // tiene cada una, con lo que ya dice el ticket, y cómo lo que escribió Carlos se vuelve un cambio del
 // borrador, o el error que dice cómo escribirlo.
-import type { ReadLine } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import { parseMoney } from '@supermercado/shared/money';
-import { parseQuantity, thousandths } from '@supermercado/shared/quantity';
-import { parseReceiptDate, parseReceiptTime } from '@supermercado/shared/time';
+import type { ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import { parseMoney } from '@super-tickets/shared/money';
+import { parseQuantity, thousandths } from '@super-tickets/shared/quantity';
+import { parseReceiptDate, parseReceiptTime } from '@super-tickets/shared/time';
 import {
   codeKindOf,
   type FieldName,

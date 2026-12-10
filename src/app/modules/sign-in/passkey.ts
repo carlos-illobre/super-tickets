@@ -6,7 +6,7 @@ import { canUsePasskey, createPasskey } from '@carlos-illobre/sign-in/browser';
 import { deviceId, deviceName, isPhone } from '../../platform/device.ts';
 import { signInApi } from './api.ts';
 
-const declinedKey = 'supermercado.passkey-declined';
+const declinedKey = 'super-tickets.passkey-declined';
 
 // Si hay que mostrar «¿Usar la huella en este celular?».
 export const offer = createStore(false);

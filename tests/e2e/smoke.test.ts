@@ -14,7 +14,7 @@ test('abre con el tema del sistema y el selector lo cambia', async ({ page }) =>
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await expect(page).toHaveTitle('Supermercado');
+  await expect(page).toHaveTitle('Super Tickets');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'dark');
 

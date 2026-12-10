@@ -37,6 +37,6 @@ export const cameraKit = {
   repeat: (number: number) => click(`Repetir la parte ${number}`),
   remove: (number: number) => click(`Borrar la parte ${number}`),
   photo: () => screen.getByRole('img', { name: 'Parte 1' }).getAttribute('src'),
-  denied: () => screen.queryByText('Supermercado no tiene permiso para usar la cámara') !== null,
+  denied: () => screen.queryByText('Super Tickets no tiene permiso para usar la cámara') !== null,
   deniedHelp: () => screen.getByText(/^Dáselo|^Tocá|^Dale/).textContent,
 };

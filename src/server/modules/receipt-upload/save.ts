@@ -4,14 +4,14 @@
 // Después se borran sus fotos (R6.1) y la aplicación recibe el aviso. Si es repetida queda
 // «Repetido» (R5.1); si no cierra, para revisar.
 import { newId } from '@carlos-illobre/server-kit';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import {
   receiptUploadTopic,
   type SavedNotice,
-} from '@supermercado/shared/contracts/receipt-upload';
-import type { FiscalQr } from '@supermercado/shared/fiscal-qr';
-import { applyQr, checkPurchase } from '@supermercado/shared/receipt';
-import { localDate } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import type { FiscalQr } from '@super-tickets/shared/fiscal-qr';
+import { applyQr, checkPurchase } from '@super-tickets/shared/receipt';
+import { localDate } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import type { Purchases, ReceiptCopy } from '../purchases/index.ts';
 import type { Settings } from '../settings/index.ts';

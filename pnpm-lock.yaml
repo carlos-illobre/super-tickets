@@ -183,7 +183,7 @@ importers:
       '@carlos-illobre/theme':
         specifier: workspace:*
         version: link:../../packages/theme
-      '@supermercado/shared':
+      '@super-tickets/shared':
         specifier: workspace:*
         version: link:../shared
       preact:
@@ -241,7 +241,7 @@ importers:
       '@hono/node-server':
         specifier: 2.1.8
         version: 2.1.8(hono@4.13.18)
-      '@supermercado/shared':
+      '@super-tickets/shared':
         specifier: workspace:*
         version: link:../shared
       hono:

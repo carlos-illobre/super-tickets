@@ -9,7 +9,7 @@ import {
   verifyAuthentication,
   verifyGoogleCredential,
 } from '@carlos-illobre/sign-in/server';
-import { googleBody, passkeyBody, startBody } from '@supermercado/shared/contracts/sign-in';
+import { googleBody, passkeyBody, startBody } from '@super-tickets/shared/contracts/sign-in';
 import type { Context } from 'hono';
 import type { Platform } from '../../platform/modules.ts';
 import type { SignInContext } from './context.ts';

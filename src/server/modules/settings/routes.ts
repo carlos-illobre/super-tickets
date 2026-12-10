@@ -7,7 +7,7 @@ import {
   type ReadingCostsResponse,
   type ToleranceResponse,
   toleranceBody,
-} from '@supermercado/shared/contracts/settings';
+} from '@super-tickets/shared/contracts/settings';
 import type { Platform } from '../../platform/modules.ts';
 import { type Db, readSetting, writeSetting } from './data.ts';
 import type { PurchaseSummaries, ReadingCosts } from './ports.ts';

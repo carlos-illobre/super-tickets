@@ -10,8 +10,8 @@ import {
   registerOptionsBody,
   type TrustedDevicesResponse,
   trustDeviceBody,
-} from '@supermercado/shared/contracts/sign-in';
-import { localDate, localTime } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/sign-in';
+import { localDate, localTime } from '@super-tickets/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

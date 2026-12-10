@@ -1,8 +1,8 @@
 // Guardar una compra (04 · R1; diseño de purchases): con su comercio, su sucursal, cada ítem con su
 // producto, los descuentos, las copias chicas y el candado de guardar, que no deja guardar dos veces el
 // mismo ticket (03 · R5.1).
-import { type PurchaseDetail, purchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReadLine } from '@supermercado/shared/contracts/receipt-reader';
+import { type PurchaseDetail, purchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
 import { describe, expect, it } from 'vitest';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
 

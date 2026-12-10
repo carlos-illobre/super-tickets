@@ -2,7 +2,7 @@
 // celulares con la huella para Configuración (08 · R4.1). Las llaves de Google se pueden cambiar por
 // las de un doble de prueba; en producción, las de Google.
 import { type GoogleVerifier, googleKeys } from '@carlos-illobre/sign-in/server';
-import type { TrustedDevicesResponse } from '@supermercado/shared/contracts/sign-in';
+import type { TrustedDevicesResponse } from '@super-tickets/shared/contracts/sign-in';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { RequestSession } from '../../platform/session.ts';
 import { createSignInContext, type SignInContext } from './context.ts';

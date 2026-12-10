@@ -2,7 +2,7 @@
 // algo lo pide, con la pestaña a la vista y con red. Si el servidor dice que la sesión se cerró, se
 // muestra la entrada, como con cualquier pedido.
 import { createRealtime } from '@carlos-illobre/realtime/browser';
-import { contractHeader, contractVersion } from '@supermercado/shared/contracts';
+import { contractHeader, contractVersion } from '@super-tickets/shared/contracts';
 import { api } from './api.ts';
 
 export const realtime = createRealtime({

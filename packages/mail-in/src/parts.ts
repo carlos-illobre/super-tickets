@@ -1,4 +1,4 @@
-// Las partes de un mail ya verificado (ADR-013 de Supermercado), con mailparser y con topes: sus
+// Las partes de un mail ya verificado (ADR-013 de Super Tickets), con mailparser y con topes: sus
 // adjuntos PDF e imágenes (el tipo se mira por los primeros bytes, no por lo que dice el mail) y su
 // texto, o el HTML pasado a texto sin cargar nada de afuera. Qué es un ticket lo decide quien lo usa.
 import { simpleParser } from 'mailparser';

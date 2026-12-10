@@ -12,7 +12,7 @@ const configSchema = z.object({
   // Con https y sin barra final: los cambios tienen que venir de este origen.
   PUBLIC_ORIGIN: z.url().check(z.refine((url) => !url.endsWith('/'))),
   DATABASE_URL: text,
-  // La dirección del Caddy de Supermercado, el único al que se le cree la dirección real.
+  // La dirección del Caddy de Super Tickets, el único al que se le cree la dirección real.
   TRUSTED_PROXY: text,
   // La carpeta de la auditoría, un archivo SQLite por año (ADR-012).
   AUDIT_PATH: text,

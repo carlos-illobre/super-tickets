@@ -20,7 +20,7 @@ la use más adelante. Lo que se toma de Ferrebress se copia y se adapta; Ferrebr
   para que llevarlo de vuelta sea fácil.
 - **Sus pruebas viven con él** y tienen la misma cobertura del 100 %. Un paquete no depende de otro
   paquete salvo que lo diga su README (`sign-in` usa `server-kit` y `storage`).
-- **Lo de Supermercado queda en `src/`:** `src/server/platform/` y `src/app/platform/` arman cada
+- **Lo de Super Tickets queda en `src/`:** `src/server/platform/` y `src/app/platform/` arman cada
   paquete con lo propio (los textos en castellano, los dominios, los topes).
 - **Los servicios de plataforma no son capas que se enchufan solas:** la sesión, los límites de
   pedidos y la validación de los contratos son un paso obligatorio de cada ruta, como en Ferrebress.

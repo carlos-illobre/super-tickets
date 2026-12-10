@@ -4,7 +4,7 @@
 // 2): lo que lee de las compras llega por su puerto (`PurchaseFacts`); al unir dos sucursales publica
 // «sucursales unidas».
 import type { Clock, Events } from '@carlos-illobre/server-kit';
-import { normalizeText } from '@supermercado/shared/text';
+import { normalizeText } from '@super-tickets/shared/text';
 import type { Kysely } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import {

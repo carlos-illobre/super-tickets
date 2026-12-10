@@ -3,8 +3,8 @@
 // hoy: mientras se arma lo dice y, bajada, dice su nombre. Sin compras o sin conexión, apagado
 // (R1.5). Se trae al abrirse y al volver la conexión.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { ExportSummary } from '@supermercado/shared/contracts/export';
-import { localDate } from '@supermercado/shared/time';
+import type { ExportSummary } from '@super-tickets/shared/contracts/export';
+import { localDate } from '@super-tickets/shared/time';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { saveFile } from '../../platform/files.ts';
@@ -22,13 +22,13 @@ export type ExportModel = {
   sheets: { purchases: string; items: string };
   canDownload: boolean;
   building: boolean;
-  // El nombre de la planilla ya bajada: «supermercado-2026-12-08.xlsx».
+  // El nombre de la planilla ya bajada: «super-tickets-2026-12-08.xlsx».
   downloaded: string | null;
   download(): void;
 };
 
-// «supermercado-2026-12-08.xlsx», con la fecha de hoy, como la nombra el servidor (R1.1).
-const fileName = () => `supermercado-${localDate(new Date())}.xlsx`;
+// «super-tickets-2026-12-08.xlsx», con la fecha de hoy, como la nombra el servidor (R1.1).
+const fileName = () => `super-tickets-${localDate(new Date())}.xlsx`;
 
 function useSummary(online: boolean) {
   const [loaded, setLoaded] = useState<ExportSummary | undefined>(undefined);

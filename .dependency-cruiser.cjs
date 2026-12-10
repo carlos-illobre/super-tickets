@@ -24,7 +24,7 @@ module.exports = {
       to: { dependencyTypes: ['npm', 'npm-dev', 'core'], pathNot: '/node_modules/zod/' },
     },
     {
-      // Las capas de packages/ no saben nada de Supermercado (ADR-008).
+      // Las capas de packages/ no saben nada de Super Tickets (ADR-008).
       name: 'paquetes-sin-la-aplicacion',
       severity: 'error',
       from: { path: '^packages/' },

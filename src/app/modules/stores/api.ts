@@ -7,7 +7,7 @@ import {
   renameStoreResult,
   storeDetail,
   storeList,
-} from '@supermercado/shared/contracts/stores';
+} from '@super-tickets/shared/contracts/stores';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/stores';

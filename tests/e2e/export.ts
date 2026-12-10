@@ -1,12 +1,12 @@
 // Exportar de punta a punta (E13 · ADR-006), al final de receipt.test.ts, con el mismo servidor:
 // desde Más, cuánto trae (las dos compras de Diarco que quedaron, la de la cámara y la del mail) y
-// «Bajar planilla», que se arma y se guarda como supermercado-2026-12-08.xlsx, el día de las pruebas.
+// «Bajar planilla», que se arma y se guarda como super-tickets-2026-12-08.xlsx, el día de las pruebas.
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { prepare, signIn } from './browser.ts';
 
 export function exportSpreadsheet() {
-  test('export-E07, E05: Exportar dice qué trae y «Bajar planilla» baja supermercado-2026-12-08.xlsx', async ({
+  test('export-E07, E05: Exportar dice qué trae y «Bajar planilla» baja super-tickets-2026-12-08.xlsx', async ({
     context,
     page,
   }) => {
@@ -33,12 +33,12 @@ export function exportSpreadsheet() {
     const download = page.waitForEvent('download');
     await screen.getByRole('button', { name: 'Bajar planilla' }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe('supermercado-2026-12-08.xlsx');
+    expect(file.suggestedFilename()).toBe('super-tickets-2026-12-08.xlsx');
     const bytes = await readFile(await file.path());
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
     expect(bytes.includes('xl/workbook.xml')).toBe(true);
     await expect(screen.getByRole('status')).toContainText(
-      'Planilla bajadasupermercado-2026-12-08.xlsx',
+      'Planilla bajadasuper-tickets-2026-12-08.xlsx',
     );
   });
 }

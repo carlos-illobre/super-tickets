@@ -1,8 +1,8 @@
 // El modelo de «Celulares con la huella» en Configuración (08 · R4; 01 · R4): la lista con cuándo se
 // habilitó y cuándo se usó cada uno, «Quitar» con «Deshacer» y «Usar la huella en este celular» si
 // este celular puede y no la tiene. Sin conexión, lo que cambia algo queda apagado (00 · R3.2).
-import type { TrustedDevicesResponse } from '@supermercado/shared/contracts/sign-in';
-import { formatDate } from '@supermercado/shared/format';
+import type { TrustedDevicesResponse } from '@super-tickets/shared/contracts/sign-in';
+import { formatDate } from '@super-tickets/shared/format';
 import { useEffect, useState } from 'preact/hooks';
 import { notices } from '../../platform/notices.ts';
 import {

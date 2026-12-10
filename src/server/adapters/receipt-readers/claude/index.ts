@@ -2,7 +2,7 @@
 // transcripción, tilda los pasos a medida que aparecen sus claves y devuelve la transcripción
 // validada con el contrato. Solo main.ts (y el servidor de pruebas) lo conecta.
 import { createExtractor, type ExtractFailure, type Part } from '@carlos-illobre/ai-extract';
-import { type Transcript, transcript } from '@supermercado/shared/contracts/receipt-reader';
+import { type Transcript, transcript } from '@super-tickets/shared/contracts/receipt-reader';
 import * as z from 'zod/mini';
 import type {
   ReaderFailure,

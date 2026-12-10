@@ -1,7 +1,7 @@
 // Los tickets por mail en Inicio (03 · R2.6, R3.4, R3.6): llegan con la aplicación cerrada, así que al
 // abrirla un aviso dice cuántos se guardaron y cuántos quedaron para revisar, repetidos o sin poder
 // leerse; un mail que no trae un ticket lo dice, y solo se descarta.
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
+import type { Notice } from '@super-tickets/shared/contracts/receipt-upload';
 import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';

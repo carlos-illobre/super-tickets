@@ -1,6 +1,6 @@
 // Los tickets de las pruebas de Productos (06): compras de un solo ítem en Diarco, Coto y la
 // panadería, cada una con su número, para armar la lista, la evolución del precio y unir.
-import type { ReadLine, ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadLine, ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import { diarcoRead } from './purchases.ts';
 
 export const stores = {

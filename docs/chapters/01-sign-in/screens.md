@@ -13,7 +13,7 @@ maqueta aprobada, la [maqueta 3](../../design/mockups/v3/index.html). Las reglas
   falla, «Usar la huella» y «Entrar con Google».
 - En un celular sin la huella o en la computadora: solo «Entrar con Google» (R2.2, R2.4).
 - Sin conexión: solo «Hace falta conexión para entrar», con «Reintentar» (R2.5).
-- Si se intentó con otra cuenta de Google: «Esta cuenta no puede entrar a Supermercado» (R1.2).
+- Si se intentó con otra cuenta de Google: «Esta cuenta no puede entrar a Super Tickets» (R1.2).
 
 **Se puede:**
 

@@ -1,8 +1,8 @@
 // Cambiar el nombre de un producto desde el servidor (06 · R2.1; E07, E08): con la versión que se vio;
 // el nombre nuevo se ve en sus compras y lo encuentra la búsqueda, vuelve el cambio inverso para
 // «Deshacer», y otra compra del producto no lo cambia.
-import { productDetail, productList, renameResult } from '@supermercado/shared/contracts/products';
-import { purchaseDetail } from '@supermercado/shared/contracts/purchases';
+import { productDetail, productList, renameResult } from '@super-tickets/shared/contracts/products';
+import { purchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import { describe, expect, it } from 'vitest';
 import { bread, milk, oneLine, stores } from '../../testing/products.ts';
 import { purchasesServer } from '../../testing/purchases.ts';

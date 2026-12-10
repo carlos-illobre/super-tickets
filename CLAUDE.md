@@ -1,4 +1,4 @@
-# Supermercado
+# Super Tickets
 
 Aplicación personal para cargar las compras del supermercado con una foto del ticket y analizar los
 gastos. **La documentación manda; el código es secundario.**

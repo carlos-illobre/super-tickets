@@ -2,7 +2,7 @@
 // recientemente; con algo escrito, los que tienen esas palabras empezadas. Cada uno con su comercio
 // (o «varios comercios»), su último precio y cuántas veces se compró. Una consulta de productos, una
 // de las compras y una de los comercios, siempre.
-import type { ProductList, ProductRow } from '@supermercado/shared/contracts/products';
+import type { ProductList, ProductRow } from '@super-tickets/shared/contracts/products';
 import type { Stores } from '../stores/index.ts';
 import { type Db, type ProductRecord, searchProducts, shownById } from './data.ts';
 import type { ProductStats, PurchaseFacts } from './facts.ts';

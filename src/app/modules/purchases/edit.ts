@@ -5,9 +5,9 @@ import type {
   ChangeLine,
   PurchaseChange,
   PurchaseDetail,
-} from '@supermercado/shared/contracts/purchases';
-import type { ReadLine } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
+} from '@super-tickets/shared/contracts/purchases';
+import type { ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
 import { type FieldName, type Form, reviewTexts } from '../receipt-upload/index.ts';
 import { texts } from './texts.ts';
 

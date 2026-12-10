@@ -1,7 +1,7 @@
 // La lista de productos y el buscador desde el servidor (06 · R4; E12, E13, E17): del comprado más
 // recientemente al más viejo, con su comercio, su último precio y cuántas veces se compró; la búsqueda
 // por palabras empezadas, en cualquier orden, sin acentos ni mayúsculas.
-import { type ProductList, productList } from '@supermercado/shared/contracts/products';
+import { type ProductList, productList } from '@super-tickets/shared/contracts/products';
 import { describe, expect, it } from 'vitest';
 import { bread, milk, oneLine, stores } from '../../testing/products.ts';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';

@@ -9,7 +9,7 @@ import { signInApi } from './api.ts';
 import { forgetGoogleChoice } from './google.ts';
 import { offer } from './passkey.ts';
 
-export type { TrustedDevice } from '@supermercado/shared/contracts/sign-in';
+export type { TrustedDevice } from '@super-tickets/shared/contracts/sign-in';
 export { trustThisDevice } from './passkey.ts';
 export { texts as signInTexts } from './texts.ts';
 

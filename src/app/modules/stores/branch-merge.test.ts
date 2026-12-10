@@ -2,7 +2,7 @@
 // la otra, el nombre que queda y la confirmación con la consecuencia; unidas, el comercio se trae como
 // quedó. Con una sola sucursal no se ofrece.
 
-import type { StoreDetail } from '@supermercado/shared/contracts/stores';
+import type { StoreDetail } from '@super-tickets/shared/contracts/stores';
 import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import type { Routes } from '../../testing/server.ts';

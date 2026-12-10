@@ -17,7 +17,7 @@ correr código en línea en la página (`script-src 'self'`).
   web: Preact lo usa como cualquier etiqueta); su evento `change` avisa al modelo.
 - **`packages/theme`** hace lo que no es del negocio:
   - `theme-boot.js`, un archivo chico que el `index.html` carga **sin `defer`, en el `<head>`, antes
-    de los estilos**: lee la elección guardada (`localStorage`, clave `supermercado.theme`, que se pasa
+    de los estilos**: lee la elección guardada (`localStorage`, clave `super-tickets.theme`, que se pasa
     al armarlo) o, si no hay, `prefers-color-scheme`, y pone `data-theme="light"` o `"dark"` en
     `<html>`. Así nunca se pinta un instante con el tema equivocado, sin código en línea.
   - Un almacén chico (`createThemeStore`) con el tema actual, `choose(theme)` (lo guarda y lo aplica)

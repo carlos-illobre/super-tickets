@@ -2,11 +2,14 @@
 // compra guardada y el ticket nuevo lado a lado, y «Reemplazar». «Descartar el nuevo» es el
 // «Descartar» de los tickets en curso (routes.ts).
 import { fail } from '@carlos-illobre/server-kit';
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
-import type { DuplicateResponse, ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import type { FiscalQr } from '@supermercado/shared/fiscal-qr';
-import { branchText, checkPurchase, storeText } from '@supermercado/shared/receipt';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
+import type {
+  DuplicateResponse,
+  ReviewDraft,
+} from '@super-tickets/shared/contracts/receipt-upload';
+import type { FiscalQr } from '@super-tickets/shared/fiscal-qr';
+import { branchText, checkPurchase, storeText } from '@super-tickets/shared/receipt';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

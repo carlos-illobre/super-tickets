@@ -30,7 +30,7 @@ describe('el tema', () => {
 
   it('el selector está siempre a la vista, en Inicio, junto al nombre de la aplicación', async () => {
     await openApp();
-    expect(screen.getByRole('heading', { name: 'Supermercado' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Super Tickets' })).toBeTruthy();
     expect(homeKit.themeSwitch()).toEqual({ dark: false, label: 'Tema oscuro' });
     await homeKit.toggleTheme();
     expect(shownTheme()).toBe('dark');

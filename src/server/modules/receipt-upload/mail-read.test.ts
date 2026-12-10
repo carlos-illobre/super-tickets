@@ -1,6 +1,6 @@
 // Leer un ticket de un mail y guardarlo con su copia (02 · R1.1; 03 · R3.4, R3.5, R6.2).
 import { blankPdf } from '@carlos-illobre/images/testing';
-import type { SavedNotice } from '@supermercado/shared/contracts/receipt-upload';
+import type { SavedNotice } from '@super-tickets/shared/contracts/receipt-upload';
 import { describe, expect, it, vi } from 'vitest';
 import { mailServer } from '../../testing/mail.ts';
 import { diarcoTranscript } from '../../testing/receipts.ts';

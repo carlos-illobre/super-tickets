@@ -7,7 +7,7 @@ La planilla de Excel con las compras y los ítems. Sin tablas. Decisión: ADR-01
 | Ruta | Sale |
 |---|---|
 | `GET /summary` | `{ purchaseCount, itemCount }` (R1.5, R1.6) |
-| `GET /spreadsheet.xlsx` | el archivo, `Content-Disposition: attachment; filename="supermercado-<hoy>.xlsx"` (R1.1). `409 empty` sin compras |
+| `GET /spreadsheet.xlsx` | el archivo, `Content-Disposition: attachment; filename="super-tickets-<hoy>.xlsx"` (R1.1). `409 empty` sin compras |
 
 ## Eventos
 
@@ -35,7 +35,7 @@ en lote, y el CUIT) y arma dos hojas para `packages/spreadsheet`; cuántas compr
 - **1 · Exportar (`useExport`):** qué trae cada hoja y «148 compras · 1.206 ítems»; `download()` trae
   la planilla con `api.file` (la sesión va en la cookie), mientras tanto dice «Armando la
   planilla…», y la guarda con `platform/files.ts` (un enlace de descarga a los bytes ya bajados) como
-  «supermercado-<hoy>.xlsx»; bajada, dice su nombre (maqueta 3). Si no se pudo, lo avisa y vuelve a
+  «super-tickets-<hoy>.xlsx»; bajada, dice su nombre (maqueta 3). Si no se pudo, lo avisa y vuelve a
   contar. Apagado sin compras o sin conexión (R1.5).
 
 ## Cuentas

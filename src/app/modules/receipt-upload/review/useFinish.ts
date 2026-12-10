@@ -2,8 +2,8 @@
 // estaba con el aviso de guardado; sin comercio, fecha, total o algún importe no se guarda y se dice
 // qué falta, al pie, hasta que se completa; si con lo corregido resulta repetido, pasa a la pantalla
 // Repetido. «Descartar» pide confirmación. Sin conexión no se hace ninguna de las dos.
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import { type MissingField, missingToSave } from '@supermercado/shared/receipt';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import { type MissingField, missingToSave } from '@super-tickets/shared/receipt';
 import { useState } from 'preact/hooks';
 import { notices } from '../../../platform/notices.ts';
 import { paths, router } from '../../../platform/router.ts';

@@ -1,7 +1,7 @@
 // Este dispositivo: su identificador, que se inventa la primera vez y queda guardado (elige qué
 // ofrecer al entrar, no prueba nada: ADR-012), si es un celular y cómo se llama, para la lista de
 // celulares con la huella.
-const key = 'supermercado.device-id';
+const key = 'super-tickets.device-id';
 
 export function deviceId(): string {
   const stored = localStorage.getItem(key);

@@ -1,7 +1,7 @@
 // Las consultas de los comercios y las sucursales (diseño de stores). Reciben la transacción de quien
 // guarda la compra.
 import { newId } from '@carlos-illobre/server-kit';
-import { normalizeText } from '@supermercado/shared/text';
+import { normalizeText } from '@super-tickets/shared/text';
 import type { Kysely } from 'kysely';
 import type { DB } from './tables.generated.ts';
 

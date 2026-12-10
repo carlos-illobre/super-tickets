@@ -5,7 +5,7 @@ import type {
   InflationMonth,
   InflationSource,
   SpendingResponse,
-} from '@supermercado/shared/contracts/analysis';
+} from '@super-tickets/shared/contracts/analysis';
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';
 

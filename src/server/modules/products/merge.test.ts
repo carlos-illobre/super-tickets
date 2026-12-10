@@ -1,13 +1,13 @@
 // Unir dos productos desde el servidor (06 · R3; E09, E10, E11, E18): con los que se puede unir uno
 // (del mismo comercio, sin código de barras) y unir, que pasa las compras al que queda, con su nombre,
 // y desde entonces reconoce los códigos de los dos. Se controla en el servidor.
-import { inflationSource } from '@supermercado/shared/contracts/analysis';
+import { inflationSource } from '@super-tickets/shared/contracts/analysis';
 import {
   mergeCandidates,
   mergeResult,
   productDetail,
   productList,
-} from '@supermercado/shared/contracts/products';
+} from '@super-tickets/shared/contracts/products';
 import { describe, expect, it } from 'vitest';
 import { bread, milk, oneLine, stores } from '../../testing/products.ts';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';

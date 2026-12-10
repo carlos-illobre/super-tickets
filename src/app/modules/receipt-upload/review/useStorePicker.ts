@@ -2,9 +2,9 @@
 // comercios, que se pide al abrirla, con el elegido tildado; si el ticket no tiene CUIT, también
 // «Comercio nuevo, sin CUIT», que pide el nombre. El comercio nuevo se crea al guardar.
 
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import type { StoreChoice } from '@supermercado/shared/contracts/stores';
-import { formatTaxId } from '@supermercado/shared/tax-id';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import type { StoreChoice } from '@super-tickets/shared/contracts/stores';
+import { formatTaxId } from '@super-tickets/shared/tax-id';
 import { useState } from 'preact/hooks';
 import { uploadApi } from '../api.ts';
 import { setStore } from './edit.ts';

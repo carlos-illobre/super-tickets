@@ -1,8 +1,8 @@
 // GET /api/home (00 · pantalla 1): lo que pinta Inicio en un solo pedido, con sesión: los tickets en
 // curso y los avisos sin ver (receipt-upload), si ya hay compras (purchases) y el gasto del mes
 // (analysis), y la dirección para reenviarlos por mail (settings), que Inicio muestra la primera vez.
-import type { HomeResponse } from '@supermercado/shared/contracts/app';
-import { localDate } from '@supermercado/shared/time';
+import type { HomeResponse } from '@super-tickets/shared/contracts/app';
+import { localDate } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import type { Analysis } from '../analysis/index.ts';
 import type { Purchases } from '../purchases/index.ts';

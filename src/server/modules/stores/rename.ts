@@ -3,7 +3,7 @@
 // cambia: ningún ticket nuevo se lo vuelve a cambiar, y la cadena que lo creó se sigue reconociendo
 // (R1.7). Uno marcado sin compras ya no existe.
 import { Refused } from '@carlos-illobre/server-kit';
-import type { RenameBody, Renamed } from '@supermercado/shared/contracts/stores';
+import type { RenameBody, Renamed } from '@super-tickets/shared/contracts/stores';
 import { sql } from 'kysely';
 import type { Db } from './data.ts';
 

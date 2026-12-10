@@ -7,7 +7,7 @@ import {
   type PendingReceipt,
   receiptChanged,
   receiptUploadTopic,
-} from '@supermercado/shared/contracts/receipt-upload';
+} from '@super-tickets/shared/contracts/receipt-upload';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import { createUploadContext, type UploadContext } from './context.ts';

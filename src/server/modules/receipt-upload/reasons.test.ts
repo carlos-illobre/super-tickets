@@ -1,6 +1,6 @@
 // Qué pasa por revisión y con qué motivo (03 · R4.1; 05 · R1.4): la tarjeta de Inicio trae el primer
 // motivo, y un ticket sin CUIT solo va a revisión si no hay un comercio sin CUIT de ese nombre.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';

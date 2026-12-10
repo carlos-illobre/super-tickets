@@ -2,7 +2,7 @@
 // también encuentra la búsqueda, y el cambio inverso para «Deshacer». Uno marcado sin compras ya no
 // existe.
 import { Refused } from '@carlos-illobre/server-kit';
-import type { RenameBody, RenameResult } from '@supermercado/shared/contracts/products';
+import type { RenameBody, RenameResult } from '@super-tickets/shared/contracts/products';
 import { renameProduct, shownById } from './data.ts';
 import { productOf } from './detail.ts';
 import type { ListDeps } from './list.ts';

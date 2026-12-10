@@ -8,8 +8,8 @@ import {
   type StoreChoice,
   type StoreDetail,
   type StoreList,
-} from '@supermercado/shared/contracts/stores';
-import { localDate } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/stores';
+import { localDate } from '@super-tickets/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

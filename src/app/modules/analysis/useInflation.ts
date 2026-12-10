@@ -3,7 +3,7 @@
 // la acumulada, que abre cada mes con número. Se traen como Gastos (useLoaded). Cada producto de un mes
 // abre su evolución del precio (06 · pantalla 2).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import { nextMonth, previousMonth } from '@supermercado/shared/time';
+import { nextMonth, previousMonth } from '@super-tickets/shared/time';
 import { useLoaded } from '../../platform/loaded.ts';
 import { inflationMonthOf, paths, router } from '../../platform/router.ts';
 import { analysisApi } from './api.ts';

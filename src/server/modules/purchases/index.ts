@@ -2,10 +2,10 @@
 // el candado de guardar (save.ts) y publicar «compra guardada» (arquitectura, «Los eventos»); y lo
 // que otros muestran de una compra.
 import { type Clock, type Events, Refused } from '@carlos-illobre/server-kit';
-import type { PricedItem, PurchaseTotal } from '@supermercado/shared/analysis';
-import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
-import type { LocalDate, Month } from '@supermercado/shared/time';
+import type { PricedItem, PurchaseTotal } from '@super-tickets/shared/analysis';
+import type { PurchaseChange, PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
+import type { LocalDate, Month } from '@super-tickets/shared/time';
 import type { Kysely, Transaction } from 'kysely';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { ProductEvents, ProductItem, ProductStats, Products } from '../products/index.ts';

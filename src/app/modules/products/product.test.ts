@@ -2,7 +2,7 @@
 // la evolución del precio con el mes elegido arriba y cuánto cambió, la tabla de cada mes y sus
 // compras, que se abren. Un producto que ya no existe lo dice; sin conexión, lo último visto.
 
-import type { ProductPurchase } from '@supermercado/shared/contracts/products';
+import type { ProductPurchase } from '@super-tickets/shared/contracts/products';
 import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { milkDetail, openMilk } from '../../testing/products.ts';

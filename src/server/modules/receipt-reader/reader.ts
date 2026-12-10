@@ -1,6 +1,6 @@
 // La interfaz de un lector de tickets (ADR-009): recibe el ticket y devuelve su transcripción, sin
 // convertir ni controlar nada. Lo cumple cada adaptador de src/server/adapters/receipt-readers/.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
 
 // Lo que recibe un lector (02 · R1.1): las imágenes de un ticket en orden, un PDF entero o el texto
 // de un mail.

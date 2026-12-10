@@ -6,7 +6,7 @@ import {
   type PendingReceipt,
   type ReceiptChanged,
   receiptChanged,
-} from '@supermercado/shared/contracts/receipt-upload';
+} from '@super-tickets/shared/contracts/receipt-upload';
 import { uploadApi } from './api.ts';
 import { showNotices } from './notices.ts';
 

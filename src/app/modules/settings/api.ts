@@ -4,7 +4,7 @@ import {
   readingCostsResponse,
   settingsResponse,
   toleranceResponse,
-} from '@supermercado/shared/contracts/settings';
+} from '@super-tickets/shared/contracts/settings';
 import { api } from '../../platform/api.ts';
 
 export const settingsApi = {

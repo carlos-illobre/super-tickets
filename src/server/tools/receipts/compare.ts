@@ -5,9 +5,9 @@
 // se compara). Un dato vacío y marcado cuenta como no acertado, y aparte como no leído. Aparte, lo que
 // queda después de los controles del módulo (`after`: los ítems, si cierra y lo marcado), que no es
 // un dato leído pero hace que el ticket tenga un error.
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
-import { startingToleranceCents } from '@supermercado/shared/contracts/settings';
-import { checkPurchase } from '@supermercado/shared/receipt';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
+import { startingToleranceCents } from '@super-tickets/shared/contracts/settings';
+import { checkPurchase } from '@super-tickets/shared/receipt';
 import type { Ticket } from './test-set.ts';
 
 type Discounts = readonly { name: string | null; amountCents: number | null }[];

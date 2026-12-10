@@ -7,7 +7,7 @@ import { signInApi } from './api.ts';
 
 export const googleFramePath = '/google-button.html';
 
-const forgetKey = 'supermercado.google-forget';
+const forgetKey = 'super-tickets.google-forget';
 
 export const forgetGoogleChoice = (): void => localStorage.setItem(forgetKey, 'yes');
 

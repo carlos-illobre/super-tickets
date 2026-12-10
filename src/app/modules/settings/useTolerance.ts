@@ -2,9 +2,9 @@
 // cambiarlo en una hoja con el campo en pesos enteros. Fuera de $ 0 a $ 100.000 no se guarda y dice
 // el rango (E04). Cambiada, el aviso «Tolerancia: $ 200» con «Deshacer» (00 · R3.5); si otro celular
 // la cambió antes, se ve como quedó.
-import { maxTolerancePesos } from '@supermercado/shared/contracts/settings';
-import { formatPesos } from '@supermercado/shared/format';
-import { parseMoney } from '@supermercado/shared/money';
+import { maxTolerancePesos } from '@super-tickets/shared/contracts/settings';
+import { formatPesos } from '@super-tickets/shared/format';
+import { parseMoney } from '@super-tickets/shared/money';
 import { useState } from 'preact/hooks';
 import { notices } from '../../platform/notices.ts';
 import { settingsApi } from './api.ts';

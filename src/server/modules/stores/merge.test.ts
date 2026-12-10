@@ -1,8 +1,12 @@
 // Unir dos sucursales desde el servidor (05 · R2.5; E08, E12): las compras de las dos quedan en una,
 // con el nombre elegido, y desde entonces reconoce los números y las direcciones de las dos. Se
 // controla en el servidor: del mismo comercio, dos distintas, y el nombre de una de ellas.
-import { purchaseDetail } from '@supermercado/shared/contracts/purchases';
-import { mergeBranchesResult, storeDetail, storeList } from '@supermercado/shared/contracts/stores';
+import { purchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import {
+  mergeBranchesResult,
+  storeDetail,
+  storeList,
+} from '@super-tickets/shared/contracts/stores';
 import { describe, expect, it } from 'vitest';
 import { milk, oneLine, stores } from '../../testing/products.ts';
 import { purchasesServer } from '../../testing/purchases.ts';

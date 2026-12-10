@@ -1,4 +1,4 @@
-// Verificar que un mail lo mandó de verdad quien dice (ADR-013 de Supermercado), sobre el mail crudo y
+// Verificar que un mail lo mandó de verdad quien dice (ADR-013 de Super Tickets), sobre el mail crudo y
 // sin abrir sus partes: el From se falsifica, así que hace falta la firma DKIM del servidor de correo
 // del remitente, alineada con su dominio, que cubra el From, el destinatario y el cuerpo entero; y,
 // como segunda opinión, lo que escribió quien lo recibió.

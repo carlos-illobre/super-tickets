@@ -1,8 +1,8 @@
 // La pantalla Repetido, «Reemplazar» y «Descartar el nuevo» (03 · pantalla 4, R5.3–R5.5), del lado
 // del servidor: la compra guardada y el ticket nuevo lado a lado; al reemplazar, la anterior se borra
 // recién cuando la nueva queda guardada.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
-import type { DuplicateResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
+import type { DuplicateResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoQrText, diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';

@@ -1,8 +1,8 @@
 // Guardar desde la revisión, dejarlo para después y descartarlo (03 · R4.4–R4.6), del lado del
 // servidor: se guarda aunque no cierre, con lo que se ve; sin comercio, fecha, total o algún importe
 // no se guarda y se dice qué falta.
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';

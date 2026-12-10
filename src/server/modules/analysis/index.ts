@@ -2,8 +2,8 @@
 // `purchases` y hace las cuentas de `src/shared/analysis` con lo que están hoy (07 · R2.9). Inicio
 // pide el gasto del mes (00 · R2.2); Gastos y de dónde sale la inflación, sus rutas (con los nombres
 // de `products`).
-import { soFar } from '@supermercado/shared/analysis';
-import { type LocalDate, monthOf, sameDayLastMonth } from '@supermercado/shared/time';
+import { soFar } from '@super-tickets/shared/analysis';
+import { type LocalDate, monthOf, sameDayLastMonth } from '@super-tickets/shared/time';
 import type { ServerModule } from '../../platform/modules.ts';
 import type { Products } from '../products/index.ts';
 import type { Purchases } from '../purchases/index.ts';

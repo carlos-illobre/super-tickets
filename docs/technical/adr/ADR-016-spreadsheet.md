@@ -26,7 +26,7 @@ suma en el lockfile, para leer listas de precios.
 - **Las fechas** van como fechas de Excel con formato `dd/mm/yyyy` y la hora como hora (`hh:mm`); los
   importes, como números con formato `#,##0.00`; las cantidades, `0.###`. Excel y Sheets los muestran
   con la coma decimal según el idioma de quien abre.
-- **La respuesta** lleva `Content-Disposition: attachment; filename="supermercado-<fecha>.xlsx"` con
+- **La respuesta** lleva `Content-Disposition: attachment; filename="super-tickets-<fecha>.xlsx"` con
   la fecha de hoy en Argentina (09 · R1.1).
 
 ## Consecuencias

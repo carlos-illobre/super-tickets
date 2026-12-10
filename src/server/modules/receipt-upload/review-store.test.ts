@@ -1,7 +1,7 @@
 // El comercio de un ticket sin CUIT en la revisión (03 · R4.3, E22; 05 · R1.4, E06): se elige de la
 // lista o se crea uno nuevo, sin CUIT, con el nombre que se escriba; se crea al guardar.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoTranscript } from '../../testing/receipts.ts';

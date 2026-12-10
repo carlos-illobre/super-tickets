@@ -1,5 +1,5 @@
 {
-  "name": "@supermercado/shared",
+  "name": "@super-tickets/shared",
   "private": true,
   "type": "module",
   "exports": {

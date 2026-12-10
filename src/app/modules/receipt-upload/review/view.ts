@@ -2,16 +2,16 @@
 // cuenta completa con la línea de por qué está ahí y las etiquetas que llevan a cada dato; después los
 // datos, los renglones con lo marcado, los descuentos sobre la compra entera y los totales. Se arma
 // de nuevo con cada corrección, con los mismos controles que el servidor (src/shared/receipt).
-import type { Flag, ReadLine } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import { formatDiscount, formatMoney, formatQuantity } from '@supermercado/shared/format';
-import { amountOf } from '@supermercado/shared/quantity';
+import type { Flag, ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import { formatDiscount, formatMoney, formatQuantity } from '@super-tickets/shared/format';
+import { amountOf } from '@super-tickets/shared/quantity';
 import {
   type Balance,
   checkPurchase,
   paidAmounts,
   splitFooterDiscounts,
-} from '@supermercado/shared/receipt';
+} from '@super-tickets/shared/receipt';
 import { type Fact, factsOf, flagsAt, targetOf } from './facts.ts';
 import { reviewTexts as texts } from './texts.ts';
 

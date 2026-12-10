@@ -14,7 +14,7 @@ function themeBoot(): Plugin {
   const source = bootScript(themeOptions);
   let fileName = '';
   return {
-    name: 'supermercado-theme-boot',
+    name: 'super-tickets-theme-boot',
     buildStart() {
       if (this.environment.config.command === 'build')
         fileName = this.getFileName(
@@ -37,7 +37,7 @@ function themeBoot(): Plugin {
 
 // Saca los comentarios de las páginas armadas.
 const withoutComments = (): Plugin => ({
-  name: 'supermercado-without-comments',
+  name: 'super-tickets-without-comments',
   apply: 'build',
   transformIndexHtml: { order: 'post', handler: (html) => html.replace(/<!--[\s\S]*?-->\s*/g, '') },
 });

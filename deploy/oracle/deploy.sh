@@ -5,15 +5,15 @@
 # salud; si no queda sano, vuelve a lo que corría. Lo dispara listen.sh con cada aviso, o una persona
 # a mano:
 #
-#   ~/supermercado/deploy.sh            # lo último de main
-#   ~/supermercado/deploy.sh <sha>      # un commit concreto, o volver atrás
+#   ~/super-tickets/deploy.sh            # lo último de main
+#   ~/super-tickets/deploy.sh <sha>      # un commit concreto, o volver atrás
 #
-# Corre con el usuario supermercado, sin privilegios. Un aviso falso solo provoca esta consulta.
+# Corre con el usuario super-tickets, sin privilegios. Un aviso falso solo provoca esta consulta.
 set -euo pipefail
 
-REPO=carlos-illobre/supermercado
+REPO=carlos-illobre/super-tickets
 BRANCH=main
-DIR="${SUPERMERCADO_DIR:-$HOME/supermercado}"
+DIR="${SUPER_TICKETS_DIR:-$HOME/super-tickets}"
 ENV_FILE="$DIR/.env"
 HEALTH_URL="http://127.0.0.1:$(sed -n 's/^WEB_PORT=//p' "$ENV_FILE")/api/health"
 

@@ -9,10 +9,10 @@ El tema claro u oscuro de una aplicación web:
   avisar a quien escucha. Mientras no se elige, sigue al sistema.
 
 La clave de `localStorage`, el atributo (por ejemplo `data-theme`) y los colores de la barra son
-parámetros. Funciona con cualquier selector; Supermercado usa
+parámetros. Funciona con cualquier selector; Super Tickets usa
 [`selector-nocturno`](https://github.com/carlos-illobre/selector-nocturno).
 
 ## De dónde sale
 
-Nuevo: la idea del tema claro y oscuro con el selector es de Cocinadas y de las maquetas de Supermercado. Ferrebress no tiene tema oscuro;
+Nuevo: la idea del tema claro y oscuro con el selector es de Cocinadas y de las maquetas de Super Tickets. Ferrebress no tiene tema oscuro;
 puede sumarlo con este paquete.

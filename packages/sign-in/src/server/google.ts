@@ -1,4 +1,4 @@
-// La verificación del pase de Google (ADR-012 de Supermercado; ADR-006 de Ferrebress): firma con las
+// La verificación del pase de Google (ADR-012 de Super Tickets; ADR-006 de Ferrebress): firma con las
 // llaves de Google, emisor, destinatario igual al cliente, vencimiento, correo verificado y que traiga
 // un `nonce`. Que el `nonce` sea uno que dio el servidor, y que la cuenta pueda entrar, lo decide
 // quien llama.

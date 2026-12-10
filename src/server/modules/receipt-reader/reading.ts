@@ -1,7 +1,7 @@
 // Leer un ticket con el lector elegido (ADR-009): corta a los 2 minutos, tilda los pasos una sola vez
 // y en orden, convierte la transcripción y registra la lectura con su costo.
 import { newId } from '@carlos-illobre/server-kit';
-import type { ReadingStep, ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadingStep, ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import type { Platform } from '../../platform/modules.ts';
 import { toReadPurchase } from './convert.ts';

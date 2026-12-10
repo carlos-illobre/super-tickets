@@ -3,8 +3,8 @@
 // siguiente sin dejar el paso en el historial. Se trae al abrirse y al volver la conexión; sin ella,
 // se ve el último visto de cada mes (00 · R3.2).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { PurchasesMonth } from '@supermercado/shared/contracts/purchases';
-import { nextMonth, previousMonth } from '@supermercado/shared/time';
+import type { PurchasesMonth } from '@super-tickets/shared/contracts/purchases';
+import { nextMonth, previousMonth } from '@super-tickets/shared/time';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { lastSeen } from '../../platform/last-seen.ts';

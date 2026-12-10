@@ -1,7 +1,7 @@
 // Lo que decide el módulo de los comercios, sin tecnología: cómo se llama un comercio nuevo y una
 // sucursal, qué la reconoce, y cómo se muestra el comercio de cada compra (05 · R1.6, R1.7).
-import { formatTaxId } from '@supermercado/shared/tax-id';
-import { normalizeText } from '@supermercado/shared/text';
+import { formatTaxId } from '@super-tickets/shared/tax-id';
+import { normalizeText } from '@super-tickets/shared/text';
 
 export type StoreInput = {
   taxId: string | null;

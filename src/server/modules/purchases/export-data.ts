@@ -1,7 +1,7 @@
 // Todas las compras para la planilla (09 · R1.2, R1.3): de la más vieja a la más nueva, cada una con
 // su detalle (los ítems con lo pagado, el ahorro y «no cierra por» con la tolerancia vigente) y el
 // CUIT de su comercio. Todo en lote: las filas de una vez y lo de las otras fachadas en un pedido.
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import { sql } from 'kysely';
 import type { StoreSummary } from '../stores/index.ts';
 import type { ItemRows } from './correct-data.ts';

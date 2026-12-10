@@ -53,9 +53,9 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Precio del mes | El precio de un producto en un mes: la suma de sus importes dividida la suma de sus cantidades | `monthlyPrice` |
 | Costo de la lectura | Lo que cobró el lector por una lectura, en dólares; sumado por mes, es el gasto en lecturas | `readingCost` |
 | Lector elegido | El lector que lee los tickets que se cargan; se elige en Configuración | `selectedReader` |
-| Dirección de tickets | La dirección de mail de Supermercado a la que Carlos reenvía los tickets que le llegan por mail | `receiptsAddress` |
+| Dirección de tickets | La dirección de mail de Super Tickets a la que Carlos reenvía los tickets que le llegan por mail | `receiptsAddress` |
 | Celular con la huella | Un celular que Carlos habilitó para entrar con la huella | `trustedDevice` |
-| Dueño | La única cuenta que entra a Supermercado: la de Carlos | `owner` |
+| Dueño | La única cuenta que entra a Super Tickets: la de Carlos | `owner` |
 | Sesión | El tiempo entre que Carlos entra y sale (o se le vuelve a pedir entrar) | `session` |
 | Dispositivo | Un celular o una computadora, como lo reconoce la aplicación para saber qué ofrecerle al entrar | `device` |
 | Parte (del ticket) | Cada foto de un ticket largo, en orden | `receiptPart` |

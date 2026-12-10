@@ -2,7 +2,7 @@
 // la abre con «Cambiar nombre» y, si hay otra, «Unir con otra sucursal». Unir pide la otra de la
 // lista de este comercio, cuál nombre queda (el de la tocada, si no se elige otro) y la confirmación
 // con la consecuencia, porque no se pueden separar después (00 · R3.6).
-import type { BranchRow, StoreDetail } from '@supermercado/shared/contracts/stores';
+import type { BranchRow, StoreDetail } from '@super-tickets/shared/contracts/stores';
 import { useState } from 'preact/hooks';
 import { notices } from '../../platform/notices.ts';
 import { storesApi } from './api.ts';

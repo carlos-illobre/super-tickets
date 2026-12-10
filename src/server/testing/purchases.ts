@@ -4,8 +4,8 @@ import {
   type ChangeResult,
   changeResult,
   purchaseDetail,
-} from '@supermercado/shared/contracts/purchases';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+} from '@super-tickets/shared/contracts/purchases';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import type { ReceiptCopy } from '../modules/purchases/index.ts';
 import { toReadPurchase } from '../modules/receipt-reader/convert.ts';
 import { wireModules } from '../modules.ts';

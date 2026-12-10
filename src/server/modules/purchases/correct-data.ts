@@ -1,7 +1,7 @@
 // Las consultas de corregir una compra (diseño de purchases, «Corregir»): lo que se puede corregir,
 // leído con la transacción y con un candado de la fila, y volver a escribirlo con la versión nueva y
 // los totales guardados de nuevo.
-import { balanceOf } from '@supermercado/shared/receipt';
+import { balanceOf } from '@super-tickets/shared/receipt';
 import { sql } from 'kysely';
 import {
   type Db,

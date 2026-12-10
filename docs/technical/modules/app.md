@@ -61,7 +61,7 @@ porcentajes y dólares. `src/shared/time/`: el mes en curso y «a esta altura» 
 - **Quién:** solo con sesión; `/api/health` no dice nada más que la versión.
 - **Entrada de afuera:** ninguna.
 - **Secretos:** ninguno. El service worker solo guarda el armazón, nunca respuestas de `/api`.
-- **Cabeceras** (las pone el Caddy de Supermercado, ADR-005):
+- **Cabeceras** (las pone el Caddy de Super Tickets, ADR-005):
   - La política de contenido de toda la aplicación: `default-src 'self'; script-src 'self';
     style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-src 'self'; worker-src 'self';
     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` (las fotos de la

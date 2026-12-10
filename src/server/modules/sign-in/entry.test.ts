@@ -128,7 +128,7 @@ describe('entrar con la huella', () => {
     const { authenticator } = await trustDevice(server, 'moto');
     const { start, response, cookie } = await signInWithPasskey(server, 'moto', authenticator);
     expect(start.passkey?.options).toMatchObject({
-      rpId: 'supermercado.test',
+      rpId: 'super-tickets.test',
       userVerification: 'required',
     });
     expect(response.status).toBe(200);
@@ -175,7 +175,7 @@ describe('entrar con la huella', () => {
     expect(
       (await post(server, '/api/sign-in/passkey', { deviceId: 'moto', response: google })).status,
     ).toBe(401);
-    const stranger = createAuthenticator('https://supermercado.test');
+    const stranger = createAuthenticator('https://super-tickets.test');
     expect((await signInWithPasskey(server, 'moto', stranger)).response.status).toBe(401);
     await server.close();
   });

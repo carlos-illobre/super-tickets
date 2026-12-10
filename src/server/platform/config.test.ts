@@ -5,7 +5,7 @@ const env = {
   VERSION: 'abc',
   PORT: '3000',
   PUBLIC_ORIGIN: 'https://super-tickets.duckdns.org',
-  DATABASE_URL: 'postgres://u:p@db/supermercado',
+  DATABASE_URL: 'postgres://u:p@db/super_tickets',
   TRUSTED_PROXY: '172.30.0.10',
   AUDIT_PATH: '/data/audit',
   GOOGLE_CLIENT_ID: 'cliente.apps.googleusercontent.com',

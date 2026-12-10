@@ -1,6 +1,6 @@
 // El detalle de una compra (04 · R3.1): sus filas, con el comercio, la sucursal y el nombre de cada
 // producto pedidos a sus fachadas, en lote.
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type StoreSummary, type Stores } from '../stores/index.ts';

@@ -1,4 +1,4 @@
-// Las sesiones opacas (ADR-012 de Supermercado; ADR-015 de Ferrebress): un pase de 32 bytes al azar
+// Las sesiones opacas (ADR-012 de Super Tickets; ADR-015 de Ferrebress): un pase de 32 bytes al azar
 // que viaja en la cookie y del que la base guarda solo su huella (SHA-256). Las sesiones ya vistas
 // quedan en la memoria del servidor, así comprobar un pedido no consulta la base, y su último uso se
 // escribe como mucho una vez por `touchEveryMs`. Vencen por falta de uso (`idleMs`) y por tiempo

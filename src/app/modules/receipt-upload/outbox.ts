@@ -5,7 +5,7 @@
 // pudo mandar» con sus fotos, para «Reintentar».
 import { createStore } from '@carlos-illobre/app-kit/store';
 import type { Photo } from '@carlos-illobre/camera';
-import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type { PendingReceipt } from '@super-tickets/shared/contracts/receipt-upload';
 import { uploadApi } from './api.ts';
 import { pending, refreshPending } from './pending.ts';
 

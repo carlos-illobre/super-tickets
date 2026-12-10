@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Carlos reenvía el mail de un ticket a una dirección de Supermercado (03 · R3.1). Solo se aceptan los
+Carlos reenvía el mail de un ticket a una dirección de Super Tickets (03 · R3.1). Solo se aceptan los
 que reenvía él desde su dirección, fijada en el servidor; los demás se descartan sin leerlos ni
 pagar y sin avisar (R3.2). El campo From se puede falsificar: hace falta una prueba de que el mail
 salió de verdad del servidor de correo de Carlos. Un mail tiene PDF, imágenes o el ticket en el texto
@@ -15,7 +15,7 @@ compartida (ADR-001).
 
 | | **Un buzón gratuito propio, leído por IMAP** | Un servidor SMTP propio en la VM | Cloudflare Email Routing con un Email Worker |
 |---|---|---|---|
-| La dirección | Una cuenta de Gmail nueva, solo para esto (`supermercado.tickets.<algo>@gmail.com`) | `tickets@super-tickets.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
+| La dirección | Una cuenta de Gmail nueva, solo para esto (`super.tickets.<algo>@gmail.com`) | `tickets@super-tickets.duckdns.org` (sin registro MX: DuckDNS no los da; el correo cae a la dirección del dominio) | `tickets@<dominio de Carlos>` |
 | Costo | Cero | Cero | El dominio, unos US$ 10 por año, salvo que Carlos ya tenga uno |
 | Qué hay que abrir | Nada: el servidor se conecta hacia afuera | El puerto 25 de la VM hacia adentro, con su certificado; recibe a todos los robots de spam | Nada en la VM: el Worker le manda el mail al servidor por HTTPS, firmado |
 | Verificar que es de Carlos | DKIM del mail, verificado por el servidor; Gmail además deja su resultado de SPF, DKIM y DMARC | DKIM, SPF y DMARC, verificados por el servidor | Cloudflare verifica SPF y DKIM; el servidor vuelve a verificar DKIM |
@@ -23,7 +23,7 @@ compartida (ADR-001).
 
 ## Decisión
 
-**Un buzón de Gmail propio de Supermercado, dedicado a esto, leído por IMAP**, con
+**Un buzón de Gmail propio de Super Tickets, dedicado a esto, leído por IMAP**, con
 `packages/mail-in`:
 
 - **La conexión:** el servidor mantiene abierta una conexión IMAP a `imap.gmail.com` con IDLE (`imapflow`):
@@ -82,6 +82,6 @@ compartida (ADR-001).
   ese buzón, que no tiene nada más que tickets de paso.
 - Si Carlos manda desde una dirección que no firma con DKIM, el mail se descarta: hoy Gmail, Outlook
   y casi todos firman.
-- La dirección de tickets no es «de Supermercado» en el nombre del dominio: es una cuenta de Gmail.
+- La dirección de tickets no es «de Super Tickets» en el nombre del dominio: es una cuenta de Gmail.
   Si algún día Carlos compra un dominio, el buzón puede pasar a Cloudflare Email Routing sin tocar
   el resto.

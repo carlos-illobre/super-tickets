@@ -1,7 +1,7 @@
 // Lo que cuesta leer tickets (02 · R1.5; 08 · R3): las lecturas de un mes y el gasto de cada mes,
 // contados en la hora de Argentina. Lo lee settings por su puerto `ReadingCosts`.
-import type { Reading } from '@supermercado/shared/contracts/settings';
-import { timeZone } from '@supermercado/shared/time';
+import type { Reading } from '@super-tickets/shared/contracts/settings';
+import { timeZone } from '@super-tickets/shared/time';
 import { type Kysely, sql } from 'kysely';
 import type { DB } from './tables.generated.ts';
 

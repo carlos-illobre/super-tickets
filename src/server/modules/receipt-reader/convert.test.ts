@@ -1,4 +1,4 @@
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
 import { describe, expect, it } from 'vitest';
 import { diarcoTranscript } from '../../testing/receipts.ts';
 import { toReadPurchase } from './convert.ts';

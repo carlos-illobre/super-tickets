@@ -26,7 +26,7 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
 - **El que cierra se guarda solo,** con un aviso corto y «Ver»; solo pasa por revisión el que no
   cierra o tiene algo marcado (R2.3, R4.1; constitución, II).
 - **En la revisión se puede guardar aunque no cierre,** y queda marcado (R4.4).
-- **Por mail:** se reenvía a una dirección de Supermercado; solo se aceptan los que reenvía Carlos;
+- **Por mail:** se reenvía a una dirección de Super Tickets; solo se aceptan los que reenvía Carlos;
   PDF, imagen o el ticket en el texto; mismas reglas que una foto; la fecha es la del ticket (R3).
 - **Repetido:** se avisa (antes de leer, si se lee el QR) y se elige «Reemplazar» o «Descartar
   el nuevo»; reemplazar borra la anterior con sus correcciones y su copia (R5).

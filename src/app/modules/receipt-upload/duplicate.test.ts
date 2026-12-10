@@ -1,7 +1,7 @@
 // Un ticket repetido (03 · R5.3–R5.5, pantalla 4): su tarjeta en Inicio dice de qué compra guardada
 // es repetido y abre la pantalla Repetido, con los dos lado a lado, «Ver la anterior», «Reemplazar» y
 // «Descartar el nuevo».
-import type { DuplicateResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { DuplicateResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import { screen, waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { openSignedIn } from '../../testing/open.ts';

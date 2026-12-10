@@ -27,6 +27,6 @@ De `src/server/platform/` de Ferrebress (`http.ts`, `guards.ts`, `limits/rate-li
   origen y los topes se pasan al armarlo.
 - Los eventos son genéricos: el proyecto dice qué eventos hay y qué lleva cada uno.
 - `upload` y `largeJson` son nuevos: Ferrebress no recibe archivos ni borradores grandes.
-- El apagado ordenado es nuevo (Supermercado espera una lectura en curso antes de apagarse).
+- El apagado ordenado es nuevo (Super Tickets espera una lectura en curso antes de apagarse).
 - Todavía no vienen `device.ts`, `device-names.ts` ni los límites de un solo uso: llegan con la
   entrada (sign-in).

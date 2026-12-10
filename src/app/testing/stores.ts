@@ -1,6 +1,6 @@
 // Comercios en las pruebas de la aplicación: lo que contesta el servidor (05 · pantallas 1 y 2; E01,
 // E02, E07, E18, E21).
-import type { StoreDetail, StoreRow } from '@supermercado/shared/contracts/stores';
+import type { StoreDetail, StoreRow } from '@super-tickets/shared/contracts/stores';
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';
 

@@ -1,7 +1,7 @@
 // Lo que se queda sin compras deja de existir (04 · R4.6; 05 · R1.5, R2.6; 06 · R1.7; E19, E20, E09):
 // al corregir o reemplazar una compra, el producto, el comercio o la sucursal que ninguna otra compra
 // usa ya no se reutiliza ni se elige; «Deshacer» lo recupera hasta que la tarea del minuto lo borra.
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import { describe, expect, it } from 'vitest';
 import { diarcoRead, editing, savedPurchase as saved } from '../../testing/purchases.ts';
 

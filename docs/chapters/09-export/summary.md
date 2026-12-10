@@ -16,7 +16,7 @@ llevarse todo.
 
 - Las columnas de cada hoja (R1.2, R1.3), con los importes como números y las fechas como fechas
   (R1.4).
-- El archivo se llama «supermercado-<fecha>.xlsx» y trae todas las compras (R1.1).
+- El archivo se llama «super-tickets-<fecha>.xlsx» y trae todas las compras (R1.1).
 
 ## Lo que falta decidir
 

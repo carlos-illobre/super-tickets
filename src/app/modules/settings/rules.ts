@@ -1,13 +1,13 @@
 // Cómo se ve lo que cuesta leer tickets (08 · R3; maqueta 3), sin tecnología: el título del mes, su
 // gasto y cada lectura con cuándo, el lector, las imágenes, el tiempo, el costo y cómo terminó.
-import type { ReadingCostsResponse, ReadingRow } from '@supermercado/shared/contracts/settings';
+import type { ReadingCostsResponse, ReadingRow } from '@super-tickets/shared/contracts/settings';
 import {
   formatDollars,
   formatMoney,
   formatMonthTitle,
   formatReadingCost,
-} from '@supermercado/shared/format';
-import { localDate, localTime, type Month } from '@supermercado/shared/time';
+} from '@super-tickets/shared/format';
+import { localDate, localTime, type Month } from '@super-tickets/shared/time';
 import { texts } from './texts.ts';
 
 export type CostRow = {

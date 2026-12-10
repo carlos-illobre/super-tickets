@@ -1,6 +1,6 @@
 // Gastos desde el servidor (07 · pantalla 1, R1, R2; E01–E04, E08, E14, E16): los meses desde la
 // primera compra, lo que va del mes, la inflación del mes en curso y del anterior y la acumulada.
-import type { SpendingResponse } from '@supermercado/shared/contracts/analysis';
+import type { SpendingResponse } from '@super-tickets/shared/contracts/analysis';
 import { describe, expect, it } from 'vitest';
 import { novemberRead, type Tools } from '../../testing/analysis.ts';
 import { diarcoRead, editing, purchasesServer } from '../../testing/purchases.ts';

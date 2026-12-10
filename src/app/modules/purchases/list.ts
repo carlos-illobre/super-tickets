@@ -1,14 +1,14 @@
 // Cómo se ve la lista de las compras de un mes (04 · pantalla 1, R2; maqueta 3), sin tecnología: el
 // mes con cuántas compras y su total, si se puede ir al anterior o al siguiente, y cada compra con su
 // cadena, su sucursal, la marca «no cierra», el total y cuándo.
-import type { Chain, PurchasesMonth } from '@supermercado/shared/contracts/purchases';
+import type { Chain, PurchasesMonth } from '@super-tickets/shared/contracts/purchases';
 import {
   formatListDate,
   formatMoney,
   formatMonth,
   formatMonthTitle,
   formatTime,
-} from '@supermercado/shared/format';
+} from '@super-tickets/shared/format';
 import { texts } from './texts.ts';
 
 export type PurchaseRowView = {

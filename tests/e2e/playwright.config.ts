@@ -22,7 +22,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'pnpm --filter @supermercado/app build && pnpm --filter @supermercado/app preview --host 127.0.0.1 --port 4173 --strictPort',
+        'pnpm --filter @super-tickets/app build && pnpm --filter @super-tickets/app preview --host 127.0.0.1 --port 4173 --strictPort',
       url: 'http://127.0.0.1:4173',
       reuseExistingServer: false,
       cwd: '../..',

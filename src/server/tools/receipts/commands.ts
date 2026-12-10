@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { type Recording, recordingFetch, replayFetch } from '@carlos-illobre/ai-extract';
 import { findPhotoMetadata } from '@carlos-illobre/checks';
 import type { Images } from '@carlos-illobre/images';
-import { formatReadingCost } from '@supermercado/shared/format';
+import { formatReadingCost } from '@super-tickets/shared/format';
 import { createClaudeReader } from '../../adapters/receipt-readers/claude/index.ts';
 import { toReadPurchase } from '../../modules/receipt-reader/convert.ts';
 import type { ReaderResult } from '../../modules/receipt-reader/index.ts';

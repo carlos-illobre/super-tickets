@@ -2,9 +2,9 @@
 // evolución del precio en los últimos 12 meses, con las cuentas de src/shared/analysis (el mismo precio
 // del mes que la inflación personal, R5.2), y sus compras, la más nueva arriba, con la cadena impresa
 // en su ticket (05 · R1.7). Lo marcado sin compras ya no existe.
-import { priceHistory, twelveMonths } from '@supermercado/shared/analysis';
-import type { Product, ProductDetail } from '@supermercado/shared/contracts/products';
-import { type LocalDate, monthOf } from '@supermercado/shared/time';
+import { priceHistory, twelveMonths } from '@super-tickets/shared/analysis';
+import type { Product, ProductDetail } from '@super-tickets/shared/contracts/products';
+import { type LocalDate, monthOf } from '@super-tickets/shared/time';
 import { chainOf, type StoreSummary } from '../stores/index.ts';
 import { internalCodesOf, type ProductRecord, shownById } from './data.ts';
 import type { ListDeps } from './list.ts';

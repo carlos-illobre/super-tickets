@@ -1,5 +1,5 @@
 import { createEvents } from '@carlos-illobre/server-kit';
-import type { ReadingStep } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadingStep } from '@super-tickets/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import { describe, expect, it } from 'vitest';
 import { scriptedReader } from '../../testing/reader.ts';

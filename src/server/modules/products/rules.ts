@@ -1,8 +1,8 @@
 // Lo que decide el módulo de los productos, sin tecnología: qué reconoce a un producto (06 · R1.1–R1.3),
 // con qué nombre nace y cómo cambia (R2.1), qué se puede unir (R3), qué encuentra la búsqueda (R4.1)
 // y en qué orden va la lista (R4.2).
-import { classifyCode } from '@supermercado/shared/barcode';
-import { normalizeText } from '@supermercado/shared/text';
+import { classifyCode } from '@super-tickets/shared/barcode';
+import { normalizeText } from '@super-tickets/shared/text';
 
 // Un ítem de la compra que se va a guardar, con lo que hace falta para su producto.
 export type ProductInput = {

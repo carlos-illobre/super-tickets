@@ -9,8 +9,8 @@ import {
   reserveResponse,
   reviewResponse,
   saveResponse,
-} from '@supermercado/shared/contracts/receipt-upload';
-import { storeChoicesResponse } from '@supermercado/shared/contracts/stores';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import { storeChoicesResponse } from '@super-tickets/shared/contracts/stores';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/receipt-upload';

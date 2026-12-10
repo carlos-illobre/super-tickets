@@ -3,7 +3,7 @@
 // el tope que acepta el servidor. Las pruebas cambian lo que habla con el navegador.
 import { createCamera } from '@carlos-illobre/camera';
 import { browserCamera } from '@carlos-illobre/camera/device';
-import { maxQrTextLength } from '@supermercado/shared/fiscal-qr';
+import { maxQrTextLength } from '@super-tickets/shared/fiscal-qr';
 
 export const camera = createCamera({
   device: browserCamera,

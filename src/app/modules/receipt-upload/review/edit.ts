@@ -1,9 +1,9 @@
 // Corregir lo leído en la revisión (03 · R4.3), sin tecnología: cada cambio deja el borrador nuevo y
 // le saca las marcas de lo que Carlos corrigió (un dato tocado ya no está «sin leer» ni «según el
 // QR»). Los controles se vuelven a hacer con el borrador (view.ts).
-import { classifyCode } from '@supermercado/shared/barcode';
-import type { Flag, ReadLine } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
+import { classifyCode } from '@super-tickets/shared/barcode';
+import type { Flag, ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
 
 export type Discount = ReviewDraft['footerDiscounts'][number];
 

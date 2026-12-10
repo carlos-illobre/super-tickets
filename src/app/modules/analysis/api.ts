@@ -3,7 +3,7 @@ import {
   accumulatedSource,
   inflationSource,
   spendingResponse,
-} from '@supermercado/shared/contracts/analysis';
+} from '@super-tickets/shared/contracts/analysis';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/analysis';

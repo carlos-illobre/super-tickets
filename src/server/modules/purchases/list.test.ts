@@ -1,6 +1,6 @@
 // La lista de las compras por mes (04 · R2; 04 · pantalla 1): la más nueva arriba, con su cadena,
 // su sucursal, la fecha, el total y la marca «no cierra»; arriba, cuántas son y el gasto del mes.
-import { purchasesMonth } from '@supermercado/shared/contracts/purchases';
+import { purchasesMonth } from '@super-tickets/shared/contracts/purchases';
 import { describe, expect, it } from 'vitest';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';
 

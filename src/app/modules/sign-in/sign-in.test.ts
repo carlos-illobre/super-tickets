@@ -7,7 +7,7 @@ import { openApp } from '../../testing/open.ts';
 import { fakeServer, type Routes } from '../../testing/server.ts';
 import { signInKit } from '../../views/standard/sign-in/sign-in-kit.ts';
 
-const options = { challenge: 'desafio', rpId: 'supermercado.test' };
+const options = { challenge: 'desafio', rpId: 'super-tickets.test' };
 const withPasskey: Routes = { 'POST /api/sign-in/start': [200, { passkey: { options } }] };
 const home = () => screen.findByRole('main', { name: 'Inicio' });
 
@@ -98,12 +98,12 @@ describe('entrar con Google', () => {
     expect(server.asked()).toEqual(['POST /api/sign-in/start', 'POST /api/sign-in/google-nonce']);
   });
 
-  it('sign-in-E05: otra cuenta ve «Esta cuenta no puede entrar a Supermercado» y nada más', async () => {
+  it('sign-in-E05: otra cuenta ve «Esta cuenta no puede entrar a Super Tickets» y nada más', async () => {
     const server = fakeServer({ 'POST /api/sign-in/google': [403, { error: 'not-allowed' }] });
     await openApp();
     await signInKit.googleSignsIn();
     await waitFor(() =>
-      expect(signInKit.alert()).toBe('Esta cuenta no puede entrar a Supermercado'),
+      expect(signInKit.alert()).toBe('Esta cuenta no puede entrar a Super Tickets'),
     );
     expect(signInKit.isShown()).toBe(true);
     await waitFor(() =>

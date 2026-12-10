@@ -109,8 +109,8 @@ describe('verificar el remitente', () => {
 
   it('sin el DNS armado, busca la llave en el de verdad y no la encuentra', async () => {
     const { resolver: _, ...real } = options;
-    const raw = await delivered(composeMail({ ...mail, from: 'carlos@supermercado.invalid' }));
-    expect(await reasonOf(raw, { ...real, sender: 'carlos@supermercado.invalid' })).toBe(
+    const raw = await delivered(composeMail({ ...mail, from: 'carlos@super-tickets.invalid' }));
+    expect(await reasonOf(raw, { ...real, sender: 'carlos@super-tickets.invalid' })).toBe(
       'signature',
     );
   });

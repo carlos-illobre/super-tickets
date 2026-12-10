@@ -1,6 +1,6 @@
 # Arquitectura
 
-Cómo está armado Supermercado por dentro. El porqué de cada decisión está en los
+Cómo está armado Super Tickets por dentro. El porqué de cada decisión está en los
 [ADR](adr/README.md); el diseño de cada módulo, en [modules/](modules/README.md). Esta página no tiene
 reglas del negocio: esas están en los [capítulos](../chapters/README.md).
 
@@ -12,9 +12,9 @@ reglas del negocio: esas están en los [capítulos](../chapters/README.md).
            ├── HTTPS ──▶ │ compartido: HTTPS, certificado,  │   Ferrebress (ADR-001)
   compu  ──┘             │ un dominio por aplicación)       │
                          └───────────────┬─────────────────┘
-                                         │ 127.0.0.1:<puerto de Supermercado>
+                                         │ 127.0.0.1:<puerto de Super Tickets>
                          ┌───────────────▼─────────────────┐
-                         │ web: Caddy de Supermercado       │  sirve la aplicación (PWA),
+                         │ web: Caddy de Super Tickets       │  sirve la aplicación (PWA),
                          │ cabeceras, /api al servidor      │  cabeceras de seguridad
                          └───────────────┬─────────────────┘
                                          │ red interna
@@ -96,7 +96,7 @@ src/
 ├── server/
 │   ├── main.ts           lee el .env, arma la plataforma, registra los módulos y conecta los
 │   │                     adaptadores
-│   ├── platform/         enchufa los paquetes con la configuración de Supermercado: config, http,
+│   ├── platform/         enchufa los paquetes con la configuración de Super Tickets: config, http,
 │   │                     db, files, images, realtime, audit, clock, jobs (las tareas en segundo plano)
 │   ├── adapters/         lo que habla con un proveedor intercambiable y cumple una interfaz de un
 │   │   │                 módulo; solo main.ts los conecta
@@ -143,7 +143,7 @@ Fuera de `src/`:
 packages/<layer>/   las capas sin nada del negocio, cada una un paquete del espacio de trabajo
                     (@carlos-illobre/<layer>), con su README que dice de dónde sale (ADR-008)
 tools/              solo cli.ts, que llama a los controles de packages/checks con la configuración
-                    de Supermercado, y los guiones de los tickets de prueba (grabar y comparar)
+                    de Super Tickets, y los guiones de los tickets de prueba (grabar y comparar)
 tests/receipts/     el juego de tickets de prueba: fotos, lo esperado y las respuestas grabadas
                     (ADR-009)
 tests/e2e/          las pocas pruebas de punta a punta, con Playwright (ADR-006)
@@ -263,7 +263,7 @@ permisos.
 
 Cada uno en `packages/<layer>/`, con su `package.json` (`@carlos-illobre/<layer>`), su README (de dónde
 sale y qué cambió respecto de Ferrebress) y sus pruebas con cobertura del 100 %. `pnpm check` falla si
-un paquete importa algo de `src/`. Lo de Supermercado (la configuración, los textos, qué se guarda)
+un paquete importa algo de `src/`. Lo de Super Tickets (la configuración, los textos, qué se guarda)
 queda en `src/server/platform/`, `src/app/platform/` y los módulos.
 
 | Paquete | Qué hace | De dónde sale | Qué lo ata todavía a un proyecto |

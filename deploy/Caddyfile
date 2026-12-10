@@ -1,4 +1,4 @@
-# El Caddy de Supermercado (ADR-001, ADR-005): sirve la aplicación, pone las cabeceras de seguridad
+# El Caddy de Super Tickets (ADR-001, ADR-005): sirve la aplicación, pone las cabeceras de seguridad
 # (diseño de app, «Seguridad») y pasa /api al servidor. HTTPS lo atiende el proxy de la máquina, que
 # le pasa la dirección real en X-Forwarded-For; solo se le cree a quien llega por la red local, y de
 # la lista se toma la primera que no es de confianza empezando por la derecha (la que agregó el

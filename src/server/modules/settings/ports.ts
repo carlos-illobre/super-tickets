@@ -1,7 +1,7 @@
 // Lo que settings necesita leer de otros módulos sin importarlos (arquitectura, «Los módulos»):
 // modules.ts los conecta con las fachadas de receipt-reader, de purchases y de sign-in.
-import type { Reading } from '@supermercado/shared/contracts/settings';
-import type { TrustedDevicesResponse } from '@supermercado/shared/contracts/sign-in';
+import type { Reading } from '@super-tickets/shared/contracts/settings';
+import type { TrustedDevicesResponse } from '@super-tickets/shared/contracts/sign-in';
 import type { RequestSession } from '../../platform/session.ts';
 
 export type ReadingCosts = {

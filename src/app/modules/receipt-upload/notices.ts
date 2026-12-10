@@ -3,8 +3,8 @@
 // muestra una sola vez, en cualquier pantalla, y después se le dice al servidor que ya se vio. Uno
 // solo guardado dice qué se guardó, con «Ver»; varios juntos, cuántos de cada uno («Se guardaron 2
 // tickets · 1 para revisar»).
-import type { Notice } from '@supermercado/shared/contracts/receipt-upload';
-import { localDate } from '@supermercado/shared/time';
+import type { Notice } from '@super-tickets/shared/contracts/receipt-upload';
+import { localDate } from '@super-tickets/shared/time';
 import { notices } from '../../platform/notices.ts';
 import { paths, router } from '../../platform/router.ts';
 import { appSettings } from '../../platform/settings.ts';

@@ -4,9 +4,9 @@ import type {
   Flag,
   ReadingStep,
   ReadPurchase,
-} from '@supermercado/shared/contracts/receipt-reader';
-import type { FailureCode, PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
-import { type CheckOptions, checkPurchase, reviewReasons } from '@supermercado/shared/receipt';
+} from '@super-tickets/shared/contracts/receipt-reader';
+import type { FailureCode, PendingReceipt } from '@super-tickets/shared/contracts/receipt-upload';
+import { type CheckOptions, checkPurchase, reviewReasons } from '@super-tickets/shared/receipt';
 import type { ReaderFailure } from '../receipt-reader/index.ts';
 
 export type TicketRow = {

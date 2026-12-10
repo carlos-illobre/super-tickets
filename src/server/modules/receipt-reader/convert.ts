@@ -2,17 +2,17 @@
 // marca `unread` lo que el lector dejó vacío o no se puede convertir (02 · R1.3). No calcula nada
 // que no esté impreso. Quedan sin marca lo que un ticket puede no traer: el código del renglón
 // (02 · R4.5), la sucursal, el subtotal, la cantidad de unidades y el nombre limpio.
-import { classifyCode } from '@supermercado/shared/barcode';
+import { classifyCode } from '@super-tickets/shared/barcode';
 import type {
   Flag,
   ReadLine,
   ReadPurchase,
   Transcript,
-} from '@supermercado/shared/contracts/receipt-reader';
-import { parseMoney } from '@supermercado/shared/money';
-import { parseQuantity, thousandths } from '@supermercado/shared/quantity';
-import { parseTaxId } from '@supermercado/shared/tax-id';
-import { parseReceiptDate, parseReceiptTime } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/receipt-reader';
+import { parseMoney } from '@super-tickets/shared/money';
+import { parseQuantity, thousandths } from '@super-tickets/shared/quantity';
+import { parseTaxId } from '@super-tickets/shared/tax-id';
+import { parseReceiptDate, parseReceiptTime } from '@super-tickets/shared/time';
 
 type Mark = (field: string) => void;
 type Discount = Transcript['footerDiscounts'][number];

@@ -1,5 +1,5 @@
 {
-  "name": "supermercado",
+  "name": "super-tickets",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -27,8 +27,8 @@
     "db:types:check": "node tools/cli.ts db-types",
     "receipts:record": "node src/server/tools/receipts/cli.ts record",
     "receipts:compare": "node src/server/tools/receipts/cli.ts compare",
-    "dev:server": "pnpm --filter @supermercado/server dev",
-    "dev:app": "pnpm --filter @supermercado/app dev"
+    "dev:server": "pnpm --filter @super-tickets/server dev",
+    "dev:app": "pnpm --filter @super-tickets/app dev"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

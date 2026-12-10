@@ -1,5 +1,5 @@
 {
-  "name": "@supermercado/server",
+  "name": "@super-tickets/server",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,7 +17,7 @@
     "@carlos-illobre/spreadsheet": "workspace:*",
     "@carlos-illobre/storage": "workspace:*",
     "@hono/node-server": "2.1.8",
-    "@supermercado/shared": "workspace:*",
+    "@super-tickets/shared": "workspace:*",
     "hono": "4.13.18",
     "kysely": "0.29.7",
     "zod": "4.6.7"

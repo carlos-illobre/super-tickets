@@ -1,10 +1,10 @@
 // Cómo se ven Comercios y un comercio (05 · pantallas 1 y 2, R1.6, R1.7; maqueta 3), sin tecnología:
 // cada comercio con su marca, cuántas compras y la última; uno con su CUIT, sus cadenas si tiene más
 // de una, y sus sucursales, con las compras sin sucursal.
-import type { Chain } from '@supermercado/shared/contracts/purchases';
-import type { StoreDetail, StoreList } from '@supermercado/shared/contracts/stores';
-import { formatListDate } from '@supermercado/shared/format';
-import { formatTaxId } from '@supermercado/shared/tax-id';
+import type { Chain } from '@super-tickets/shared/contracts/purchases';
+import type { StoreDetail, StoreList } from '@super-tickets/shared/contracts/stores';
+import { formatListDate } from '@super-tickets/shared/format';
+import { formatTaxId } from '@super-tickets/shared/tax-id';
 import { texts } from './texts.ts';
 
 export type StoreRowView = { id: string; name: string; mark: Chain; detail: string };

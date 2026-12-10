@@ -1,6 +1,6 @@
 // De dónde sale la inflación desde el servidor (07 · pantalla 2, R2.6, R2.8; E08, E14): los productos
 // de un mes por cuánto aportaron, con su nombre, y los meses que forman la acumulada.
-import type { AccumulatedSource, InflationSource } from '@supermercado/shared/contracts/analysis';
+import type { AccumulatedSource, InflationSource } from '@super-tickets/shared/contracts/analysis';
 import { describe, expect, it } from 'vitest';
 import { novemberRead, type Tools } from '../../testing/analysis.ts';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';

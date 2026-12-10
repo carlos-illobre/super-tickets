@@ -3,9 +3,9 @@
 import {
   type PendingReceipt,
   receiptUploadTopic,
-} from '@supermercado/shared/contracts/receipt-upload';
-import type { CheckOptions } from '@supermercado/shared/receipt';
-import { localDate } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import type { CheckOptions } from '@super-tickets/shared/receipt';
+import { localDate } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import type { ReceiptReading } from '../receipt-reader/index.ts';
 import {

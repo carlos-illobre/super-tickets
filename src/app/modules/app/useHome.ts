@@ -2,8 +2,8 @@
 // volver la conexión y al volver a la vista, nunca solo (00 · R3.7). Si falla después de haberlo
 // traído, queda lo último que se vio (00 · R3.2).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { HomeResponse } from '@supermercado/shared/contracts/app';
-import { homeResponse } from '@supermercado/shared/contracts/app';
+import type { HomeResponse } from '@super-tickets/shared/contracts/app';
+import { homeResponse } from '@super-tickets/shared/contracts/app';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { paths, router } from '../../platform/router.ts';

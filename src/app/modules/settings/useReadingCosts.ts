@@ -2,14 +2,14 @@
 // los meses anteriores con «anterior» y «siguiente», y las lecturas del mes, la más nueva arriba
 // (02 · R1.5). Se trae al abrirse y al volver la conexión.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { ReadingCostsResponse } from '@supermercado/shared/contracts/settings';
+import type { ReadingCostsResponse } from '@super-tickets/shared/contracts/settings';
 import {
   localDate,
   type Month,
   monthOf,
   nextMonth,
   previousMonth,
-} from '@supermercado/shared/time';
+} from '@super-tickets/shared/time';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { paths, router } from '../../platform/router.ts';

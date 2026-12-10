@@ -2,14 +2,14 @@
 // con lo ya corregido, sus fotos para compararlas, guardar lo corregido sin guardar la compra (R4.3,
 // R4.5) y guardar la compra (R4.4). «Descartar» es el de los tickets en curso (routes.ts).
 import { fail, readBody } from '@carlos-illobre/server-kit';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
 import {
   draftBody,
   maxDraftBytes,
   type ReviewResponse,
   saveBody,
-} from '@supermercado/shared/contracts/receipt-upload';
-import { missingToSave } from '@supermercado/shared/receipt';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import { missingToSave } from '@super-tickets/shared/receipt';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

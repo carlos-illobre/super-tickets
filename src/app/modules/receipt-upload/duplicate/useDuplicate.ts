@@ -3,8 +3,8 @@
 // elección es la confirmación (00 · R3.6): «Reemplazar» sigue con el nuevo y «Descartar el nuevo» lo
 // borra; las dos vuelven a donde estaba. Sin conexión se mira, pero no se elige.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { DuplicateResponse } from '@supermercado/shared/contracts/receipt-upload';
-import { localDate } from '@supermercado/shared/time';
+import type { DuplicateResponse } from '@super-tickets/shared/contracts/receipt-upload';
+import { localDate } from '@super-tickets/shared/time';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../../platform/api.ts';
 import { notices } from '../../../platform/notices.ts';

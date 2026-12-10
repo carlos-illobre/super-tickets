@@ -1,6 +1,6 @@
-# Poner Supermercado en marcha en la VM
+# Poner Super Tickets en marcha en la VM
 
-Supermercado corre en la VM de Oracle donde ya corre Ferrebress, con su propio usuario y su propio
+Super Tickets corre en la VM de Oracle donde ya corre Ferrebress, con su propio usuario y su propio
 Docker ([ADR-001](../technical/adr/ADR-001-hosting.md)). Estos pasos se hacen **una sola vez**. Después,
 cada subida a `main` que pasa `pnpm check` se despliega sola.
 
@@ -35,44 +35,47 @@ que la VM no se enteró. En ese caso, la versión nueva se baja a mano (ver «Si
 
 1. Subir `main` (lo hace el agente). En GitHub, en **Actions**, tienen que terminar bien
    **Control** y después **Despliegue**.
-2. Con eso aparecen dos paquetes en GitHub: `supermercado-server` y `supermercado-web` (en el perfil,
-   pestaña **Packages**).
-3. Hacer **públicos** los dos, para que la VM los baje sin contraseña: entrar a cada uno →
+2. Con eso aparecen tres paquetes en GitHub: `super-tickets-server`, `super-tickets-web` y
+   `super-tickets-images` (en el perfil, pestaña **Packages**).
+3. Hacer **públicos** los tres, para que la VM los baje sin contraseña: entrar a cada uno →
    **Package settings** → al final, **Change visibility** → **Public** → escribir el nombre para
    confirmar. Las imágenes no tienen ningún secreto: las claves viven solo en la VM.
 
 ## 4. Instalar en la VM
 
+Si en la VM quedó una instalación vieja, primero hay que quitarla (ver «Quitar una
+instalación vieja», al final): usa el mismo puerto y el mismo dominio.
+
 Entrar a la VM con el usuario administrador y correr:
 
 ```bash
-git clone https://github.com/carlos-illobre/supermercado.git
-cd supermercado
+git clone https://github.com/carlos-illobre/super-tickets.git
+cd super-tickets
 NTFY_TOPIC=<el nombre del paso 2> bash deploy/oracle/install.sh
 ```
 
 `install.sh` hace todo lo demás y muestra cada paso con un ✓:
 
-- crea el usuario `supermercado`, sin privilegios, con su propio Docker;
+- crea el usuario `super-tickets`, sin privilegios, con su propio Docker;
 - copia los scripts de despliegue y el compose;
 - arma el `.env` (genera la contraseña de la base sin mostrarla, pone el dominio y el puerto 8092);
 - arranca el servicio que escucha los avisos, que baja la última versión;
-- suma el dominio al proxy de la máquina (`/etc/caddy/sitios/supermercado.caddy`) y lo recarga;
+- suma el dominio al proxy de la máquina (`/etc/caddy/sitios/super-tickets.caddy`) y lo recarga;
 - comprueba que `https://super-tickets.duckdns.org/api/health` responda con las cabeceras de seguridad.
 
 La primera vez puede tardar unos minutos (baja las imágenes). Si se corta con ✗, el mensaje dice qué
 falta; se arregla y se vuelve a correr: no pisa lo que ya estaba.
 
-Si dice que `supermercado` no tiene rango en `/etc/subuid`, agregárselo y volver a correr:
+Si dice que `super-tickets` no tiene rango en `/etc/subuid`, agregárselo y volver a correr:
 
 ```bash
-sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 supermercado
+sudo usermod --add-subuids 300000-365535 --add-subgids 300000-365535 super-tickets
 ```
 
 (elegir un rango que no se pise con los que ya están en `/etc/subuid`).
 
-Al final, anotar la fila de Supermercado en `/etc/caddy/sitios/README.md`:
-`super-tickets.duckdns.org → 127.0.0.1:8092, usuario supermercado`.
+Al final, anotar la fila de Super Tickets en `/etc/caddy/sitios/README.md`:
+`super-tickets.duckdns.org → 127.0.0.1:8092, usuario super-tickets`.
 
 ## 5. Probar en el celular
 
@@ -87,17 +90,17 @@ Al final, anotar la fila de Supermercado en `/etc/caddy/sitios/README.md`:
 Para entrar hace falta un «cliente OAuth» de Google: le dice a Google que
 `https://super-tickets.duckdns.org` puede mostrar el botón «Acceder con Google». Se hace una sola vez,
 con la cuenta de Google de Carlos. Hasta que estén las dos variables del final, la versión nueva no
-arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermercado-deploy`).
+arranca y la VM se queda con la anterior (lo dice `journalctl --user -u super-tickets-deploy`).
 
 ### El cliente en Google Cloud
 
 1. Entrar a [console.cloud.google.com](https://console.cloud.google.com) con la cuenta de Google de
-   Carlos (la misma con la que va a entrar a Supermercado).
-2. Arriba a la izquierda, en el selector de proyectos, **Proyecto nuevo**. Nombre: `Supermercado`.
+   Carlos (la misma con la que va a entrar a Super Tickets).
+2. Arriba a la izquierda, en el selector de proyectos, **Proyecto nuevo**. Nombre: `Super Tickets`.
    **Crear**, y elegirlo en el selector.
 3. En el menú (☰), **Google Auth Platform** (en algunas cuentas aparece como **APIs y servicios →
    Pantalla de consentimiento de OAuth**). Si pide empezar, **Comenzar** y completar:
-   - **Nombre de la aplicación:** `Supermercado`.
+   - **Nombre de la aplicación:** `Super Tickets`.
    - **Correo de asistencia:** el de Carlos.
    - **Público:** **Externo**.
    - **Información de contacto:** el correo de Carlos.
@@ -108,7 +111,7 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
    y el correo.
 5. En **Clientes**, **Crear cliente**:
    - **Tipo de aplicación:** **Aplicación web**.
-   - **Nombre:** `Supermercado web`.
+   - **Nombre:** `Super Tickets web`.
    - **Orígenes autorizados de JavaScript:** **Agregar URI** y escribir exactamente
      `https://super-tickets.duckdns.org` (sin barra al final).
    - **URI de redireccionamiento autorizados:** ninguno, se deja vacío.
@@ -118,10 +121,10 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
 
 ### Las variables en la VM
 
-1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+1. Entrar como el usuario de Super Tickets (ver «Si algo no anda») y abrir el `.env`:
 
    ```bash
-   nano ~/supermercado/.env
+   nano ~/super-tickets/.env
    ```
 
 2. Buscar estas dos líneas (si no están, agregarlas al final) y completarlas:
@@ -142,7 +145,7 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u supermer
 2. En el celular, abrir la misma dirección y entrar con Google: pregunta «¿Usar la huella en este
    celular?». Con **Sí** y la huella, la próxima vez entra con la huella sin pasar por Google.
 3. Con otra cuenta de Google (si hay una a mano) tiene que decir «Esta cuenta no puede entrar a
-   Supermercado».
+   Super Tickets».
 
 ## 7. Leer tickets con la IA
 
@@ -162,15 +165,15 @@ falta configurar la clave de la IA en el servidor».
    cobra nada más.
 4. En **Limits**, poner un **límite de gasto mensual** (Spend limit) para la organización, por ejemplo
    US$ 5.
-5. En **API keys**, **Create Key**. Nombre: `Supermercado`. Copiar la clave (empieza con `sk-ant-`):
+5. En **API keys**, **Create Key**. Nombre: `Super Tickets`. Copiar la clave (empieza con `sk-ant-`):
    se ve una sola vez.
 
 ### La clave en la VM
 
-1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+1. Entrar como el usuario de Super Tickets (ver «Si algo no anda») y abrir el `.env`:
 
    ```bash
-   nano ~/supermercado/.env
+   nano ~/super-tickets/.env
    ```
 
 2. Completar la línea (si no está, agregarla al final):
@@ -216,7 +219,7 @@ cuesta).
 
 ## 8. Los tickets por mail
 
-Carlos reenvía el mail de un ticket a una casilla de Gmail que es solo de Supermercado, y el servidor
+Carlos reenvía el mail de un ticket a una casilla de Gmail que es solo de Super Tickets, y el servidor
 lo toma de ahí ([ADR-013](../technical/adr/ADR-013-inbound-mail.md)). Se hace una sola vez. Sin estas
 variables la aplicación anda igual, pero no recibe mails ni muestra la dirección.
 
@@ -224,10 +227,10 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
 
 1. En [accounts.google.com](https://accounts.google.com), con la sesión de Google cerrada (o en una
    ventana de incógnito), **Crear cuenta** → «Para uso personal». Un nombre que diga qué es, por
-   ejemplo «Tickets Supermercado». Anotar la dirección nueva: es la de los tickets.
+   ejemplo «Super Tickets». Anotar la dirección nueva: es la de los tickets.
 2. En esa cuenta, **Seguridad** → **Verificación en 2 pasos**: activarla (con el celular de Carlos).
 3. En **Seguridad**, buscar **Contraseñas de aplicaciones** (si no aparece, escribirlo en el buscador
-   de la cuenta). Nombre: `Supermercado`. **Crear**. Copiar las 16 letras, sin los espacios: se ven
+   de la cuenta). Nombre: `Super Tickets`. **Crear**. Copiar las 16 letras, sin los espacios: se ven
    una sola vez.
 4. No hace falta nada más en Gmail: el servidor la lee por IMAP, que Gmail tiene prendido. No
    reenviarle a esta casilla nada que no sea un ticket: cada mail que llega se lee y después va a la
@@ -235,10 +238,10 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
 
 ### Las variables en la VM
 
-1. Entrar como el usuario de Supermercado (ver «Si algo no anda») y abrir el `.env`:
+1. Entrar como el usuario de Super Tickets (ver «Si algo no anda») y abrir el `.env`:
 
    ```bash
-   nano ~/supermercado/.env
+   nano ~/super-tickets/.env
    ```
 
 2. Completar estas cinco líneas (si no están, agregarlas al final). Van las cinco o ninguna:
@@ -270,12 +273,12 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
 
 ## Si algo no anda
 
-Entrar como el usuario de Supermercado:
+Entrar como el usuario de Super Tickets:
 
 ```bash
-sudo -iu supermercado
+sudo -iu super-tickets
 export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock
-cd ~/supermercado
+cd ~/super-tickets
 ```
 
 Y desde ahí:
@@ -285,10 +288,66 @@ Y desde ahí:
 ./deploy.sh <commit>                          # volver a una versión anterior
 docker compose ps                             # cómo están los contenedores
 docker compose logs --tail 100 server         # lo último que dijo el servidor
-journalctl --user -u supermercado-deploy      # qué hizo el servicio de despliegue
+journalctl --user -u super-tickets-deploy     # qué hizo el servicio de despliegue
 ```
 
 Un despliegue que no queda sano vuelve solo a la versión anterior.
 
 Cuando cambian `deploy.sh`, `listen.sh`, el compose o el servicio en el repositorio, se hace
 `git pull` en la copia del administrador y se vuelve a correr `install.sh` con el mismo `NTFY_TOPIC`.
+
+## Quitar una instalación vieja
+
+Si en la VM está la instalación de `supermercado` (su usuario, su carpeta `~/supermercado`, su
+servicio y su sitio de Caddy), se quita así, entrando con el usuario administrador. Se pierden sus
+datos: la base y las fotos se borran con los contenedores.
+
+1. Entrar como ese usuario, parar el servicio de despliegue y bajar los contenedores con sus datos:
+
+   ```bash
+   sudo -iu supermercado
+   export XDG_RUNTIME_DIR=/run/user/$(id -u)
+   export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock
+   systemctl --user disable --now supermercado-deploy.service
+   cd ~/supermercado
+   docker compose down -v
+   systemctl --user disable --now docker.service
+   exit
+   ```
+
+2. Ya como administrador, borrar el usuario y su carpeta personal (con todo lo que tenía adentro):
+
+   ```bash
+   sudo loginctl disable-linger supermercado
+   sudo pkill -KILL -u supermercado || true
+   sudo userdel -r supermercado
+   ```
+
+   Si dice que no encontró su casilla de correo (`mail spool`), no importa.
+
+3. Liberar su rango en `/etc/subuid` y `/etc/subgid` (queda para `super-tickets`):
+
+   ```bash
+   sudo sed -i '/^supermercado:/d' /etc/subuid /etc/subgid
+   grep '^supermercado:' /etc/subuid /etc/subgid
+   ```
+
+   El `grep` no tiene que mostrar nada.
+
+4. Sacar su sitio del proxy de la máquina y recargarlo:
+
+   ```bash
+   sudo rm /etc/caddy/sitios/supermercado.caddy
+   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+   sudo systemctl reload caddy
+   ```
+
+   Y borrar su fila de `/etc/caddy/sitios/README.md` (`sudo nano /etc/caddy/sitios/README.md`).
+
+5. Borrar la copia del repositorio que usó el administrador para instalarla:
+
+   ```bash
+   rm -rf ~/supermercado
+   ```
+
+Después se sigue con «4. Instalar en la VM».

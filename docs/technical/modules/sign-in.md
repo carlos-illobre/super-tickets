@@ -3,7 +3,7 @@
 Entrar con Google o con la huella, la sesión y los celulares con la huella (`trustedDevice`: cada
 uno guarda su credencial WebAuthn, la «passkey»). Lo tecnológico está en `packages/sign-in`
 (entradas `server` y `browser`); el módulo lo enchufa con la cuenta única de
-Supermercado. Decisión: ADR-012.
+Super Tickets. Decisión: ADR-012.
 
 ## Tablas (esquema `sign_in`)
 

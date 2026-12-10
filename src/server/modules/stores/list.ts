@@ -2,9 +2,9 @@
 // (R1.6), cuántas compras y la última; y uno con su CUIT, sus cadenas (R1.7) y sus sucursales, cada
 // una con sus compras, y cuántas no tienen sucursal. Lo de las compras llega por el puerto, en una
 // consulta para todos.
-import type { StoreDetail, StoreList } from '@supermercado/shared/contracts/stores';
-import { normalizeText } from '@supermercado/shared/text';
-import type { LocalDate } from '@supermercado/shared/time';
+import type { StoreDetail, StoreList } from '@super-tickets/shared/contracts/stores';
+import { normalizeText } from '@super-tickets/shared/text';
+import type { LocalDate } from '@super-tickets/shared/time';
 import { type Db, shownBranches, shownStores } from './data.ts';
 import type { BranchStats, PurchaseFacts, StoreStats } from './facts.ts';
 import { chainOf } from './rules.ts';

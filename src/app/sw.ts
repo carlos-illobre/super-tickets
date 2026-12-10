@@ -22,7 +22,7 @@ type Worker = {
 };
 
 const worker = self as unknown as Worker;
-const box = () => caches.open('supermercado');
+const box = () => caches.open('super-tickets');
 const fetcher = (request: Request | string) => fetch(request);
 
 worker.addEventListener('install', (event) => {

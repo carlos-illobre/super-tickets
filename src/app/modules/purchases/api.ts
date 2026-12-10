@@ -1,13 +1,13 @@
 // Las llamadas de las compras al servidor (diseño de purchases, «API»), validadas con su contrato: la
 // lista del mes, el detalle, corregirlo y sus copias chicas, que llegan como imagen.
 
-import { noContent } from '@supermercado/shared/contracts';
+import { noContent } from '@super-tickets/shared/contracts';
 import {
   type ChangeBody,
   changeResult,
   purchaseDetail,
   purchasesMonth,
-} from '@supermercado/shared/contracts/purchases';
+} from '@super-tickets/shared/contracts/purchases';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/purchases';

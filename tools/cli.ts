@@ -1,5 +1,5 @@
 // Punto de entrada de los controles propios de pnpm check (ADR-007): elige el control, lo llama con
-// las carpetas y los límites de Supermercado y sale con su resultado. Los controles viven, con sus
+// las carpetas y los límites de Super Tickets y sale con su resultado. Los controles viven, con sus
 // pruebas, en packages/checks y packages/storage; este archivo queda fuera de la cobertura
 // (vitest.config.ts, ADR-006) porque no tiene lógica propia.
 import { execFileSync } from 'node:child_process';
@@ -53,7 +53,7 @@ const tableTypes: TableTypesTarget[] = [
 ];
 
 function boot(): string[] {
-  const dist = join(mkdtempSync(join(tmpdir(), 'supermercado-boot-')), 'app');
+  const dist = join(mkdtempSync(join(tmpdir(), 'super-tickets-boot-')), 'app');
   const vite = join(root, 'src/app/node_modules/vite/bin/vite.js');
   execFileSync(process.execPath, [vite, 'build', '--outDir', dist], {
     cwd: join(root, 'src/app'),

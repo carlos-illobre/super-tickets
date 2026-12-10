@@ -3,8 +3,8 @@
 // (09 · R1.6) y el archivo (R1.1), con la fecha de hoy en Argentina en el nombre.
 import { fail } from '@carlos-illobre/server-kit';
 import { writeWorkbook } from '@carlos-illobre/spreadsheet';
-import type { ExportSummary } from '@supermercado/shared/contracts/export';
-import { localDate } from '@supermercado/shared/time';
+import type { ExportSummary } from '@super-tickets/shared/contracts/export';
+import { localDate } from '@super-tickets/shared/time';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import type { Purchases } from '../purchases/index.ts';
 import { fileName, sheetsOf } from './rules.ts';

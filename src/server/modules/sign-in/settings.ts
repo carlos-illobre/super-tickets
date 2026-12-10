@@ -15,5 +15,5 @@ export const signInSettings = {
   // Cuánto se puede volver atrás «Quitar» una huella (00 · R3.5): después se borra.
   undoMs: minute,
   // Cómo se llama el sitio en el aviso de la huella del celular.
-  relyingPartyName: 'Supermercado',
+  relyingPartyName: 'Super Tickets',
 };

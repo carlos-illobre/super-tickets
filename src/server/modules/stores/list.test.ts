@@ -1,7 +1,7 @@
 // Comercios desde el servidor (05 · pantallas 1 y 2; R1.1, R1.7; E01, E02, E07, E18, E21): los que
 // tienen compras, por nombre, con su marca, cuántas compras y la última; un comercio con su CUIT, sus
 // cadenas y sus sucursales, y las compras sin sucursal.
-import { storeDetail, storeList } from '@supermercado/shared/contracts/stores';
+import { storeDetail, storeList } from '@super-tickets/shared/contracts/stores';
 import { describe, expect, it } from 'vitest';
 import { milk, oneLine, stores } from '../../testing/products.ts';
 import { purchasesServer } from '../../testing/purchases.ts';

@@ -1,7 +1,7 @@
 // El detalle de un producto desde el servidor (06 · R5; E14, E16): la evolución del precio de los
 // últimos 12 meses, antes de los descuentos, y sus compras, la más nueva arriba, con la cadena de su
 // ticket.
-import { productDetail, productList } from '@supermercado/shared/contracts/products';
+import { productDetail, productList } from '@super-tickets/shared/contracts/products';
 import { describe, expect, it } from 'vitest';
 import { milk, oneLine } from '../../testing/products.ts';
 import { diarcoRead, purchasesServer } from '../../testing/purchases.ts';

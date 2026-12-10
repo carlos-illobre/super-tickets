@@ -1,4 +1,4 @@
-# Supermercado
+# Super Tickets
 
 Aplicación personal para cargar las compras del supermercado sacándole una foto al ticket,
 guardarlas y analizar cuánto se gasta, en qué y dónde. Se usa en el celular.

@@ -1,4 +1,4 @@
-// Los tipos de las tablas de PostgreSQL, generados desde las migraciones (ADR-007 de Supermercado,
+// Los tipos de las tablas de PostgreSQL, generados desde las migraciones (ADR-007 de Super Tickets,
 // ADR-018 de Ferrebress): abre una base PGlite, corre las migraciones de todos los módulos con el
 // mismo `migrate` del servidor y arma, por cada esquema, el archivo de tipos de su módulo. El
 // proyecto dice qué esquemas hay y dónde va cada archivo; pnpm check controla que estén al día.

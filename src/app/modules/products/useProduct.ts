@@ -4,7 +4,7 @@
 // hoja para cambiarlo, con la versión que se ve; cambiado, aparece «Deshacer» (R2.1; 00 · R3.5). Solo
 // sin código de barras, «Unir con otro» (R3.2; E10).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import { maxNameLength, type ProductDetail } from '@supermercado/shared/contracts/products';
+import { maxNameLength, type ProductDetail } from '@super-tickets/shared/contracts/products';
 import { useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { useLoaded } from '../../platform/loaded.ts';

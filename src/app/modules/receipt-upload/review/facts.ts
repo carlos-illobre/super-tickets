@@ -1,10 +1,10 @@
 // Los datos sueltos de la revisión (03 · pantalla 3; maqueta 3), sin tecnología: el comercio, la
 // sucursal, la fecha, la hora y el número, cada uno con su marca y su etiqueta («según el QR», «Fecha
 // futura», «Marcado»). Tocar uno lo corrige.
-import type { Flag } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import { formatDate, formatTime } from '@supermercado/shared/format';
-import { branchText, storeText } from '@supermercado/shared/receipt';
+import type { Flag } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import { formatDate, formatTime } from '@super-tickets/shared/format';
+import { branchText, storeText } from '@super-tickets/shared/receipt';
 import type { FieldName } from './edit.ts';
 import { reviewTexts as texts } from './texts.ts';
 

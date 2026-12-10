@@ -8,8 +8,8 @@ import {
   type PurchaseChange,
   type PurchaseDetail,
   type PurchasesMonth,
-} from '@supermercado/shared/contracts/purchases';
-import { localDate, monthOf } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/purchases';
+import { localDate, monthOf } from '@super-tickets/shared/time';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

@@ -1,6 +1,6 @@
 // Configuración en las pruebas de la aplicación: lo que contesta `GET /api/settings`, con lo que cada
 // prueba cambie, y abrirla desde Más.
-import type { SettingsResponse } from '@supermercado/shared/contracts/settings';
+import type { SettingsResponse } from '@super-tickets/shared/contracts/settings';
 import { frameKit } from '../views/standard/app/frame-kit.ts';
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';

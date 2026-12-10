@@ -1,15 +1,15 @@
 // Cómo se ve de dónde sale la inflación (07 · pantalla 2, R2.6, R2.8; maqueta 3), sin tecnología: el
 // mes con sus flechas, su inflación y su cobertura, y los productos que entraron, primero el que más
 // aportó, con su precio en los dos meses; y la acumulada con los 12 meses que la forman.
-import type { AccumulatedSource, InflationSource } from '@supermercado/shared/contracts/analysis';
+import type { AccumulatedSource, InflationSource } from '@super-tickets/shared/contracts/analysis';
 import {
   formatMoney,
   formatMonthName,
   formatMonthTitle,
   formatPercent,
   formatWholePercent,
-} from '@supermercado/shared/format';
-import { monthOf, previousMonth } from '@supermercado/shared/time';
+} from '@super-tickets/shared/format';
+import { monthOf, previousMonth } from '@super-tickets/shared/time';
 import { texts } from './texts.ts';
 
 export type SourceProduct = { id: string; name: string; prices: string; change: string };

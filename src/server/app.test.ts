@@ -21,7 +21,7 @@ describe('la salud', () => {
 
 describe('las fotos', () => {
   it('sin dobles de prueba, usa el almacén en disco y el contenedor de las imágenes', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'supermercado-files-'));
+    const dir = await mkdtemp(join(tmpdir(), 'super-tickets-files-'));
     const server = await createServer({ ...testConfig, FILES_PATH: dir }, []);
     const hash = await server.platform.files.save(new Uint8Array([1, 2]));
     expect(await readdir(dir, { recursive: true })).toContain(`${hash.slice(0, 2)}/${hash}`);

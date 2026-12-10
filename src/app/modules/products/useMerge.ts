@@ -3,7 +3,7 @@
 // uno pide confirmación, porque no se separan después (R3.4; 00 · R3.6); unidos, vuelve al producto,
 // que queda con su nombre y las compras de los dos.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { ProductList } from '@supermercado/shared/contracts/products';
+import type { ProductList } from '@super-tickets/shared/contracts/products';
 import { useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { useLoaded } from '../../platform/loaded.ts';

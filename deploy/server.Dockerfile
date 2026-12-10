@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# El servidor de Supermercado (ADR-002, ADR-003). Se construye desde la raíz del repositorio: Node
+# El servidor de Super Tickets (ADR-002, ADR-003). Se construye desde la raíz del repositorio: Node
 # corre el TypeScript tal cual, sin compilar. Las imágenes base van por su huella, así una etiqueta
 # movida no cambia lo que se arma; para actualizarlas se cambia la huella (docker pull y docker image
 # inspect).
@@ -15,7 +15,7 @@ COPY src/server/package.json src/server/
 # Las capas que sirven para otros proyectos (ADR-008): son chicas, van enteras.
 COPY packages packages
 RUN --mount=type=secret,id=ca,required=false \
-    pnpm install --frozen-lockfile --prod --filter @supermercado/server...
+    pnpm install --frozen-lockfile --prod --filter @super-tickets/server...
 
 FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53
 WORKDIR /repo

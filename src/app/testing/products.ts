@@ -1,6 +1,6 @@
 // Productos en las pruebas de la aplicación: lo que contesta el servidor (06 · R4, R5; E12, E13, E14,
 // E16).
-import type { ProductDetail, ProductRow } from '@supermercado/shared/contracts/products';
+import type { ProductDetail, ProductRow } from '@super-tickets/shared/contracts/products';
 import { expect } from 'vitest';
 import { openSignedIn } from './open.ts';
 import { fakeServer, type Routes } from './server.ts';

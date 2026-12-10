@@ -1,4 +1,4 @@
-// La huella con WebAuthn (ADR-012 de Supermercado; tomado de Ferrebress): armar los pedidos para el
+// La huella con WebAuthn (ADR-012 de Super Tickets; tomado de Ferrebress): armar los pedidos para el
 // navegador, verificar sus respuestas y leer de ellas el desafío y la credencial. Siempre con la
 // verificación de la persona (la huella o la cara, no solo tocar), ES256 y credencial residente.
 import {

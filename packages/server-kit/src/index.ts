@@ -1,4 +1,4 @@
-// Un servidor Hono armado para una aplicación con módulos (ADR-003 de Supermercado, ADR-012 de
+// Un servidor Hono armado para una aplicación con módulos (ADR-003 de Super Tickets, ADR-012 de
 // Ferrebress): lo común de todos los pedidos, la salud, los eventos dentro de la transacción, el
 // límite de pedidos, el apagado ordenado, el reloj y los identificadores.
 export { type Clock, fixedClock, systemClock } from './clock.ts';

@@ -1,6 +1,6 @@
 // Cambiar el nombre del comercio o de una sucursal (05 · R1.3, R2.4; diseño de stores, «2 · Un
 // comercio»): la hoja del nombre, del comercio o de una sucursal. Se manda con la versión que se ve; cambiado, aparece «Deshacer» (00 · R3.5).
-import { maxNameLength, type StoreDetail } from '@supermercado/shared/contracts/stores';
+import { maxNameLength, type StoreDetail } from '@super-tickets/shared/contracts/stores';
 import { useState } from 'preact/hooks';
 import { type NameSheetModel, sendRename, useNameSheet } from '../app/index.ts';
 import { storesApi } from './api.ts';

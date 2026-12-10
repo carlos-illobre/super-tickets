@@ -4,8 +4,8 @@
 // volver sigue ahí (R4.5). Sin conexión se mira pero no se corrige (R4.7). «Ver foto» pide las fotos
 // recién entonces.
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { ReviewDraft, ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
-import { localDate } from '@supermercado/shared/time';
+import type { ReviewDraft, ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
+import { localDate } from '@super-tickets/shared/time';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../../platform/api.ts';
 import { notices } from '../../../platform/notices.ts';

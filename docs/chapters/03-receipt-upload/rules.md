@@ -67,7 +67,7 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 
 ## 3. Los tickets por mail
 
-- **R3.1** **Carlos reenvía el mail del ticket a la dirección de tickets de Supermercado,** que se ve
+- **R3.1** **Carlos reenvía el mail del ticket a la dirección de tickets de Super Tickets,** que se ve
   en Configuración (08 · R5.1).
 - **R3.2** **Solo se aceptan los mails que reenvía Carlos desde su dirección,** que se fija en el
   servidor. Los demás se descartan sin leerlos (no se paga la lectura) y sin avisar.

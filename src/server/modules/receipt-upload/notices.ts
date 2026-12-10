@@ -1,7 +1,7 @@
 // Las consultas de los avisos sin ver (diseño de receipt-upload): se guardan en la transacción de la
 // compra, o cuando un ticket por mail termina sin guardarse (R3.4), y quedan hasta que la aplicación
 // dice que los mostró (03 · R2.3, R2.6).
-import type { Notice, SavedNotice } from '@supermercado/shared/contracts/receipt-upload';
+import type { Notice, SavedNotice } from '@super-tickets/shared/contracts/receipt-upload';
 import type { Db } from './data.ts';
 import type { ReceiptUploadNoticeKind } from './tables.generated.ts';
 

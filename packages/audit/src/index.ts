@@ -1,4 +1,4 @@
-// La auditoría: qué pasó y cuándo, en SQLite, un archivo por año (ADR-012 de Supermercado, ADR-004
+// La auditoría: qué pasó y cuándo, en SQLite, un archivo por año (ADR-012 de Super Tickets, ADR-004
 // de Ferrebress). Solo se agregan eventos: no hay forma de cambiarlos ni de borrarlos. Se escriben
 // por tandas (una transacción por tanda), así un pedido no espera al disco. Sirve para mirar en la
 // máquina si algo raro pasó; no tiene pantalla.

@@ -3,7 +3,7 @@
 // ve, se ve como quedó y aparece «Deshacer»; si otro celular lo cambió, se trae como quedó. Sin
 // conexión no se cambia.
 
-import type { StoreDetail } from '@supermercado/shared/contracts/stores';
+import type { StoreDetail } from '@super-tickets/shared/contracts/stores';
 import { act, waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import type { FakeServer } from '../../testing/server.ts';

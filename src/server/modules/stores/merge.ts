@@ -3,7 +3,7 @@
 // que es el de una de las dos, y reconoce los números y las direcciones de las dos. Se controla acá, no
 // solo en la pantalla.
 import { type Events, Refused } from '@carlos-illobre/server-kit';
-import type { MergeBranchesBody, Renamed } from '@supermercado/shared/contracts/stores';
+import type { MergeBranchesBody, Renamed } from '@super-tickets/shared/contracts/stores';
 import { type Kysely, sql } from 'kysely';
 import type { Db } from './data.ts';
 import type { StoreEvents } from './events.ts';

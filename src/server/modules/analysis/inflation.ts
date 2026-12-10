@@ -1,9 +1,9 @@
 // De dónde sale la inflación (07 · pantalla 2, R2.8; diseño de analysis, «API»): los productos que
 // entraron en la cuenta de un mes, con su nombre, y los 12 meses que forman la acumulada. Todo con las
 // compras como están hoy (R2.9).
-import { accumulated, personalInflation } from '@supermercado/shared/analysis';
-import type { AccumulatedSource, InflationSource } from '@supermercado/shared/contracts/analysis';
-import { type LocalDate, type Month, monthOf, previousMonth } from '@supermercado/shared/time';
+import { accumulated, personalInflation } from '@super-tickets/shared/analysis';
+import type { AccumulatedSource, InflationSource } from '@super-tickets/shared/contracts/analysis';
+import { type LocalDate, type Month, monthOf, previousMonth } from '@super-tickets/shared/time';
 import type { ProductSummary, Products } from '../products/index.ts';
 import type { Purchases } from '../purchases/index.ts';
 import { inflationMonths } from './spending.ts';

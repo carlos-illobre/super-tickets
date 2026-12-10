@@ -11,9 +11,9 @@ import {
   personalInflation,
   soFar,
   twelveMonths,
-} from '@supermercado/shared/analysis';
-import type { InflationMonth, SpendingResponse } from '@supermercado/shared/contracts/analysis';
-import { type LocalDate, type Month, monthOf, previousMonth } from '@supermercado/shared/time';
+} from '@super-tickets/shared/analysis';
+import type { InflationMonth, SpendingResponse } from '@super-tickets/shared/contracts/analysis';
+import { type LocalDate, type Month, monthOf, previousMonth } from '@super-tickets/shared/time';
 import type { Purchases } from '../purchases/index.ts';
 
 // La inflación de cada uno de los 12 meses, con los ítems desde el mes anterior al primero.

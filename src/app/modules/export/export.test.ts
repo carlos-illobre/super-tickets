@@ -60,7 +60,7 @@ describe('Exportar', () => {
     expect(exportKit.canDownload()).toBe(true);
   });
 
-  it('export-E05: «Bajar planilla» la arma, la guarda como supermercado-2026-12-08.xlsx y dice que se bajó', async () => {
+  it('export-E05: «Bajar planilla» la arma, la guarda como super-tickets-2026-12-08.xlsx y dice que se bajó', async () => {
     let answer = (_: Response) => undefined as unknown;
     const server = await openExport({
       [summary]: [200, { purchaseCount: 1, itemCount: 5 }],
@@ -73,9 +73,9 @@ describe('Exportar', () => {
     expect(exportKit.canDownload()).toBe(false);
     act(() => void answer(xlsx()));
     await waitFor(() =>
-      expect(exportKit.downloaded()).toBe('Planilla bajadasupermercado-2026-12-08.xlsx'),
+      expect(exportKit.downloaded()).toBe('Planilla bajadasuper-tickets-2026-12-08.xlsx'),
     );
-    expect(saved).toEqual(['supermercado-2026-12-08.xlsx']);
+    expect(saved).toEqual(['super-tickets-2026-12-08.xlsx']);
     expect(exportKit.button()).toBe('Bajar planilla');
     expect(server.asked()).toContain(file);
   });

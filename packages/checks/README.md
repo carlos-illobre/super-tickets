@@ -2,7 +2,7 @@
 
 Los controles propios de `pnpm check` que no tienen herramienta hecha. Cada función recibe la raíz
 del repositorio, las carpetas y los límites, y devuelve la lista de problemas (vacía si está todo
-bien). El proyecto los llama desde su propio punto de entrada (en Supermercado, `tools/cli.ts`).
+bien). El proyecto los llama desde su propio punto de entrada (en Super Tickets, `tools/cli.ts`).
 
 | Función                               | Qué controla                                                                                                                            |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

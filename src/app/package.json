@@ -1,5 +1,5 @@
 {
-  "name": "@supermercado/app",
+  "name": "@super-tickets/app",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "@carlos-illobre/realtime": "workspace:*",
     "@carlos-illobre/sign-in": "workspace:*",
     "@carlos-illobre/theme": "workspace:*",
-    "@supermercado/shared": "workspace:*",
+    "@super-tickets/shared": "workspace:*",
     "preact": "11.0.2",
     "selector-nocturno": "git+https://github.com/carlos-illobre/selector-nocturno.git#b0a390dfb9ec7af831e0708a54888fbcd5b472da"
   },

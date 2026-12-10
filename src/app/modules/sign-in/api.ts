@@ -6,7 +6,7 @@ import {
   removeTrustedDeviceResponse,
   signedInResponse,
   startResponse,
-} from '@supermercado/shared/contracts/sign-in';
+} from '@super-tickets/shared/contracts/sign-in';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/sign-in';

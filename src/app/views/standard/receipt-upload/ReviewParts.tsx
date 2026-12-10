@@ -1,7 +1,7 @@
 // Lo que se corrige en la revisión y en el detalle de una compra (03 · pantalla 3, R4.3; 04 · R4.1;
 // maqueta 3): los datos, los renglones con lo marcado, los descuentos sobre la compra entera y el
 // total, cada uno con su lápiz. Sin conexión, se ven pero no se tocan (03 · R4.7; 04 · R4.5).
-import type { Chain } from '@supermercado/shared/contracts/purchases';
+import type { Chain } from '@super-tickets/shared/contracts/purchases';
 import {
   type FieldName,
   type FormKind,

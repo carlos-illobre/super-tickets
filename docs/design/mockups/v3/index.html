@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Supermercado · maqueta 3</title>
+<title>Super Tickets · maqueta 3</title>
 <!-- Maqueta 3: las pantallas de la maqueta 2 con el estilo de PancakeSwap. Un solo archivo, sin pedir nada a internet. Ver docs/design/README.md -->
 <script>
 // Antes de pintar: el tema elegido la última vez o, si nunca se eligió, el del sistema.
-(function(){var t=null;try{t=localStorage.getItem('supermercado-tema')}catch(e){}
+(function(){var t=null;try{t=localStorage.getItem('super-tickets-tema')}catch(e){}
 if(t!=='claro'&&t!=='oscuro')t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';
 document.documentElement.setAttribute('data-tema',t)})();
 </script>
 <style>
-/* Supermercado · maqueta 3. El estilo de PancakeSwap (sin su marca): letra Kanit, cian para la acción,
+/* Super Tickets · maqueta 3. El estilo de PancakeSwap (sin su marca): letra Kanit, cian para la acción,
    violeta para lo elegido, tarjetas de esquinas grandes con borde inferior de 2 px y botones con borde
    inferior grueso, como teclas. El tema va en data-tema de la raíz (claro u oscuro) y lo cambia
    <selector-nocturno>. Los valores, con su uso y su contraste, en docs/design/README.md. */
@@ -726,7 +726,7 @@ function change(text,fn){ const snap=JSON.stringify({DB,pending:S.pending}); fn(
 
 /* ----- Tema y marco ----- */
 /* El tema: la primera vez, el del sistema; después, lo elegido, guardado en el dispositivo */
-const TEMA_KEY='supermercado-tema';
+const TEMA_KEY='super-tickets-tema';
 const temaSistema=()=>matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';
 const tema=()=>document.documentElement.getAttribute('data-tema')||'claro';
 function setTema(t){ let elegido=t;
@@ -758,7 +758,7 @@ const avatar=id=>{const k=DB.stores.findIndex(x=>x.id===id),st=DB.stores[k];if(L
 /* ---------- 00 · Inicio ---------- */
 SCREENS.home=()=>{
   const has=DB.purchases.length>0;
-  let b='<div class="brand">'+LOGO+'<span style="flex:1">Supermercado</span>'+selectorTema()+'</div>';
+  let b='<div class="brand">'+LOGO+'<span style="flex:1">Super Tickets</span>'+selectorTema()+'</div>';
   b+=loadBtn(true);
   if(S.loading){ b+='<div class="card spend"><div class="sk" style="height:13px;width:90px"></div><div class="sk" style="height:38px;width:230px;margin:10px 0"></div><div class="sk" style="height:14px;width:270px"></div></div>'; }
   else if(!has){ b+='<div class="card pad" style="margin-top:16px;display:flex;gap:14px;align-items:center">'+ART.ticket.replace('class="art"','class="art" style="width:64px;height:64px;color:var(--accent);flex:none"')+'<p style="font-size:18px;font-weight:600;line-height:1.25">Sacale una foto a tu primer ticket</p></div><div class="card pad" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="row" style="padding:0;min-height:0;border:0;width:auto"><span class="lead">'+ico('mail')+'</span></span><p class="small" style="flex:1">También podés reenviar un ticket por mail.</p><button class="link-btn" onclick="tab(\'more\');nav(\'settings\')">Ver cómo</button></div>'; }
@@ -987,7 +987,7 @@ SCREENS.inflacc=()=>{
 };
 
 /* ---------- 08 · Configuración ---------- */
-const ADDRESS='tickets@supermercado.example';
+const ADDRESS='tickets@super-tickets.example';
 SCREENS.settings=()=>{
   const cost=readings(11).reduce((a,r)=>a+r.cost,0);
   let b='';
@@ -1014,7 +1014,7 @@ SCREENS.export=()=>{
   const n=DB.purchases.length, ni=DB.purchases.reduce((a,p)=>a+p.items.length,0), N=x=>x.toLocaleString('es-AR');
   let b='<div class="card pad" style="display:flex;gap:14px;align-items:flex-start"><span class="row" style="padding:0;min-height:0;border:0;width:auto"><span class="lead">'+ico('down')+'</span></span><div><p style="font-weight:600;font-size:17px;line-height:1.3">Todas tus compras y sus ítems, en una planilla de Excel</p><p class="hint tn">'+(n?'<b style="color:var(--ink)">'+N(n)+' compras · '+N(ni)+' ítems</b><br>Se abre en Excel y en Google Sheets.':'Todavía no hay compras para exportar')+'</p></div></div>';
   if(n)b+='<h2 class="sec">Qué trae</h2><div class="list"><div class="row"><div class="main"><b>Hoja «Compras» · '+N(n)+' renglones</b><small>Una por renglón, de la más vieja a la más nueva: fecha, hora, comercio, CUIT, sucursal, comprobante, total, ahorro y «no cierra por».</small></div></div><div class="row"><div class="main"><b>Hoja «Ítems» · '+N(ni)+' renglones</b><small>Uno por renglón: fecha, comercio, sucursal, comprobante, producto, descripción del ticket, código, cantidad, unidad, precio unitario, importe, descuentos y lo pagado.</small></div></div></div><p class="hint">Las copias de los tickets no van.</p>';
-  if(S.exp==='done')b+='<div class="status ok" style="margin-top:16px">'+ico('check')+'<div><b>Planilla bajada</b><span class="mono" style="color:inherit">supermercado-2026-12-08.xlsx</span></div></div>';
+  if(S.exp==='done')b+='<div class="status ok" style="margin-top:16px">'+ico('check')+'<div><b>Planilla bajada</b><span class="mono" style="color:inherit">super-tickets-2026-12-08.xlsx</span></div></div>';
   const foot=S.exp==='building'?'<button class="btn primary block" disabled>'+ico('load','spin')+'Armando la planilla…</button>':'<button class="btn primary block" '+(n&&!S.offline?'':'disabled')+' onclick="A.exportNow()">'+ico('down')+'Bajar planilla</button>';
   return {title:'Exportar',body:b,foot};
 };
@@ -1054,14 +1054,14 @@ function renderLayer(){
     h='<div class="viewer"><div class="bar"><button class="icon-btn" aria-label="Cerrar" onclick="A.closeViewer()">'+ico('x')+'</button><b>'+v.title+'</b><button class="icon-btn" aria-label="Alejar" '+(v.zoom<=1?'disabled':'')+' onclick="A.zoom(-1)">'+ico('zout')+'</button><button class="icon-btn" aria-label="Acercar" '+(v.zoom>=3?'disabled':'')+' onclick="A.zoom(1)">'+ico('zin')+'</button></div><div class="sc"><div class="in" style="width:'+(v.zoom*100)+'%">'+v.parts.map((x,i)=>x+(v.parts.length>1?'<div class="cap">'+v.cap+' '+(i+1)+' de '+v.parts.length+'</div>':'')).join('')+'<div class="cap">'+v.note+'</div></div></div></div>';
   } else if(S.cam){ const c=S.cam, pic=i=>i%2?IMG.camBottom:IMG.camTop, n=c.parts.length;
     const leer=lab=>(S.v2?'<button class="btn block" onclick="A.read(true)">Leer con los dos <span class="tag v2">VERSIÓN 2</span></button>':'')+'<button class="btn primary block" style="min-height:60px;font-size:19px" onclick="A.read()">'+lab+'</button><button class="tx" style="align-self:center" onclick="A.cancelCam()">Cancelar</button>';
-    if(c.denied) h='<div class="cam"><div class="vf" style="display:grid;place-items:center;padding:32px;text-align:center"><div>'+ico('camera')+'<p style="font-size:19px;font-weight:600;margin:12px 0 8px">Supermercado no tiene permiso para usar la cámara</p><p style="color:#B9C0BA;font-size:15px">Dáselo en el celular: Ajustes → Aplicaciones → Supermercado → Permisos → Cámara. Después volvé y tocá «Cargar ticket».</p></div></div><div class="ctl"><button class="btn block" onclick="A.cancelCam()">Volver</button></div></div>';
+    if(c.denied) h='<div class="cam"><div class="vf" style="display:grid;place-items:center;padding:32px;text-align:center"><div>'+ico('camera')+'<p style="font-size:19px;font-weight:600;margin:12px 0 8px">Super Tickets no tiene permiso para usar la cámara</p><p style="color:#B9C0BA;font-size:15px">Dáselo en el celular: Ajustes → Aplicaciones → Super Tickets → Permisos → Cámara. Después volvé y tocá «Cargar ticket».</p></div></div><div class="ctl"><button class="btn block" onclick="A.cancelCam()">Volver</button></div></div>';
     else if(c.mode==='list') h='<div class="cam"><div class="parts"><h2>Partes del ticket</h2><p style="color:#aeaeb2;font-size:14px;margin-bottom:4px">En orden, de arriba hacia abajo. Lo que se repite entre dos fotos se cuenta una sola vez.</p>'+c.parts.map((x,i)=>'<div class="part"><img src="'+pic(x)+'" alt=""><b>Parte '+(i+1)+'</b><button class="btn" onclick="A.redo('+i+')">Repetir</button><button class="btn" aria-label="Borrar la parte '+(i+1)+'" onclick="A.dropPart('+i+')">Borrar</button></div>').join('')+'<button class="btn block" style="margin-top:4px" onclick="A.another()">'+ico('plus')+'Agregar otra parte</button></div><div class="ctl">'+leer('Leer ticket · '+n+(n===1?' foto':' fotos'))+'</div></div>';
     else if(c.mode==='preview') h='<div class="cam"><div class="vf"><img src="'+pic(c.parts[0])+'" alt=""><div class="flash"></div><span class="pill" style="top:12px">Parte 1</span></div><div class="ctl"><div class="btns"><button class="btn" onclick="A.retake()">Volver a sacar</button><button class="btn" onclick="A.another()">Sacar otra parte</button></div>'+leer('Leer')+'</div></div>';
     else h='<div class="cam"><div class="vf"><img src="'+pic(c.target)+'" alt="" class="live"><div class="guide"><i></i></div><span class="pill" style="top:12px">Parte '+(c.target+1)+'</span><span class="pill" style="bottom:62px">Que el ticket entre derecho en el marco</span></div><div class="ctl"><div class="shoot">'+(n?'<button class="tx" onclick="A.toList()">Volver</button>':'<button class="tx" onclick="A.cancelCam()">Cancelar</button>')+'<button class="shutter" aria-label="Sacar la foto" onclick="A.shoot()"><i></i></button><span></span></div></div></div>';
   } else if(S.auth){ const a=S.auth, off=S.offline||a.mode==='offline';
     if(a.mode==='offer') h='<div class="signin"><div class="top"><div class="sys" style="position:static;background:none"><div class="fp" style="margin:0 auto">'+ico('finger')+'</div></div><h1 style="font-size:24px;max-width:280px">¿Usar la huella en este celular?</h1><p class="small" style="max-width:270px">Así entrás sin pasar por Google. Lo podés cambiar en Configuración.</p></div><div class="stack"><button class="btn primary block" onclick="A.offer(true)">Sí</button><button class="btn block" onclick="A.offer(false)">Ahora no</button></div></div>';
-    else { h='<div class="signin">'+selectorTema()+'<div class="top">'+LOGO+'<h1>Supermercado</h1>'+(a.mode==='other'?'<p class="err" style="margin-top:8px">'+ico('alert')+'<span>Esta cuenta no puede entrar a Supermercado</span></p>':'')+(off?'<p class="err" style="margin-top:8px;color:var(--ink2)">'+ico('off')+'<span>Hace falta conexión para entrar</span></p>':'')+'</div><div class="stack">'+(a.mode==='google'?'':'<button class="btn primary block" '+(off?'disabled':'')+' onclick="A.useFp()">'+ico('finger')+'Usar la huella</button>')+'<button class="btn block" '+(off?'disabled':'')+' onclick="A.google()">'+GOOGLE+'Entrar con Google</button></div></div>';
-      if(a.mode==='prompt') h+='<div class="sys"><div class="p"><b style="font-size:18px">Entrar a Supermercado</b><p class="small" style="margin-top:4px">Tocá el sensor de huellas</p><button class="fp" aria-label="Sensor de huellas (simulado)" onclick="A.fpOk()">'+ico('finger')+'</button><p class="small">En la maqueta, tocá la huella para entrar.</p><button class="link-btn" style="margin-top:8px" onclick="A.fpCancel()">Cancelar</button></div></div>'; }
+    else { h='<div class="signin">'+selectorTema()+'<div class="top">'+LOGO+'<h1>Super Tickets</h1>'+(a.mode==='other'?'<p class="err" style="margin-top:8px">'+ico('alert')+'<span>Esta cuenta no puede entrar a Super Tickets</span></p>':'')+(off?'<p class="err" style="margin-top:8px;color:var(--ink2)">'+ico('off')+'<span>Hace falta conexión para entrar</span></p>':'')+'</div><div class="stack">'+(a.mode==='google'?'':'<button class="btn primary block" '+(off?'disabled':'')+' onclick="A.useFp()">'+ico('finger')+'Usar la huella</button>')+'<button class="btn block" '+(off?'disabled':'')+' onclick="A.google()">'+GOOGLE+'Entrar con Google</button></div></div>';
+      if(a.mode==='prompt') h+='<div class="sys"><div class="p"><b style="font-size:18px">Entrar a Super Tickets</b><p class="small" style="margin-top:4px">Tocá el sensor de huellas</p><button class="fp" aria-label="Sensor de huellas (simulado)" onclick="A.fpOk()">'+ico('finger')+'</button><p class="small">En la maqueta, tocá la huella para entrar.</p><button class="link-btn" style="margin-top:8px" onclick="A.fpCancel()">Cancelar</button></div></div>'; }
   }
   el.innerHTML=h; el.classList.toggle('open',!!h);
 }
@@ -1308,7 +1308,7 @@ function drawSide(){
   const seg=(val,opts,fn)=>'<span class="miniseg">'+opts.map(o=>'<button class="'+(val===o[0]?'on':'')+'" onclick="'+fn+'('+JSON.stringify(o[0]).replace(/"/g,"'")+')">'+o[1]+'</button>').join('')+'</span>';
   const tg='<div class="toggles"><div class="tg">Tema'+seg(S.temaAuto?'auto':tema(),[['auto','Sistema'],['claro','Claro'],['oscuro','Oscuro']],'setTema')+'</div><div class="tg">Conexión'+seg(S.offline,[[false,'Con'],[true,'Sin']],'setOffline')+'</div><div class="tg">Versión'+seg(S.v2,[[false,'1'],[true,'2']],'setV2k')+'</div></div>';
   const list=PRESETS.map(p=>p.length===1?'<h2>'+p[0]+'</h2>':'<button class="pre '+(S.preset===p[0]?'on':'')+'" onclick="preset(\''+p[0]+'\')">'+p[1]+(p[3]?' <span class="tag v2">V2</span>':'')+'</button>').join('');
-  $('side').innerHTML='<h1>Supermercado</h1><p class="sub">Maqueta 3, navegable. Usala como la aplicación, o saltá a cualquier pantalla o estado de esta lista.</p>'+tg+list;
+  $('side').innerHTML='<h1>Super Tickets</h1><p class="sub">Maqueta 3, navegable. Usala como la aplicación, o saltá a cualquier pantalla o estado de esta lista.</p>'+tg+list;
   $('idx').innerHTML=tg+list;
   const on=$('side').querySelector('.pre.on'); if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'});
 }

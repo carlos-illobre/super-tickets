@@ -1,4 +1,4 @@
-// Lo que decide el service worker de una aplicación instalable (ADR-005 de Supermercado, diseño de
+// Lo que decide el service worker de una aplicación instalable (ADR-005 de Super Tickets, diseño de
 // 01 de Ferrebress), aparte de sus eventos para probarlo. Guarda de antemano solo el armazón: la
 // página y lo que ella carga de entrada; el resto, recién la primera vez que se usa (sus nombres
 // llevan la huella del contenido, así que no cambian sin cambiar de nombre). La página se pide

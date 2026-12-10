@@ -2,8 +2,8 @@
 // renglón por compra, y «Ítems», un renglón por ítem en el orden de sus compras. Los importes en
 // pesos y las cantidades como números, las fechas y las horas como fechas y horas; lo demás, texto.
 import type { Cell, Sheet } from '@carlos-illobre/spreadsheet';
-import { formatDiscount } from '@supermercado/shared/format';
-import { formatTaxId } from '@supermercado/shared/tax-id';
+import { formatDiscount } from '@super-tickets/shared/format';
+import { formatTaxId } from '@super-tickets/shared/tax-id';
 import type { ExportPurchase } from '../purchases/index.ts';
 
 type Item = ExportPurchase['items'][number];
@@ -93,5 +93,5 @@ export const sheetsOf = (purchases: readonly ExportPurchase[]): Sheet[] => [
   },
 ];
 
-// «supermercado-2026-12-08.xlsx» (R1.1).
-export const fileName = (today: string) => `supermercado-${today}.xlsx`;
+// «super-tickets-2026-12-08.xlsx» (R1.1).
+export const fileName = (today: string) => `super-tickets-${today}.xlsx`;

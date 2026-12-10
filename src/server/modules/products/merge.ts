@@ -3,7 +3,7 @@
 // misma (R3.4). El que queda conserva su nombre y reconoce las claves de los dos. Se controla acá, no
 // solo en la pantalla.
 import { type Events, Refused } from '@carlos-illobre/server-kit';
-import type { MergeResult, ProductList } from '@supermercado/shared/contracts/products';
+import type { MergeResult, ProductList } from '@super-tickets/shared/contracts/products';
 import type { Kysely } from 'kysely';
 import { absorb, type Db, type ProductRecord, sameStoreWithoutBarcode, shownById } from './data.ts';
 import { productOf } from './detail.ts';

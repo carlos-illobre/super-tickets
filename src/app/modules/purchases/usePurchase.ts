@@ -5,9 +5,9 @@
 // (00 · R3.5). «Borrar compra» pide confirmación (R5.1). Sin conexión se mira pero no se corrige ni
 // se borra (R4.5). Tocar el nombre del producto de un ítem lleva a su producto (R3.3).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { PurchaseChange, PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
-import { localDate } from '@supermercado/shared/time';
+import type { PurchaseChange, PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
+import { localDate } from '@super-tickets/shared/time';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { lastSeen } from '../../platform/last-seen.ts';

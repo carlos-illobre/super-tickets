@@ -9,7 +9,7 @@ Lo que la aplicación necesita de dónde se aloja, sacado de la constitución y 
 1. **Un servidor propio:** la clave de la IA nunca llega al celular (08 · «Lo que no está acá»), y la
    lectura de un ticket sigue aunque la aplicación se oculte o se cierre (00 · R3.7), hasta 2 minutos
    (02 · R5.3).
-2. **Recibir tickets por mail** en una dirección de Supermercado y aceptar solo los que reenvía
+2. **Recibir tickets por mail** en una dirección de Super Tickets y aceptar solo los que reenvía
    Carlos (03 · R3.2), sin que alcance con mirar el campo From.
 3. **Entrar con Google y con la huella** (WebAuthn), una sola cuenta, sesiones (01).
 4. **Una base de datos;** sin copias de seguridad automáticas y con un solo ambiente, producción
@@ -54,7 +54,7 @@ internet desde las funciones.
   `db` (PostgreSQL 17) e `images` (sharp y poppler, sin red hacia afuera ni claves). CI arma tres
   imágenes: `web`, `server` e `images`.
 - Su Caddy escucha solo en `127.0.0.1:8092`. El proxy de la máquina
-  le pasa sus dominios con un archivo propio (`/etc/caddy/sitios/supermercado.caddy`), que instala
+  le pasa sus dominios con un archivo propio (`/etc/caddy/sitios/super-tickets.caddy`), que instala
   un administrador una vez. No abre ningún puerto nuevo hacia adentro: el mail se lee hacia afuera
   (ADR-013).
 - El dominio de DuckDNS: `super-tickets.duckdns.org`. La huella queda atada al dominio (WebAuthn): cambiar de dominio después
@@ -75,8 +75,8 @@ internet desde las funciones.
 - Costo cero, y todo lo de Ferrebress se usa tal cual: es la mejor prueba de que los paquetes le
   sirven.
 - Lo que depende de esta VM va en `deploy/oracle/` (instalar, desplegar, el archivo del proxy); el
-  resto de `deploy/` sirve en cualquier lado. Llevar Supermercado a otra nube es cambiar esa carpeta.
-- Supermercado y Ferrebress comparten la máquina: cada contenedor tiene su tope de memoria (servidor
+  resto de `deploy/` sirve en cualquier lado. Llevar Super Tickets a otra nube es cambiar esa carpeta.
+- Super Tickets y Ferrebress comparten la máquina: cada contenedor tiene su tope de memoria (servidor
   512 MB, base 256 MB, `images` 512 MB) y `images`, además, de procesador (un núcleo) y de procesos,
   para que uno no tumbe al otro; los registros de cada servicio tienen tope (10 MB por 3 archivos,
   como en Ferrebress), así nada llena el disco común.
@@ -89,7 +89,7 @@ internet desde las funciones.
   dominio a otra máquina, sacarle un certificado y usar ahí la huella y el botón de Google, que
   están atados al dominio. La cuenta de DuckDNS (que se entra con una cuenta de Google o GitHub de
   Carlos) tiene que tener la verificación en dos pasos; su token vive solo en la VM.
-- **Si la VM se pierde, se pierden los datos** de Supermercado: no hay copias (ADR-015). Lo que Carlos
+- **Si la VM se pierde, se pierden los datos** de Super Tickets: no hay copias (ADR-015). Lo que Carlos
   quiera conservar, lo baja en la planilla (09).
 - Si algún día Carlos compra un dominio, el mail puede pasar a Cloudflare Email Routing sin tocar el
   resto (ADR-013).

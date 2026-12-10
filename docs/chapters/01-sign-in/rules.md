@@ -14,7 +14,7 @@ nadie más entra aunque tenga el enlace (constitución, VI).
 
 - **R1.1** **Solo Carlos:** con la huella de un celular que él habilitó (R4), o con **su** cuenta de
   Google, que es una sola y se fija en el servidor; no se elige ni se ve desde la aplicación.
-- **R1.2** **Otra cuenta de Google** no entra: «Esta cuenta no puede entrar a Supermercado». No
+- **R1.2** **Otra cuenta de Google** no entra: «Esta cuenta no puede entrar a Super Tickets». No
   queda nada guardado de ella.
 - **R1.3** **Sin entrar no se ve nada:** quien abre el enlace ve solo la pantalla para entrar, aunque
   llegue a una dirección de adentro.
@@ -61,7 +61,7 @@ nadie más entra aunque tenga el enlace (constitución, VI).
 - **E04** **Dado** que Carlos contestó «Ahora no», **cuando** vuelve a entrar con Google, **entonces**
   no se le vuelve a ofrecer.
 - **E05** **Dado** otra cuenta de Google, **cuando** alguien entra con ella, **entonces** ve «Esta
-  cuenta no puede entrar a Supermercado» y no ve nada más.
+  cuenta no puede entrar a Super Tickets» y no ve nada más.
 - **E06** **Dado** alguien sin entrar, **cuando** abre la dirección de una compra, **entonces** ve
   solo la pantalla para entrar.
 - **E07** **Dado** la computadora, **cuando** se abre la aplicación, **entonces** la única forma de

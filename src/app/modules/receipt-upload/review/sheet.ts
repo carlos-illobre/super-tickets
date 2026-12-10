@@ -1,8 +1,8 @@
 // La hoja abierta para corregir (03 · R4.3; maqueta 3), sin tecnología: el título, la nota del QR si
 // la hay, los campos con lo escrito, los descuentos de un renglón, el error y «Quitar»; y lo que hace
 // cada tecla. La usan la revisión y el detalle de una compra (04 · R4.1).
-import type { Flag } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewDraft } from '@supermercado/shared/contracts/receipt-upload';
+import type { Flag } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
 import type { FieldName } from './edit.ts';
 import { flagsAt } from './facts.ts';
 import { applyForm, type DiscountInput, type Form, lineOf, removeOf } from './form.ts';

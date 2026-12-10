@@ -4,7 +4,7 @@ import {
   type ReadingStep,
   type ReadPurchase,
   readingSteps,
-} from '@supermercado/shared/contracts/receipt-reader';
+} from '@super-tickets/shared/contracts/receipt-reader';
 import type { ReceiptInput } from './reader.ts';
 
 // Los pasos que quedan por tildar al terminar bien, en orden: los que el lector no informó (02 ·

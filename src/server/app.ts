@@ -14,8 +14,8 @@ import {
   systemClock,
 } from '@carlos-illobre/server-kit';
 import { diskFiles, type FileStore, migrate, openDatabase, ping } from '@carlos-illobre/storage';
-import { contractHeader } from '@supermercado/shared/contracts';
-import { timeZone } from '@supermercado/shared/time';
+import { contractHeader } from '@super-tickets/shared/contracts';
+import { timeZone } from '@super-tickets/shared/time';
 import type { Config } from './platform/config.ts';
 import { createJobs } from './platform/jobs.ts';
 import type { Platform, ServerModule } from './platform/modules.ts';

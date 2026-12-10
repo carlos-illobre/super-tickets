@@ -1,8 +1,8 @@
 // Cómo se ve el gasto del mes (07 · R1.1, R1.3; maqueta 3), sin tecnología: el mes, lo que va gastado
 // con los centavos más chicos y lo que se llevaba a esta altura del mes pasado, con el cambio.
-import type { HomeResponse } from '@supermercado/shared/contracts/app';
-import { formatMoney, formatMonthTitle, formatPercent } from '@supermercado/shared/format';
-import { type LocalDate, monthOf } from '@supermercado/shared/time';
+import type { HomeResponse } from '@super-tickets/shared/contracts/app';
+import { formatMoney, formatMonthTitle, formatPercent } from '@super-tickets/shared/format';
+import { type LocalDate, monthOf } from '@super-tickets/shared/time';
 import { texts } from './texts.ts';
 
 export type SpendingCardView = {

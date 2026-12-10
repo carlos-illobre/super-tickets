@@ -1,6 +1,6 @@
 // Reconocer el repetido (03 · R5.1, R5.2): con el QR, antes de leerlo y sin pagar la lectura; si no,
 // después de leerlo. El ticket queda «Repetido», con la compra guardada en su tarjeta.
-import type { ReadPurchase, Transcript } from '@supermercado/shared/contracts/receipt-reader';
+import type { ReadPurchase, Transcript } from '@super-tickets/shared/contracts/receipt-reader';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoQrText, diarcoTranscript } from '../../testing/receipts.ts';

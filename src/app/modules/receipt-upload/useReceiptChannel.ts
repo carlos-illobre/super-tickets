@@ -2,7 +2,7 @@
 // algún ticket se manda o se lee, cada cambio y el aviso de lo que se guardó llegan en cualquier
 // pantalla (03 · R2.3, E09).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import { receiptUploadTopic } from '@supermercado/shared/contracts/receipt-upload';
+import { receiptUploadTopic } from '@super-tickets/shared/contracts/receipt-upload';
 import { useEffect } from 'preact/hooks';
 import { realtime } from '../../platform/realtime.ts';
 import { outbox } from './outbox.ts';

@@ -2,7 +2,7 @@
 // mandar sus partes como las manda la aplicación y mirar los tickets en curso. El lector es uno
 // armado (reader.ts) que la prueba prepara.
 import { plain } from '@carlos-illobre/images/testing';
-import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
+import type { PendingReceipt } from '@super-tickets/shared/contracts/receipt-upload';
 import type { ModulesOptions } from '../modules.ts';
 import { scriptedReader } from './reader.ts';
 import { testConfig } from './server.ts';

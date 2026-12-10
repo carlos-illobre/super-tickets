@@ -27,6 +27,6 @@ describe('salir', () => {
     await frameKit.go('Más');
     await frameKit.signOut();
     await waitFor(() => expect(signInKit.isShown()).toBe(true));
-    expect(localStorage.getItem('supermercado.google-forget')).toBe('yes');
+    expect(localStorage.getItem('super-tickets.google-forget')).toBe('yes');
   });
 });

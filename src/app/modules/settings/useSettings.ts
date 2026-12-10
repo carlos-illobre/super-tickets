@@ -3,8 +3,8 @@
 // lecturas con el acceso a su pantalla (R3), la dirección de los tickets por mail con «Copiar» (R5;
 // si el servidor no tiene buzón, no está) y los celulares con la huella (R4).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { SettingsResponse } from '@supermercado/shared/contracts/settings';
-import { formatDollars } from '@supermercado/shared/format';
+import type { SettingsResponse } from '@super-tickets/shared/contracts/settings';
+import { formatDollars } from '@super-tickets/shared/format';
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { notices } from '../../platform/notices.ts';

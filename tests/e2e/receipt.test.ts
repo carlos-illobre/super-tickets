@@ -29,7 +29,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM;
 const photo = fileURLToPath(
   new URL('../receipts/diarco-barrio-2026-12-06/full.jpg', import.meta.url),
 );
-const video = join(mkdtempSync(join(tmpdir(), 'supermercado-e2e-')), 'diarco.mjpeg');
+const video = join(mkdtempSync(join(tmpdir(), 'super-tickets-e2e-')), 'diarco.mjpeg');
 await sharp(photo).resize({ width: 960 }).jpeg({ quality: 85 }).toFile(video);
 
 test.use({

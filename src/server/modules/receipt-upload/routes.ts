@@ -8,8 +8,8 @@ import {
   type PendingResponse,
   reserveBody,
   seenBody,
-} from '@supermercado/shared/contracts/receipt-upload';
-import { type FiscalQr, parseFiscalQr } from '@supermercado/shared/fiscal-qr';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import { type FiscalQr, parseFiscalQr } from '@super-tickets/shared/fiscal-qr';
 import type { Context } from 'hono';
 import * as z from 'zod/mini';
 import type { Platform } from '../../platform/modules.ts';

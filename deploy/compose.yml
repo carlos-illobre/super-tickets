@@ -1,7 +1,7 @@
-# Supermercado en la máquina (ADR-001). Las imágenes propias las fija deploy.sh por su huella; la de
+# Super Tickets en la máquina (ADR-001). Las imágenes propias las fija deploy.sh por su huella; la de
 # PostgreSQL, este archivo. Cada contenedor recibe solo sus variables, nunca el .env entero, y
 # ningún proceso puede ganar privilegios adentro del suyo.
-name: supermercado
+name: super-tickets
 # Los registros de cada servicio, con tope: un pedido repetido no puede llenar el disco de la VM,
 # que es compartida.
 x-logging: &logging
@@ -33,7 +33,7 @@ services:
       PORT: "3000"
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?falta PUBLIC_ORIGIN}
       DATABASE_URL: ${DATABASE_URL:?falta DATABASE_URL}
-      # El Caddy de Supermercado: solo a él se le cree la dirección del celular (X-Real-IP).
+      # El Caddy de Super Tickets: solo a él se le cree la dirección del celular (X-Real-IP).
       TRUSTED_PROXY: 172.31.0.10
       # La auditoría, en su volumen: la carpeta es la misma siempre, por eso no va en el .env.
       AUDIT_PATH: /data/audit
@@ -94,12 +94,12 @@ services:
     security_opt: [no-new-privileges:true]
     mem_limit: 256m
     environment:
-      POSTGRES_DB: supermercado
-      POSTGRES_USER: supermercado
+      POSTGRES_DB: super_tickets
+      POSTGRES_USER: super_tickets
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
     volumes: [db-data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "supermercado"]
+      test: ["CMD", "pg_isready", "-U", "super_tickets"]
       interval: 5s
       retries: 12
     networks: [internal]

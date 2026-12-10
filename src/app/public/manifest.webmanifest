@@ -1,6 +1,6 @@
 {
-  "name": "Supermercado",
-  "short_name": "Supermercado",
+  "name": "Super Tickets",
+  "short_name": "Super Tickets",
   "description": "Cargá las compras del supermercado con una foto del ticket y mirá cuánto gastás.",
   "lang": "es-AR",
   "start_url": "/",

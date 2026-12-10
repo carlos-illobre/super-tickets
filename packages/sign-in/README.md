@@ -47,7 +47,7 @@ dobles de prueba (`src/server/testing/sign-in/google.ts` y `authenticator.ts`); 
 `passkeys/webauthn.ts`; sus ADR-006 y ADR-015. Qué cambió:
 
 - Sin personas, roles ni permisos: qué cuenta entra lo decide quien lo usa. Para que Ferrebress lo
-  adopte, su tabla de personas responde esa pregunta en lugar de la cuenta única de Supermercado.
+  adopte, su tabla de personas responde esa pregunta en lugar de la cuenta única de Super Tickets.
 - Sin la llave de prueba del dispositivo, sin entrar sin conexión y sin el QR para la computadora.
 - Las sesiones y lo de un solo uso no saben dónde se guardan: reciben las consultas.
 - Los vencimientos de la sesión son dos números que se pasan al armarla (en Ferrebress los fija

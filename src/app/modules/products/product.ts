@@ -2,9 +2,9 @@
 // datos, el gráfico de línea de los precios del mes en los últimos 12 meses con el mes elegido arriba,
 // cuánto cambió contra el mes anterior en que se compró y en 12 meses, la tabla de cada mes y sus
 // compras, la más nueva arriba.
-import { twelveMonths } from '@supermercado/shared/analysis';
-import type { PriceMonth, ProductDetail } from '@supermercado/shared/contracts/products';
-import type { Chain } from '@supermercado/shared/contracts/purchases';
+import { twelveMonths } from '@super-tickets/shared/analysis';
+import type { PriceMonth, ProductDetail } from '@super-tickets/shared/contracts/products';
+import type { Chain } from '@super-tickets/shared/contracts/purchases';
 import {
   formatDiscount,
   formatListDate,
@@ -13,7 +13,7 @@ import {
   formatMonthTitle,
   formatPercent,
   formatQuantity,
-} from '@supermercado/shared/format';
+} from '@super-tickets/shared/format';
 import { texts } from './texts.ts';
 
 export type Fact = { label: string; value: string };

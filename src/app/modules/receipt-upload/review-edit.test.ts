@@ -1,7 +1,7 @@
 // Corregir los datos en la revisión (03 · R4.3): cada uno en su hoja, con lo que hay que escribir si
 // no se entiende, y «Deshacer» (00 · R3.5).
 
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import { waitFor } from '@testing-library/preact';
 import { describe, expect, it } from 'vitest';
 import { reviewTicket } from '../../testing/receipts.ts';

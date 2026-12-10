@@ -2,7 +2,7 @@
 // con su inicial, en uno de los 8 colores de la paleta. Es decorativa: el nombre va al lado. Los logos
 // son archivos aparte (no incrustados, por la política de contenido) y se bajan recién al mostrarse.
 // La chica va al lado de un nombre: en el detalle de la compra, el aviso de guardado y el repetido.
-import type { Chain } from '@supermercado/shared/contracts/purchases';
+import type { Chain } from '@super-tickets/shared/contracts/purchases';
 import carrefour from '../stores/logos/carrefour.svg';
 import diarco from '../stores/logos/diarco.webp';
 import disco from '../stores/logos/disco.webp';

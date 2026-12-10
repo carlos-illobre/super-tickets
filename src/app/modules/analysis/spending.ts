@@ -1,15 +1,15 @@
 // Cómo se ve Gastos (07 · pantalla 1; maqueta 3), sin tecnología: el gasto del mes en curso, las
 // barras de los meses con su escala, el mes elegido, los meses en lista y la inflación personal del
 // mes en curso y del anterior con la acumulada.
-import type { InflationMonth, SpendingResponse } from '@supermercado/shared/contracts/analysis';
+import type { InflationMonth, SpendingResponse } from '@super-tickets/shared/contracts/analysis';
 import {
   formatMoney,
   formatMonthName,
   formatMonthTitle,
   formatPercent,
   formatWholePercent,
-} from '@supermercado/shared/format';
-import { previousMonth } from '@supermercado/shared/time';
+} from '@super-tickets/shared/format';
+import { previousMonth } from '@super-tickets/shared/time';
 import { type SpendingCardView, spendingCard } from './rules.ts';
 import { texts } from './texts.ts';
 

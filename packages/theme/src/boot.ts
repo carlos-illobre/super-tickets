@@ -1,7 +1,7 @@
 // El tema antes de pintar: un script chico que la página carga sin `defer`, en el <head> y antes de
 // los estilos, así nunca se ve un instante con el tema equivocado. Lee la elección guardada o, si no
 // hay, la del sistema, y la pone en <html>. Va en un archivo aparte, no en línea: la política de
-// contenido no deja correr código en la página (ADR-014 de Supermercado).
+// contenido no deja correr código en la página (ADR-014 de Super Tickets).
 import type { ThemeOptions } from './options.ts';
 
 // Se escribe como texto con toString(): no puede usar nada de afuera de su cuerpo.

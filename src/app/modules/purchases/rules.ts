@@ -1,7 +1,11 @@
 // Cómo se ve el detalle de una compra (04 · R3.1; maqueta 3), sin tecnología: los datos del ticket,
 // cada ítem con su renglón y lo pagado, los descuentos y los totales, ya escritos y con su lugar
 // para corregirlos.
-import type { Chain, PurchaseDetail, PurchaseItem } from '@supermercado/shared/contracts/purchases';
+import type {
+  Chain,
+  PurchaseDetail,
+  PurchaseItem,
+} from '@super-tickets/shared/contracts/purchases';
 import {
   formatDate,
   formatDiscount,
@@ -9,8 +13,8 @@ import {
   formatMoney,
   formatQuantity,
   formatTime,
-} from '@supermercado/shared/format';
-import { amountOf } from '@supermercado/shared/quantity';
+} from '@super-tickets/shared/format';
+import { amountOf } from '@super-tickets/shared/quantity';
 import type { FieldName } from '../receipt-upload/index.ts';
 import { texts } from './texts.ts';
 

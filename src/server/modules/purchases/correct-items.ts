@@ -3,8 +3,8 @@
 // ítem lo vuelve a unir con su producto; cambiar el comercio vuelve a unir los ítems sin código de
 // barras (06 · R1.2, R1.3) y pasa la compra a la sucursal que coincide del comercio nuevo (05 · R2.2).
 import { type Clock, newId, Refused } from '@carlos-illobre/server-kit';
-import { classifyCode } from '@supermercado/shared/barcode';
-import type { ChangeLine, PurchaseChange } from '@supermercado/shared/contracts/purchases';
+import { classifyCode } from '@super-tickets/shared/barcode';
+import type { ChangeLine, PurchaseChange } from '@super-tickets/shared/contracts/purchases';
 import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Stores } from '../stores/index.ts';

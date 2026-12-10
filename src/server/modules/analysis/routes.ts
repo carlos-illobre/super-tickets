@@ -5,8 +5,8 @@ import type {
   AccumulatedSource,
   InflationSource,
   SpendingResponse,
-} from '@supermercado/shared/contracts/analysis';
-import { localDate, monthOf } from '@supermercado/shared/time';
+} from '@super-tickets/shared/contracts/analysis';
+import { localDate, monthOf } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
 import { accumulatedSource, type InflationDeps, inflationSource } from './inflation.ts';
 import { spending } from './spending.ts';

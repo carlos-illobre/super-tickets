@@ -34,7 +34,7 @@ test.describe('en la computadora', () => {
     await prepare(context, 'otra@example.com');
     await page.goto('/');
     await googleButton(page).click();
-    await expect(page.getByText('Esta cuenta no puede entrar a Supermercado')).toBeVisible();
+    await expect(page.getByText('Esta cuenta no puede entrar a Super Tickets')).toBeVisible();
     await expect(page.getByRole('main', { name: 'Inicio' })).toHaveCount(0);
   });
 });

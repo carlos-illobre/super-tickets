@@ -7,7 +7,7 @@ import {
   productList,
   type RenameBody,
   renameResult,
-} from '@supermercado/shared/contracts/products';
+} from '@super-tickets/shared/contracts/products';
 import { api } from '../../platform/api.ts';
 
 const base = '/api/products';

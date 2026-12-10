@@ -2,9 +2,9 @@
 // total y la marca «no cierra por», que se calcula con la tolerancia vigente (R1.4) desde lo guardado,
 // sin leer los ítems. El comercio y la sucursal se piden a su fachada en lote.
 
-import type { PurchasesMonth } from '@supermercado/shared/contracts/purchases';
-import { sumCents } from '@supermercado/shared/money';
-import { monthOf } from '@supermercado/shared/time';
+import type { PurchasesMonth } from '@super-tickets/shared/contracts/purchases';
+import { sumCents } from '@super-tickets/shared/money';
+import { monthOf } from '@super-tickets/shared/time';
 import { sql } from 'kysely';
 import type { Settings } from '../settings/index.ts';
 import { chainOf, type Stores } from '../stores/index.ts';

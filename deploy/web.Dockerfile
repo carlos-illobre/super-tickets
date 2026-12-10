@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# El Caddy de Supermercado con la aplicación adentro (ADR-001, ADR-005). Se construye desde la raíz:
+# El Caddy de Super Tickets con la aplicación adentro (ADR-001, ADR-005). Se construye desde la raíz:
 # primero se arma la aplicación con Vite y después se copia a Caddy. Las imágenes base van por su
 # huella, así una etiqueta movida no cambia lo que se arma; para actualizarlas se cambia la huella
 # (docker pull y docker image inspect).
@@ -18,11 +18,11 @@ COPY src/app/package.json src/app/
 COPY packages packages
 RUN --mount=type=secret,id=ca,required=false \
     GIT_SSL_CAINFO=$([ -f /run/secrets/ca ] && echo /run/secrets/ca || echo /etc/ssl/certs/ca-certificates.crt) \
-    pnpm install --frozen-lockfile --filter @supermercado/app...
+    pnpm install --frozen-lockfile --filter @super-tickets/app...
 COPY tsconfig.base.json ./
 COPY src/shared src/shared
 COPY src/app src/app
-RUN pnpm --filter @supermercado/app build
+RUN pnpm --filter @super-tickets/app build
 
 FROM caddy:2.11-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

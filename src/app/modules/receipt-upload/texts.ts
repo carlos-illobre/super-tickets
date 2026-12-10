@@ -3,9 +3,9 @@ import type {
   Notice,
   PendingReceipt,
   SavedNotice,
-} from '@supermercado/shared/contracts/receipt-upload';
-import { formatListDate, formatMoney } from '@supermercado/shared/format';
-import type { ReviewReason, ReviewReasonCode } from '@supermercado/shared/receipt';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import { formatListDate, formatMoney } from '@super-tickets/shared/format';
+import type { ReviewReason, ReviewReasonCode } from '@super-tickets/shared/receipt';
 
 // Por qué está para revisar (R4.1), como sigue a «Para revisar: ».
 const reasons: Record<Exclude<ReviewReasonCode, 'not-balanced'>, string> = {
@@ -36,7 +36,7 @@ const arrived = (counts: number[]) => {
 };
 
 export const texts = {
-  appName: 'Supermercado',
+  appName: 'Super Tickets',
   upload: 'Cargar ticket',
   uploadNeedsConnection: 'Hace falta conexión para cargar un ticket',
   camera: 'Cámara',
@@ -57,7 +57,7 @@ export const texts = {
   repeatPart: (number: number) => `Repetir la parte ${number}`,
   partLimit: 'Llegaste al tope de 20 fotos por ticket: leé este y cargá el resto como otro ticket',
   photoFailed: 'No se pudo sacar la foto. Probá de nuevo.',
-  denied: 'Supermercado no tiene permiso para usar la cámara',
+  denied: 'Super Tickets no tiene permiso para usar la cámara',
   deniedAfter: 'Después volvé y tocá «Cargar ticket».',
   // Los tickets en curso (pantalla 2).
   pendingTitle: 'Tickets en curso',

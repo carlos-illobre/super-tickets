@@ -1,7 +1,7 @@
 // «Completar a mano» (02 · R5.1; 03 · R4.1, E23), del lado del servidor: uno que no se pudo leer, del
 // que se leyó algo, pasa a revisión con lo leído y lo demás vacío y marcado; su tarjeta lo dice.
-import type { Transcript } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { Transcript } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoTranscript } from '../../testing/receipts.ts';
 import { photo, type UploadServer, uploadServer } from '../../testing/upload.ts';

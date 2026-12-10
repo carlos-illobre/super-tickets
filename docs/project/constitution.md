@@ -1,10 +1,10 @@
-# Constitución de Supermercado
+# Constitución de Super Tickets
 
 Lo que no se negocia. Todo capítulo, diseño, tarea y línea de código se revisa contra este
 documento; si algo lo contradice, se cambia ese algo o se cambia la constitución con la
 aprobación de Carlos.
 
-**Qué es Supermercado:** una aplicación personal para cargar las compras del supermercado sacándole
+**Qué es Super Tickets:** una aplicación personal para cargar las compras del supermercado sacándole
 una foto al ticket, guardarlas y analizar cuánto se gasta, en qué y dónde. La usa una sola persona,
 Carlos, y no se comparte ni se vende.
 
@@ -115,7 +115,7 @@ aplicación muestra cuánto se gastó en eso.
 Todo lo tecnológico que no depende del negocio (el teclado, la entrada, la auditoría, los controles
 de calidad, el lector de imágenes) se construye como una capa enchufable en `packages/<capa>/`, sin
 nombrar nada del supermercado. Estas librerías se piensan para que Ferrebress las use más adelante:
-Supermercado es donde se prueba si sirven. Mientras tanto viven en este repositorio; se pasan a uno
+Super Tickets es donde se prueba si sirven. Mientras tanto viven en este repositorio; se pasan a uno
 propio cuando Carlos lo decida.
 
 - Lo que se toma de Ferrebress se lee de su repositorio, que es solo de lectura: se copia acá y se

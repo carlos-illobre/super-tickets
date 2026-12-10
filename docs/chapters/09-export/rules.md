@@ -13,7 +13,7 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
 ## 1. La planilla
 
 - **R1.1** **«Bajar planilla»** baja un archivo de Excel con todas las compras, que se abre en Excel y
-  en Google Sheets. Se llama «supermercado-<fecha de hoy>.xlsx»: «supermercado-2026-12-08.xlsx».
+  en Google Sheets. Se llama «super-tickets-<fecha de hoy>.xlsx»: «super-tickets-2026-12-08.xlsx».
 - **R1.2** **La hoja «Compras»,** un renglón por compra, de la más vieja a la más nueva: fecha, hora,
   comercio, CUIT, sucursal, número de comprobante, total, ahorro y «no cierra por» (vacío si cierra).
 - **R1.3** **La hoja «Ítems»,** un renglón por ítem, en el orden de sus compras: fecha, comercio,
@@ -41,7 +41,7 @@ Llevarse los datos en una planilla, para mirarlos o hacer cuentas por fuera de l
 - **E04** **Dado** que no hay compras, **cuando** Carlos abre Exportar, **entonces** «Bajar planilla»
   está apagado y dice «Todavía no hay compras para exportar».
 - **E05** **Dado** el 8 de diciembre de 2026, **cuando** Carlos baja la planilla, **entonces** el
-  archivo se llama «supermercado-2026-12-08.xlsx».
+  archivo se llama «super-tickets-2026-12-08.xlsx».
 - **E06** **Dado** una compra guardada que no cierra por $ 300,00, **cuando** Carlos baja la planilla,
   **entonces** su renglón en «Compras» dice 300 en «no cierra por»; en las que cierran, está vacío.
 - **E07** **Dado** 148 compras con 1.206 ítems, **cuando** Carlos abre Exportar, **entonces** ve qué trae

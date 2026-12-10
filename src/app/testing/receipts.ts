@@ -1,12 +1,12 @@
 // Tickets en curso como los manda el servidor, para las pruebas de la aplicación.
-import type { HomeResponse } from '@supermercado/shared/contracts/app';
+import type { HomeResponse } from '@super-tickets/shared/contracts/app';
 import type {
   Notice,
   PendingReceipt,
   ReviewResponse,
   SavedNotice,
-} from '@supermercado/shared/contracts/receipt-upload';
-import { diarcoRead } from '@supermercado/shared/testing';
+} from '@super-tickets/shared/contracts/receipt-upload';
+import { diarcoRead } from '@super-tickets/shared/testing';
 
 export const receipt = (change: Partial<PendingReceipt> = {}): PendingReceipt => ({
   id: 'r1',

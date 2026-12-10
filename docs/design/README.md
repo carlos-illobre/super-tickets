@@ -272,7 +272,7 @@ nombre del comercio. Los originales y de dónde salieron están en [`mockups/log
 
 Las mismas pantallas, textos, flujos y cambios que la maqueta 2, con el estilo gráfico de
 [PancakeSwap](https://pancake.xyz/liquidity/pools?chain=bsc). Se toma el estilo, no la marca: no hay
-conejo, logo, ilustraciones, dibujos ni nombres de PancakeSwap. El ícono de Supermercado, los logos de
+conejo, logo, ilustraciones, dibujos ni nombres de PancakeSwap. El ícono de Super Tickets, los logos de
 Carrefour, Disco y Diarco, las iniciales de los demás comercios y el `<selector-nocturno>` son los de
 la maqueta 2.
 
@@ -390,7 +390,7 @@ el tema va en `data-tema` de la raíz (`claro` u `oscuro`).
 ### Lo que no se tomó de PancakeSwap
 
 - **La marca:** el conejo, el logo, las ilustraciones, los íconos de tokens y los nombres.
-- **El botón redondo levantado del centro del menú** (el de «Swap»): Supermercado tiene cinco destinos
+- **El botón redondo levantado del centro del menú** (el de «Swap»): Super Tickets tiene cinco destinos
   iguales y «Cargar ticket» ya está arriba en Inicio; agregarlo sería otra función.
 - **La letra blanca sobre el cian** del tema claro: no cumple AA. Va oscura en los dos temas.
 - **El gris de los textos secundarios** (`#7A6EAA`): se oscureció a `#66599A` en el claro para llegar

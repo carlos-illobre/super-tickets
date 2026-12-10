@@ -1,5 +1,5 @@
 // Los controles propios de `pnpm check` que no tienen herramienta hecha: cada proyecto los llama
-// con sus carpetas y sus límites (ADR-007 de Supermercado, ADR-016 de Ferrebress).
+// con sus carpetas y sus límites (ADR-007 de Super Tickets, ADR-016 de Ferrebress).
 export { findHeavyBoot } from './boot.ts';
 export { findUnexplainedExclusions } from './coverage-list.ts';
 export { findFilesWithoutHeader } from './headers.ts';

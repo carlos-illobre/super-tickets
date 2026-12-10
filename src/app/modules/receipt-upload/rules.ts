@@ -1,8 +1,8 @@
 // Cómo se ve cada ticket en curso (03 · pantalla 2), sin tecnología: lo que tiene el servidor junto
 // con lo que todavía se está mandando desde este celular, el más nuevo arriba (R2.2).
-import type { PendingReceipt } from '@supermercado/shared/contracts/receipt-upload';
-import { formatMoney } from '@supermercado/shared/format';
-import { localDate, localTime } from '@supermercado/shared/time';
+import type { PendingReceipt } from '@super-tickets/shared/contracts/receipt-upload';
+import { formatMoney } from '@super-tickets/shared/format';
+import { localDate, localTime } from '@super-tickets/shared/time';
 import { texts } from './texts.ts';
 
 export type CardAction = 'retry' | 'another' | 'manual' | 'discard';

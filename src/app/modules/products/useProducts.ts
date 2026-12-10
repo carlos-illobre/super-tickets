@@ -3,7 +3,7 @@
 // se pide al volver el que está en vuelo). Sin nada escrito, los comprados más recientemente (R4.2).
 // Sin conexión se ve lo último visto, y se busca en lo último visto sin nada escrito (00 · R3.2).
 import { useStore } from '@carlos-illobre/app-kit/store';
-import type { ProductList } from '@supermercado/shared/contracts/products';
+import type { ProductList } from '@super-tickets/shared/contracts/products';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api } from '../../platform/api.ts';
 import { lastSeen } from '../../platform/last-seen.ts';

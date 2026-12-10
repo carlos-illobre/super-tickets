@@ -2,9 +2,9 @@
 // (o «varios comercios») y cuántas veces se compró, y su último precio por unidad o por kilo. Y la
 // búsqueda en lo último visto, sin conexión: las mismas palabras empezadas que busca el servidor
 // (R4.1). Y lo que se ve al unir con otro (R3).
-import type { Product, ProductRow } from '@supermercado/shared/contracts/products';
-import { formatMoney } from '@supermercado/shared/format';
-import { normalizeText } from '@supermercado/shared/text';
+import type { Product, ProductRow } from '@super-tickets/shared/contracts/products';
+import { formatMoney } from '@super-tickets/shared/format';
+import { normalizeText } from '@super-tickets/shared/text';
 import { texts } from './texts.ts';
 
 export type ProductRowView = {

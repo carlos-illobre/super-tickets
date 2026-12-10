@@ -37,5 +37,5 @@ razones. No se traen los controles del manual ni del teclado: acá no existen.
 ## Consecuencias
 
 - Los controles propios dejan de estar en `tools/` y pasan a `packages/checks`, con sus pruebas; acá
-  `tools/cli.ts` solo los llama con las carpetas de Supermercado. Ferrebress puede hacer lo mismo y
+  `tools/cli.ts` solo los llama con las carpetas de Super Tickets. Ferrebress puede hacer lo mismo y
   borrar los suyos.

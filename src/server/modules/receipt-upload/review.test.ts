@@ -1,8 +1,8 @@
 // La revisión, del lado del servidor (03 · pantalla 3; R4.2, R4.3, R4.5): el ticket para revisar con
 // la tolerancia vigente, sus fotos sin que queden en el celular y lo corregido, que queda guardado en
 // el ticket aunque Carlos salga sin guardar.
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
-import { diarcoRead } from '@supermercado/shared/testing';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
+import { diarcoRead } from '@super-tickets/shared/testing';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { unbalancedTranscript } from '../../testing/receipts.ts';

@@ -1,4 +1,4 @@
-// Escuchar un buzón por IMAP IDLE (ADR-013 de Supermercado): una conexión abierta hacia afuera, sin
+// Escuchar un buzón por IMAP IDLE (ADR-013 de Super Tickets): una conexión abierta hacia afuera, sin
 // sondear; al conectar procesa lo que haya llegado mientras tanto y después cada mail que avisa el
 // servidor. Antes de bajar un mail mira su tamaño: uno de más del tope se tira sin bajarlo. Cada mail,
 // tomado o no, va a la Papelera (buscada por su marca `\Trash`, porque Gmail le cambia el nombre

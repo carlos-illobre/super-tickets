@@ -2,8 +2,8 @@
 // crea el comercio y la sucursal, se fija si es repetida (03 · R5.1), une cada ítem con su producto
 // y escribe todo con la transacción que abrió el bus de eventos.
 import { type Clock, newId } from '@carlos-illobre/server-kit';
-import type { ReadPurchase } from '@supermercado/shared/contracts/receipt-reader';
-import type { ReceiptItem } from '@supermercado/shared/receipt';
+import type { ReadPurchase } from '@super-tickets/shared/contracts/receipt-reader';
+import type { ReceiptItem } from '@super-tickets/shared/receipt';
 import type { Transaction } from 'kysely';
 import type { Products } from '../products/index.ts';
 import type { Settings } from '../settings/index.ts';

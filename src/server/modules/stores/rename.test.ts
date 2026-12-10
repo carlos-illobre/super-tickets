@@ -1,13 +1,13 @@
 // Cambiar el nombre de un comercio o de una sucursal desde el servidor (05 · R1.3, R1.7, R2.4; E03,
 // E04): con la versión que se vio; el nombre nuevo se ve en sus compras, vuelve el cambio inverso para
 // «Deshacer», y ningún ticket nuevo se lo vuelve a cambiar.
-import { purchaseDetail } from '@supermercado/shared/contracts/purchases';
+import { purchaseDetail } from '@super-tickets/shared/contracts/purchases';
 import {
   renameBranchResult,
   renameStoreResult,
   storeDetail,
   storeList,
-} from '@supermercado/shared/contracts/stores';
+} from '@super-tickets/shared/contracts/stores';
 import { describe, expect, it } from 'vitest';
 import { milk, oneLine } from '../../testing/products.ts';
 import { purchasesServer } from '../../testing/purchases.ts';

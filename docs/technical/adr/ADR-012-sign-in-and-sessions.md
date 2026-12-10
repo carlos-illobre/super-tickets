@@ -23,7 +23,7 @@ celulares con la huella se ven y se quitan, con «Deshacer» (R4).
   servidor da un `nonce` de un solo uso, que vale 10 minutos, verifica el pase con `jose` (firma con las llaves de Google,
   emisor, destinatario igual a `GOOGLE_CLIENT_ID`, vencimiento, correo verificado, el `nonce`) y
   acepta solo si el correo es `OWNER_GOOGLE_EMAIL` y, una vez visto, el mismo `sub` de Google
-  (guardado la primera vez). Cualquier otra cuenta: «Esta cuenta no puede entrar a Supermercado», sin
+  (guardado la primera vez). Cualquier otra cuenta: «Esta cuenta no puede entrar a Super Tickets», sin
   guardar nada de ella (R1.2); solo queda en la auditoría que hubo un intento, sin el correo.
 - **Los `nonce` y desafíos** se guardan en la base con su vencimiento (Google, 10 minutos; WebAuthn,
   2) y se borran al usarlos o vencer; como los pide cualquiera sin sesión, hay como mucho 100 vivos

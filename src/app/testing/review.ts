@@ -1,6 +1,6 @@
 // Abrir la revisión de un ticket en las pruebas de la aplicación: Inicio con el ticket para revisar,
 // tocar su tarjeta y esperar la pantalla; el servidor de prueba guarda cada borrador y suma la versión.
-import type { ReviewResponse } from '@supermercado/shared/contracts/receipt-upload';
+import type { ReviewResponse } from '@super-tickets/shared/contracts/receipt-upload';
 import { screen, waitFor } from '@testing-library/preact';
 import { expect } from 'vitest';
 import { pendingKit } from '../views/standard/receipt-upload/pending-kit.ts';

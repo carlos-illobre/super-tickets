@@ -1,8 +1,8 @@
 // Guardar solo lo que cierra (03 · R2.3, R2.6, R6; diseño de receipt-upload, «El camino de un
 // ticket», 4): el ticket sale de los tickets en curso, queda la compra con sus copias chicas, la
 // foto original se borra y queda un aviso sin ver hasta que la aplicación lo muestra.
-import type { PurchaseDetail } from '@supermercado/shared/contracts/purchases';
-import type { SavedNotice } from '@supermercado/shared/contracts/receipt-upload';
+import type { PurchaseDetail } from '@super-tickets/shared/contracts/purchases';
+import type { SavedNotice } from '@super-tickets/shared/contracts/receipt-upload';
 import type { Kysely } from 'kysely';
 import { describe, expect, it, vi } from 'vitest';
 import { diarcoQrText, diarcoTranscript, unbalancedTranscript } from '../../testing/receipts.ts';
