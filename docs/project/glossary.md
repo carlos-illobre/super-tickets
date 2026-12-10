@@ -70,3 +70,4 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Unir | Juntar dos productos (o dos sucursales) que son el mismo y quedaron separados: las compras de los dos quedan en uno; no se separan después | `merge` |
 | Cadena | El nombre comercial impreso en el ticket (Jumbo, Disco, Vea); varias cadenas pueden ser un solo comercio por su CUIT, y cada compra muestra la suya | `chain` |
 | Marca del comercio | Lo que se muestra al lado del nombre de un comercio o de una compra: el logo de Carrefour, Disco o Diarco, o un círculo de color con la inicial | `mark` (`logo`, `initial`, `color`) |
+| Planilla | El archivo de Excel con todas las compras y sus ítems, en dos hojas, para llevarse los datos (09) | `spreadsheet` |
