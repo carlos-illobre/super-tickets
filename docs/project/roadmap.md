@@ -74,20 +74,20 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 
 | Entrega | Qué prueba Carlos en el celular | Tareas | Estado |
 |---|---|---|---|
-| E1 · La base | Abre la dirección de la aplicación, la instala y cambia el tema | T001–T008 | Programada: falta desplegar y que Carlos la pruebe |
+| E1 · La base | Abre la dirección de la aplicación, la instala y cambia el tema | T001–T008 | Programada: falta que Carlos la pruebe |
 | E2 · Entrar | Entra con Google, habilita la huella, la usa, sale; el candado de 5 minutos; quita la huella; todo con el estilo de la maqueta 3 | T009–T016, T075 | Programada: falta que Carlos cree el cliente de Google ([deploy](../operations/deploy.md), §6), desplegar y que la pruebe |
 | E3 · Sacar el ticket y leerlo | Saca las fotos del ticket de Diarco, ve los tres pasos y lo que costó la lectura; prueba sin saldo y sin conexión | T017–T027 | Programada: falta que Carlos abra la cuenta de la IA y ponga la clave ([deploy](../operations/deploy.md), §7), desplegar y que la pruebe |
-| E4 · Guardar solo | El ticket de Diarco se guarda solo, aparece «Guardada…», ve la compra y su copia | T028–T034 | Programada: falta desplegar y que Carlos la pruebe |
-| E5 · Revisar | Un ticket que no cierra queda para revisar; lo corrige, lo deja para después, lo guarda o lo descarta | T035–T039 | Programada: falta desplegar y que Carlos la pruebe |
-| E6 · Repetidos | Vuelve a sacar el mismo ticket: «Ya cargaste este ticket», reemplaza o descarta | T040–T042 | Programada: falta desplegar y que Carlos la pruebe |
-| E7 · Compras | La lista por mes, el detalle, corregir con «Deshacer», borrar | T043–T048 | Programada: falta desplegar y que Carlos la pruebe |
-| E8 · Gastos | El gasto del mes en Inicio y en Gastos, la inflación personal y de dónde sale | T049–T053 | Programada: falta desplegar y que Carlos la pruebe |
-| E9 · Productos | Buscar, ver la evolución del precio, renombrar, unir | T054–T058 | Programada: falta desplegar y que Carlos la pruebe |
-| E10 · Comercios | La lista con logos, renombrar, unir sucursales | T059–T062 | Programada: falta desplegar y que Carlos la pruebe |
+| E4 · Guardar solo | El ticket de Diarco se guarda solo, aparece «Guardada…», ve la compra y su copia | T028–T034 | Programada: falta que Carlos la pruebe |
+| E5 · Revisar | Un ticket que no cierra queda para revisar; lo corrige, lo deja para después, lo guarda o lo descarta | T035–T039 | Programada: falta que Carlos la pruebe |
+| E6 · Repetidos | Vuelve a sacar el mismo ticket: «Ya cargaste este ticket», reemplaza o descarta | T040–T042 | Programada: falta que Carlos la pruebe |
+| E7 · Compras | La lista por mes, el detalle, corregir con «Deshacer», borrar | T043–T048 | Programada: falta que Carlos la pruebe |
+| E8 · Gastos | El gasto del mes en Inicio y en Gastos, la inflación personal y de dónde sale | T049–T053 | Programada: falta que Carlos la pruebe |
+| E9 · Productos | Buscar, ver la evolución del precio, renombrar, unir | T054–T058 | Programada: falta que Carlos la pruebe |
+| E10 · Comercios | La lista con logos, renombrar, unir sucursales | T059–T062 | Programada: falta que Carlos la pruebe |
 | E11 · Los tickets por mail | Reenvía un ticket y aparece guardado al abrir; uno de otra dirección no aparece | T063–T068 | Programada: falta que Carlos cree la casilla de Gmail y cargue sus variables ([deploy](../operations/deploy.md), §8), desplegar y que la pruebe |
-| E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Programada: falta desplegar y que Carlos la pruebe |
-| E13 · Exportar | Baja la planilla y la abre en Google Sheets | T072–T074 | Programada: falta desplegar y que Carlos la pruebe |
-| E14 · Servicios | Carga la clave de la IA y los datos de la casilla desde Configuración, los prueba, los guarda con la huella, lee un ticket y recibe un mail sin reiniciar nada | T076–T081 | Programada: falta volver a correr `install.sh` para la clave maestra ([deploy](../operations/deploy.md), §9), desplegar y que Carlos la pruebe |
+| E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Programada: falta que Carlos la pruebe |
+| E13 · Exportar | Baja la planilla y la abre en Google Sheets | T072–T074 | Programada: falta que Carlos la pruebe |
+| E14 · Servicios | Carga la clave de la IA y los datos de la casilla desde Configuración, los prueba, los guarda con la huella, lee un ticket y recibe un mail sin reiniciar nada | T076–T081 | Programada: falta que Carlos la pruebe |
 
 La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 1.
 

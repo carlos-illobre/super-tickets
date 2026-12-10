@@ -323,17 +323,17 @@ Si en la VM está la instalación de `supermercado` (su usuario, su carpeta `~/s
 servicio y su sitio de Caddy), se quita así, entrando con el usuario administrador. Se pierden sus
 datos: la base y las fotos se borran con los contenedores.
 
-1. Entrar como ese usuario, parar el servicio de despliegue y bajar los contenedores con sus datos:
+1. Como administrador, parar el servicio de despliegue y bajar los contenedores con sus datos. Sin
+   `sudo -i`, que escapa los `$` de los comandos:
 
    ```bash
-   sudo -iu supermercado
-   export XDG_RUNTIME_DIR=/run/user/$(id -u)
-   export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock
-   systemctl --user disable --now supermercado-deploy.service
-   cd ~/supermercado
-   docker compose down -v
-   systemctl --user disable --now docker.service
-   exit
+   uid=$(id -u supermercado)
+   as_old() { sudo -u supermercado env HOME=/home/supermercado XDG_RUNTIME_DIR=/run/user/$uid \
+       DOCKER_HOST=unix:///run/user/$uid/docker.sock "$@"; }
+   as_old systemctl --user disable --now supermercado-deploy.service
+   as_old docker compose --project-directory /home/supermercado/supermercado down -v
+   as_old docker volume ls -q      # no tiene que mostrar ningún supermercado_*
+   as_old systemctl --user disable --now docker.service
    ```
 
 2. Ya como administrador, borrar el usuario y su carpeta personal (con todo lo que tenía adentro):
