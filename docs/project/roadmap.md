@@ -87,7 +87,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | E11 · Los tickets por mail | Reenvía un ticket y aparece guardado al abrir; uno de otra dirección no aparece | T063–T068 | Programada: falta que Carlos cree la casilla de Gmail y cargue sus variables ([deploy](../operations/deploy.md), §8), desplegar y que la pruebe |
 | E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Programada: falta desplegar y que Carlos la pruebe |
 | E13 · Exportar | Baja la planilla y la abre en Google Sheets | T072–T074 | Programada: falta desplegar y que Carlos la pruebe |
-| E14 · Servicios | Carga la clave de la IA y los datos de la casilla desde Configuración, los prueba, los guarda con la huella, lee un ticket y recibe un mail sin reiniciar nada | T076–T081 | Diseñada: falta programarla |
+| E14 · Servicios | Carga la clave de la IA y los datos de la casilla desde Configuración, los prueba, los guarda con la huella, lee un ticket y recibe un mail sin reiniciar nada | T076–T081 | Programada: falta volver a correr `install.sh` para la clave maestra ([deploy](../operations/deploy.md), §9), desplegar y que Carlos la pruebe |
 
 La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 1.
 
