@@ -10,7 +10,7 @@ proyecto»). Este archivo es la fuente de verdad de las tareas: los issues de Gi
 | 1. Análisis | Las reglas y las pantallas de todos los capítulos | Reglas y pantallas escritas y revisadas; sigue la maqueta |
 | 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Aprobada: la maqueta 3 (estilo de PancakeSwap) |
 | 3. Diseño técnico | El diseño de toda la aplicación, con su revisión, y las entregas | Escrito, revisado (`docs/technical/design-review.md`) y con las decisiones de Carlos aplicadas; sigue la construcción |
-| 4. Construcción | Las entregas, en orden | Las trece entregas de la versión 1 programadas; falta desplegarlas y que Carlos las pruebe |
+| 4. Construcción | Las entregas, en orden | Las catorce entregas programadas y desplegadas; falta que Carlos las pruebe |
 
 ## Versiones del producto
 
