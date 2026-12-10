@@ -1,7 +1,8 @@
 // Configuración (08 · pantalla 1; maqueta 3), de arriba abajo: la tolerancia, que se toca para
 // cambiarla; lo que cuesta leer tickets en el mes, que abre su pantalla; la dirección de los tickets
-// por mail con «Copiar»; el tema, con el mismo selector de día y noche que Inicio; y los celulares
-// con la huella, con «Quitar» en cada uno y «Usar la huella en este celular» si corresponde.
+// por mail con «Copiar»; el tema, con el mismo selector de día y noche que Inicio; los celulares
+// con la huella, con «Quitar» en cada uno y «Usar la huella en este celular» si corresponde; y los
+// servicios, la IA y la casilla de los mails (R7).
 import { texts as appTexts, type ShellModel, useTheme } from '../../../modules/app/model.ts';
 import {
   type CostsSummaryModel,
@@ -12,8 +13,10 @@ import {
   texts,
   useSettings,
 } from '../../../modules/settings/model.ts';
+import { servicesTexts } from '../../../modules/settings/services/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { LoadFailed } from './LoadFailed.tsx';
+import { Services } from './Services.tsx';
 import { ToleranceSheet } from './ToleranceSheet.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';
@@ -157,6 +160,8 @@ function Content() {
       <Theme />
       <h2 class="section">{texts.trustedDevices}</h2>
       <TrustedDevices model={model.devices} />
+      <h2 class="section">{servicesTexts.section}</h2>
+      <Services model={model.services} />
     </>
   );
 }

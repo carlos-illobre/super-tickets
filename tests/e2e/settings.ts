@@ -1,6 +1,8 @@
 // Configuración de punta a punta (E12 · ADR-006), al final de receipt.test.ts, con el mismo
 // servidor: la tolerancia se cambia y «Deshacer» la vuelve, la dirección de los tickets por mail se
-// copia y el tema pasa a oscuro desde acá.
+// copia y el tema pasa a oscuro desde acá. Los servicios (E14 · ADR-018) se prueban con las pruebas
+// de mentira del servidor y se guardan con la confirmación de Google, porque el navegador no tiene
+// la huella.
 import { expect, test } from '@playwright/test';
 import { prepare, signIn } from './browser.ts';
 
@@ -47,5 +49,50 @@ export function settings() {
     // settings-E12: el tema oscuro desde Configuración.
     await screen.locator('selector-nocturno').locator('button[role="switch"]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+  services();
+}
+
+function services() {
+  test('settings-E14, E15, E18: la IA se prueba, se guarda confirmando con Google y queda la terminación', async ({
+    context,
+    page,
+  }) => {
+    await prepare(context);
+    await signIn(page);
+    await page
+      .getByRole('navigation', { name: 'Menú' })
+      .getByRole('button', { name: 'Más' })
+      .click();
+    await page.getByRole('button', { name: /^Configuración/ }).click();
+    const screen = page.getByRole('main', { name: 'Configuración' });
+    const ai = screen.getByRole('button', { name: /^La IA que lee los tickets/ });
+    await expect(ai).toContainText('Clave: sin configurar');
+    await expect(screen.getByRole('button', { name: /^Los tickets por mail/ })).toContainText(
+      'Contraseña: configurada · del servidor',
+    );
+
+    // settings-E15: una clave que no sirve se ve al probar, antes de guardar.
+    await ai.click();
+    const sheet = page.getByRole('dialog', { name: /^La IA que lee los tickets/ });
+    const key = sheet.getByLabel('Clave de Anthropic');
+    await key.fill('sk-ant-de-prueba-mala');
+    await sheet.getByRole('button', { name: 'Probar' }).click();
+    await expect(sheet.getByRole('status')).toContainText('No anda');
+
+    // settings-E14: otra clave anda; settings-E18: Google confirma y se guarda.
+    await key.fill('sk-ant-de-prueba-e2e-xk9Q');
+    await sheet.getByRole('button', { name: 'Probar' }).click();
+    await expect(sheet.getByRole('status')).toContainText('Anda');
+    await sheet.getByRole('button', { name: 'Guardar' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Confirmá que sos vos' });
+    await confirm
+      .frameLocator('iframe[title="Continuar con Google"]')
+      .getByRole('button', { name: 'Continuar con Google' })
+      .click();
+    await expect(page.getByRole('status').filter({ hasText: 'Se guardó la IA' })).toBeVisible();
+    await expect(ai).toContainText('termina en …xk9Q');
+    await expect(ai).toContainText('guardado en la aplicación');
+    await expect(page.locator('body')).not.toContainText('sk-ant-de-prueba-e2e');
   });
 }

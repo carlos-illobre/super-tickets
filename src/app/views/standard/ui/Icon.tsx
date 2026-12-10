@@ -43,6 +43,7 @@ const paths = {
   down: ['M12 4v11M7 11l5 5 5-5M5 20h14'],
   copy: ['M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'],
   link: ['M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8'],
+  key: ['M11 12l9-9M16 7l3 3M19 4l2 2'],
   store: [
     'M4 10l1.5-5h13L20 10',
     'M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10',
@@ -76,6 +77,7 @@ const shapes: Partial<Record<IconName, JSX.Element>> = {
   zout: <circle cx="11" cy="11" r="6.5" />,
   tag: <circle cx="7.5" cy="8.5" r="1.3" />,
   search: <circle cx="11" cy="11" r="6.5" />,
+  key: <circle cx="8" cy="15" r="4" />,
 };
 
 export type IconName = keyof typeof paths;

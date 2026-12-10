@@ -1,5 +1,6 @@
 // La fachada del módulo sign-in para los otros módulos: salir (Más), la lista de celulares con la
-// huella y habilitarla en este (Configuración).
+// huella y habilitarla en este, y confirmar que es Carlos con la huella o con Google para guardar un
+// servicio (Configuración).
 import { canUsePasskey } from '@carlos-illobre/sign-in/browser';
 import { isPhone } from '../../platform/device.ts';
 import { lastSeen } from '../../platform/last-seen.ts';
@@ -10,6 +11,8 @@ import { forgetGoogleChoice } from './google.ts';
 import { offer } from './passkey.ts';
 
 export type { TrustedDevice } from '@super-tickets/shared/contracts/sign-in';
+export { type Confirmation, confirmWithPasskey } from './confirm.ts';
+export { createGoogleEntry, type GoogleEvents, googleFramePath } from './google.ts';
 export { trustThisDevice } from './passkey.ts';
 export { texts as signInTexts } from './texts.ts';
 

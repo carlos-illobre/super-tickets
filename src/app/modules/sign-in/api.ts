@@ -1,5 +1,6 @@
 // Las llamadas de entrar al servidor (diseño de sign-in, «API»), validadas con sus contratos.
 import {
+  confirmOptionsResponse,
   googleNonceResponse,
   googleResponse,
   registerOptionsResponse,
@@ -30,6 +31,9 @@ export const signInApi = {
     api.call(`${base}/trusted-devices`, signedInResponse, post({ deviceId, response })),
   remove: (id: string) =>
     api.call(`${base}/trusted-devices/${id}`, removeTrustedDeviceResponse, { method: 'DELETE' }),
+  // Las opciones para confirmar con la huella un cambio (R3.5).
+  confirmOptions: (deviceId: string) =>
+    api.call(`${base}/confirm-options`, confirmOptionsResponse, post({ deviceId })),
   restore: (id: string) =>
     api.call(`${base}/trusted-devices/${id}/restore`, signedInResponse, post()),
 };

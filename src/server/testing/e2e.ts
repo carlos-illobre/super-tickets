@@ -22,7 +22,7 @@ import type { MailHandlers } from '../modules/receipt-upload/index.ts';
 import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
 import { loadTicket, readRecording, recordingPath } from '../tools/receipts/test-set.ts';
-import { testServices } from './services.ts';
+import { testMasterKey, testServices } from './services.ts';
 
 const e2eModel = 'claude-haiku-5-5';
 
@@ -45,6 +45,8 @@ export const e2eConfig: Config = {
   MAILBOX_PASSWORD: 'clave-e2e',
   RECEIPTS_ADDRESS: 'tickets@example.net',
   OWNER_MAIL_ADDRESS: 'carlos@example.com',
+  // Para guardar los servicios desde Configuración.
+  SERVICES_MASTER_KEY: testMasterKey,
 };
 export const e2eGooglePort = 3001;
 
