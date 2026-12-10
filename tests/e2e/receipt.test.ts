@@ -10,7 +10,7 @@
 // corregir el total de la que no cierra con «Deshacer» y borrarla. Y Gastos (E8): desde Inicio, el
 // mes con lo que queda y sus compras. Y Productos (E9): buscar la leche, su evolución, cambiarle el
 // nombre con «Deshacer» a mano, y de su compra al producto otra vez. Al final, los tickets por mail
-// (E11) y Configuración (E12).
+// (E11), Configuración (E12) y Exportar (E13).
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { prepare, signIn } from './browser.ts';
+import { exportSpreadsheet } from './export.ts';
 import { mailTickets } from './mail.ts';
 import { productsAndStores } from './products-and-stores.ts';
 import { settings } from './settings.ts';
@@ -241,9 +242,8 @@ test('app-E01, analysis-E03, E07: el gasto del mes en Inicio lleva a Gastos, y d
   await expect(spending.locator('.bars button')).toHaveCount(1);
 });
 
-// Productos y Comercios, con lo que quedó guardado (products-and-stores.ts).
+// Con lo que quedó guardado: Productos y Comercios, los tickets por mail, Configuración y Exportar.
 productsAndStores();
-// Y los tickets por mail (mail.ts).
 mailTickets();
-// Y Configuración (settings.ts).
 settings();
+exportSpreadsheet();

@@ -32,8 +32,11 @@ en lote, y el CUIT) y arma dos hojas para `packages/spreadsheet`; cuántas compr
 
 ## Pantallas
 
-- **1 · Exportar (`useExport`):** qué trae cada hoja y «148 compras · 1.206 ítems»; `download()` abre
-  la descarga con un enlace (la sesión va en la cookie). Apagado sin compras o sin conexión (R1.5).
+- **1 · Exportar (`useExport`):** qué trae cada hoja y «148 compras · 1.206 ítems»; `download()` trae
+  la planilla con `api.file` (la sesión va en la cookie), mientras tanto dice «Armando la
+  planilla…», y la guarda con `platform/files.ts` (un enlace de descarga a los bytes ya bajados) como
+  «supermercado-<hoy>.xlsx»; bajada, dice su nombre (maqueta 3). Si no se pudo, lo avisa y vuelve a
+  contar. Apagado sin compras o sin conexión (R1.5).
 
 ## Cuentas
 

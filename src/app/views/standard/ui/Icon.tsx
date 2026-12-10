@@ -40,6 +40,7 @@ const paths = {
   trash: ['M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'],
   tag: ['M3 12V4h8l10 10-8 8z'],
   search: ['M16 16l4.5 4.5'],
+  down: ['M12 4v11M7 11l5 5 5-5M5 20h14'],
   copy: ['M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'],
   link: ['M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8'],
   store: [

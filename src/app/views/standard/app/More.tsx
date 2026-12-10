@@ -1,5 +1,4 @@
-// Más (00 · pantalla 2; maqueta 3): Comercios, Configuración y «Salir»; Exportar llega con su
-// pantalla.
+// Más (00 · pantalla 2; maqueta 3): Comercios, Exportar, Configuración y «Salir».
 import { texts, useMore } from '../../../modules/app/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import '../ui/List.css';
@@ -17,6 +16,16 @@ export function More() {
           <span class="main">
             <b>{texts.stores}</b>
             <small>{texts.storesSummary}</small>
+          </span>
+          <Icon name="chev" class="chev" />
+        </button>
+        <button type="button" class="row" onClick={more.openExport}>
+          <span class="lead">
+            <Icon name="down" />
+          </span>
+          <span class="main">
+            <b>{texts.export}</b>
+            <small>{texts.exportSummary}</small>
           </span>
           <Icon name="chev" class="chev" />
         </button>

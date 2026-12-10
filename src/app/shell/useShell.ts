@@ -36,7 +36,7 @@ let lastTab: Tab = 'home';
 // Las compras de otro mes siguen en el destino desde el que se abrieron (Compras, o Gastos).
 const tabOf = (screen: Screen): Tab => {
   if (['purchase', 'purchasesOf', 'product', 'merge'].includes(screen)) return lastTab;
-  if (['settings', 'readingCosts', 'stores', 'store'].includes(screen)) return 'more';
+  if (['settings', 'readingCosts', 'stores', 'store', 'export'].includes(screen)) return 'more';
   if (screen === 'inflation' || screen === 'accumulated') return 'spending';
   return ['camera', 'review', 'duplicate'].includes(screen) ? 'home' : (screen as Tab);
 };

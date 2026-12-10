@@ -21,6 +21,8 @@ export const texts = {
   more: 'Más',
   stores: 'Comercios',
   storesSummary: 'Dónde comprás y sus sucursales',
+  export: 'Exportar',
+  exportSummary: 'Llevate todo en una planilla',
   settings: 'Configuración',
   settingsSummary: 'Tolerancia, lecturas, mail y huella',
   signOut: 'Salir',

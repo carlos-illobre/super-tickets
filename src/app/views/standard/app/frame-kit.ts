@@ -39,5 +39,6 @@ export const frameKit = {
   undo: () => userEvent.click(screen.getByRole('button', { name: 'Deshacer' })),
   openSettings: () => userEvent.click(screen.getByRole('button', { name: /^Configuración/ })),
   openStores: () => userEvent.click(screen.getByRole('button', { name: /^Comercios/ })),
+  openExport: () => userEvent.click(screen.getByRole('button', { name: /^Exportar/ })),
   signOut: () => userEvent.click(screen.getByRole('button', { name: 'Salir' })),
 };

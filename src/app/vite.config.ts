@@ -1,8 +1,8 @@
 // Arma la aplicación (ADR-005): Preact con Vite. El service worker se arma aparte, como /sw.js: su
 // dirección no puede cambiar con cada versión. El script del tema de antes de pintar (ADR-014) sale de
 // @carlos-illobre/theme como un archivo con su huella en el nombre, que la página nombra en el <head>.
-// El botón de Google tiene su propia página (google-button.html, ADR-012). En desarrollo, /api va al
-// servidor local.
+// El botón de Google tiene su propia página (google-button.html, ADR-012). Los comentarios de las
+// páginas no se mandan: pesan en el arranque (ADR-005). En desarrollo, /api va al servidor local.
 import { bootScript } from '@carlos-illobre/theme/boot';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -35,8 +35,15 @@ function themeBoot(): Plugin {
   };
 }
 
+// Saca los comentarios de las páginas armadas.
+const withoutComments = (): Plugin => ({
+  name: 'supermercado-without-comments',
+  apply: 'build',
+  transformIndexHtml: { order: 'post', handler: (html) => html.replace(/<!--[\s\S]*?-->\s*/g, '') },
+});
+
 export default defineConfig({
-  plugins: [preact(), themeBoot()],
+  plugins: [preact(), themeBoot(), withoutComments()],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

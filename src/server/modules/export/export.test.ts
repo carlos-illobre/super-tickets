@@ -122,6 +122,20 @@ describe('la planilla', () => {
     await tools.server.close();
   });
 
+  it('export-E02: la columna del total suma como números', async () => {
+    const tools = await purchasesServer();
+    await tools.save(diarcoRead());
+    await tools.save(notBalanced());
+    const { book, rows } = await download(tools);
+    const compras = book.Sheets.Compras as XLSX.WorkSheet;
+    expect([compras.G2?.t, compras.G3?.t]).toEqual(['n', 'n']);
+    const totals = rows('Compras')
+      .slice(1)
+      .map((row) => row[6] as number);
+    expect(totals.reduce((sum, total) => sum + total, 0)).toBeGreaterThan(77_082.15);
+    await tools.server.close();
+  });
+
   it('export-R1.6: cuántas compras e ítems va a traer', async () => {
     const tools = await purchasesServer();
     expect(exportSummary.parse(await (await tools.get('/api/export/summary')).json())).toEqual({

@@ -6,6 +6,8 @@ export const paths = {
   more: '/more',
   settings: '/settings',
   readingCosts: '/settings/reading-costs',
+  // Exportar (09 · pantalla 1), desde Más.
+  export: '/export',
   camera: '/camera',
   purchases: '/purchases',
   // Las compras de otro mes que el en curso (04 · R2.3).

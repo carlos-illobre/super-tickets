@@ -47,6 +47,7 @@ const screens = {
   settings: lazy('settings', () =>
     import('./settings/Settings.tsx').then((loaded) => loaded.Settings),
   ),
+  export: lazy('export', () => import('./export/Export.tsx').then((loaded) => loaded.Export)),
   readingCosts: lazy('readingCosts', () =>
     import('./settings/ReadingCosts.tsx').then((loaded) => loaded.ReadingCosts),
   ),
