@@ -36,11 +36,12 @@ reglas del negocio: esas están en los [capítulos](../chapters/README.md).
 ```
 
 Cuatro contenedores en un Docker Compose propio, como Ferrebress: `web`, `server`, `db` e `images`,
-en un solo ambiente, producción (ADR-001). No hay copias de seguridad (ADR-015). El código del servidor sale a internet solo a cuatro lugares, todos fijos en el código o
-en el `.env` y nunca tomados de lo que llega (ni del QR, ni de un mail, ni de lo que lee la IA): la
+en un solo ambiente, producción (ADR-001). No hay copias de seguridad (ADR-015). El código del servidor sale a internet solo a cuatro lugares, todos fijos en el código, en el
+`.env` o en los servicios de Configuración (con la huella, ADR-018), y nunca tomados de lo que llega (ni del QR, ni de un mail, ni de lo que lee la IA): la
 API de la IA, el buzón de los tickets, Google (las llaves para verificar el pase) y el DNS (las
 llaves DKIM de los mails, ADR-013). `images` y `db` no tienen salida. Cada contenedor recibe solo las variables del `.env` que usa (ADR-001). La clave de la IA
-vive solo en el `.env` de la máquina: nunca llega al celular (08 · «Lo que no está acá»).
+y la contraseña de la casilla viven solo en el servidor (selladas en la base con una clave maestra
+del `.env`, o en el `.env`): nunca llegan al celular (08 · R7.2; ADR-018).
 
 **Lo que hace el celular:** saca las fotos con la cámara de la aplicación, lee el QR fiscal de la foto
 entera, la achica y la manda sin los datos internos (ADR-011). Todo lo demás (leer, controlar,
@@ -115,7 +116,7 @@ src/
 │       ├── stores/             05 · comercios y sucursales
 │       ├── products/           06 · productos, unir, evolución del precio
 │       ├── analysis/           07 · gastos e inflación personal (sin tablas propias)
-│       ├── settings/           08 · la tolerancia y el lector elegido
+│       ├── settings/           08 · la tolerancia, el lector elegido y los servicios
 │       ├── export/             09 · la planilla (sin tablas propias)
 │       └── reader-comparison/  10 · versión 2
 └── app/                  la lógica sin dibujo, y aparte la vista que la dibuja (ADR-005)
@@ -270,7 +271,7 @@ queda en `src/server/platform/`, `src/app/platform/` y los módulos.
 | Paquete | Qué hace | De dónde sale | Qué lo ata todavía a un proyecto |
 |---|---|---|---|
 | `checks` | Los controles propios de `pnpm check` | Ferrebress | Nada: recibe carpetas y límites. Las convenciones de carpetas que revisa (`views/`, `modules/`) son las de los dos proyectos |
-| `server-kit` | Hono armado: origen, tamaño del cuerpo, contratos, límites de pedidos, errores, la dirección real, el bus de eventos dentro de la transacción, el reloj, los UUID v7, la salud | Ferrebress | Que el servidor sea Hono sobre Node |
+| `server-kit` | Hono armado: origen, tamaño del cuerpo, contratos, límites de pedidos, errores, la dirección real, el bus de eventos dentro de la transacción, el reloj, los UUID v7, la salud, sellar y abrir textos con AES-256-GCM (ADR-018) | Ferrebress | Que el servidor sea Hono sobre Node |
 | `storage` | Abrir PostgreSQL o PGlite, migrar por esquema, la plantilla de PGlite para las pruebas, contar consultas, los tipos de las tablas, el almacén de archivos por contenido | Ferrebress | PostgreSQL y Kysely |
 | `audit` | La auditoría en SQLite por año, escrita por tandas | Ferrebress | `node:sqlite` |
 | `sign-in` | Entrar con Google (verificar el pase), con la huella (WebAuthn: registrar, entrar, quitar), las sesiones opacas en cookie con su memoria, los límites de intentos; del lado del navegador, el botón de Google en su marco y las llamadas de WebAuthn | Ferrebress | Acá admite **una sola cuenta**; Ferrebress tiene varias personas con permisos: para que Ferrebress lo adopte, la cuenta permitida pasa a ser una función que el proyecto da (`isAllowed(identity)`), que acá compara con la cuenta fijada |
@@ -279,8 +280,8 @@ queda en `src/server/platform/`, `src/app/platform/` y los módulos.
 | `camera` | Abrir la cámara trasera, sacar una foto fija, leer un QR de ella, achicarla y sacarle los datos (JPEG nuevo dibujado en un canvas) | Ferrebress | Nada |
 | `app-kit` | El router, la carga diferida, las pantallas abiertas, la llamada al servidor con contratos, sin conexión y «Última actualización», los avisos con «Deshacer» | Ferrebress | Preact (`preact/hooks`) |
 | `theme` | El tema claro u oscuro: aplicarlo antes de pintar, recordarlo en el dispositivo, seguir al sistema la primera vez y mover juntos todos los `<selector-nocturno>` | Nuevo (la idea, de Cocinadas y de las maquetas) | La clave de `localStorage` y el atributo (`data-theme`) son parámetros |
-| `mail-in` | Escuchar un buzón por IMAP IDLE, verificar que un mail viene de verdad de una dirección (DKIM alineado con el remitente, el destinatario firmado) y entregar sus partes (PDF, imágenes, texto) | Nuevo | Nada del negocio |
-| `ai-extract` | Mandar imágenes, un PDF o un texto a la IA con un esquema de salida, avisar a medida que aparece cada parte de la respuesta, devolver lo leído, el tiempo y el costo en dólares; grabar y repetir respuestas para las pruebas | Nuevo | El proveedor (la API de Anthropic) |
+| `mail-in` | Escuchar un buzón por IMAP IDLE, verificar que un mail viene de verdad de una dirección (DKIM alineado con el remitente, el destinatario firmado) y entregar sus partes (PDF, imágenes, texto); probar que una casilla acepta la entrada | Nuevo | Nada del negocio |
+| `ai-extract` | Mandar imágenes, un PDF o un texto a la IA con un esquema de salida, avisar a medida que aparece cada parte de la respuesta, devolver lo leído, el tiempo y el costo en dólares; grabar y repetir respuestas para las pruebas; probar sin costo que una clave y un modelo andan | Nuevo | El proveedor (la API de Anthropic) |
 | `spreadsheet` | Escribir un Excel con hojas de filas tipadas (números, fechas, texto) | Nuevo, con la SheetJS de Ferrebress | SheetJS |
 
 Ferrebress podría usar más adelante, además de lo que ya es suyo: `mail-in` (recibir listas de precios

@@ -15,8 +15,11 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
 ### El proveedor y el modelo
 
 - **La API de Anthropic, con su SDK oficial de TypeScript** (`@anthropic-ai/sdk`), desde
-  `packages/ai-extract`. La clave va en `ANTHROPIC_API_KEY`, solo en el `.env` del servidor.
-- **El modelo es una variable del `.env`** (`RECEIPT_READER_MODEL`), así cambiarlo no toca el código.
+  `packages/ai-extract`. La clave se carga en Configuración (08 · R7), sellada en la base (ADR-018); si no hay, vale
+  `ANTHROPIC_API_KEY` del `.env` del servidor.
+- **El modelo se elige en Configuración** (o, si no se eligió, `RECEIPT_READER_MODEL` del `.env`), de
+  la tabla de precios (ADR-018), así cambiarlo no toca el código. El lector pide la clave y el modelo
+  al empezar cada lectura: un cambio vale desde la próxima.
   **Arranca en `claude-haiku-5-5`** (Claude Haiku 5.5), el modelo chico y rápido de la familia
   actual, hecho para extraer datos en volumen, con el esfuerzo en `low` (`output_config.effort`; en
   este modelo el valor por omisión es `medium`, por eso se manda siempre): transcribir un ticket no
@@ -25,7 +28,7 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
   `temperature`, `top_p` ni `top_k`: en este modelo un valor distinto del de omisión es un error 400.
   Ve las imágenes en alta resolución, como los modelos grandes: hasta 2.576 px de lado y 4.784
   tokens por imagen (ADR-011).
-- **Si lee mal, se cambia con la variable,** sin tocar código: `RECEIPT_READER_MODEL=claude-sonnet-5-5`
+- **Si lee mal, se cambia en Configuración,** sin tocar código: `claude-sonnet-5-5`
   (Claude Sonnet 5.5, unas veinte veces más caro) o `claude-opus-5-5` (Claude Opus 5.5, unas cuarenta
   veces). Antes de cambiar se mide con el juego de prueba (ADR-009): `pnpm receipts:compare --live
   --model <modelo>` lee de verdad cada ticket de `tests/receipts/` con ese modelo (y cuesta) y da, por
@@ -101,7 +104,7 @@ sus pasos mientras lee (02 · R1.6); decir cuánto costó (02 · R1.5); darse po
 |---|---|---|
 | Tarda más de 2 minutos | El módulo corta con un `AbortSignal` | «No se pudo leer: tardó demasiado», con «Reintentar» |
 | La cuenta sin saldo | Error 402 (`billing_error`) | «La cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar» |
-| Sin clave, o una que no anda | Sin `ANTHROPIC_API_KEY`, o error 401 o 403 | «Falta configurar la clave de la IA en el servidor» (02 · R7.3) |
+| Sin clave, o una que no anda | Sin clave o sin modelo (ni en Configuración ni en el `.env`), o error 401 o 403 | «Falta configurar la clave de la IA: cargala en Configuración» (02 · R7.3) |
 | La IA saturada o caída | Errores 429, 500, 529 o de red, después de los reintentos del SDK (2, dentro de los 2 minutos) | «No se pudo leer: la IA no responde», con «Reintentar» |
 | No es un ticket | `notAReceipt: true` en la respuesta | «la foto no parece un ticket» (02 · E22) |
 | Borrosa o cortada | La transcripción sin comercio, fecha ni total, o con casi todo vacío | «No se pudo leer este ticket: <motivo>», con «Completar a mano» si se leyó algo (02 · R5.1) |
@@ -137,7 +140,7 @@ configura Carlos a mano, en la entrega que carga la clave.
 
 ## Consecuencias
 
-- Cambiar el modelo es cambiar `RECEIPT_READER_MODEL` en el `.env`, medirlo antes con
+- Cambiar el modelo es elegirlo en Configuración (ADR-018), medirlo antes con
   `pnpm receipts:compare --live --model <modelo>` y grabar de nuevo las respuestas del juego de prueba
   (ADR-006).
 - Si cambian los precios de la API, se cambia `prices.ts`; las lecturas ya hechas guardan su costo.

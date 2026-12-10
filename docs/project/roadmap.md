@@ -87,6 +87,7 @@ tiene las pruebas de los escenarios que cubre y está desplegada.
 | E11 · Los tickets por mail | Reenvía un ticket y aparece guardado al abrir; uno de otra dirección no aparece | T063–T068 | Programada: falta que Carlos cree la casilla de Gmail y cargue sus variables ([deploy](../operations/deploy.md), §8), desplegar y que la pruebe |
 | E12 · Configuración | La tolerancia con «Deshacer», el costo de las lecturas, la dirección de los mails, el tema | T069–T071 | Programada: falta desplegar y que Carlos la pruebe |
 | E13 · Exportar | Baja la planilla y la abre en Google Sheets | T072–T074 | Programada: falta desplegar y que Carlos la pruebe |
+| E14 · Servicios | Carga la clave de la IA y los datos de la casilla desde Configuración, los prueba, los guarda con la huella, lee un ticket y recibe un mail sin reiniciar nada | T076–T081 | Diseñada: falta programarla |
 
 La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 1.
 
@@ -229,3 +230,14 @@ La versión 2 (el OCR y Comparar lectores) se planifica al terminar la versión 
 | T072 | `packages/spreadsheet` con SheetJS (ADR-016) | T001 |
 | T073 | `export`: las dos hojas, números y fechas, sin fórmulas en los textos (09 · R1.2–R1.4) | T072, T043 |
 | T074 | La pantalla Exportar, el resumen y lo apagado (09 · pantalla 1, R1.5, R1.6) | T073 |
+
+### E14 · Servicios
+
+| Tarea | Qué | Depende de |
+|---|---|---|
+| T076 | `server-kit`: sellar y abrir textos con AES-256-GCM (`sealing.ts`); `SERVICES_MASTER_KEY` en la configuración (32 bytes en base64, o nada); `RECEIPT_READER_MODEL` y las del buzón dejan de ser obligatorias (ADR-018). **Carlos:** volver a correr `install.sh`, que agrega la clave maestra ([deploy](../operations/deploy.md), §9) | T004 |
+| T077 | `sign-in`: la confirmación para un cambio, con la huella o con Google: `POST /api/sign-in/confirm-options`, el desafío `webauthn-confirm` y la fachada `confirmations.verify` (01 · R3.5, E14; ADR-018) | T011 |
+| T078 | `settings`: los servicios sellados en `settings.services`, con lo del `.env` de respaldo; `services` en `GET /api/settings` (nunca las claves: los últimos cuatro caracteres); `PUT /services/ai` y `/mail` con la confirmación; la validación y la auditoría (08 · R7.1–R7.3, R7.5, R7.6, R7.8–R7.10, E13, E16–E19, E23–E26) | T076, T077, T069 |
+| T079 | «Probar»: `checkKey` en `ai-extract` (la consulta del modelo, sin costo) y `checkMailbox` en `mail-in` (entrar por IMAP); `POST /services/ai/test` y `/mail/test`, con su tope y sin sacar la contraseña guardada a otro servidor (08 · R7.4, E14, E15, E20, E21) | T078 |
+| T080 | Sin reiniciar: el lector con IA pide la clave y el modelo a `settings.ai()` en cada lectura; el buzón se reconecta con `onMailboxChange` (08 · R7.7, E16, E22; 02 · R7.3) | T078 |
+| T081 | La sección Servicios y la hoja de cada servicio en Configuración, con «Probar», la confirmación con la huella o con Google y sus errores; la e2e de Servicios con la IA y el IMAP simulados (08 · pantallas 1 y 3, R7.11) | T079, T080 |

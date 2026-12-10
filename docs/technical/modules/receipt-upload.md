@@ -159,10 +159,15 @@ aviso y el fin del ticket en curso.
     Carlos); los demás se borran sin abrir sus adjuntos ni leerlos (R3.2), y quedan en la auditoría
     (`mail-discarded`, con el remitente y el motivo: `sender`, `receiver`, `signature`, `recipient` o
     `too-large`) una vez por hora por remitente; las fallas del buzón (`mailbox-failed`), una por hora.
-    El buzón es un puerto (`Mailbox`, en `mail.ts`) que conecta main.ts con el adaptador de IMAP
-    (`src/server/adapters/mailbox/imap/`) solo si el `.env` trae sus cinco variables. Tope de 25 MB por mail y de
+    El buzón es un puerto (`Mailbox`, en `mail.ts`: `listen(account, handlers)` devuelve `{ stop }`)
+    que conecta main.ts con el adaptador de IMAP (`src/server/adapters/mailbox/imap/`). Escucha solo
+    si `settings.mailbox()` da una cuenta completa (lo guardado en Configuración o el `.env`,
+    ADR-018); con `settings.onMailboxChange` corta la conexión que tenía y abre otra con los datos
+    nuevos, o ninguna si quedaron incompletos (08 · R7.7). La verificación usa las direcciones de la
+    cuenta con la que se abrió esa conexión. Tope de 25 MB por mail y de
     10 adjuntos; solo PDF, JPEG, PNG y WebP; el texto, como texto plano (el HTML se pasa a texto, sin
     cargar nada externo), hasta 50.000 caracteres: un ticket entra de sobra, y un boletín reenviado
     sin adjuntos no se convierte en una lectura cara.
   - **El borrador:** se valida con el contrato y con los mismos topes que una compra.
-- **Secretos:** `MAILBOX_PASSWORD` (la clave de aplicación del buzón), solo en el servidor.
+- **Secretos:** la contraseña de aplicación del buzón, solo en el servidor: sellada en la base o en
+  el `.env` (`MAILBOX_PASSWORD`), nunca en una respuesta ni en la auditoría (ADR-018).

@@ -28,8 +28,9 @@ compartida (ADR-001).
 
 - **La conexión:** el servidor mantiene abierta una conexión IMAP a `imap.gmail.com` con IDLE (`imapflow`):
   Gmail avisa al instante cuando llega un mail, sin sondear. Se entra con una contraseña de aplicación
-  de esa cuenta (la cuenta necesita la verificación en dos pasos), que va en el `.env`
-  (`MAILBOX_PASSWORD`). Si la conexión se corta, se reconecta con espera creciente; al conectar,
+  de esa cuenta (la cuenta necesita la verificación en dos pasos), que se carga en
+  Configuración, sellada en la base (ADR-018), o, si no, va en el `.env` (`MAILBOX_PASSWORD`). Si
+  cambian los datos de la casilla, la conexión se corta y se abre otra con los nuevos, sin reiniciar. Si la conexión se corta, se reconecta con espera creciente; al conectar,
   procesa lo que haya llegado mientras tanto. **Antes de bajar un mail** mira su tamaño (`RFC822.SIZE`
   de IMAP): uno de más de 25 MB se borra sin bajarlo.
 - **Verificar que lo mandó Carlos** (`mail-in`, con `mailauth`), sobre el mail crudo, sin leer nada
@@ -61,7 +62,9 @@ compartida (ADR-001).
   `[Gmail]/Papelera`: se busca por la marca, no por el nombre), que Gmail vacía sola a los
   30 días; borrarlo de la bandeja de entrada por IMAP, en Gmail, solo lo archiva y quedaría para
   siempre en «Todos los mensajes». Lo mismo con los descartados.
-- **La dirección** se fija en el `.env` (`RECEIPTS_ADDRESS`) y se muestra en Configuración (08 · R5.1).
+- **La dirección** y la de Carlos se cargan en Configuración con los demás datos de la casilla
+  (08 · R7; ADR-018), o vienen del `.env` (`RECEIPTS_ADDRESS`, `OWNER_MAIL_ADDRESS`); la de los tickets
+  se muestra en Configuración (08 · R5.1).
 
 ## Opciones descartadas
 

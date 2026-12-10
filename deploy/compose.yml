@@ -40,11 +40,15 @@ services:
       # Entrar (ADR-012): el cliente OAuth de Google y la única cuenta que entra.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
       OWNER_GOOGLE_EMAIL: ${OWNER_GOOGLE_EMAIL:?falta OWNER_GOOGLE_EMAIL}
-      # El lector con IA (ADR-010). Sin la clave el servidor arranca igual y cada lectura falla con
-      # «Falta configurar la clave de la IA en el servidor» (02 · R7.3); el modelo es obligatorio.
+      # La clave maestra que sella los servicios en la base (ADR-018). Sin ella, los servicios salen
+      # solo de las variables de abajo y no se guardan desde la aplicación.
+      SERVICES_MASTER_KEY: ${SERVICES_MASTER_KEY:-}
+      # El lector con IA (ADR-010), de respaldo de lo guardado en Configuración. Sin clave en ningún
+      # lado, cada lectura falla con «Falta configurar la clave de la IA…» (02 · R7.3).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      RECEIPT_READER_MODEL: ${RECEIPT_READER_MODEL:?falta RECEIPT_READER_MODEL}
-      # Los tickets por mail (ADR-013): todas o ninguna. Sin ellas el servidor arranca sin buzón.
+      RECEIPT_READER_MODEL: ${RECEIPT_READER_MODEL:-}
+      # Los tickets por mail (ADR-013), de respaldo de lo guardado en Configuración. Incompletos, el
+      # servidor arranca sin buzón.
       MAILBOX_HOST: ${MAILBOX_HOST:-}
       MAILBOX_USER: ${MAILBOX_USER:-}
       MAILBOX_PASSWORD: ${MAILBOX_PASSWORD:-}

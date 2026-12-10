@@ -22,3 +22,4 @@ qué. Describen el estado actual: si una decisión cambia, se reescribe su ADR.
 | [015](ADR-015-backups.md) | Sin copias de seguridad | Aceptado |
 | [016](ADR-016-spreadsheet.md) | La planilla de Excel | Aceptado |
 | [017](ADR-017-reading-progress.md) | Cómo llega a la pantalla el avance de una lectura | Aceptado |
+| [018](ADR-018-services-settings.md) | Los servicios en la base, sellados, con la huella para cambiarlos y sin reiniciar | Aceptado |

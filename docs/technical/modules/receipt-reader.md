@@ -96,7 +96,10 @@ cierra (R3.7). La usan receipt-upload al terminar de leer, la revisión y el det
   de usarla, se tratan sus textos como datos (nunca como instrucciones) y nada de lo leído se ejecuta
   ni se interpreta como HTML. El texto de un mail que se manda a leer va como dato del usuario, no en
   la instrucción. Una respuesta que no cumple el esquema es una lectura fallida.
-- **Secretos:** `ANTHROPIC_API_KEY`, solo en el `.env` del servidor; nunca en un registro, una
-  respuesta ni el contenedor `images`. Sin ella, la lectura falla con «Falta configurar la clave de la
-  IA en el servidor» (R7.3). Las grabaciones del juego de prueba se guardan sin el encabezado de la
+- **Secretos:** la clave de la IA, solo en el servidor: sellada en la base o en el `.env`
+  (`ANTHROPIC_API_KEY`); nunca en un registro, una respuesta ni el contenedor `images`. El adaptador
+  `claude` no la guarda: recibe una función (`credentials()`, que `main.ts` conecta con
+  `settings.ai()`) y la llama al empezar cada lectura, así la próxima usa la clave y el modelo
+  nuevos sin reiniciar (08 · R7.7; ADR-018). Sin clave o sin modelo, la lectura falla con «Falta
+  configurar la clave de la IA: cargala en Configuración» (R7.3). Las grabaciones del juego de prueba se guardan sin el encabezado de la
   clave.

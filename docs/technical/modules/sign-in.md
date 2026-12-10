@@ -12,16 +12,24 @@ Super Tickets. Decisión: ADR-012.
 | `owner` | una fila: `google_sub` (nulo hasta la primera entrada), `updated_at` |
 | `sessions` | `id`, `token_hash` (SHA-256, único), `device_id`, `method` (`google` \| `passkey`), `created_at`, `last_seen_at`, `closed_at` |
 | `trusted_devices` | `id`, `credential_id` (único), `public_key`, `counter`, `transports`, `device_id`, `device_name`, `created_at`, `last_used_at`, `removed_at` |
-| `nonces` | `value` (el `nonce` o el desafío), `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in`), `device_id` y `device_name` (los de la huella que se habilita), `expires_at` (Google, 10 minutos; WebAuthn, 2), de un solo uso; hasta 100 vivos (ADR-012) |
+| `nonces` | `value` (el `nonce` o el desafío), `purpose` (`google` \| `webauthn-register` \| `webauthn-sign-in` \| `webauthn-confirm`), `device_id` y `device_name` (los de la huella que se habilita), `expires_at` (Google, 10 minutos; WebAuthn, 2), de un solo uso; hasta 100 vivos (ADR-012) |
 
 Una huella quitada queda con `removed_at` un minuto, para «Deshacer», y después se borra. La
 auditoría va aparte, en SQLite (`AUDIT_PATH`): `signed-in`, `sign-in-rejected` (con el motivo, sin
-el correo), `signed-out` y `trusted-device-added`, `-removed` y `-restored`.
+el correo), `signed-out`, `trusted-device-added`, `-removed` y `-restored`, y `confirmed` y
+`confirmation-rejected` (R3.5).
 
 ## La fachada (`index.ts`)
 
 `devices.list(session)`: los celulares con la huella y si este puede habilitarla, lo mismo que
 `GET /trusted-devices`, para que Configuración lo traiga con todo lo demás (08 · pantalla 1).
+
+`confirmations.verify(session, proof)` (R3.5; ADR-018): `proof` es `{ passkey: <respuesta de
+WebAuthn> }` o `{ google: <pase> }`. La huella: toma el desafío (de un solo uso, `webauthn-confirm`,
+del dispositivo de la sesión) y verifica la firma con una huella habilitada, como al entrar, y anota
+su uso. Google: el pase con el `nonce` de un solo uso, `OWNER_GOOGLE_EMAIL` y el `sub` guardado. Tope:
+10 por minuto por sesión. Anota `confirmed` o `confirmation-rejected` con el método. Devuelve si
+confirmó; la sesión no cambia.
 
 ## API (`/api/sign-in/…`)
 
@@ -36,6 +44,7 @@ el correo), `signed-out` y `trusted-device-added`, `-removed` y `-restored`.
 | `GET /trusted-devices` | — | `{ today, canTrustThisDevice, trustedDevices: [{ id, deviceName, createdAt, lastUsedAt: { date, time }, isThisDevice }] }` (R4.1; 08 · R4.1) |
 | `DELETE /trusted-devices/:id` | — | `{ undoUntil }`; `POST /trusted-devices/:id/restore` la vuelve (R4.2) |
 | `POST /sign-out` | — | cierra la sesión y borra la cookie (R3.4) |
+| `POST /confirm-options` | `{ deviceId }` | `{ passkey: { options } \| null }`, con sesión (R3.5; ADR-018): si el dispositivo de la sesión tiene huella, las opciones de WebAuthn con un desafío `webauthn-confirm` de 2 minutos, atado a ese dispositivo; si no, `null` y la aplicación ofrece Google (con `/google-nonce`). `400` si `deviceId` no es el de la sesión |
 
 `/start`, `/google-nonce`, `/google` y `/passkey` no exigen sesión y tienen tope de 10 intentos por
 minuto por dirección y por dispositivo (`429 too-many-requests`, también si ya hay 100 de un solo uso
@@ -56,6 +65,10 @@ No publica ni escucha.
 - **2 · ¿Usar la huella? (`useOfferPasskey`):** se muestra una vez después de Google si
   `offerPasskey` y el dispositivo puede; «Ahora no» se anota en `localStorage` y no vuelve (R2.3).
   Acciones: `accept()`, `notNow()`.
+- **La confirmación para guardar un servicio** (R3.5; 08 · R7.5) no es una pantalla de este módulo:
+  su fachada de la aplicación da `confirmWithPasskey()` (pide `/confirm-options` y, si hay huella, la
+  pide con `signWithPasskey`; devuelve la prueba, `cancelled` o `no-passkey`) y `createGoogleEntry`,
+  el mismo botón de Google de Entrar, que Configuración monta en su hoja para pedir el pase.
 - **El candado de los 5 minutos** (R3.2) es del marco (`shell/lock.ts`): anota la hora al ocultarse y,
   pasados 5 minutos, tapa la pantalla con Entrar sin perder dónde estaba (R3.3).
 

@@ -73,6 +73,8 @@ env_file="$home/super-tickets/.env"
 current=$(sudo cat "$env_file" 2>/dev/null || cat "$HERE/../../.env.example")
 unset_value() { grep -q "^$1=$" <<<"$current"; }
 fill() { unset_value "$1" && current=$(sed "s|^$1=$|$1=$2|" <<<"$current") || true; }
+# Una variable que el .env de una instalación anterior no tiene: se agrega vacía, para llenarla.
+add_missing() { grep -q "^$1=" <<<"$current" || current=$(printf '%s\n%s=\n' "$current" "$1"); }
 if unset_value POSTGRES_PASSWORD; then
     password=$(openssl rand -hex 24)
     fill POSTGRES_PASSWORD "$password"
@@ -81,8 +83,12 @@ if unset_value POSTGRES_PASSWORD; then
 fi
 fill PUBLIC_ORIGIN "https://$DOMAIN"
 fill WEB_PORT "$WEB_PORT"
-# El modelo que lee los tickets (ADR-010); se cambia a mano en el .env si hace falta.
+# El modelo que lee los tickets (ADR-010), si no se elige en Configuración.
 fill RECEIPT_READER_MODEL claude-haiku-5-5
+# La clave maestra de los servicios (ADR-018): 32 bytes al azar, generada acá y sin mostrarla. Si ya
+# hay una, no se toca: cambiarla deja ilegible lo guardado en Configuración.
+add_missing SERVICES_MASTER_KEY
+fill SERVICES_MASTER_KEY "$(openssl rand -base64 32)"
 printf '%s\n' "$current" | sudo install -o "$USER_NAME" -m 600 /dev/stdin "$env_file"
 printf 'NTFY_TOPIC=%s\n' "$NTFY_TOPIC" | sudo install -o "$USER_NAME" -m 600 /dev/stdin "$home/super-tickets/deploy.env"
 ok ".env y deploy.env al día, con permisos 600"

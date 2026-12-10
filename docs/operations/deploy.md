@@ -58,7 +58,8 @@ NTFY_TOPIC=<el nombre del paso 2> bash deploy/oracle/install.sh
 
 - crea el usuario `super-tickets`, sin privilegios, con su propio Docker;
 - copia los scripts de despliegue y el compose;
-- arma el `.env` (genera la contraseña de la base sin mostrarla, pone el dominio y el puerto 8092);
+- arma el `.env` (genera la contraseña de la base y la clave maestra de los servicios sin mostrarlas,
+  pone el dominio y el puerto 8092);
 - arranca el servicio que escucha los avisos, que baja la última versión;
 - suma el dominio al proxy de la máquina (`/etc/caddy/sitios/super-tickets.caddy`) y lo recarga;
 - comprueba que `https://super-tickets.duckdns.org/api/health` responda con las cabeceras de seguridad.
@@ -152,7 +153,7 @@ arranca y la VM se queda con la anterior (lo dice `journalctl --user -u super-ti
 Los tickets los lee Claude, la IA de Anthropic ([ADR-010](../technical/adr/ADR-010-ai-reader.md)). La
 aplicación no pone tope al gasto: el tope está en la cuenta de Anthropic. Se hace una sola vez, con la
 cuenta de Carlos. Sin la clave, la aplicación anda igual, pero cada ticket queda «No se pudo leer:
-falta configurar la clave de la IA en el servidor».
+falta configurar la clave de la IA: cargala en Configuración».
 
 ### La cuenta y el gasto
 
@@ -168,25 +169,24 @@ falta configurar la clave de la IA en el servidor».
 5. En **API keys**, **Create Key**. Nombre: `Super Tickets`. Copiar la clave (empieza con `sk-ant-`):
    se ve una sola vez.
 
-### La clave en la VM
+### La clave en la aplicación
 
-1. Entrar como el usuario de Super Tickets (ver «Si algo no anda») y abrir el `.env`:
+1. En el celular, abrir Super Tickets → **Más** → **Configuración** y bajar hasta **Servicios**.
+2. Tocar **La IA que lee los tickets**.
+3. En **Clave de Anthropic**, pegar la clave del paso 5. La clave no se vuelve a ver: después solo
+   aparecen sus últimos cuatro caracteres. Dejar el modelo en **Haiku 5.5**.
+4. Tocar **Probar**: tiene que decir «Anda». No cuesta nada.
+5. Tocar **Guardar** y poner la huella (en un celular sin la huella, o en la computadora, se pide
+   entrar de nuevo con Google). Aparece «Se guardó la IA», y la próxima lectura ya la usa: no hay que
+   reiniciar nada.
 
-   ```bash
-   nano ~/super-tickets/.env
-   ```
+La clave va solo ahí: nunca en el repositorio, ni en un mail, ni en un chat. Si Configuración dice
+«Para guardar desde acá falta un paso en el servidor», ver «La clave maestra de los servicios», más
+abajo.
 
-2. Completar la línea (si no está, agregarla al final):
-
-   ```text
-   ANTHROPIC_API_KEY=<la clave del paso 5>
-   ```
-
-   La clave va solo acá: nunca en el repositorio, ni en un mail, ni en un chat. Comprobar que esté
-   también `RECEIPT_READER_MODEL=claude-haiku-5-5` (lo pone `install.sh`; si falta, volver a correr
-   `install.sh` con el mismo `NTFY_TOPIC`, como se explica al final). Guardar con Ctrl+O, Enter, y
-   salir con Ctrl+X.
-3. Bajar la última versión: `./deploy.sh`.
+Si la clave ya estaba en el `.env` de la VM (`ANTHROPIC_API_KEY`), sigue valiendo y Configuración
+dice «Del servidor»; cargarla desde la aplicación la reemplaza, y se puede borrar del `.env` cuando se
+quiera.
 
 ### Grabar las respuestas del juego de prueba
 
@@ -202,7 +202,7 @@ pnpm receipts:compare
 La clave se escribe en el comando, no en un archivo. `receipts:compare` tiene que decir «Datos
 acertados» y «Tickets sin error» con lo que leyó el modelo; si algo no coincide con lo esperado, lo
 lista. Después, subir los dos archivos de `tests/receipts/diarco-barrio-2026-12-06/recorded/` (lo
-puede hacer el agente). Para medir otro modelo antes de cambiar `RECEIPT_READER_MODEL`:
+puede hacer el agente). Para medir otro modelo antes de cambiarlo en Configuración:
 `ANTHROPIC_API_KEY=<la clave> pnpm receipts:compare --live --model <modelo>` (llama de verdad y
 cuesta).
 
@@ -220,8 +220,8 @@ cuesta).
 ## 8. Los tickets por mail
 
 Carlos reenvía el mail de un ticket a una casilla de Gmail que es solo de Super Tickets, y el servidor
-lo toma de ahí ([ADR-013](../technical/adr/ADR-013-inbound-mail.md)). Se hace una sola vez. Sin estas
-variables la aplicación anda igual, pero no recibe mails ni muestra la dirección.
+lo toma de ahí ([ADR-013](../technical/adr/ADR-013-inbound-mail.md)). Se hace una sola vez. Sin estos
+datos la aplicación anda igual, pero no recibe mails ni muestra la dirección.
 
 ### La casilla
 
@@ -236,33 +236,31 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
    reenviarle a esta casilla nada que no sea un ticket: cada mail que llega se lee y después va a la
    Papelera.
 
-### Las variables en la VM
+### Los datos en la aplicación
 
-1. Entrar como el usuario de Super Tickets (ver «Si algo no anda») y abrir el `.env`:
+1. En el celular, abrir Super Tickets → **Más** → **Configuración** → **Servicios** → **Los tickets
+   por mail**.
+2. Completar:
+   - **Servidor de la casilla:** `imap.gmail.com`;
+   - **Casilla:** la dirección de la casilla del paso 1;
+   - **Contraseña de aplicación:** las 16 letras del paso 3, sin espacios (después solo se ven sus
+     últimos cuatro caracteres);
+   - **Dirección de los tickets:** la misma dirección de la casilla;
+   - **Tu dirección:** la dirección desde la que Carlos reenvía los tickets.
+3. Tocar **Probar**: tiene que decir «Anda» (entró a la casilla).
+4. Tocar **Guardar** y poner la huella (o entrar de nuevo con Google). Aparece «Se guardaron los
+   datos del mail»: el servidor se conecta solo a la casilla, sin reiniciar nada, y la dirección
+   aparece en **Tickets por mail**.
 
-   ```bash
-   nano ~/super-tickets/.env
-   ```
-
-2. Completar estas cinco líneas (si no están, agregarlas al final). Van las cinco o ninguna:
-
-   ```text
-   MAILBOX_HOST=imap.gmail.com
-   MAILBOX_USER=<la dirección de la casilla del paso 1>
-   MAILBOX_PASSWORD=<las 16 letras del paso 3, sin espacios>
-   RECEIPTS_ADDRESS=<la dirección de la casilla del paso 1>
-   OWNER_MAIL_ADDRESS=<la dirección desde la que Carlos reenvía los tickets>
-   ```
-
-   Las direcciones y la contraseña van solo acá: nunca en el repositorio, ni en un mail, ni en un
-   chat. Solo se aceptan los mails que llegan desde `OWNER_MAIL_ADDRESS`, firmados por su proveedor
-   (Gmail, por ejemplo, los firma siempre); los de cualquier otra dirección se tiran sin leerlos.
-   Guardar con Ctrl+O, Enter, y salir con Ctrl+X.
-3. Bajar la última versión: `./deploy.sh`.
+Solo se aceptan los mails que llegan desde **Tu dirección**, firmados por su proveedor (Gmail, por
+ejemplo, los firma siempre); los de cualquier otra dirección se tiran sin leerlos. La contraseña va
+solo ahí: nunca en el repositorio, ni en un mail, ni en un chat. Si estos datos ya estaban en el
+`.env` de la VM (`MAILBOX_*`, `RECEIPTS_ADDRESS`, `OWNER_MAIL_ADDRESS`), siguen valiendo y
+Configuración dice «Del servidor».
 
 ### Probar
 
-1. Con la aplicación cerrada, desde la dirección de `OWNER_MAIL_ADDRESS`, buscar el mail de un ticket
+1. Con la aplicación cerrada, desde **Tu dirección**, buscar el mail de un ticket
    (uno con el PDF, o con la foto) y **Reenviar** a la dirección de la casilla.
 2. Esperar un minuto y abrir la aplicación: aparece el aviso «Guardada: …» con «Ver» (o, si no
    cierra, el ticket «Para revisar» en Inicio, con «por mail»).
@@ -270,6 +268,29 @@ variables la aplicación anda igual, pero no recibe mails ni muestra la direcci�
    aplicación, y el mail queda en la Papelera de la casilla.
 4. Mandar desde la dirección de Carlos un mail sin ticket (por ejemplo, la foto de otra cosa): queda
    «No se pudo leer este ticket: el mail no trae un ticket», con «Descartar».
+
+## 9. La clave maestra de los servicios
+
+Lo que se carga en Configuración → Servicios (la clave de la IA y los datos de la casilla) se guarda
+en la base protegido con una clave maestra que vive solo en el `.env` de la VM
+(`SERVICES_MASTER_KEY`, [ADR-018](../technical/adr/ADR-018-services-settings.md)). Una copia de la
+base sin el `.env` no alcanza para leerlos.
+
+`install.sh` la genera sola, sin mostrarla. En una instalación anterior a los servicios, hay que
+volver a correrlo una vez, como administrador y desde la copia del repositorio al día:
+
+```bash
+cd super-tickets && git pull
+NTFY_TOPIC=<el mismo nombre del paso 2> bash deploy/oracle/install.sh
+```
+
+Agrega `SERVICES_MASTER_KEY` al `.env` sin tocar lo demás y baja la última versión. Hasta que se
+corre, Configuración muestra los servicios pero dice «Para guardar desde acá falta un paso en el
+servidor».
+
+**No cambiar ni borrar** `SERVICES_MASTER_KEY`: lo guardado en Configuración deja de poder leerse,
+el servidor vuelve a usar lo del `.env` (si hay) y hay que cargar todo de nuevo desde la aplicación.
+Si se pierde el `.env`, pasa lo mismo.
 
 ## Si algo no anda
 
