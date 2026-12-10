@@ -23,7 +23,7 @@ export type ExtractorOptions = {
   /** Los reintentos del SDK ante 408, 429, 5xx o la red caída. */
   maxRetries: number;
   /** Para grabar o repetir respuestas en las pruebas (recordings.ts). */
-  fetch?: typeof globalThis.fetch;
+  fetch?: typeof globalThis.fetch | undefined;
 };
 
 export type ExtractRequest = {
@@ -60,7 +60,7 @@ export function createExtractor(options: ExtractorOptions): Extractor {
     apiKey,
     baseURL: 'https://api.anthropic.com',
     maxRetries: options.maxRetries,
-    ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+    fetch: options.fetch,
   });
   return { extract: (request) => extract(client, options, request) };
 }

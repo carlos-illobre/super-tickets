@@ -9,6 +9,7 @@ import {
   testSigner,
 } from '@carlos-illobre/mail-in/testing';
 import type { MailHandlers } from '../modules/receipt-upload/index.ts';
+import type { MailboxConfig } from '../platform/config.ts';
 import { uploadServer } from './upload.ts';
 
 export const ownerAddress = 'carlos@example.com';
@@ -30,13 +31,22 @@ export async function signedMail(mail: Partial<TestMail> = {}) {
   return bytesOf(receivedBy(await signer.sign(raw), 'mx.google.com'));
 }
 
-// El buzón de prueba: guarda lo que le pide el módulo al escuchar.
+// El buzón de prueba: guarda lo que le pide el módulo al escuchar, con qué cuenta, y cuántas veces
+// cortó.
 export function testMailbox() {
   let handlers: MailHandlers | undefined;
+  const accounts: MailboxConfig[] = [];
+  let stops = 0;
   return {
     mailbox: {
-      listen(given: MailHandlers) {
+      listen(account: MailboxConfig, given: MailHandlers) {
+        accounts.push(account);
         handlers = given;
+        return {
+          stop: async () => {
+            stops += 1;
+          },
+        };
       },
     },
     get handlers(): MailHandlers {
@@ -45,6 +55,8 @@ export function testMailbox() {
     get listening() {
       return handlers !== undefined;
     },
+    accounts,
+    stops: () => stops,
   };
 }
 

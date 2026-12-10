@@ -1,6 +1,7 @@
 // El lector con IA (ADR-010): manda el ticket a Claude con la instrucción fija y el esquema de la
 // transcripción, tilda los pasos a medida que aparecen sus claves y devuelve la transcripción
-// validada con el contrato. Solo main.ts (y el servidor de pruebas) lo conecta.
+// validada con el contrato. La clave y el modelo los pide al empezar cada lectura: así lo guardado en
+// Configuración vale enseguida (ADR-018). Solo main.ts (y el servidor de pruebas) lo conecta.
 import { createExtractor, type ExtractFailure, type Part } from '@carlos-illobre/ai-extract';
 import { type Transcript, transcript } from '@super-tickets/shared/contracts/receipt-reader';
 import * as z from 'zod/mini';
@@ -12,11 +13,13 @@ import type {
 import { prices } from './prices.ts';
 import { instruction } from './prompt.ts';
 
+export type ClaudeCredentials = { apiKey: string | undefined; model: string | undefined };
+
 export type ClaudeReaderOptions = {
-  apiKey: string | undefined;
-  model: string;
+  // La clave y el modelo que valen ahora.
+  credentials: () => ClaudeCredentials;
   // Para repetir respuestas grabadas en las pruebas.
-  fetch?: typeof globalThis.fetch;
+  fetch?: typeof globalThis.fetch | undefined;
 };
 
 // Un ticket de 300 renglones entra; una respuesta que se va de largo cuesta poco (ADR-010).
@@ -60,20 +63,30 @@ const stepOfKey = {
   footerDiscounts: 'lines-and-discounts',
 } as const;
 
-export function createClaudeReader(options: ClaudeReaderOptions): ReceiptReader {
+// Sin clave, sin modelo o con uno sin precio conocido, falla como «sin clave» sin salir a la red.
+function extractorFor(options: ClaudeReaderOptions) {
+  const { apiKey, model = '' } = options.credentials();
+  if (!apiKey || prices[model] === undefined) return { model, extractor: undefined };
   const extractor = createExtractor({
-    apiKey: options.apiKey,
-    model: options.model,
+    apiKey,
+    model,
     prices,
     maxTokens,
     effort: 'low',
     maxRetries,
-    ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+    fetch: options.fetch,
   });
+  return { model, extractor };
+}
+
+export function createClaudeReader(options: ClaudeReaderOptions): ReceiptReader {
   return {
     id: 'ai',
     reportsSteps: true,
     async read(input, { signal, onStep }) {
+      const { model, extractor } = extractorFor(options);
+      if (extractor === undefined)
+        return { ok: false, failure: { kind: 'no-key' }, costMicroUsd: 0, model };
       const result = await extractor.extract({
         system: instruction,
         parts: parts(input),
@@ -85,7 +98,7 @@ export function createClaudeReader(options: ClaudeReaderOptions): ReceiptReader 
       });
       const { costMicroUsd } = result;
       if (!result.ok) {
-        return { ok: false, failure: failures[result.failure], costMicroUsd, model: options.model };
+        return { ok: false, failure: failures[result.failure], costMicroUsd, model };
       }
       const parsed = transcript.safeParse(result.json);
       if (!parsed.success) {

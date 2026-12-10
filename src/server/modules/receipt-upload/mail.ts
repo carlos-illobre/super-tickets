@@ -1,9 +1,10 @@
 // Los mails que llegan al buzón (ADR-013): el puerto del buzón, que conecta main.ts, y qué se hace con
-// cada mail. Se cree solo a los que reenvía Carlos (03 · R3.2); los demás se tiran sin abrirlos ni
+// cada mail. La cuenta la da settings (ADR-018): al guardar otros datos del mail, se corta la conexión
+// y se abre otra con los nuevos, o ninguna si quedaron incompletos (08 · R7.7). Se cree solo a los que reenvía Carlos (03 · R3.2); los demás se tiran sin abrirlos ni
 // leerlos, y quedan en la auditoría con su remitente y su motivo, una vez por hora por remitente, así
 // un aluvión de mails no la llena. El buzón mueve a la Papelera cada mail, tomado o no.
 import { type DNSResolver, verifyMail } from '@carlos-illobre/mail-in';
-import { mailboxOf } from '../../platform/config.ts';
+import type { MailboxConfig } from '../../platform/config.ts';
 import type { Platform } from '../../platform/modules.ts';
 import { uploadSettings } from './settings.ts';
 
@@ -15,8 +16,16 @@ export type MailHandlers = {
   onError(error: unknown): void;
 };
 
-// El buzón: empieza a escuchar y entrega cada mail.
-export type Mailbox = { listen(handlers: MailHandlers): void };
+// El buzón: empieza a escuchar la cuenta, entrega cada mail y devuelve cómo cortar.
+export type Mailbox = {
+  listen(account: MailboxConfig, handlers: MailHandlers): { stop(): Promise<void> };
+};
+
+// De dónde sale la cuenta y quién avisa que cambió: la fachada de settings.
+export type MailboxSource = {
+  mailbox(): MailboxConfig | null;
+  onMailboxChange(listener: () => void): void;
+};
 
 export type MailOptions = {
   mailbox: Mailbox;
@@ -40,10 +49,13 @@ function throttled(platform: Platform) {
   };
 }
 
-// Escucha el buzón, si el .env lo configura y main.ts dio uno.
-export function listenMail(platform: Platform, options: MailOptions | undefined, take: TakeMail) {
-  const account = mailboxOf(platform.config);
-  if (account === null || options === undefined) return;
+// Qué hacer con lo que entrega el buzón de esa cuenta.
+function handlersFor(
+  platform: Platform,
+  account: MailboxConfig,
+  options: MailOptions,
+  take: TakeMail,
+): MailHandlers {
   const note = throttled(platform);
   const verify = {
     sender: account.ownerAddress,
@@ -51,7 +63,7 @@ export function listenMail(platform: Platform, options: MailOptions | undefined,
     receivedBy: settings.receivedBy,
     resolver: options.resolver,
   };
-  options.mailbox.listen({
+  return {
     maxBytes: settings.maxBytes,
     async onMail(raw) {
       const verdict = await verifyMail(raw, verify);
@@ -66,5 +78,30 @@ export function listenMail(platform: Platform, options: MailOptions | undefined,
         message: error instanceof Error ? error.message : String(error),
       });
     },
+  };
+}
+
+// Escucha el buzón, si main.ts dio uno y la cuenta está completa; vuelve a conectar cuando cambia.
+export function listenMail(
+  platform: Platform,
+  options: MailOptions | undefined,
+  take: TakeMail,
+  source: MailboxSource,
+) {
+  if (options === undefined) return;
+  const start = () => {
+    const account = source.mailbox();
+    return account === null
+      ? undefined
+      : options.mailbox.listen(account, handlersFor(platform, account, options, take));
+  };
+  let current = start();
+  // Uno después del otro: la conexión vieja se corta antes de abrir la nueva.
+  let turn = Promise.resolve();
+  source.onMailboxChange(() => {
+    turn = turn.then(async () => {
+      await current?.stop();
+      current = start();
+    });
   });
 }

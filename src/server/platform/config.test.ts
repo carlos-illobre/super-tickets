@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, mailboxOf, masterKeyOf, readConfig } from './config.ts';
+import { ConfigError, masterKeyOf, readConfig } from './config.ts';
 
 const env = {
   VERSION: 'abc',
@@ -38,23 +38,12 @@ describe('la configuración', () => {
     );
   });
 
-  it('el buzón: sin alguna de sus variables queda apagado (ADR-018), y las direcciones bien', () => {
-    expect(mailboxOf(readConfig(env))).toBeNull();
-    const mailbox = {
-      MAILBOX_HOST: 'imap.example.com',
-      MAILBOX_USER: 'tickets@example.net',
-      MAILBOX_PASSWORD: 'clave',
-      RECEIPTS_ADDRESS: 'tickets@example.net',
-      OWNER_MAIL_ADDRESS: 'carlos@example.com',
-    };
-    expect(mailboxOf(readConfig({ ...env, ...mailbox }))).toEqual({
-      host: 'imap.example.com',
-      user: 'tickets@example.net',
-      password: 'clave',
-      receiptsAddress: 'tickets@example.net',
-      ownerAddress: 'carlos@example.com',
-    });
-    expect(mailboxOf(readConfig({ ...env, ...mailbox, MAILBOX_PASSWORD: '' }))).toBeNull();
+  it('los servicios pueden faltar (ADR-018), pero las direcciones del buzón tienen que ser direcciones', () => {
+    const { RECEIPT_READER_MODEL: _, ...withoutModel } = env;
+    expect(readConfig(withoutModel).RECEIPT_READER_MODEL).toBeUndefined();
+    expect(readConfig({ ...env, MAILBOX_HOST: 'imap.example.com' }).MAILBOX_HOST).toBe(
+      'imap.example.com',
+    );
     expect(() =>
       readConfig({ ...env, MAILBOX_HOST: 'imap.example.com', RECEIPTS_ADDRESS: 'no-es' }),
     ).toThrow('Faltan o están mal estas variables del .env: RECEIPTS_ADDRESS');

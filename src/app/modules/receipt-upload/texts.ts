@@ -54,7 +54,7 @@ export const texts = {
   readFailed: {
     'no-credit':
       'No se pudo leer: la cuenta de la IA no tiene saldo: cargale saldo y tocá Reintentar',
-    'no-key': 'No se pudo leer: falta configurar la clave de la IA en el servidor',
+    'no-key': 'No se pudo leer: falta configurar la clave de la IA: cargala en Configuración',
     unavailable: 'No se pudo leer: la IA no responde',
     timeout: 'No se pudo leer: tardó demasiado',
     'not-a-receipt': 'No se pudo leer este ticket: la foto no parece un ticket',

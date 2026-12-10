@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { mailServer, ownerAddress, signedMail } from '../../testing/mail.ts';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  mailConfig,
+  mailServer,
+  ownerAddress,
+  signedMail,
+  testMailbox,
+} from '../../testing/mail.ts';
+import { servicesServer } from '../../testing/service-settings.ts';
+import { servicesConfig } from '../../testing/services.ts';
 
 describe('el buzón (03 · R3.2; ADR-013)', () => {
   it('escucha solo si el .env configura el buzón', async () => {
@@ -65,5 +73,47 @@ describe('el buzón (03 · R3.2; ADR-013)', () => {
     const { deliver, audit } = await mailServer();
     await deliver();
     expect(audit()).toEqual([]);
+  });
+
+  it('settings-E22: al guardar otra contraseña, corta la conexión y vuelve a conectar con la nueva', async () => {
+    const box = testMailbox();
+    const { server, put, googleProof } = await servicesServer(
+      { ...servicesConfig, ...mailConfig },
+      { mailbox: box.mailbox },
+    );
+    expect(box.accounts.map(({ password }) => password)).toEqual(['clave-de-prueba']);
+    const account = {
+      host: mailConfig.MAILBOX_HOST,
+      user: mailConfig.MAILBOX_USER,
+      receiptsAddress: mailConfig.RECEIPTS_ADDRESS,
+      ownerAddress: mailConfig.OWNER_MAIL_ADDRESS,
+    };
+    await put('mail', { ...account, password: 'otra clave nueva', proof: await googleProof() });
+    await vi.waitFor(() => expect(box.accounts).toHaveLength(2));
+    expect(box.stops()).toBe(1);
+    expect(box.accounts[1]?.password).toBe('otra clave nueva');
+    await server.close();
+  });
+
+  it('settings-E22: si los datos quedan incompletos, corta y no vuelve a conectar hasta completarlos', async () => {
+    const box = testMailbox();
+    const { server, put, googleProof, settings } = await servicesServer(
+      { ...servicesConfig, ...mailConfig, MAILBOX_PASSWORD: '' },
+      { mailbox: box.mailbox },
+    );
+    expect(box.listening).toBe(false);
+    const account = {
+      host: mailConfig.MAILBOX_HOST,
+      user: mailConfig.MAILBOX_USER,
+      receiptsAddress: mailConfig.RECEIPTS_ADDRESS,
+      ownerAddress: mailConfig.OWNER_MAIL_ADDRESS,
+    };
+    await put('mail', { ...account, password: 'la contraseña', proof: await googleProof() });
+    await vi.waitFor(() => expect(box.accounts).toHaveLength(1));
+    await put('mail', { ...account, password: null, proof: await googleProof() });
+    await vi.waitFor(() => expect(box.stops()).toBe(1));
+    expect(settings.mailbox()).toBeNull();
+    expect(box.accounts).toHaveLength(1);
+    await server.close();
   });
 });

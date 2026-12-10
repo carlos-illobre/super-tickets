@@ -24,11 +24,12 @@ const configSchema = z.object({
   // abre (ADR-011).
   FILES_PATH: text,
   IMAGES_URL: z.url(),
-  // La clave de la API de Anthropic (ADR-010). Puede faltar: sin ella el servidor arranca y cada
-  // lectura falla con «Falta configurar la clave de la IA en el servidor» (02 · R7.3).
+  // La clave de la API de Anthropic (ADR-010), de respaldo de la de Configuración (ADR-018). Puede
+  // faltar: sin ninguna, cada lectura falla con «Falta configurar la clave de la IA» (02 · R7.3).
   ANTHROPIC_API_KEY: z.optional(z.string()),
-  // El modelo que lee los tickets (ADR-010); uno sin precio conocido no arranca.
-  RECEIPT_READER_MODEL: text,
+  // El modelo que lee los tickets (ADR-010), de respaldo del de Configuración (ADR-018); uno sin
+  // precio conocido no arranca.
+  RECEIPT_READER_MODEL: z.optional(z.string()),
   // Los tickets por mail (ADR-013): el buzón (servidor IMAP, usuario y clave de aplicación), la
   // dirección a la que Carlos reenvía y la suya. Son el respaldo de lo que no esté guardado en
   // Configuración (ADR-018): pueden faltar, y con alguna menos el buzón queda apagado.
@@ -81,7 +82,7 @@ export function masterKeyOf(config: Config): Uint8Array | null {
   return masterKeyBytes(config.SERVICES_MASTER_KEY ?? '');
 }
 
-// El buzón de los tickets, si están todos sus datos.
+// La cuenta del buzón de los tickets, cuando están todos sus datos (la arma settings: ADR-018).
 export type MailboxConfig = {
   host: string;
   user: string;
@@ -89,15 +90,3 @@ export type MailboxConfig = {
   receiptsAddress: string;
   ownerAddress: string;
 };
-
-export function mailboxOf(config: Config): MailboxConfig | null {
-  const names = ['MAILBOX_HOST', 'MAILBOX_USER', 'MAILBOX_PASSWORD', ...addressNames] as const;
-  if (names.some((name) => (config[name] ?? '') === '')) return null;
-  return {
-    host: config.MAILBOX_HOST as string,
-    user: config.MAILBOX_USER as string,
-    password: config.MAILBOX_PASSWORD as string,
-    receiptsAddress: config.RECEIPTS_ADDRESS as string,
-    ownerAddress: config.OWNER_MAIL_ADDRESS as string,
-  };
-}

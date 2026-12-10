@@ -1,5 +1,7 @@
+// El buzón de verdad contra un puerto que nadie escucha: avisa la falla, corta una conexión o todas.
 import { createServer } from 'node:net';
 import { describe, expect, it } from 'vitest';
+import type { MailHandlers } from '../../../modules/receipt-upload/index.ts';
 import { createImapMailbox } from './index.ts';
 
 const account = {
@@ -19,22 +21,30 @@ async function closedPort() {
   return port;
 }
 
+const handlers = (onError: (error: unknown) => void): MailHandlers => ({
+  maxBytes: 1,
+  onMail: async () => undefined,
+  onTooLarge: () => undefined,
+  onError,
+});
+
 describe('el buzón de verdad', () => {
-  it('sin servidor, avisa la falla y para cuando se le pide', async () => {
-    const { mailbox, stop } = createImapMailbox({ ...account, port: await closedPort() });
-    const failed = new Promise<unknown>((resolve) =>
-      mailbox.listen({
-        maxBytes: 1,
-        onMail: async () => undefined,
-        onTooLarge: () => undefined,
-        onError: resolve,
-      }),
-    );
+  it('sin servidor, avisa la falla; se corta una conexión o todas al apagar', async () => {
+    const { mailbox, stop } = createImapMailbox({ port: await closedPort() });
+    let listening: { stop(): Promise<void> } | undefined;
+    const failed = new Promise<unknown>((resolve) => {
+      listening = mailbox.listen(account, handlers(resolve));
+    });
     expect(await failed).toBeInstanceOf(Error);
+    await listening?.stop();
+    mailbox.listen(
+      account,
+      handlers(() => undefined),
+    );
     await stop();
   });
 
-  it('parar antes de escuchar no hace nada; sin puerto, el de IMAP por TLS', async () => {
-    await expect(createImapMailbox(account).stop()).resolves.toBeUndefined();
+  it('parar sin escuchar no hace nada', async () => {
+    await expect(createImapMailbox().stop()).resolves.toBeUndefined();
   });
 });

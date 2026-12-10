@@ -40,7 +40,7 @@ const answer =
 
 function read(fetch: typeof globalThis.fetch, input = photos, apiKey: string | undefined = 'k') {
   const steps: ReaderStep[] = [];
-  const reader = createClaudeReader({ apiKey, model, fetch });
+  const reader = createClaudeReader({ credentials: () => ({ apiKey, model }), fetch });
   const result = reader.read(input, {
     signal: new AbortController().signal,
     onStep: (s) => steps.push(s),
@@ -162,9 +162,32 @@ describe('el lector con IA', () => {
     expect(bodies).toEqual([]);
   });
 
-  it('un modelo sin precio conocido no arranca', () => {
-    expect(() => createClaudeReader({ apiKey: 'k', model: 'claude-otro' })).toThrow(
-      'No hay precio para el modelo claude-otro',
-    );
+  it('sin modelo o con uno sin precio conocido, falla como sin clave, sin salir a la red', async () => {
+    const { fetch, bodies } = api(answer(diarcoTranscript));
+    const signal = new AbortController().signal;
+    const readWith = (model: string | undefined) =>
+      createClaudeReader({ credentials: () => ({ apiKey: 'k', model }), fetch }).read(photos, {
+        signal,
+        onStep: () => undefined,
+      });
+    expect(await readWith(undefined)).toEqual({
+      ok: false,
+      failure: { kind: 'no-key' },
+      costMicroUsd: 0,
+      model: '',
+    });
+    expect(await readWith('claude-otro')).toMatchObject({ failure: { kind: 'no-key' } });
+    expect(bodies).toEqual([]);
+  });
+
+  it('settings-E16: pide la clave y el modelo al empezar cada lectura', async () => {
+    const { fetch, bodies } = api(answer(diarcoTranscript));
+    const credentials = { apiKey: 'vieja', model: 'claude-haiku-5-5' };
+    const reader = createClaudeReader({ credentials: () => credentials, fetch });
+    const options = { signal: new AbortController().signal, onStep: () => undefined };
+    await reader.read(photos, options);
+    credentials.model = 'claude-sonnet-5-5';
+    await reader.read(photos, options);
+    expect(bodies.map(({ model }) => model)).toEqual(['claude-haiku-5-5', 'claude-sonnet-5-5']);
   });
 });

@@ -7,7 +7,8 @@ import type { ImapClient } from './listener.ts';
 function fakeClient(connect: () => Promise<void>) {
   const calls: string[] = [];
   const client = {
-    on: () => client,
+    // Una falla de la conexión se escucha y no tira el proceso.
+    on: (_event: string, listener: (error: unknown) => void) => listener(new Error('se cortó')),
     connect: async () => {
       calls.push('connect');
       await connect();

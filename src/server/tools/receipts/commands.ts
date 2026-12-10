@@ -46,7 +46,8 @@ async function read(
   options: ToolOptions,
   fetch: typeof globalThis.fetch,
 ) {
-  const reader = createClaudeReader({ apiKey: options.apiKey, model: options.model, fetch });
+  const credentials = { apiKey: options.apiKey, model: options.model };
+  const reader = createClaudeReader({ credentials: () => credentials, fetch });
   const images = await photos(ticket, input, options.images);
   const started = performance.now();
   const result = await reader.read(

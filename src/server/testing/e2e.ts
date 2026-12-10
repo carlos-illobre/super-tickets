@@ -24,6 +24,8 @@ import type { Config } from '../platform/config.ts';
 import { loadTicket, readRecording, recordingPath } from '../tools/receipts/test-set.ts';
 import { testServices } from './services.ts';
 
+const e2eModel = 'claude-haiku-5-5';
+
 export const e2eConfig: Config = {
   VERSION: 'e2e',
   PORT: 3000,
@@ -33,7 +35,7 @@ export const e2eConfig: Config = {
   AUDIT_PATH: inMemoryAudit,
   GOOGLE_CLIENT_ID: 'cliente-e2e',
   OWNER_GOOGLE_EMAIL: 'carlos@example.com',
-  RECEIPT_READER_MODEL: 'claude-haiku-5-5',
+  RECEIPT_READER_MODEL: e2eModel,
   // Las pruebas usan el almacén en memoria y las imágenes en el mismo proceso.
   FILES_PATH: '/no-se-usa',
   IMAGES_URL: 'http://no-se-usa.test',
@@ -53,11 +55,10 @@ const diarco = loadTicket(
   'diarco-barrio-2026-12-06',
 );
 const recordings = diarco.inputs.flatMap(
-  (input) => readRecording(recordingPath(diarco, e2eConfig.RECEIPT_READER_MODEL, input)) ?? [],
+  (input) => readRecording(recordingPath(diarco, e2eModel, input)) ?? [],
 );
 const claude = createClaudeReader({
-  apiKey: 'clave-e2e',
-  model: e2eConfig.RECEIPT_READER_MODEL,
+  credentials: () => ({ apiKey: 'clave-e2e', model: e2eModel }),
   fetch: replayFetch(recordings),
 });
 // Para llevar un ticket a revisión, la prueba le pide que la próxima lectura lea otro total
@@ -106,8 +107,9 @@ const modules = createModules({
   services: testServices,
   mail: {
     mailbox: {
-      listen: (handlers) => {
+      listen: (_account, handlers) => {
         mailbox = handlers;
+        return { stop: async () => undefined };
       },
     },
     resolver: signer.resolver,
