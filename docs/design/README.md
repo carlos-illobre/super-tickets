@@ -113,6 +113,8 @@ El «id» es el de la lista de la maqueta (`v1/index.html#id`, `v2/index.html#id
 | 07 · 2. De dónde sale la inflación | `inflacion`, `inflacion-12-meses` |
 | 08 · 1. Configuración | `configuracion`, `configuracion-v2` (V2), `tolerancia`, `tolerancia-error`, `quitar-celular` |
 | 08 · 2. Lo que cuesta leer tickets | `lecturas`, `lecturas-vacio` |
+| 08 · 1. Configuración: Servicios (R7) | `servicios`, `servicios-app`, `servicios-faltan-datos`, `servicios-sin-clave-maestra` |
+| 08 · 3. Cambiar un servicio | `servicio-ia`, `servicio-ia-probando`, `servicio-ia-anda`, `servicio-ia-no-anda`, `servicio-ia-guardada`, `servicio-mail`, `servicio-mail-anda`, `servicio-mail-no-anda`, `servicio-mail-otra-casilla`, `servicio-mail-error`, `servicio-huella`, `servicio-google`, `servicio-cancelado`, `servicio-guardado` |
 | 09 · 1. Exportar | `exportar`, `exportar-armando`, `exportar-listo`, `exportar-vacio` |
 | 10 · 1. Comparar lectores (V2) | `comparar`, `comparar-ticket`, `comparar-vacio` |
 

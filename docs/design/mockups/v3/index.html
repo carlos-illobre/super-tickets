@@ -234,6 +234,10 @@ button.row:active,.tap:active{background:var(--surface2)}
 /* Compra / revisión */
 .status{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-btn);font-size:14px;margin-bottom:12px;border:1px solid var(--warn-line);border-bottom-width:2px;background:var(--warn-bg);color:var(--warn)}
 .status.ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+/* «No anda» al probar un servicio (08 · R7.4), con el color de error */
+.status.bad{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,var(--bg));color:var(--danger)}
+.status.run{border-color:var(--line2);background:var(--surface2);color:var(--ink2)}
+.row small.warn{color:var(--warn);font-weight:600}
 .status b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .status svg.i{margin-top:1px}
 .kv{display:flex;width:100%;align-items:center;gap:10px;min-height:50px;padding:8px 14px;border-top:1px solid var(--line)}
@@ -334,6 +338,7 @@ label.f{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px;font-we
 /* Capas a pantalla completa: entrar, cámara, visor */
 #layer{position:absolute;inset:0;z-index:20;display:none;background:var(--bg)}
 #layer.open{display:flex;flex-direction:column;animation:fadein .22s}
+#layer.confirm{background:transparent}
 .signin{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 24px 28px;text-align:center}
 .signin .top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .signin .logo{width:84px;height:84px}
@@ -665,7 +670,7 @@ const IC={
  img:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l4.500-4.500 4 4 2.500-2.500 5 5"/><circle cx="15" cy="9" r="1.300"/>',
  plus:'<path d="M12 5v14M5 12h14"/>', dup:'<rect x="4" y="4" width="11" height="14" rx="1.500"/><path d="M9 20h10V7"/>',
  phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', zin:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500M11 8.500v5M8.500 11h5"/>', zout:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500M8.500 11h5"/>',
- load:'<path d="M12 3a9 9 0 1 0 9 9"/>', link:'<path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/>'
+ load:'<path d="M12 3a9 9 0 1 0 9 9"/>', key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M19 4l2 2"/>', link:'<path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/>'
 };
 const ico=(n,c)=>'<svg class="i '+(c||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+IC[n].replace(/(\d)\.(\d)00/g,'$1.$2')+'</svg>';
 const LOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="var(--accent)"/><path d="M15 10h18v28l-3-2.200-3 2.200-3-2.200-3 2.200-3-2.200-3 2.200z" fill="#fff"/><path d="M19 17h10M19 22h10M19 27h6" stroke="var(--accent)" stroke-width="2.400" stroke-linecap="round"/></svg>';
@@ -998,8 +1003,53 @@ SCREENS.settings=()=>{
   b+='<h2 class="sec">Celulares con la huella</h2><div class="list">'+DB.devices.map(d=>'<div class="row"><span class="lead">'+ico('phone')+'</span><div class="main"><b>'+esc(d.name)+(d.here?' <span class="tag">este</span>':'')+'</b><small class="num">Habilitado el '+d.since+'</small><small class="num">Último uso: '+d.last+'</small></div><button class="btn sm" '+dis()+' onclick="A.removeDevice(\''+d.id+'\')">Quitar</button></div>').join('')+(DB.devices.length?'':'<div class="row"><div class="main"><small>Ningún celular entra con la huella.</small></div></div>')+'</div>';
   if(!DB.devices.some(d=>d.here))b+='<button class="btn block" style="margin-top:10px" '+dis()+' onclick="A.addDevice()">'+ico('finger')+'Usar la huella en este celular</button>';
   b+='<h2 class="sec">Tema</h2><div class="list"><div class="row"><div class="main"><b>Oscuro</b><small>La primera vez toma el del celular; después vale lo que elijas acá.</small></div>'+selectorTema()+'</div></div>';
+  b+=servicesSection();
   return {title:'Configuración',body:b};
 };
+/* Los servicios (08 · R7): la IA y la casilla de los mails. Las claves nunca se muestran: solo sus
+   últimos cuatro caracteres. Cada dato dice de dónde sale: la aplicación o el servidor. */
+const MODELS=[['claude-haiku-5-5','Haiku 5.5'],['claude-sonnet-5-5','Sonnet 5.5'],['claude-opus-5-5','Opus 5.5']];
+const SRC={app:'Guardado en la aplicación',server:'Del servidor',none:'Sin configurar'};
+let SVC;
+function resetSvc(o){ SVC=Object.assign({canSave:true,test:null,err:null,
+  ai:{key:{last4:'Xk9Q',src:'server'},model:{v:'claude-haiku-5-5',src:'server'}},
+  mail:{host:{v:'imap.gmail.com',src:'server'},user:{v:ADDRESS,src:'server'},pass:{last4:'wxyz',src:'server'},to:{v:ADDRESS,src:'server'},from:{v:'tu.direccion@ejemplo.com',src:'server'}}},o||{}); }
+const secretText=x=>x.src==='none'?'Sin configurar':'Configurada, termina en …'+x.last4;
+const modelName=v=>'Claude '+(MODELS.find(m=>m[0]===v)||[v,v])[1];
+const svcMissing=()=>{const m=SVC.mail,out=[];if(m.host.src==='none')out.push('el servidor de la casilla');if(m.user.src==='none')out.push('la casilla');if(m.pass.src==='none')out.push('la contraseña de aplicación');if(m.to.src==='none')out.push('la dirección de los tickets');if(m.from.src==='none')out.push('tu dirección');return out};
+function servicesSection(){
+  const tap=SVC.canSave&&!S.offline, wrap=(kind,inner)=>tap?'<button class="row" onclick="A.svc(\''+kind+'\')">'+inner+ico('chev','chev')+'</button>':'<div class="row">'+inner+'</div>';
+  const a=SVC.ai, m=SVC.mail, miss=svcMissing();
+  let b='<h2 class="sec">Servicios</h2><div class="list">';
+  b+=wrap('ai','<span class="lead">'+ico('key')+'</span><div class="main"><b>La IA que lee los tickets</b><small>Clave: '+secretText(a.key).replace(/^C|^S/,c=>c.toLowerCase())+' · '+SRC[a.key.src].toLowerCase()+'</small><small>Modelo: '+modelName(a.model.v)+' · '+SRC[a.model.src].toLowerCase()+'</small></div>');
+  b+=wrap('mail','<span class="lead">'+ico('mail')+'</span><div class="main"><b>Los tickets por mail</b>'+(miss.length?'<small class="warn">Faltan datos: '+miss.join(', ')+'</small>':'<small>'+esc(m.user.v)+' · '+SRC[m.user.src].toLowerCase()+'</small><small>Contraseña: '+secretText(m.pass).replace(/^C|^S/,c=>c.toLowerCase())+' · '+SRC[m.pass.src].toLowerCase()+'</small>')+'</div>');
+  b+='</div><p class="hint">'+(SVC.canSave?'Guardar un servicio pide la huella otra vez. Las claves no se muestran nunca.':'Para guardar desde acá falta un paso en el servidor.')+'</p>';
+  return b;
+}
+/* La hoja de un servicio (08 · pantalla 3): los datos, «Probar» con su resultado y «Guardar». */
+function svcField(id,label,f,o){ o=o||{};
+  return '<label class="f" for="sv-'+id+'">'+label+'</label><div class="field'+(SVC.err&&SVC.err.f===id?' bad':'')+'"><input class="inp'+(o.mono?' mono':'')+'" id="sv-'+id+'" '+(o.secret?'type="password" placeholder="Escribí una nueva para cambiarla"':'')+' value="'+esc(o.secret?(EDIT.sv[id]||''):EDIT.sv[id])+'" autocomplete="off" oninput="EDIT.sv[\''+id+'\']=this.value"></div>'+(SVC.err&&SVC.err.f===id?'<p class="err" style="margin-top:6px">'+ico('alert')+'<span>'+SVC.err.t+'</span></p>':'')+'<p class="hint" style="margin-top:4px">'+(o.secret?secretText(f)+' · '+SRC[f.src]+(f.src==='none'?'':'. Dejalo vacío para seguir con esta.'):SRC[f.src])+'</p>';
+}
+function svcResult(){ const t=SVC.test; if(!t)return '';
+  if(t==='run')return '<div class="status run" role="status" style="margin-top:14px">'+ico('load','spin')+'<div><b>Probando…</b></div></div>';
+  if(t==='ok')return '<div class="status ok" role="status" style="margin-top:14px">'+ico('check')+'<div><b>Anda</b>'+(EDIT.svk==='ai'?'La clave sirve y el modelo existe. No se gastó nada.':'Se entró a la casilla.')+'</div></div>';
+  return '<div class="status bad" role="status" style="margin-top:14px">'+ico('alert')+'<div><b>No anda</b>'+t.slice(4)+'</div></div>';
+}
+function svcSheet(){ const k=EDIT.svk, off=S.offline?'disabled':'';
+  let h;
+  if(k==='ai'){ const a=SVC.ai;
+    h='<h3>La IA que lee los tickets</h3><p class="q">Lee las fotos de los tickets. La clave se saca de la consola de Anthropic.</p>'+svcField('key','Clave de Anthropic',a.key,{secret:true});
+    if(a.key.src==='app')h+='<button class="link-btn" style="padding:0" onclick="A.svcClear()">'+ico('trash')+'Borrar la clave guardada</button>';
+    h+='<label class="f">Modelo que lee los tickets</label><div class="seg">'+MODELS.map(m=>'<button class="'+(EDIT.sv.model===m[0]?'on':'')+'" onclick="EDIT.sv.model=\''+m[0]+'\';svcSheet()">'+m[1]+'</button>').join('')+'</div><p class="hint" style="margin-top:4px">'+SRC[a.model.src]+'. Haiku es el más barato; probalo con el juego de prueba antes de cambiar.</p>';
+  } else { const m=SVC.mail;
+    h='<h3>Los tickets por mail</h3><p class="q">La casilla de Gmail que recibe los tickets que reenviás.</p>'+svcField('host','Servidor de la casilla',m.host,{mono:true})+svcField('user','Casilla',m.user,{mono:true})+svcField('pass','Contraseña de aplicación',m.pass,{secret:true});
+    if(m.pass.src==='app')h+='<button class="link-btn" style="padding:0" onclick="A.svcClear()">'+ico('trash')+'Borrar la contraseña guardada</button>';
+    h+=svcField('to','Dirección de los tickets',m.to,{mono:true})+svcField('from','Tu dirección, desde la que reenviás',m.from,{mono:true});
+  }
+  if(SVC.cancelled)h+='<p class="err" style="margin-top:14px">'+ico('alert')+'<span>No se guardó: hacía falta confirmar que sos vos</span></p>';
+  h+=svcResult()+'<div class="stack"><button class="btn block" '+(SVC.test==='run'?'disabled':off)+' onclick="A.svcTest()">'+(SVC.test==='run'?ico('load','spin')+'Probando…':'Probar')+'</button><button class="btn primary block" '+off+' onclick="A.svcSave()">'+ico('finger')+'Guardar</button></div>';
+  sheet(h);
+}
 SCREENS.readings=pr=>{
   const m=pr.m, rs=(S.noReadings&&m===11)?[]:readings(m), tot=rs.reduce((a,r)=>a+r.cost,0);
   let b=monthNav(m,Mes(m)+' 2026',usd(tot,2)+' · '+rs.length+(rs.length===1?' lectura':' lecturas'),'A.readMonth',firstMonth(),11);
@@ -1063,7 +1113,13 @@ function renderLayer(){
     else { h='<div class="signin">'+selectorTema()+'<div class="top">'+LOGO+'<h1>Super Tickets</h1>'+(a.mode==='other'?'<p class="err" style="margin-top:8px">'+ico('alert')+'<span>Esta cuenta no puede entrar a Super Tickets</span></p>':'')+(off?'<p class="err" style="margin-top:8px;color:var(--ink2)">'+ico('off')+'<span>Hace falta conexión para entrar</span></p>':'')+'</div><div class="stack">'+(a.mode==='google'?'':'<button class="btn primary block" '+(off?'disabled':'')+' onclick="A.useFp()">'+ico('finger')+'Usar la huella</button>')+'<button class="btn block" '+(off?'disabled':'')+' onclick="A.google()">'+GOOGLE+'Entrar con Google</button></div></div>';
       if(a.mode==='prompt') h+='<div class="sys"><div class="p"><b style="font-size:18px">Entrar a Super Tickets</b><p class="small" style="margin-top:4px">Tocá el sensor de huellas</p><button class="fp" aria-label="Sensor de huellas (simulado)" onclick="A.fpOk()">'+ico('finger')+'</button><p class="small">En la maqueta, tocá la huella para entrar.</p><button class="link-btn" style="margin-top:8px" onclick="A.fpCancel()">Cancelar</button></div></div>'; }
   }
-  el.innerHTML=h; el.classList.toggle('open',!!h);
+  if(S.confirm){ const c=S.confirm;
+    h='<div class="sys" style="z-index:40"><div class="p">'+(c==='fp'
+      ?'<b style="font-size:18px">Confirmá que sos vos</b><p class="small" style="margin-top:4px">Tocá el sensor de huellas para guardar '+(EDIT.svk==='ai'?'la IA':'los datos del mail')+'</p><button class="fp" aria-label="Sensor de huellas (simulado)" onclick="A.confirmOk()">'+ico('finger')+'</button><p class="small">En la maqueta, tocá la huella para guardar.</p>'
+      :'<b style="font-size:18px">Confirmá que sos vos</b><p class="small" style="margin:4px 0 16px">Este celular no tiene la huella: entrá de nuevo con Google para guardar.</p><button class="btn block" onclick="A.confirmOk()">'+GOOGLE+'Continuar con Google</button>')
+      +'<button class="link-btn" style="margin-top:8px" onclick="A.confirmCancel()">Cancelar</button></div></div>';
+  }
+  el.innerHTML=h; el.classList.toggle('open',!!h); el.classList.toggle('confirm',!!S.confirm);
 }
 
 /* ===== Lo que hace cada toque ===== */
@@ -1085,6 +1141,22 @@ function saveDraft(d){ d.items.forEach(i=>{ if(!i.pid){ const id='x'+newId(); DB
   const p=Object.assign({},d,{id:'n'+newId(),copies:d.mail?1:d.photos||1}); delete p.flags; delete p.manual; DB.purchases.push(p); return p; }
 
 const A={
+  /* 08 · los servicios */
+  svc(kind){ EDIT.svk=kind; const a=SVC.ai,m=SVC.mail; EDIT.sv=kind==='ai'?{key:'',model:a.model.v}:{host:m.host.v||'',user:m.user.v||'',pass:'',to:m.to.v||'',from:m.from.v||''}; SVC.test=null;SVC.err=null;SVC.cancelled=false; svcSheet(); },
+  svcTest(){ const k=EDIT.svk,v=EDIT.sv; SVC.err=null;SVC.cancelled=false;
+    if(k==='mail'&&!v.pass&&(v.host!==SVC.mail.host.v||v.user!==SVC.mail.user.v)){SVC.test=null;SVC.err={f:'pass',t:'Escribí la contraseña para probar otra casilla'};return svcSheet()}
+    SVC.test='run'; svcSheet();
+    timers.push(setTimeout(()=>{ const bad=k==='ai'?(v.key&&!/^sk-ant-/.test(v.key)?'bad:La clave no sirve: revisá que esté completa en la consola de Anthropic.':null):(v.pass&&v.pass.length<16?'bad:La casilla no aceptó la contraseña: generá otra contraseña de aplicación en la cuenta de Google.':null);
+      SVC.test=bad||'ok'; if(EDIT.svk===k&&$('sheet').classList.contains('open'))svcSheet(); },1400)); },
+  svcSave(){ const k=EDIT.svk,v=EDIT.sv; SVC.err=null;SVC.cancelled=false;
+    if(k==='mail'){ const mailOk=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); const bad=['user','to','from'].find(f=>!mailOk(v[f])); if(bad){SVC.err={f:bad,t:'Escribí una dirección de mail'};return svcSheet()} }
+    closeSheet(); S.confirm=DB.devices.some(d=>d.here)?'fp':'google'; renderLayer(); },
+  svcClear(){ EDIT.svClear=true; A.svcSave(); },
+  confirmOk(){ const k=EDIT.svk,v=EDIT.sv; S.confirm=null;
+    if(k==='ai'){ if(EDIT.svClear)SVC.ai.key={last4:'Xk9Q',src:'server'}; else if(v.key)SVC.ai.key={last4:v.key.slice(-4),src:'app'}; SVC.ai.model={v:v.model,src:'app'}; }
+    else { const m=SVC.mail; ['host','user','to','from'].forEach(f=>m[f]={v:v[f],src:'app'}); if(EDIT.svClear)m.pass={last4:'wxyz',src:'server'}; else if(v.pass)m.pass={last4:v.pass.slice(-4),src:'app'}; }
+    EDIT.svClear=false; render(); toast(k==='ai'?'Se guardó la IA':'Se guardaron los datos del mail'); },
+  confirmCancel(){ S.confirm=null; EDIT.svClear=false; renderLayer(); SVC.cancelled=true; SVC.test=null; svcSheet(); },
   /* 03 · cámara */
   openCamera(forId){ if(S.offline)return; closeSheet(); S.cam={parts:[],mode:'vf',target:0,forId:forId||null,denied:false}; render(); },
   shoot(){ const c=S.cam; c.parts[c.target]=c.target; c.mode=c.parts.length===1&&!c.listed?'preview':'list'; render(); },
@@ -1197,7 +1269,7 @@ const pend={
 };
 
 /* ===== El índice de la maqueta: todas las pantallas y estados ===== */
-function reset(o){ o=o||{}; timers.forEach(t=>{clearInterval(t);clearTimeout(t)}); timers=[]; closeSheet(); hideToast();
+function reset(o){ o=o||{}; timers.forEach(t=>{clearInterval(t);clearTimeout(t)}); timers=[]; closeSheet(); hideToast(); resetSvc(o.svc); S.confirm=null;
   Object.assign(S,{stack:[{name:'home',params:{}}],loading:false,error:false,pending:[],auth:null,cam:null,viewer:null,q:'',selMonth:11,selPoint:null,exp:'idle',offerFp:false,emptyMonth:false,noReadings:false,noCmp:false,reviewErr:null});
   S.offline=!!o.offline; if(o.v2)S.v2=true; buildData(Object.assign({diarco:true},o.data||{})); }
 const go=(name,params)=>{S.stack.push({name,params:params||{}})};
@@ -1287,6 +1359,24 @@ const PRESETS=[
  ['tolerancia','Cambiar la tolerancia',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>A.tolerance()}],
  ['tolerancia-error','Tolerancia fuera de rango',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.tolerance();$('ed').value='250000';editDone()}}],
  ['quitar-celular','Quitar un celular, con «Deshacer»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>A.removeDevice('d1')}],
+ ['servicios','Servicios: la IA y el mail, del servidor',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{const r=$('view');if(r)r.scrollTop=r.scrollHeight}}],
+ ['servicios-app','Servicios: guardados en la aplicación',()=>{reset({svc:{ai:{key:{last4:'7fQa',src:'app'},model:{v:'claude-sonnet-5-5',src:'app'}}}});S.stack=[{name:'more',params:{}}];go('settings');return()=>{const r=$('view');if(r)r.scrollTop=r.scrollHeight}}],
+ ['servicios-faltan-datos','Servicios: faltan datos del mail',()=>{reset({svc:{mail:{host:{v:'imap.gmail.com',src:'server'},user:{v:ADDRESS,src:'server'},pass:{last4:'',src:'none'},to:{v:ADDRESS,src:'server'},from:{v:'tu.direccion@ejemplo.com',src:'server'}}}});S.stack=[{name:'more',params:{}}];go('settings');return()=>{const r=$('view');if(r)r.scrollTop=r.scrollHeight}}],
+ ['servicios-sin-clave-maestra','Servicios: el servidor no puede guardarlos',()=>{reset({svc:{canSave:false}});S.stack=[{name:'more',params:{}}];go('settings');return()=>{const r=$('view');if(r)r.scrollTop=r.scrollHeight}}],
+ ['servicio-ia','Cambiar la IA',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>A.svc('ai')}],
+ ['servicio-ia-probando','Probar la IA: «Probando…»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';SVC.test='run';svcSheet()}}],
+ ['servicio-ia-anda','Probar la IA: «Anda»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';SVC.test='ok';svcSheet()}}],
+ ['servicio-ia-no-anda','Probar la IA: «No anda»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='clave-mal';SVC.test='bad:La clave no sirve: revisá que esté completa en la consola de Anthropic.';svcSheet()}}],
+ ['servicio-ia-guardada','Cambiar la IA guardada en la aplicación: «Borrar la clave»',()=>{reset({svc:{ai:{key:{last4:'7fQa',src:'app'},model:{v:'claude-sonnet-5-5',src:'app'}}}});S.stack=[{name:'more',params:{}}];go('settings');return()=>A.svc('ai')}],
+ ['servicio-mail','Cambiar los datos del mail',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>A.svc('mail')}],
+ ['servicio-mail-anda','Probar el mail: «Anda»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('mail');SVC.test='ok';svcSheet()}}],
+ ['servicio-mail-no-anda','Probar el mail: «No anda»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('mail');EDIT.sv.pass='corta';SVC.test='bad:La casilla no aceptó la contraseña: generá otra contraseña de aplicación en la cuenta de Google.';svcSheet()}}],
+ ['servicio-mail-otra-casilla','Probar otra casilla sin escribir la contraseña',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('mail');EDIT.sv.user='otra.casilla@gmail.com';A.svcTest()}}],
+ ['servicio-mail-error','Guardar el mail con una dirección mal escrita',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('mail');EDIT.sv.from='carlos@';A.svcSave()}}],
+ ['servicio-huella','Guardar: confirmar con la huella',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';A.svcSave()}}],
+ ['servicio-google','Guardar sin huella: confirmar con Google',()=>{reset();DB.devices=DB.devices.filter(d=>!d.here);S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';A.svcSave()}}],
+ ['servicio-cancelado','Guardar: la huella cancelada',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';A.svcSave();A.confirmCancel()}}],
+ ['servicio-guardado','Guardado: «Se guardó la IA»',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');return()=>{A.svc('ai');EDIT.sv.key='sk-ant-api03-nueva-7fQa';A.svcSave();A.confirmOk()}}],
  ['lecturas','Lo que cuesta leer tickets',()=>{reset();S.stack=[{name:'more',params:{}}];go('settings');go('readings',{m:11})}],
  ['lecturas-vacio','Lecturas: mes sin lecturas',()=>{reset();S.noReadings=true;S.stack=[{name:'more',params:{}}];go('settings');go('readings',{m:11})}],
  ['09 · Exportar'],
