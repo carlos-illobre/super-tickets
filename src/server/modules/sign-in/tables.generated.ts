@@ -6,7 +6,7 @@ export type Int8 = ColumnType<string, bigint | number | string, bigint | number 
 
 export type SignInMethod = "google" | "passkey";
 
-export type SignInPurpose = "google" | "webauthn-register" | "webauthn-sign-in";
+export type SignInPurpose = "google" | "webauthn-confirm" | "webauthn-register" | "webauthn-sign-in";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 

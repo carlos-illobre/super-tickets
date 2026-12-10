@@ -37,10 +37,10 @@ export async function devicePasskeys(db: Kysely<DB>, deviceId?: string): Promise
 
 export async function findPasskey(db: Kysely<DB>, credentialId: string) {
   const row = await active(db)
-    .select(['id', ...passkeyColumns])
+    .select(['id', 'device_id as deviceId', ...passkeyColumns])
     .where('credential_id', '=', credentialId)
     .executeTakeFirst();
-  return row && { id: row.id, passkey: toPasskey(row) };
+  return row && { id: row.id, deviceId: row.deviceId, passkey: toPasskey(row) };
 }
 
 export const markUsed = async (db: Kysely<DB>, id: string, counter: number, at: Date) => {

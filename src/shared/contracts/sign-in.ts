@@ -16,10 +16,10 @@ export const startResponse = z.object({
 
 export const googleNonceResponse = z.object({ nonce: z.string(), clientId: z.string() });
 
-export const googleBody = z.object({
-  credential: z.string().check(z.minLength(1), z.maxLength(8192)),
-  deviceId,
-});
+// El pase que da el botón de Google.
+const credential = z.string().check(z.minLength(1), z.maxLength(8192));
+
+export const googleBody = z.object({ credential, deviceId });
 export const googleResponse = z.object({ offerPasskey: z.boolean() });
 
 export const passkeyBody = z.object({ deviceId, response: webAuthnResponse });
@@ -50,6 +50,16 @@ export const trustedDevicesResponse = z.object({
 });
 export type TrustedDevicesResponse = z.infer<typeof trustedDevicesResponse>;
 export const removeTrustedDeviceResponse = z.object({ undoUntil: z.string() });
+
+// Confirmar que es Carlos al guardar un servicio (R3.5; ADR-018): las opciones de la huella del
+// dispositivo de la sesión, o nada si no tiene, y la prueba que va en el pedido que guarda.
+export const confirmOptionsBody = startBody;
+export const confirmOptionsResponse = startResponse;
+export const confirmationProof = z.union([
+  z.object({ passkey: webAuthnResponse }),
+  z.object({ google: credential }),
+]);
+export type ConfirmationProof = z.infer<typeof confirmationProof>;
 
 // Los rechazos que la aplicación convierte en texto: otra cuenta de Google (R1.2), un pase o una
 // huella que no sirven, y la sesión que ya no está.
