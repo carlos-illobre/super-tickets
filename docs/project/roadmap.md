@@ -36,7 +36,7 @@ arquitecto en la etapa 3.
 | 05 | `stores` | Los comercios, reconocidos por su CUIT, y sus sucursales; renombrarlos y unir sucursales | 00 | 1 | Reglas y pantallas escritas |
 | 06 | `products` | El mismo producto entre compras, su nombre y su unidad, unir productos dentro de un comercio, la evolución del precio | 05 | 1 | Reglas y pantallas escritas |
 | 07 | `analysis` | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Reglas y pantallas escritas |
-| 08 | `settings` | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail | 02 | 1 y 2 | Reglas y pantallas escritas |
+| 08 | `settings` | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail, los servicios (la IA y la casilla) | 02 | 1 y 2 | Reglas y pantallas escritas |
 | 09 | `export` | Llevarse los datos en una planilla | 04 | 1 | Reglas y pantallas escritas |
 | 10 | `reader-comparison` | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Reglas y pantallas escritas |
 

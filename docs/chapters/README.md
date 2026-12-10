@@ -18,7 +18,7 @@ La lista de capítulos y su estado también está en el [plan](../project/roadma
 | 05 · Comercios ([`05-stores`](05-stores/summary.md)) | Los comercios, reconocidos por su CUIT, y sus sucursales; renombrarlos y unir sucursales | 00 | 1 | Reglas y pantallas escritas |
 | 06 · Productos ([`06-products`](06-products/summary.md)) | El mismo producto entre compras, su nombre y su unidad, unir productos dentro de un comercio, la evolución del precio | 05 | 1 | Reglas y pantallas escritas |
 | 07 · Análisis ([`07-analysis`](07-analysis/summary.md)) | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Reglas y pantallas escritas |
-| 08 · Configuración ([`08-settings`](08-settings/summary.md)) | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail | 02 | 1 y 2 | Reglas y pantallas escritas |
+| 08 · Configuración ([`08-settings`](08-settings/summary.md)) | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail, los servicios (la IA y la casilla) | 02 | 1 y 2 | Reglas y pantallas escritas |
 | 09 · Exportar ([`09-export`](09-export/summary.md)) | Llevarse los datos en una planilla | 04 | 1 | Reglas y pantallas escritas |
 | 10 · Comparar lectores ([`10-reader-comparison`](10-reader-comparison/summary.md)) | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Reglas y pantallas escritas |
 

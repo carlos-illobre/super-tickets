@@ -40,6 +40,9 @@ nadie más entra aunque tenga el enlace (constitución, VI).
 - **R3.3** **Después de entrar de nuevo,** se vuelve a la misma pantalla. No se pierde nada: los
   cambios ya estaban guardados (00 · R3.5) y los tickets en curso siguen (03 · R2.2).
 - **R3.4** **«Salir»** (en Más) cierra la sesión enseguida y deja la pantalla para entrar.
+- **R3.5** **Al guardar un servicio** (08 · R7.5) se pide confirmar que es Carlos aunque la sesión
+  esté abierta: la huella, en un celular que la tiene habilitada; si no, o en la computadora, entrar
+  de nuevo con Google, con la misma cuenta de R1.1. La sesión sigue igual, se confirme o no.
 
 ## 4. Los celulares con la huella
 
@@ -78,3 +81,5 @@ nadie más entra aunque tenga el enlace (constitución, VI).
   pantalla para entrar y «atrás» no muestra nada de adentro.
 - **E13** **Dado** el celular sin conexión y la huella habilitada, **cuando** Carlos abre la aplicación,
   **entonces** ve «Hace falta conexión para entrar» con «Reintentar», sin que se le pida la huella.
+- **E14** **Dado** una sesión abierta con la huella, **cuando** Carlos guarda un servicio,
+  **entonces** se le pide la huella otra vez; si la cancela, sigue adentro y no se guarda.

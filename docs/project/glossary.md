@@ -70,4 +70,9 @@ El analista funcional completa esta tabla durante la etapa 1.
 | Unir | Juntar dos productos (o dos sucursales) que son el mismo y quedaron separados: las compras de los dos quedan en uno; no se separan después | `merge` |
 | Cadena | El nombre comercial impreso en el ticket (Jumbo, Disco, Vea); varias cadenas pueden ser un solo comercio por su CUIT, y cada compra muestra la suya | `chain` |
 | Marca del comercio | Lo que se muestra al lado del nombre de un comercio o de una compra: el logo de Carrefour, Disco o Diarco, o un círculo de color con la inicial | `mark` (`logo`, `initial`, `color`) |
+| Servicio | Un servicio de afuera que usa la aplicación y que Carlos configura en Configuración: la IA que lee los tickets o la casilla de los tickets por mail (08 · R7) | `service` (`ai`, `mail`) |
+| Clave (de un servicio) | Un dato secreto de un servicio: la clave de Anthropic o la contraseña de aplicación de la casilla; se escribe y nunca se muestra | `secret` |
+| Probar (un servicio) | Comprobar que los datos de un servicio andan, antes de guardarlos y sin guardarlos | `test` |
+| Confirmación | Volver a poner la huella, o entrar de nuevo con Google, para guardar un servicio aunque la sesión esté abierta | `confirmation` |
+| Clave maestra | La clave del servidor con la que se protegen los datos de los servicios guardados en la base; no se guarda en la base | `masterKey` |
 | Planilla | El archivo de Excel con todas las compras y sus ítems, en dos hojas, para llevarse los datos (09) | `spreadsheet` |

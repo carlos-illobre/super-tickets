@@ -123,7 +123,8 @@ lugar y el ticket pasa por revisión (03 · R4.1).
 - **R7.2** **Cambiar de lector** vale para los tickets que se lean desde entonces; las compras ya
   guardadas no cambian.
 - **R7.3** **Sin la clave de la IA, o con una que no anda,** la lectura falla como R5.2: «Falta
-  configurar la clave de la IA en el servidor».
+  configurar la clave de la IA: cargala en Configuración». La clave y el modelo se cargan en
+  Configuración (08 · R7); la próxima lectura usa los nuevos.
 
 ## Escenarios
 

@@ -15,6 +15,7 @@ Quién entra, cómo y cuándo se le vuelve a pedir. [Reglas](rules.md) · [panta
 - Sin conexión no se entra: «Hace falta conexión para entrar» (R2.5).
 - Después de entrar con Google en un celular nuevo, se ofrece una vez usar la huella (R2.3).
 - La lista de celulares con la huella, con «Quitar», en Configuración (R4.1, R4.2).
+- Guardar un servicio pide la huella otra vez, o Google donde no hay huella (R3.5; 08 · R7.5).
 - «Salir», en Más (R3.4).
 
 ## Lo que falta decidir

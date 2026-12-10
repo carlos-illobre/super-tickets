@@ -69,8 +69,8 @@ solo el que no cierra, o tiene algo dudoso, pasa por revisión.
 
 - **R3.1** **Carlos reenvía el mail del ticket a la dirección de tickets de Super Tickets,** que se ve
   en Configuración (08 · R5.1).
-- **R3.2** **Solo se aceptan los mails que reenvía Carlos desde su dirección,** que se fija en el
-  servidor. Los demás se descartan sin leerlos (no se paga la lectura) y sin avisar.
+- **R3.2** **Solo se aceptan los mails que reenvía Carlos desde su dirección,** que se carga en
+  Configuración con los demás datos de la casilla (08 · R7). Los demás se descartan sin leerlos (no se paga la lectura) y sin avisar.
 - **R3.3** **Qué es un ticket en un mail:** si el mail trae algún PDF, cada PDF es un ticket (uno de
   varias páginas es un ticket en varias páginas, hasta 20) y las imágenes adjuntas no cuentan: suelen ser logos
   o firmas. Sin ningún PDF, cada imagen adjunta es un ticket. Sin adjuntos, el ticket es el texto del

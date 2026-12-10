@@ -55,12 +55,14 @@ nombra estas reglas por su número (00 · R3.2) en lugar de repetirlas.
 - **R3.4** **Los errores** van en el lugar donde pasó lo que falló, en castellano, y dicen qué hacer.
   Nunca muestran un código ni un mensaje técnico.
 - **R3.5** **Un cambio se guarda al hacerlo,** sin botón «Guardar», y aparece «Deshacer» durante 5
-  segundos, que lo deja como estaba. Hay un solo aviso a la vez: uno nuevo reemplaza al anterior, y
+  segundos, que lo deja como estaba. **La única excepción son los servicios** (08 · R7.6): se
+  guardan con «Guardar» y la huella, sin «Deshacer». Hay un solo aviso a la vez: uno nuevo reemplaza al anterior, y
   el cambio anterior queda hecho.
 - **R3.6** **Confirmación, solo para lo que no se recupera:** borrar una compra (04 · R5.1),
   descartar un ticket en curso (03 · R4.6), reemplazar una compra por un repetido (03 · R5.3, donde
   la elección misma es la confirmación), unir dos productos (06 · R3.4) y unir dos sucursales
-  (05 · R2.5). Nada más pide confirmación.
+  (05 · R2.5). Guardar un servicio pide la huella (08 · R7.5), que es su confirmación. Nada más pide
+  confirmación.
 - **R3.7** **Abierta y sin usarse, no le pide nada al servidor;** oculta, no pide nada nunca
   (constitución, III). Un ticket que se está leyendo sigue leyéndose aunque la aplicación se oculte;
   al volver, se ve cómo terminó. **La única excepción:** un envío de fotos ya empezado termina aunque
