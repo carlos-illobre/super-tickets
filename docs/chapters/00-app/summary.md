@@ -4,7 +4,7 @@ El marco de toda la aplicación: el menú, Inicio, los estados de cada pantalla,
 avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](rules.md) ·
 [pantallas](screens.md).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -23,9 +23,6 @@ avisos con «Deshacer» y cómo se escriben los números y las fechas. [Reglas](
 - **No hay notificaciones,** presupuesto ni alertas.
 - **Errores en el lugar,** en castellano, diciendo qué hacer; confirmación solo para lo que no se
   recupera (R3.4, R3.6).
-
-## Propuesto, a confirmar
-
 - El menú abajo, con Inicio, Compras, Gastos, Productos y Más (R1.3).
 - La versión nueva se toma sola al abrir la aplicación, sin preguntar (R1.5).
 - Sin conexión no se entra; si la conexión se corta con la aplicación abierta, cada pantalla muestra

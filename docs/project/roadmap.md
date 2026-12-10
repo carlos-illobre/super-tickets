@@ -7,7 +7,7 @@ proyecto»). Este archivo es la fuente de verdad de las tareas: los issues de Gi
 
 | Etapa | Qué abarca | Estado |
 |---|---|---|
-| 1. Análisis | Las reglas y las pantallas de todos los capítulos | Reglas y pantallas escritas y revisadas; sigue la maqueta. Lo propuesto, a confirmar por Carlos, está en cada resumen |
+| 1. Análisis | Las reglas y las pantallas de todos los capítulos | Reglas y pantallas escritas y revisadas; sigue la maqueta |
 | 2. Maqueta | La maqueta navegable de todas las pantallas, en el celular | Aprobada: la maqueta 3 (estilo de PancakeSwap) |
 | 3. Diseño técnico | El diseño de toda la aplicación, con su revisión, y las entregas | Escrito, revisado (`docs/technical/design-review.md`) y con las decisiones de Carlos aplicadas; sigue la construcción |
 | 4. Construcción | Las entregas, en orden | Las trece entregas de la versión 1 programadas; falta desplegarlas y que Carlos las pruebe |
@@ -28,17 +28,17 @@ arquitecto en la etapa 3.
 
 | # | Módulo | Qué cubre | Depende de | Versión | Estado |
 |---|---|---|---|---|---|
-| 00 | `app` | El marco: qué se ve al abrirla, el menú, instalarla en el celular, los estados vacíos, cargando y sin conexión, los errores, el formato de importes y fechas | — | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 01 | `sign-in` | Entrar con la huella o con Google siendo el único usuario, cada vez que se abre; los celulares con la huella | 00 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 02 | `receipt-reader` | Qué recibe (las fotos de un ticket) y qué devuelve cualquier lector; qué se lee; el control de que cierre; el QR; las lecturas fallidas; tiempo y costo de cada lectura. La IA (v1) y el OCR (v2) | 00 | 1 y 2 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 03 | `receipt-upload` | Sacar las fotos con la cámara o recibir el ticket por mail, leerlo, guardar solo lo que cierra, revisar lo que no, los repetidos, la copia chica de respaldo | 02, 05, 06 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 04 | `purchases` | La lista y el detalle de las compras con su copia del ticket, los descuentos, juntar renglones del mismo producto, corregir y borrar | 03 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 05 | `stores` | Los comercios, reconocidos por su CUIT, y sus sucursales; renombrarlos y unir sucursales | 00 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 06 | `products` | El mismo producto entre compras, su nombre y su unidad, unir productos dentro de un comercio, la evolución del precio | 05 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 07 | `analysis` | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 08 | `settings` | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail | 02 | 1 y 2 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 09 | `export` | Llevarse los datos en una planilla | 04 | 1 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
-| 10 | `reader-comparison` | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Reglas y pantallas escritas; Carlos confirma lo propuesto |
+| 00 | `app` | El marco: qué se ve al abrirla, el menú, instalarla en el celular, los estados vacíos, cargando y sin conexión, los errores, el formato de importes y fechas | — | 1 | Reglas y pantallas escritas |
+| 01 | `sign-in` | Entrar con la huella o con Google siendo el único usuario, cada vez que se abre; los celulares con la huella | 00 | 1 | Reglas y pantallas escritas |
+| 02 | `receipt-reader` | Qué recibe (las fotos de un ticket) y qué devuelve cualquier lector; qué se lee; el control de que cierre; el QR; las lecturas fallidas; tiempo y costo de cada lectura. La IA (v1) y el OCR (v2) | 00 | 1 y 2 | Reglas y pantallas escritas |
+| 03 | `receipt-upload` | Sacar las fotos con la cámara o recibir el ticket por mail, leerlo, guardar solo lo que cierra, revisar lo que no, los repetidos, la copia chica de respaldo | 02, 05, 06 | 1 | Reglas y pantallas escritas |
+| 04 | `purchases` | La lista y el detalle de las compras con su copia del ticket, los descuentos, juntar renglones del mismo producto, corregir y borrar | 03 | 1 | Reglas y pantallas escritas |
+| 05 | `stores` | Los comercios, reconocidos por su CUIT, y sus sucursales; renombrarlos y unir sucursales | 00 | 1 | Reglas y pantallas escritas |
+| 06 | `products` | El mismo producto entre compras, su nombre y su unidad, unir productos dentro de un comercio, la evolución del precio | 05 | 1 | Reglas y pantallas escritas |
+| 07 | `analysis` | El gasto del mes contra los meses anteriores y la inflación personal; cada número abre hasta sus compras | 04, 06 | 1 | Reglas y pantallas escritas |
+| 08 | `settings` | El lector elegido, la tolerancia, lo que cuesta leer tickets, los celulares con la huella, la dirección para los tickets por mail | 02 | 1 y 2 | Reglas y pantallas escritas |
+| 09 | `export` | Llevarse los datos en una planilla | 04 | 1 | Reglas y pantallas escritas |
+| 10 | `reader-comparison` | El juego de tickets de prueba y la comparación de los dos lectores: aciertos, tiempo y costo | 02, 08 | 2 | Reglas y pantallas escritas |
 
 ## Librerías compartidas
 

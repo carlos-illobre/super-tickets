@@ -3,7 +3,7 @@
 Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
 [pantallas](screens.md).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -22,9 +22,6 @@ Los comercios, reconocidos por su CUIT, y sus sucursales. [Reglas](rules.md) ·
   Barrio son uno solo (R1.1).
 - **Se crea solo** con el nombre comercial leído, que se puede cambiar (R1.2, R1.3).
 - **La sucursal** es el local donde se compró (R2.1).
-
-## Propuesto, a confirmar
-
 - La sucursal se reconoce por su número o, sin número, por su dirección; sin local en el ticket,
   «sin sucursal» (R2.2, R2.3).
 - Un ticket sin CUIT pasa por revisión, y ahí se elige el comercio o se crea uno por su nombre

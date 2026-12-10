@@ -3,7 +3,7 @@
 Cómo llega un ticket (cámara o mail), cuándo se guarda solo y cuándo pasa por revisión, los
 repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -32,9 +32,6 @@ repetidos y la copia chica que queda. [Reglas](rules.md) · [pantallas](screens.
   el nuevo»; reemplazar borra la anterior con sus correcciones y su copia (R5).
 - **La foto original se borra;** queda una copia chica, en blanco y negro, por foto, que dura lo que
   la compra, se ve en su detalle y no se exporta (R6).
-
-## Propuesto, a confirmar
-
 - El aviso de guardado se va solo a los 8 segundos; varios juntos se resumen en uno (R2.3, R2.6).
 - En un mail, si hay algún PDF, solo los PDF son tickets; las imágenes cuentan solo si no hay ningún
   PDF; sin adjuntos, el ticket es el texto (R3.3).

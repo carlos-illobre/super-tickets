@@ -3,7 +3,7 @@
 Las compras guardadas: qué tiene cada una, la lista por mes, el detalle con la copia del ticket,
 corregir y borrar. [Reglas](rules.md) · [pantallas](screens.md).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -15,9 +15,6 @@ corregir y borrar. [Reglas](rules.md) · [pantallas](screens.md).
   (R4.1, R4.2).
 - **Borrar pide confirmación** y borra también la copia del ticket (R5).
 - **«Ver ticket»** muestra la copia chica a pantalla completa, con zoom (R3.2).
-
-## Propuesto, a confirmar
-
 - En un ítem juntado de varios renglones, el control del renglón tolera un centavo por renglón
   (R4.2).
 - Lo pagado de cada ítem reparte los descuentos sobre la compra entera en proporción a su importe

@@ -3,7 +3,7 @@
 Cuánto se gasta por mes y cuánto sube lo que compra Carlos. [Reglas](rules.md) ·
 [pantallas](screens.md).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -14,9 +14,6 @@ Cuánto se gasta por mes y cuánto sube lo que compra Carlos. [Reglas](rules.md)
   producto, mes contra mes y acumulada en 12 meses, con la parte del gasto que cubre (R2).
 - **Sin INDEC,** sin categorías, presupuesto ni alertas.
 - **Todo número se abre** hasta sus compras o sus productos (R1.4, R2.8).
-
-## Propuesto, a confirmar
-
 - La inflación se pesa por lo gastado en cada producto el mes anterior (R2.3).
 - La acumulada encadena los meses que tienen número y dice con cuántos (R2.6).
 - El mes en curso también tiene inflación, marcada «en curso» (R2.7).

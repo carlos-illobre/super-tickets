@@ -4,7 +4,7 @@ Lo que vale para cualquier lector: qué recibe, qué devuelve, cómo se controla
 cuando falla. En la versión 1 lee una IA; en la versión 2, también un OCR (capítulo 10).
 [Reglas](rules.md) · [pantallas](screens.md) (no tiene propias).
 
-**Estado:** reglas y pantallas escritas; falta que Carlos confirme lo propuesto.
+**Estado:** reglas y pantallas escritas.
 
 ## Lo confirmado
 
@@ -25,9 +25,6 @@ cuando falla. En la versión 1 lee una IA; en la versión 2, también un OCR (ca
   «Reintentar», con la foto conservada (R5).
 - **Un nombre limpio** propuesto para cada producto nuevo (R6).
 - **No se lee el contenido del envase;** el precio por kilo queda solo para los productos por peso.
-
-## Propuesto, a confirmar
-
 - Una fecha posterior a hoy, o de más de un año atrás, queda marcada y el ticket pasa por revisión
   (R3.8).
 - El código es de barras si tiene 8, 12 o 13 dígitos con su dígito verificador correcto; si no, es
