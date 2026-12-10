@@ -30,22 +30,20 @@ const configSchema = z.object({
   // El modelo que lee los tickets (ADR-010); uno sin precio conocido no arranca.
   RECEIPT_READER_MODEL: text,
   // Los tickets por mail (ADR-013): el buzón (servidor IMAP, usuario y clave de aplicación), la
-  // dirección a la que Carlos reenvía y la suya. Van todas o ninguna: sin ellas el servidor arranca
-  // sin buzón y Configuración no muestra dirección.
+  // dirección a la que Carlos reenvía y la suya. Son el respaldo de lo que no esté guardado en
+  // Configuración (ADR-018): pueden faltar, y con alguna menos el buzón queda apagado.
   MAILBOX_HOST: z.optional(z.string()),
   MAILBOX_USER: z.optional(z.string()),
   MAILBOX_PASSWORD: z.optional(z.string()),
   RECEIPTS_ADDRESS: z.optional(z.string()),
   OWNER_MAIL_ADDRESS: z.optional(z.string()),
+  // La clave maestra que sella los servicios en la base (ADR-018): 32 bytes en base64, que genera
+  // install.sh. Puede faltar: entonces los servicios salen solo del .env y no se guardan.
+  SERVICES_MASTER_KEY: z.optional(
+    z.string().check(z.refine((value) => value === '' || masterKeyBytes(value) !== null)),
+  ),
 });
 
-const mailboxNames = [
-  'MAILBOX_HOST',
-  'MAILBOX_USER',
-  'MAILBOX_PASSWORD',
-  'RECEIPTS_ADDRESS',
-  'OWNER_MAIL_ADDRESS',
-] as const;
 const addressNames = ['RECEIPTS_ADDRESS', 'OWNER_MAIL_ADDRESS'] as const;
 
 export type Config = z.infer<typeof configSchema>;
@@ -56,7 +54,7 @@ export class ConfigError extends Error {}
 export function readConfig(env: Record<string, string | undefined>): Config {
   const result = configSchema.safeParse(env);
   const wrong = result.success
-    ? mailboxProblems(result.data)
+    ? addressProblems(result.data)
     : result.error.issues.map((issue) => issue.path.join('.'));
   if (result.success && wrong.length === 0) return result.data;
   throw new ConfigError(
@@ -64,19 +62,26 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   );
 }
 
-// Las del buzón: si hay alguna, las que faltan; y las direcciones, que sean direcciones.
-function mailboxProblems(config: Config): string[] {
-  const given = mailboxNames.filter((name) => (config[name] ?? '') !== '');
-  if (given.length === 0) return [];
-  const missing = mailboxNames.filter((name) => !given.includes(name));
+// Las direcciones del buzón, si están, que sean direcciones.
+function addressProblems(config: Config): string[] {
   const email = z.email();
-  const bad = addressNames.filter(
-    (name) => given.includes(name) && !email.safeParse(config[name]).success,
+  return addressNames.filter(
+    (name) => (config[name] ?? '') !== '' && !email.safeParse(config[name]).success,
   );
-  return [...missing, ...bad];
 }
 
-// El buzón de los tickets, si está configurado.
+// Los 32 bytes de la clave maestra, o null si no es una clave de 32 bytes en base64.
+function masterKeyBytes(value: string): Uint8Array | null {
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(value)) return null;
+  return Uint8Array.from(Buffer.from(value, 'base64'));
+}
+
+// La clave maestra de los servicios, si está (ADR-018).
+export function masterKeyOf(config: Config): Uint8Array | null {
+  return masterKeyBytes(config.SERVICES_MASTER_KEY ?? '');
+}
+
+// El buzón de los tickets, si están todos sus datos.
 export type MailboxConfig = {
   host: string;
   user: string;
@@ -86,7 +91,8 @@ export type MailboxConfig = {
 };
 
 export function mailboxOf(config: Config): MailboxConfig | null {
-  if ((config.MAILBOX_HOST ?? '') === '') return null;
+  const names = ['MAILBOX_HOST', 'MAILBOX_USER', 'MAILBOX_PASSWORD', ...addressNames] as const;
+  if (names.some((name) => (config[name] ?? '') === '')) return null;
   return {
     host: config.MAILBOX_HOST as string,
     user: config.MAILBOX_USER as string,

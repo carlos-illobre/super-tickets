@@ -17,6 +17,9 @@ Las piezas comunes de un servidor Hono sobre Node, sin nada de ningún negocio:
   confirmar corre recién al confirmar.
 - `createShutdown`: el apagado ordenado, que espera las tareas en curso.
 - `systemClock`, `fixedClock`, `newId` (UUID v7).
+- `createSealer(clave)`: sella y abre textos con AES-256-GCM (`seal(texto, contexto)`,
+  `open(sellado, contexto)`), con un vector al azar cada vez y el contexto como dato asociado, para
+  guardar secretos en la base con una clave que vive fuera de ella. Lo que no abre da `SealError`.
 
 ## De dónde sale
 
@@ -27,6 +30,7 @@ De `src/server/platform/` de Ferrebress (`http.ts`, `guards.ts`, `limits/rate-li
   origen y los topes se pasan al armarlo.
 - Los eventos son genéricos: el proyecto dice qué eventos hay y qué lleva cada uno.
 - `upload` y `largeJson` son nuevos: Ferrebress no recibe archivos ni borradores grandes.
+- El sello es nuevo: Ferrebress no guarda secretos en la base.
 - El apagado ordenado es nuevo (Super Tickets espera una lectura en curso antes de apagarse).
 - Todavía no vienen `device.ts`, `device-names.ts` ni los límites de un solo uso: llegan con la
   entrada (sign-in).

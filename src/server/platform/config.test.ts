@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, mailboxOf, readConfig } from './config.ts';
+import { ConfigError, mailboxOf, masterKeyOf, readConfig } from './config.ts';
 
 const env = {
   VERSION: 'abc',
@@ -38,10 +38,8 @@ describe('la configuración', () => {
     );
   });
 
-  it('el buzón: todas sus variables o ninguna (vacías cuentan como ninguna), y las direcciones bien', () => {
+  it('el buzón: sin alguna de sus variables queda apagado (ADR-018), y las direcciones bien', () => {
     expect(mailboxOf(readConfig(env))).toBeNull();
-    const empty = { MAILBOX_HOST: '', MAILBOX_USER: '', MAILBOX_PASSWORD: '' };
-    expect(mailboxOf(readConfig({ ...env, ...empty, RECEIPTS_ADDRESS: '' }))).toBeNull();
     const mailbox = {
       MAILBOX_HOST: 'imap.example.com',
       MAILBOX_USER: 'tickets@example.net',
@@ -56,10 +54,21 @@ describe('la configuración', () => {
       receiptsAddress: 'tickets@example.net',
       ownerAddress: 'carlos@example.com',
     });
+    expect(mailboxOf(readConfig({ ...env, ...mailbox, MAILBOX_PASSWORD: '' }))).toBeNull();
     expect(() =>
       readConfig({ ...env, MAILBOX_HOST: 'imap.example.com', RECEIPTS_ADDRESS: 'no-es' }),
-    ).toThrow(
-      'Faltan o están mal estas variables del .env: MAILBOX_USER, MAILBOX_PASSWORD, OWNER_MAIL_ADDRESS, RECEIPTS_ADDRESS',
+    ).toThrow('Faltan o están mal estas variables del .env: RECEIPTS_ADDRESS');
+  });
+
+  it('la clave maestra: 32 bytes en base64, o nada; otra cosa no arranca (ADR-018)', () => {
+    expect(masterKeyOf(readConfig(env))).toBeNull();
+    expect(masterKeyOf(readConfig({ ...env, SERVICES_MASTER_KEY: '' }))).toBeNull();
+    const key = Buffer.alloc(32, 7).toString('base64');
+    expect(masterKeyOf(readConfig({ ...env, SERVICES_MASTER_KEY: key }))).toEqual(
+      new Uint8Array(32).fill(7),
     );
+    expect(() =>
+      readConfig({ ...env, SERVICES_MASTER_KEY: Buffer.alloc(16).toString('base64') }),
+    ).toThrow('Faltan o están mal estas variables del .env: SERVICES_MASTER_KEY');
   });
 });
