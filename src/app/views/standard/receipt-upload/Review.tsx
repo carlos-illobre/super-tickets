@@ -2,14 +2,14 @@
 // con la cuenta completa arriba, las etiquetas que llevan a cada dato, los datos y los renglones que
 // se tocan para corregirlos, los descuentos sobre la compra entera, los totales y «Ver foto».
 import { texts as appTexts, type ShellModel } from '../../../modules/app/model.ts';
+import { texts as cardTexts } from '../../../modules/receipt-upload/model.ts';
 import {
-  texts as cardTexts,
   type FinishModel,
   type ReviewModel,
   type ReviewView,
   reviewTexts as texts,
   useReview,
-} from '../../../modules/receipt-upload/model.ts';
+} from '../../../modules/receipt-upload/review/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { ImageViewer } from '../ui/ImageViewer.tsx';
 import { NotReady } from '../ui/NotReady.tsx';

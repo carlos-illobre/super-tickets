@@ -42,7 +42,10 @@ module.exports = {
       from: { path: '^src/(server|app)/modules/([^/]+)/' },
       to: {
         path: '^src/$1/modules/([^/]+)/',
-        pathNot: ['^src/$1/modules/$2/', '^src/$1/modules/[^/]+/index\\.tsx?$'],
+        // La fachada es index.ts; una parte que se baja aparte tiene la suya en su carpeta.
+        pathNot: ['^src/$1/modules/$2/', '^src/$1/modules/[^/]+/index\\.tsx?$',
+          '^src/$1/modules/[^/]+/[^/]+/index\\.tsx?$',
+        ],
       },
     },
     {
@@ -72,7 +75,9 @@ module.exports = {
       name: 'la-vista-solo-usa-el-modelo',
       severity: 'error',
       from: { path: '^src/app/views/', pathNot: 'kit\\.tsx?$' },
-      to: { path: '^src/app/modules/', pathNot: '^src/app/modules/[^/]+/model\\.ts$' },
+      // model.ts, o el de una pantalla que se baja aparte (receipt-upload/review/model.ts).
+      to: { path: '^src/app/modules/', pathNot: ['^src/app/modules/[^/]+/model\\.ts$', '^src/app/modules/[^/]+/[^/]+/model\\.ts$'],
+      },
     },
     {
       // De la plataforma, la vista usa solo su contrato (platform/view).

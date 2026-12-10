@@ -86,7 +86,7 @@ aviso y el fin del ticket en curso.
 
 ## Pantallas
 
-- **1 · La cámara (`useCamera`, con `state.ts`):** estados `opening`, `aiming`, `taken` (una foto,
+- **1 · La cámara (`camera/`: `useCamera`, con `state.ts`):** estados `opening`, `aiming`, `taken` (una foto,
   R1.2), `parts` (R1.6), `sending`, `denied` (sin permiso de cámara). Acciones: `take()`,
   `retake(position?)`, `addPart()`, `removePart(position)`, `read()`, `cancel()`. Al sacar, busca el
   QR y achica (`packages/camera`). `read()` vuelve a Inicio enseguida (R2.1) y manda las partes en

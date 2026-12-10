@@ -8,7 +8,7 @@ import type {
 } from '@super-tickets/shared/contracts/purchases';
 import type { ReadLine } from '@super-tickets/shared/contracts/receipt-reader';
 import type { ReviewDraft } from '@super-tickets/shared/contracts/receipt-upload';
-import { type FieldName, type Form, reviewTexts } from '../receipt-upload/index.ts';
+import { type FieldName, type Form, reviewTexts } from '../receipt-upload/review/index.ts';
 import { texts } from './texts.ts';
 
 // «383 · Av. San Martín 546»: el número y la dirección. Sin «·», un número solo o una dirección.

@@ -27,9 +27,9 @@ los componentes (XII). La maqueta aprobada es la 3, en un solo archivo HTML.
 - **La vista aparte** (el ADR-019 de Ferrebress, sin las capas del teclado): cada módulo de
   `src/app/modules/` tiene el modelo de cada pantalla (`use<Screen>.ts`), un hook que devuelve los
   datos listos para mostrar y las acciones con nombre; `src/app/views/standard/` los dibuja. Los
-  modelos no importan vistas, ni JSX, ni CSS; una vista solo importa `model.ts` de los módulos y
-  `platform/view/` de la plataforma. Lo controla dependency-cruiser y el control de `views` de
-  `packages/checks`.
+  modelos no importan vistas, ni JSX, ni CSS; una vista solo importa `model.ts` de los módulos (o
+  el de una de sus partes) y `platform/view/` de la plataforma. Lo controla dependency-cruiser y el
+  control de `views` de `packages/checks`.
 - **El contrato de la vista** (`src/app/platform/view/`): los avisos se piden con `notify(…)` y la
   vista los dibuja; los textos salen de los `texts.ts` de los módulos; cada control tiene su rol y su
   nombre accesible, que usan las pruebas.
@@ -54,7 +54,10 @@ los componentes (XII). La maqueta aprobada es la 3, en un solo archivo HTML.
   …» y apaga lo que cambia datos. Al volver la conexión (`online`), se pide de nuevo la pantalla a la
   vista. No hay sondeo.
 - **El peso del arranque** (lo que se baja para ver la pantalla de entrar) tiene un tope de 60 KB
-  comprimidos, controlado en `pnpm check`. Cada módulo se baja recién al abrirlo.
+  comprimidos, controlado en `pnpm check`. Cada módulo se baja recién al abrirlo. Una fachada que
+  usa el arranque arrastra todo lo que nombra, aunque solo lo use otra pantalla: por eso una parte
+  que se baja aparte (la cámara, la revisión) tiene su propia fachada y sus textos en su carpeta
+  (`receipt-upload/review/model.ts`), que una vista también puede importar.
 
 ## Consecuencias
 

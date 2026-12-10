@@ -203,6 +203,7 @@ versión 2, `reader-comparison`. dependency-cruiser controla que no haya ciclos.
 |---|---|
 | `index.ts` | La fachada para los demás módulos y el registro: sus rutas, su lugar en el menú; liviano |
 | `model.ts` | La fachada para la vista: los modelos de las pantallas y sus textos |
+| `<parte>/model.ts`, `<parte>/index.ts` | Las fachadas de una parte que se baja aparte (la cámara, la revisión y un repetido de `receipt-upload`), con sus textos: así lo que nombran no viaja con el arranque |
 | `api.ts` | Las llamadas al servidor, validadas con los contratos de `src/shared/contracts/` |
 | `state.ts` | Una máquina de estados con acciones con nombre y un reductor puro, si el proceso la necesita (la cámara, la revisión) |
 | `rules.ts` | Las reglas puras de la aplicación, si las hay |

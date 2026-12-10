@@ -1,7 +1,11 @@
 // La cámara (03 · pantalla 1; maqueta 3): a pantalla completa, sin el menú. El visor con la guía y
 // la parte que se saca; después de la primera foto, la foto con sus botones (R1.2); desde la segunda,
 // la lista de partes (R1.6); sin permiso, cómo darlo.
-import { type CameraModel, texts, useCamera } from '../../../modules/receipt-upload/model.ts';
+import {
+  type CameraModel,
+  cameraTexts as texts,
+  useCamera,
+} from '../../../modules/receipt-upload/camera/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import './Camera.css';
 import './CameraParts.css';

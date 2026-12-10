@@ -7,7 +7,7 @@ import {
   type DuplicateView,
   duplicateTexts as texts,
   useDuplicate,
-} from '../../../modules/receipt-upload/model.ts';
+} from '../../../modules/receipt-upload/duplicate/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { NotReady } from '../ui/NotReady.tsx';
 import { StoreMark } from '../ui/StoreMark.tsx';

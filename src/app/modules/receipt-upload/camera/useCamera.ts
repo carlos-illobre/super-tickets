@@ -5,9 +5,9 @@
 import type { Viewfinder } from '@carlos-illobre/camera';
 import { permissionHelp } from '@carlos-illobre/camera';
 import { type Dispatch, type StateUpdater, useEffect, useRef, useState } from 'preact/hooks';
-import { camera } from '../../platform/camera.ts';
-import { paths, router } from '../../platform/router.ts';
-import { enqueue, takeReplacing } from './outbox.ts';
+import { camera } from '../../../platform/camera.ts';
+import { paths, router } from '../../../platform/router.ts';
+import { enqueue, takeReplacing } from '../outbox.ts';
 import {
   addPart,
   backToParts,
@@ -21,7 +21,7 @@ import {
   retake,
   took,
 } from './state.ts';
-import { texts } from './texts.ts';
+import { cameraTexts as texts } from './texts.ts';
 
 export type CameraModel = {
   phase: CameraPhase;

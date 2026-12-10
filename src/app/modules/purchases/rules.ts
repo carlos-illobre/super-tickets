@@ -15,7 +15,7 @@ import {
   formatTime,
 } from '@super-tickets/shared/format';
 import { amountOf } from '@super-tickets/shared/quantity';
-import type { FieldName } from '../receipt-upload/index.ts';
+import type { FieldName } from '../receipt-upload/review/index.ts';
 import { texts } from './texts.ts';
 
 export type Fact = { label: string; value: string };

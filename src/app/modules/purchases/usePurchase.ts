@@ -22,7 +22,7 @@ import {
   type StorePickerModel,
   sheetModel,
   useStorePicker,
-} from '../receipt-upload/index.ts';
+} from '../receipt-upload/review/index.ts';
 import { purchasesApi } from './api.ts';
 import { changeOf, draftOf, errorOf } from './edit.ts';
 import { type PurchaseView, purchaseView } from './rules.ts';

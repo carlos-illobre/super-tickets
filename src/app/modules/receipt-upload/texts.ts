@@ -1,4 +1,5 @@
-// Los textos de cargar un ticket (03 · pantallas 1 y 2), en castellano.
+// Los textos de cargar un ticket (03): el botón «Cargar ticket» y los tickets en curso (pantalla 2),
+// que vienen con el arranque. Los de la cámara y la revisión van en sus carpetas.
 import type {
   Notice,
   PendingReceipt,
@@ -36,29 +37,8 @@ const arrived = (counts: number[]) => {
 };
 
 export const texts = {
-  appName: 'Super Tickets',
   upload: 'Cargar ticket',
   uploadNeedsConnection: 'Hace falta conexión para cargar un ticket',
-  camera: 'Cámara',
-  part: (number: number) => `Parte ${number}`,
-  guide: 'Que el ticket entre derecho en el marco',
-  shoot: 'Sacar la foto',
-  cancel: 'Cancelar',
-  back: 'Volver',
-  retake: 'Volver a sacar',
-  addPart: 'Agregar otra parte',
-  read: (count: number) => `Leer ticket · ${count} ${count === 1 ? 'foto' : 'fotos'}`,
-  partsTitle: 'Partes del ticket',
-  partsIntro:
-    'En orden, de arriba hacia abajo. Lo que se repite entre dos fotos se cuenta una sola vez.',
-  repeat: 'Repetir',
-  remove: 'Borrar',
-  removePart: (number: number) => `Borrar la parte ${number}`,
-  repeatPart: (number: number) => `Repetir la parte ${number}`,
-  partLimit: 'Llegaste al tope de 20 fotos por ticket: leé este y cargá el resto como otro ticket',
-  photoFailed: 'No se pudo sacar la foto. Probá de nuevo.',
-  denied: 'Super Tickets no tiene permiso para usar la cámara',
-  deniedAfter: 'Después volvé y tocá «Cargar ticket».',
   // Los tickets en curso (pantalla 2).
   pendingTitle: 'Tickets en curso',
   reading: 'Leyendo…',

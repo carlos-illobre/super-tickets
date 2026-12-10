@@ -5,7 +5,7 @@ import {
   type SheetInput,
   type SheetModel,
   reviewTexts as texts,
-} from '../../../modules/receipt-upload/model.ts';
+} from '../../../modules/receipt-upload/review/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import { EditSheet } from '../ui/Sheet.tsx';
 import '../ui/Button.css';

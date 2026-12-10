@@ -3,7 +3,7 @@
 import {
   type StorePickerModel,
   reviewTexts as texts,
-} from '../../../modules/receipt-upload/model.ts';
+} from '../../../modules/receipt-upload/review/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import '../ui/Button.css';
 import '../ui/List.css';

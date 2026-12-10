@@ -6,7 +6,7 @@ import {
   type FieldName,
   type FormKind,
   reviewTexts as texts,
-} from '../../../modules/receipt-upload/model.ts';
+} from '../../../modules/receipt-upload/review/model.ts';
 import { ItemLine, type Line } from '../purchases/ItemLine.tsx';
 import { Icon } from '../ui/Icon.tsx';
 import { StoreMark } from '../ui/StoreMark.tsx';

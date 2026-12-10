@@ -2,7 +2,10 @@
 // el nombre del producto, la descripción y el código, la cantidad por el precio, sus descuentos y lo
 // pagado, o lo que no da. Se toca para corregirlo. En el detalle de una compra el nombre lleva a su
 // producto; en la revisión todavía no hay producto, y es solo el nombre.
-import { type LineView, reviewTexts as texts } from '../../../modules/receipt-upload/model.ts';
+import {
+  type LineView,
+  reviewTexts as texts,
+} from '../../../modules/receipt-upload/review/model.ts';
 import { Icon } from '../ui/Icon.tsx';
 import './ItemLine.css';
 
