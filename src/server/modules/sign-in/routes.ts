@@ -3,18 +3,14 @@
 // salir.
 
 import { fail, readBody } from '@carlos-illobre/server-kit';
-import {
-  authenticationOptions,
-  readResponse,
-  verifyAuthentication,
-  verifyGoogleCredential,
-} from '@carlos-illobre/sign-in/server';
+import { verifyGoogleCredential } from '@carlos-illobre/sign-in/server';
 import { googleBody, passkeyBody, startBody } from '@super-tickets/shared/contracts/sign-in';
 import type { Context } from 'hono';
 import type { Platform } from '../../platform/modules.ts';
 import type { SignInContext } from './context.ts';
 import { ownerSubject, saveOwnerSubject } from './data.ts';
-import { devicePasskeys, findPasskey, markUsed } from './devices-data.ts';
+import { devicePasskeys } from './devices-data.ts';
+import { passkeyOffer, verifyPasskey } from './passkeys.ts';
 import { checkOwner } from './rules.ts';
 import { signInSettings } from './settings.ts';
 
@@ -22,18 +18,9 @@ const start = readBody(startBody);
 const google = readBody(googleBody);
 const passkey = readBody(passkeyBody);
 
-// El celular con la huella que firmó el desafío, si todo cierra; anota su uso.
-async function checkPasskey(ctx: SignInContext, response: unknown, now: Date) {
-  const read = readResponse(response);
-  const use = read && (await ctx.nonces.take(read.challenge));
-  if (!(read && use?.purpose === 'webauthn-sign-in')) return false;
-  const found = await findPasskey(ctx.db, read.credentialId);
-  if (!found) return false;
-  const counter = await verifyAuthentication(ctx.rp, response, read.challenge, found.passkey);
-  if (counter === undefined) return false;
-  await markUsed(ctx.db, found.id, counter, now);
-  return true;
-}
+// El celular con la huella que firmó un desafío de entrar, si todo cierra; anota su uso.
+const checkPasskey = (ctx: SignInContext, response: unknown, now: Date) =>
+  verifyPasskey(ctx, response, now, (use) => use?.purpose === 'webauthn-sign-in');
 
 // Los intentos se cuentan por dirección y, si se sabe, por dispositivo.
 const tooMany = (ctx: SignInContext, c: Context, deviceId?: string) =>
@@ -46,17 +33,9 @@ function addOffers({ http, config }: Platform, ctx: SignInContext) {
     const { deviceId } = start.of(c);
     const refused = tooMany(ctx, c, deviceId);
     if (refused) return refused;
-    const allow = await devicePasskeys(ctx.db, deviceId);
-    if (allow.length === 0) return c.json({ passkey: null });
-    const challenge = await ctx.nonces.issue(signInSettings.challengeMs, {
-      purpose: 'webauthn-sign-in',
-      deviceId,
-      deviceName: null,
-    });
-    if (challenge === undefined) return fail(c, 429, 'too-many-requests');
-    return c.json({
-      passkey: { options: await authenticationOptions(ctx.rp, { challenge, allow }) },
-    });
+    const passkey = await passkeyOffer(ctx, deviceId, 'webauthn-sign-in');
+    if (passkey === undefined) return fail(c, 429, 'too-many-requests');
+    return c.json({ passkey });
   });
 
   http.post('/api/sign-in/google-nonce', async (c) => {

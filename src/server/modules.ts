@@ -1,11 +1,11 @@
 // Los módulos del servidor, en el orden en que migran y se registran (arquitectura, «El código»).
 // Cada uno se suma en la tarea que lo construye. Las opciones cambian lo de afuera: el lector de
-// tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado), las llaves de Google y el
-// buzón de los tickets por mail.
+// tickets elegido (main.ts conecta el adaptador; las pruebas, uno armado), las llaves de Google, el
+// buzón de los tickets por mail y lo de los servicios que viene de los adaptadores.
 // Acá se conectan los puertos que cortan los ciclos (`ReadingCosts`, `PurchaseSummaries`,
-// `PurchaseFacts`, `TrustedDevices`), el bus de los eventos de las compras, que publica purchases y escucha
-// receipt-reader, y los de los productos y las sucursales, que publican products y stores al unir y
-// escucha purchases.
+// `PurchaseFacts`, `TrustedDevices`, `Confirmations`), el bus de los eventos de las compras, que
+// publica purchases y escucha receipt-reader, y los de los productos y las sucursales, que publican
+// products y stores al unir y escucha purchases.
 import { createEvents } from '@carlos-illobre/server-kit';
 import { analysisModule } from './modules/analysis/index.ts';
 import { appModule } from './modules/app/index.ts';
@@ -24,6 +24,8 @@ export type ModulesOptions = {
   signIn?: SignInOptions;
   // El buzón de los tickets por mail, si main.ts lo conecta.
   mail?: MailOptions;
+  // Lo de los servicios que viene de los adaptadores (ADR-018): los modelos con precio del lector.
+  services: { aiModels: readonly string[] };
 };
 
 // Lo que settings, stores y products leen de las compras: se pide recién al contestar, cuando
@@ -46,7 +48,13 @@ function wireFacades(options: ModulesOptions) {
   const reading = receiptReaderModule({ reader: options.receiptReader, purchaseEvents: events });
   const facts = factsOf(() => purchases.purchases);
   const signIn = signInModule(options.signIn);
-  const settings = settingsModule(reading.reading, { summaries: facts.summaries }, signIn.devices);
+  const settings = settingsModule({
+    costs: reading.reading,
+    purchases: { summaries: facts.summaries },
+    devices: signIn.devices,
+    confirmations: signIn.confirmations,
+    aiModels: options.services.aiModels,
+  });
   const [storeEvents, productEvents] = [createEvents<StoreEvents>(), createEvents<ProductEvents>()];
   const stores = storesModule({ facts: facts.stores, events: storeEvents });
   const products = productsModule({
@@ -93,7 +101,7 @@ export function wireModules(options: ModulesOptions) {
       settings: settings.settings,
     }),
   ];
-  return { modules, purchases: purchases.purchases };
+  return { modules, purchases: purchases.purchases, settings: settings.settings };
 }
 
 export const createModules = (options: ModulesOptions): ServerModule[] =>

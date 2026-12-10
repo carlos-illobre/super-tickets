@@ -12,6 +12,7 @@ import { wireModules } from '../modules.ts';
 import { scriptedReader } from './reader.ts';
 import { diarcoTranscript } from './receipts.ts';
 import { testServer } from './server.ts';
+import { testServices } from './services.ts';
 import { signInWithGoogle, testGoogle } from './sign-in.ts';
 
 // El ticket de Diarco Barrio ya convertido: cierra, con 6 renglones y 5 ítems.
@@ -21,6 +22,7 @@ export async function purchasesServer() {
   const wired = wireModules({
     receiptReader: scriptedReader().reader,
     signIn: { googleKeys: testGoogle.keys },
+    services: testServices,
   });
   const server = await testServer(wired.modules);
   const { cookie } = await signInWithGoogle(server);

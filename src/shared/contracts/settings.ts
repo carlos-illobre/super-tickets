@@ -2,6 +2,7 @@
 // la tolerancia y lo que cuesta leer tickets (08 · R2, R3). Lo valida la aplicación al leer la
 // respuesta.
 import * as z from 'zod/mini';
+import { servicesView } from './services.ts';
 import { trustedDevicesResponse } from './sign-in.ts';
 
 // La tolerancia (08 · R2.1): un monto entero en pesos, de $ 0 a $ 100.000, que arranca en $ 100. Se
@@ -62,7 +63,7 @@ export type ReadingCostsResponse = z.infer<typeof readingCostsResponse>;
 
 // GET /: todo lo que pinta Configuración, de una vez (08 · pantalla 1). La tolerancia con su versión,
 // para cambiarla; la dirección de los tickets por mail, o nula si el servidor no tiene buzón; el
-// gasto y la cantidad de lecturas del mes en curso; los celulares con la huella.
+// gasto y la cantidad de lecturas del mes en curso; los celulares con la huella; los servicios (R7).
 export const settingsResponse = z.object({
   balanceToleranceCents: z.number(),
   toleranceVersion: z.number(),
@@ -70,5 +71,6 @@ export const settingsResponse = z.object({
   readingCostThisMonthMicroUsd: z.number(),
   readingCountThisMonth: z.number(),
   devices: trustedDevicesResponse,
+  services: servicesView,
 });
 export type SettingsResponse = z.infer<typeof settingsResponse>;

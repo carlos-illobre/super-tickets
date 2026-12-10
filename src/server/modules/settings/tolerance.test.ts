@@ -2,6 +2,7 @@
 // $ 100.000 y se cambia con la versión, devolviendo el cambio inverso para «Deshacer».
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../../testing/server.ts';
+import { testServices } from '../../testing/services.ts';
 import { signInServer, signInWithGoogle } from '../../testing/sign-in.ts';
 import { settingsModule } from './index.ts';
 
@@ -24,13 +25,15 @@ async function setup() {
 
 describe('la tolerancia', () => {
   it('arranca en $ 100 y la fachada la tiene en memoria', async () => {
-    const { module, settings } = settingsModule(
-      noCosts,
-      { summaries: async () => new Map() },
-      {
+    const { module, settings } = settingsModule({
+      costs: noCosts,
+      purchases: { summaries: async () => new Map() },
+      devices: {
         list: async () => ({ today: '2026-12-08', canTrustThisDevice: false, trustedDevices: [] }),
       },
-    );
+      confirmations: { verify: async () => false },
+      aiModels: testServices.aiModels,
+    });
     const server = await testServer([module]);
     expect(settings.balanceToleranceCents()).toBe(10_000);
     await server.close();

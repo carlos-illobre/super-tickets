@@ -1,7 +1,10 @@
 // Lo que settings necesita leer de otros módulos sin importarlos (arquitectura, «Los módulos»):
 // modules.ts los conecta con las fachadas de receipt-reader, de purchases y de sign-in.
 import type { Reading } from '@super-tickets/shared/contracts/settings';
-import type { TrustedDevicesResponse } from '@super-tickets/shared/contracts/sign-in';
+import type {
+  ConfirmationProof,
+  TrustedDevicesResponse,
+} from '@super-tickets/shared/contracts/sign-in';
 import type { RequestSession } from '../../platform/session.ts';
 
 export type ReadingCosts = {
@@ -19,4 +22,9 @@ export type PurchaseSummaries = {
 // Los celulares con la huella, para la sesión que pregunta (08 · R4.1).
 export type TrustedDevices = {
   list(session: RequestSession): Promise<TrustedDevicesResponse>;
+};
+
+// Si la prueba que trae el pedido confirma que es Carlos (08 · R7.5; ADR-018), de un solo uso.
+export type Confirmations = {
+  verify(session: RequestSession, proof: ConfirmationProof): Promise<boolean>;
 };

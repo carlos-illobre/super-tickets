@@ -22,6 +22,7 @@ import type { MailHandlers } from '../modules/receipt-upload/index.ts';
 import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
 import { loadTicket, readRecording, recordingPath } from '../tools/receipts/test-set.ts';
+import { testServices } from './services.ts';
 
 export const e2eConfig: Config = {
   VERSION: 'e2e',
@@ -102,6 +103,7 @@ const google = await createTestGoogle(e2eConfig.GOOGLE_CLIENT_ID);
 const modules = createModules({
   receiptReader: e2eReader,
   signIn: { googleKeys: google.keys },
+  services: testServices,
   mail: {
     mailbox: {
       listen: (handlers) => {

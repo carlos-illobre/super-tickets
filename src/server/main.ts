@@ -6,6 +6,7 @@
 import { serve } from '@hono/node-server';
 import { createImapMailbox } from './adapters/mailbox/imap/index.ts';
 import { createClaudeReader } from './adapters/receipt-readers/claude/index.ts';
+import { prices } from './adapters/receipt-readers/claude/prices.ts';
 import { createServer } from './app.ts';
 import { createModules } from './modules.ts';
 import { mailboxOf, readConfig } from './platform/config.ts';
@@ -19,6 +20,7 @@ const account = mailboxOf(config);
 const imap = account === null ? undefined : createImapMailbox(account);
 const modules = createModules({
   receiptReader,
+  services: { aiModels: Object.keys(prices) },
   ...(imap === undefined ? {} : { mail: { mailbox: imap.mailbox } }),
 });
 const { http, close, jobs } = await createServer(config, modules);

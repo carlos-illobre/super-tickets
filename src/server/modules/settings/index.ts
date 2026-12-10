@@ -1,50 +1,108 @@
 // La fachada del módulo settings del servidor (diseño de settings): la tolerancia (08 · R2.1), que
-// los demás leen de la copia en memoria, la dirección de los tickets por mail (08 · R5.1), que sale
-// del .env, lo que cuesta leer tickets (08 · R3) y los celulares con la huella (08 · R4), que lee por
-// sus puertos `ReadingCosts`, `PurchaseSummaries` y `TrustedDevices`, que modules.ts conecta con las
-// fachadas de receipt-reader, purchases y sign-in (así no se cierra un ciclo; arquitectura, «Los
-// módulos»).
-import { mailboxOf } from '../../platform/config.ts';
+// los demás leen de la copia en memoria; los servicios (R7; ADR-018), sellados en la base con lo del
+// .env de respaldo, que el lector y el buzón piden al usarlos; la dirección de los tickets por mail
+// (R5.1); lo que cuesta leer tickets (R3) y los celulares con la huella (R4). Lo de otros módulos lo
+// lee por sus puertos (`ReadingCosts`, `PurchaseSummaries`, `TrustedDevices`, `Confirmations`), que
+// modules.ts conecta con las fachadas de receipt-reader, purchases y sign-in (así no se cierra un
+// ciclo; arquitectura, «Los módulos»).
+import type { MailboxConfig } from '../../platform/config.ts';
+import { ConfigError } from '../../platform/config.ts';
 import type { Platform, ServerModule } from '../../platform/modules.ts';
 import { type Db, readSetting } from './data.ts';
-import type { PurchaseSummaries, ReadingCosts, TrustedDevices } from './ports.ts';
+import type { Confirmations, PurchaseSummaries, ReadingCosts, TrustedDevices } from './ports.ts';
 import { addCostsRoute, addToleranceRoute } from './routes.ts';
 import { settingsSchema } from './schema.ts';
 import { addScreenRoute } from './screen.ts';
+import { addServiceSaveRoutes } from './services/routes.ts';
+import { createServiceStore, mailFields, type ServiceStore } from './services/store.ts';
+import { servicesViewOf } from './services/view.ts';
 
-export type { PurchaseSummaries, ReadingCosts, TrustedDevices } from './ports.ts';
+export type {
+  Confirmations,
+  PurchaseSummaries,
+  ReadingCosts,
+  TrustedDevices,
+} from './ports.ts';
 
 export type Settings = {
   balanceToleranceCents(): number;
-  // Nula si el .env no configura el buzón.
+  // La clave y el modelo de la IA que valen ahora; cada uno puede faltar.
+  ai(): { apiKey: string | undefined; model: string | undefined };
+  // La cuenta del buzón, o null si le falta algún dato.
+  mailbox(): MailboxConfig | null;
+  // Avisa cuando se guardan los datos del mail.
+  onMailboxChange(listener: () => void): void;
+  // Nula si el buzón no está completo.
   receiptsAddress(): string | null;
+};
+
+export type SettingsDeps = {
+  costs: ReadingCosts;
+  purchases: PurchaseSummaries;
+  devices: TrustedDevices;
+  confirmations: Confirmations;
+  // Los modelos con precio del lector con IA (R7.1).
+  aiModels: readonly string[];
 };
 
 export const toleranceKey = 'balance-tolerance-cents';
 
-export function settingsModule(
-  costs: ReadingCosts,
-  purchases: PurchaseSummaries,
-  devices: TrustedDevices,
-) {
-  // La copia en memoria: se lee al registrarse y se renueva con cada cambio.
-  const memory = { toleranceCents: 0, receiptsAddress: null as string | null };
-  const settings: Settings = {
-    balanceToleranceCents: () => memory.toleranceCents,
-    receiptsAddress: () => memory.receiptsAddress,
+// Los servicios que leen los demás, de lo que vale ahora (ADR-018).
+function servicesFacade(store: () => ServiceStore) {
+  const listeners: (() => void)[] = [];
+  const mailbox = (): MailboxConfig | null => {
+    const [host, user, password, receiptsAddress, ownerAddress] = mailFields.map((field) =>
+      store().value(field),
+    );
+    if (!(host && user && password && receiptsAddress && ownerAddress)) return null;
+    return { host, user, password, receiptsAddress, ownerAddress };
   };
+  return {
+    ai: () => ({ apiKey: store().value('apiKey'), model: store().value('model') }),
+    mailbox,
+    onMailboxChange: (listener: () => void) => {
+      listeners.push(listener);
+    },
+    receiptsAddress: () => mailbox()?.receiptsAddress ?? null,
+    mailboxChanged: () => {
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
+// El modelo del .env, si hay, tiene que tener precio conocido (ADR-010).
+function checkModel(platform: Platform, aiModels: readonly string[]) {
+  const model = platform.config.RECEIPT_READER_MODEL;
+  if (model !== undefined && model !== '' && !aiModels.includes(model))
+    throw new ConfigError('El modelo de RECEIPT_READER_MODEL no tiene precio conocido');
+}
+
+export function settingsModule(deps: SettingsDeps) {
+  // La copia en memoria: se lee al registrarse y se renueva con cada cambio.
+  const memory = { toleranceCents: 0 };
+  let services: ServiceStore | undefined;
+  const { mailboxChanged, ...facade } = servicesFacade(() => services as ServiceStore);
+  const settings: Settings = { balanceToleranceCents: () => memory.toleranceCents, ...facade };
   const module: ServerModule = {
     name: 'settings',
     schema: settingsSchema,
     async register(platform: Platform) {
       const db = platform.db as Db;
+      checkModel(platform, deps.aiModels);
       memory.toleranceCents = (await readSetting(db, toleranceKey)).value as number;
-      memory.receiptsAddress = mailboxOf(platform.config)?.receiptsAddress ?? null;
-      addScreenRoute(platform, db, { costs, devices, receiptsAddress: settings.receiptsAddress });
-      addCostsRoute(platform, costs, purchases);
+      const store = createServiceStore(platform, db);
+      services = store;
+      await store.load();
+      addScreenRoute(platform, db, {
+        ...deps,
+        receiptsAddress: settings.receiptsAddress,
+        services: () => servicesViewOf(store, deps.aiModels),
+      });
+      addCostsRoute(platform, deps.costs, deps.purchases);
       addToleranceRoute(platform, db, (cents) => {
         memory.toleranceCents = cents;
       });
+      addServiceSaveRoutes(platform, { ...deps, store, mailboxChanged });
     },
   };
   return { module, settings };

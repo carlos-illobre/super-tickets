@@ -59,6 +59,7 @@ describe('Configuración de una vez', () => {
           },
         ],
       },
+      services: expect.objectContaining({ canSave: false }),
     });
     await server.close();
   });

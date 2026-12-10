@@ -11,6 +11,7 @@ import { createModules } from '../modules.ts';
 import type { Config } from '../platform/config.ts';
 import type { ServerModule } from '../platform/modules.ts';
 import { scriptedReader } from './reader.ts';
+import { testServices } from './services.ts';
 
 export const testConfig: Config = {
   VERSION: 'test',
@@ -30,7 +31,10 @@ export const testConfig: Config = {
 // Las imágenes, en el mismo proceso; una prueba puede darle las suyas, y sumar configuración (el
 // buzón).
 export async function testServer(
-  modules: ServerModule[] = createModules({ receiptReader: scriptedReader().reader }),
+  modules: ServerModule[] = createModules({
+    receiptReader: scriptedReader().reader,
+    services: testServices,
+  }),
   { images = localImages(), config = {} }: { images?: Images; config?: Partial<Config> } = {},
 ) {
   const clock = fixedClock(new Date('2026-12-08T15:00:00Z'));

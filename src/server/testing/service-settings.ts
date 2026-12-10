@@ -1,0 +1,37 @@
+// Configuración de los servicios en las pruebas del servidor (ADR-018): un servidor con la sesión de
+// Carlos para ver y guardar los servicios con la prueba de Google, y la fachada de settings.
+import { wireModules } from '../modules.ts';
+import type { Config } from '../platform/config.ts';
+import { scriptedReader } from './reader.ts';
+import { testServer } from './server.ts';
+import { servicesConfig, testServices } from './services.ts';
+import { carlos, googleNonce, signInWithGoogle, testGoogle } from './sign-in.ts';
+
+export async function servicesServer(config: Partial<Config> = servicesConfig) {
+  const wired = wireModules({
+    receiptReader: scriptedReader().reader,
+    signIn: { googleKeys: testGoogle.keys },
+    services: testServices,
+  });
+  const server = await testServer(wired.modules, { config });
+  const { cookie } = await signInWithGoogle(server, 'pc');
+  const headers = { Cookie: cookie };
+  const view = async () =>
+    (await (await server.request('/api/settings', { headers })).json()).services;
+  // Una prueba de Google con la cuenta de Carlos (u otra), como la manda la aplicación.
+  const googleProof = async (claims: Record<string, unknown> = {}) => ({
+    google: await testGoogle.credential({ ...carlos, nonce: await googleNonce(server), ...claims }),
+  });
+  const put = (service: 'ai' | 'mail', body: unknown) =>
+    server.request(`/api/settings/services/${service}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+      headers,
+    });
+  const changes = () =>
+    server.platform.audit
+      .read(2026)
+      .filter(({ type }) => type.startsWith('service'))
+      .map(({ type, data }) => [type, data]);
+  return { server, settings: wired.settings, cookie, view, googleProof, put, changes };
+}

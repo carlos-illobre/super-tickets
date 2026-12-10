@@ -1,7 +1,8 @@
 // Todo lo que pinta Configuración, de un solo pedido (08 · pantalla 1; diseño de settings): la
 // tolerancia con su versión (R2.1), lo que costaron las lecturas del mes en curso en la hora de
-// Argentina (R3.1), la dirección de los tickets por mail (R5.1) y los celulares con la huella de la
-// fachada de sign-in (R4.1).
+// Argentina (R3.1), la dirección de los tickets por mail (R5.1), los celulares con la huella de la
+// fachada de sign-in (R4.1) y los servicios (R7).
+import type { ServicesView } from '@super-tickets/shared/contracts/services';
 import type { SettingsResponse } from '@super-tickets/shared/contracts/settings';
 import { localDate, monthOf } from '@super-tickets/shared/time';
 import type { Platform } from '../../platform/modules.ts';
@@ -12,6 +13,7 @@ export type ScreenDeps = {
   costs: ReadingCosts;
   devices: TrustedDevices;
   receiptsAddress: () => string | null;
+  services: () => ServicesView;
 };
 
 export function addScreenRoute({ http, sessions, clock }: Platform, db: Db, deps: ScreenDeps) {
@@ -29,6 +31,7 @@ export function addScreenRoute({ http, sessions, clock }: Platform, db: Db, deps
       readingCostThisMonthMicroUsd: costs.totalMicroUsd,
       readingCountThisMonth: costs.readings.length,
       devices,
+      services: deps.services(),
     } satisfies SettingsResponse);
   });
 }

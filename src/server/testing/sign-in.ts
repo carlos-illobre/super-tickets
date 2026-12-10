@@ -5,6 +5,7 @@ import { createAuthenticator, createTestGoogle } from '@carlos-illobre/sign-in/t
 import { createModules, type ModulesOptions } from '../modules.ts';
 import { scriptedReader } from './reader.ts';
 import { testConfig, testServer } from './server.ts';
+import { testServices } from './services.ts';
 
 export const testGoogle = await createTestGoogle(testConfig.GOOGLE_CLIENT_ID);
 export const carlos = { sub: 'sub-de-carlos', email: testConfig.OWNER_GOOGLE_EMAIL };
@@ -19,6 +20,7 @@ export const signInServer = (
   testServer(
     createModules({
       receiptReader: scriptedReader().reader,
+      services: testServices,
       ...options,
       signIn: { googleKeys: testGoogle.keys },
     }),

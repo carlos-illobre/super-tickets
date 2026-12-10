@@ -18,6 +18,14 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface SettingsServices {
+  name: string;
+  sealed: Uint8Array;
+  updated_at: Timestamp;
+}
+
 export interface SettingsSettings {
   key: string;
   value: Json;
@@ -25,5 +33,6 @@ export interface SettingsSettings {
 }
 
 export interface DB {
+  "settings.services": SettingsServices;
   "settings.settings": SettingsSettings;
 }
